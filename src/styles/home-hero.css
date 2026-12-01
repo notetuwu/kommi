@@ -1,0 +1,134 @@
+.hero {
+  padding: 64px 0 80px;
+  background:
+    radial-gradient(620px 440px at 88% 8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(420px 300px at 0% 48%, color-mix(in srgb, #e7a23c 13%, transparent), transparent 70%);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 56px;
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  margin: 20px 0 18px;
+  overflow-wrap: anywhere;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent-ink);
+}
+.hero .lede {
+  max-width: 34rem;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.pulse {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ok);
+  animation: pulse 2s ease-out infinite;
+}
+.pulse.closed,
+.pulse.closed::after {
+  background: var(--muted);
+  animation: none;
+}
+@keyframes pulse {
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+.hero-demo {
+  position: relative;
+  padding: 24px;
+  border-radius: 22px;
+  transform: rotate(2deg);
+  box-shadow: var(--shadow-lg);
+}
+.hero-demo .demo-title {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 10px 0 18px;
+}
+/* Up to three of the artist's pieces, laid out like prints on a desk. */
+.hero-collage {
+  position: relative;
+  height: 430px;
+}
+.hero-collage img {
+  position: absolute;
+  object-fit: cover;
+  border: 6px solid var(--surface);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+}
+.hero-collage img:nth-child(1) {
+  z-index: 2;
+  top: 2%;
+  left: 2%;
+  width: 60%;
+  height: 76%;
+  transform: rotate(-5deg);
+}
+.hero-collage img:nth-child(2) {
+  z-index: 1;
+  top: 12%;
+  right: 0;
+  width: 50%;
+  height: 60%;
+  transform: rotate(6deg);
+}
+.hero-collage img:nth-child(3) {
+  z-index: 3;
+  bottom: 0;
+  left: 32%;
+  width: 44%;
+  height: 46%;
+  transform: rotate(2deg);
+}
+.hero-collage.n1 img {
+  top: 4%;
+  left: 14%;
+  width: 72%;
+  height: 92%;
+  transform: rotate(3deg);
+}
+.hero-collage.n2 img:nth-child(1) {
+  height: 84%;
+}
+.hero-collage.n2 img:nth-child(2) {
+  top: 20%;
+  height: 72%;
+}

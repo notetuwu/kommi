@@ -1,0 +1,34 @@
+import type { CommissionDetail } from '../../shared/types'
+import { ApiError } from './http'
+
+export const workUrl = (id: number, size: 'thumb' | 'full' = 'full') => `/api/public/works/${id}/image?size=${size}`
+export const attachmentUrl = (id: number, size: 'thumb' | 'full' = 'full') => `/api/admin/attachments/${id}?size=${size}`
+export const attachmentDownloadUrl = (id: number) => `/api/admin/attachments/${id}?download=1`
+export const adminUpdateImageUrl = (id: number, size: 'thumb' | 'full') => `/api/admin/update-images/${id}?size=${size}`
+export const adminUpdateImageDownloadUrl = (id: number) => `/api/admin/update-images/${id}?download=1`
+export const clientUpdateImageUrl = (code: string, id: number, size: 'thumb' | 'full') =>
+  `/api/public/track/${encodeURIComponent(code)}/update-images/${id}?size=${size}`
+export const adminFileUrl = (id: number) => `/api/admin/files/${id}`
+export const clientFileUrl = (code: string, id: number) => `/api/public/track/${encodeURIComponent(code)}/files/${id}`
+
+export const MAX_FILE_BYTES = 500 * 1024 * 1024
+
+/**
+ * Uploads one finished file as the raw request body, reporting progress from 0 to 1.
+ * Uses XMLHttpRequest because fetch cannot report upload progress.
+ */
+export function uploadFinishedFile(id: number, file: File, onProgress: (fraction: number) => void): Promise<CommissionDetail> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `/api/admin/commissions/${id}/files?name=${encodeURIComponent(file.name)}`)
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream')
+    xhr.responseType = 'json'
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total)
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response as CommissionDetail)
+      else reject(new ApiError(xhr.status, xhr.response?.error ?? 'The upload failed.'))
+    }
+    xhr.onerror = () => reject(new ApiError(0, 'The upload was interrupted. Check your connection and try again.'))
+    xhr.send(file)
+  })
+}

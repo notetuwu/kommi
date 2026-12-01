@@ -1,0 +1,163 @@
+import { t } from '../i18n'
+import { ArrowLeft, CalendarDays, CircleCheck, SearchX } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
+import type { PublicTrack } from '../../shared/types'
+import { api, ApiError } from '../api'
+import { formatDate } from '../lib'
+import { PublicShell, useSite } from '../site'
+import { Empty, Loader, STATUS_ICON, StatusBadge, Stepper } from '../ui'
+import { Conversation } from './track/Conversation'
+import { FilesCard } from './track/FilesCard'
+import { PaymentCard } from './track/PaymentCard'
+import { ReviewForm } from './track/ReviewForm'
+
+export default function Track() {
+  const { code = '' } = useParams()
+  // Set when the client arrived from their own page, so they can get back to it.
+  const clientToken = useSearchParams()[0].get('c')
+  /** They just arrived from the link in their confirmation email. */
+  const justConfirmed = (useLocation().state as { confirmed?: boolean } | null)?.confirmed === true
+  const { site } = useSite()
+  const { currency, contact } = site.settings
+  const [data, setData] = useState<PublicTrack | null>(null)
+  /** The amount just paid with PayPal on this visit, for the thank-you note. */
+  const [justPaid, setJustPaid] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setData(null)
+    setError(null)
+    api
+      .track(code)
+      .then((d) => !cancelled && setData(d))
+      .catch((err: ApiError) => !cancelled && setError(err.message))
+    return () => {
+      cancelled = true
+    }
+  }, [code])
+
+  // Tracking pages are private: keep them out of search engines.
+  useEffect(() => {
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex, nofollow'
+    document.head.appendChild(meta)
+    return () => meta.remove()
+  }, [])
+
+  if (error) {
+    return (
+      <PublicShell>
+        <div className="page container narrow">
+          <div className="card">
+            <Empty icon={SearchX} title={t('track.notFoundTitle')}>
+              <span style={{ display: 'block', marginBottom: 14 }}>{error} {t('track.notFoundHint')}</span>
+              <Link to="/" className="btn sm secondary">
+                {t('common.backHome')}
+              </Link>
+            </Empty>
+          </div>
+        </div>
+      </PublicShell>
+    )
+  }
+
+  if (!data) {
+    return (
+      <PublicShell>
+        <Loader />
+      </PublicShell>
+    )
+  }
+
+  const StatusIcon = STATUS_ICON[data.status]
+  const stopped = data.status === 'declined' || data.status === 'cancelled'
+  const remaining = data.price === null ? null : Math.max(0, data.price - data.paid)
+
+  return (
+    <PublicShell>
+      <div className="page container narrow">
+        {clientToken && (
+          <Link to={`/client/${clientToken}`} className="back-link">
+            <ArrowLeft /> {t('track.back')}
+          </Link>
+        )}
+        {justConfirmed && (
+          <div className="card pad row" style={{ marginBottom: 16 }} role="status">
+            <CircleCheck style={{ width: 20, height: 20, flex: 'none', color: 'var(--accent-ink)' }} />
+            <span>
+              <strong>{t('track.confirmedTitle')}</strong>
+              <span className="muted small" style={{ display: 'block' }}>
+                {t('track.confirmedText')}
+              </span>
+            </span>
+          </div>
+        )}
+        <div className="card track-hero">
+          <div className="row between wrap">
+            <StatusBadge status={data.status} />
+            <span className="muted small">{t('track.requested', { date: formatDate(data.createdAt) })}</span>
+          </div>
+          <h1>{data.title}</h1>
+          <p className="muted">
+            {data.typeName ? `${data.typeName} · ` : ''}
+            {t('track.for', { name: data.clientName })}
+          </p>
+
+          {!stopped && (
+            <div style={{ marginTop: 28 }}>
+              <Stepper status={data.status} />
+            </div>
+          )}
+
+          <div className="track-status">
+            <StatusIcon style={{ width: 20, height: 20, flex: 'none', color: 'var(--accent-ink)' }} />
+            <span>
+              <strong>{t(`common.status.${data.status}`)}.</strong> {t(`track.blurb.${data.status}`)}
+            </span>
+          </div>
+        </div>
+
+        {data.files.length > 0 && <FilesCard data={data} remaining={remaining} currency={currency} />}
+        <div className="track-grid">
+          <div className="stack">
+            <Conversation data={data} artist={site.settings.artistName} onUpdates={(updates) => setData({ ...data, updates })} />
+            {data.canReview && <ReviewForm code={data.code} name={data.clientName} />}
+          </div>
+
+          <div className="stack">
+            <PaymentCard
+              data={data}
+              remaining={remaining}
+              justPaid={justPaid}
+              onPaid={(track, amount) => {
+                setData(track)
+                setJustPaid(amount)
+              }}
+            />
+
+            {data.dueDate && !stopped && (
+              <div className="card pad row">
+                <CalendarDays style={{ width: 18, height: 18, color: 'var(--muted)' }} />
+                <span>
+                  <span className="muted small" style={{ display: 'block' }}>
+                    {t('track.delivery')}
+                  </span>
+                  <strong>{formatDate(data.dueDate)}</strong>
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {contact && (
+          <p className="muted small" style={{ marginTop: 20, textAlign: 'center' }}>
+            {t('track.questions', { contact })}
+          </p>
+        )}
+      </div>
+    </PublicShell>
+  )
+}

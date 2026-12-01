@@ -1,0 +1,121 @@
+import { commissionByCode, publicTrack, touch } from '../commissions'
+import { MIN } from '../config'
+import { db } from '../db'
+import { fail } from '../errors'
+import { body, cents, clientIp, now, siteUrl, type Api, type Row } from '../http'
+import { artistEmail, sendMail } from '../mail'
+import { captureOrder, createOrder, PaypalError, paypalClientId } from '../paypal'
+import { overLimit } from '../security'
+import { getSettings } from '../settings'
+
+/** PayPal Checkout on the tracking page. */
+export function paypalRoutes(api: Api) {
+  /** Starts a PayPal payment for part or all of what is still owed. */
+  api.post('/public/track/:code/paypal/orders', async (c) => {
+    if (!paypalClientId()) fail(404, 'Not found.')
+    if (overLimit(`paypal:${clientIp(c)}`, 20, 10 * MIN)) fail(429, 'Too many attempts. Please wait a few minutes.')
+    const cm = commissionByCode(c)
+    if (cm.price === null || ['requested', 'declined', 'cancelled'].includes(cm.status)) fail(400, 'This commission cannot be paid for right now.')
+    // Worked out fresh each time, so a price that was raised later simply leaves more to pay.
+    const remaining = cm.price! - cm.paid
+    if (remaining <= 0) fail(400, 'This commission is already paid in full.')
+    const amount = cents((await body(c)).amount, 'Amount')!
+    if (amount < 100) fail(400, 'The amount is too small to pay with PayPal.')
+    if (amount > remaining) fail(400, 'That is more than what is left to pay.')
+
+    const settings = getSettings()
+    let orderId: string
+    try {
+      orderId = await createOrder({
+        cents: amount,
+        currency: settings.currency,
+        description: cm.title,
+        reference: `commission-${cm.id}`,
+        brand: settings.artistName,
+      })
+    } catch (err) {
+      console.error('[paypal] create order failed:', err)
+      return fail(503, 'PayPal could not be reached just now. Nothing was charged - please try again in a moment.')
+    }
+    db.prepare('INSERT INTO paypal_orders (order_id, commission_id, amount, currency, created_at) VALUES (?, ?, ?, ?, ?)').run(
+      orderId,
+      cm.id,
+      amount,
+      settings.currency,
+      now(),
+    )
+    return c.json({ id: orderId }, 201)
+  })
+
+  /** Takes the money once the client has approved the payment at PayPal, and records it. */
+  api.post('/public/track/:code/paypal/orders/:orderId/capture', async (c) => {
+    if (!paypalClientId()) fail(404, 'Not found.')
+    if (overLimit(`paypal:${clientIp(c)}`, 20, 10 * MIN)) fail(429, 'Too many attempts. Please wait a few minutes.')
+    const cm = commissionByCode(c)
+    const orderId = c.req.param('orderId')
+    // Only orders this commission started itself: nobody can credit a payment made for something else.
+    const order = db.prepare('SELECT * FROM paypal_orders WHERE order_id = ? AND commission_id = ?').get(orderId, cm.id) as Row | undefined
+    if (!order) fail(404, 'Payment not found.')
+
+    if (!order!.capture_id) {
+      let capture: Awaited<ReturnType<typeof captureOrder>>
+      try {
+        capture = await captureOrder(orderId)
+      } catch (err) {
+        console.error('[paypal] capture failed:', err)
+        if (err instanceof PaypalError && err.status === 422) {
+          return fail(400, 'PayPal could not complete this payment (it may have been declined). Nothing was charged - please try again.')
+        }
+        return fail(503, 'PayPal could not be reached just now. If money left your account it will be confirmed by hand - otherwise please try again.')
+      }
+      const link = `${siteUrl(c)}/admin/c/${cm.id}`
+      if (!capture || capture.currency !== order!.currency) {
+        console.error('[paypal] unexpected capture for order', orderId, capture)
+        if (artistEmail()) {
+          sendMail(
+            artistEmail(),
+            `Check a PayPal payment from ${cm.clientName}`,
+            `A PayPal payment for "${cm.title}" (order ${orderId}) could not be recorded automatically. Please check your PayPal account and record it by hand.\n\nOpen it: ${link}`,
+          )
+        }
+        return fail(400, 'Your payment went through, but it could not be added here automatically. It will be confirmed by hand.')
+      }
+      if (capture.status !== 'COMPLETED') {
+        // PayPal is holding or reviewing the money (an eCheck, for example). Not counted as paid until it clears.
+        if (artistEmail()) {
+          sendMail(
+            artistEmail(),
+            `Pending PayPal payment from ${cm.clientName}`,
+            `${cm.clientName} paid for "${cm.title}" with PayPal, but PayPal has marked the payment as ${capture.status.toLowerCase()} (transaction ${capture.id}). Record it by hand once it clears.\n\nOpen it: ${link}`,
+          )
+        }
+        return fail(400, 'PayPal is still processing your payment. It will show up here once it has cleared.')
+      }
+
+      const paid = capture
+      const recorded = db.transaction(() => {
+        // A second request for the same order finds it already claimed and records nothing.
+        const claimed = db.prepare('UPDATE paypal_orders SET capture_id = ? WHERE order_id = ? AND capture_id IS NULL').run(paid.id, orderId)
+        if (!claimed.changes) return false
+        const payment = db
+          .prepare('INSERT INTO payments (commission_id, amount, method, note, paid_at) VALUES (?, ?, ?, ?, ?)')
+          .run(cm.id, paid.cents, 'PayPal', `Paid online - PayPal transaction ${paid.id}`, now().slice(0, 10))
+        db.prepare('UPDATE paypal_orders SET payment_id = ? WHERE order_id = ?').run(Number(payment.lastInsertRowid), orderId)
+        return true
+      })()
+      if (recorded) {
+        touch(cm.id)
+        if (artistEmail()) {
+          const amount = `${(paid.cents / 100).toFixed(2)} ${paid.currency}`
+          const left = Math.max(0, cm.price! - cm.paid - paid.cents)
+          sendMail(
+            artistEmail(),
+            `${cm.clientName} paid ${amount}`,
+            `${cm.clientName} paid ${amount} with PayPal for "${cm.title}". ${left ? `${(left / 100).toFixed(2)} ${paid.currency} is still to pay.` : 'It is now paid in full.'}\n\nOpen it: ${link}`,
+          )
+        }
+      }
+    }
+    return c.json(publicTrack(commissionByCode(c)))
+  })
+}

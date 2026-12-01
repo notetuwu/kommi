@@ -1,0 +1,85 @@
+import { Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import type { Update } from '../shared/types'
+import { Lightbox } from './lightbox'
+import { timeAgo } from './lib'
+import { Button } from './ui'
+
+/**
+ * The conversation on a commission, laid out like a chat: oldest at the top, newest at the bottom, in a
+ * panel that scrolls on its own so a long exchange never stretches the page. Used on both the client's
+ * tracking page and the artist's commission page.
+ */
+export function Thread({
+  updates,
+  imageUrl,
+  names,
+  me,
+  onDelete,
+  downloadUrl,
+}: {
+  /** Newest first, as the server sends them. */
+  updates: Update[]
+  imageUrl: (imageId: number, size: 'thumb' | 'full') => string
+  /** How each side is labelled for whoever is reading. */
+  names: { artist: string; client: string }
+  /** Which side the reader is; their own messages sit on the right. */
+  me: 'artist' | 'client'
+  onDelete?: (update: Update) => void
+  /** When given, the viewer offers each image as a download. */
+  downloadUrl?: (imageId: number) => string
+}) {
+  const [viewing, setViewing] = useState<{ update: Update; index: number } | null>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const newest = updates[0]?.id
+  const toBottom = () => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight
+  }
+
+  // Keep the latest message in view, on opening and whenever a new one arrives.
+  useEffect(toBottom, [newest])
+
+  return (
+    <>
+      <ul className="thread" ref={list}>
+        {[...updates].reverse().map((u) => (
+          <li key={u.id} className={`${u.author} ${u.author === me ? 'mine' : ''}`}>
+            <div className="thread-head">
+              <strong>{names[u.author]}</strong>
+              <time dateTime={u.createdAt}>{timeAgo(u.createdAt)}</time>
+              {onDelete && (
+                <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => onDelete(u)}>
+                  <Trash2 />
+                </Button>
+              )}
+            </div>
+            {u.message && <div className="prewrap">{u.message}</div>}
+            {u.images.length > 0 && (
+              <div className="thread-images" style={{ marginTop: u.message ? 8 : 2 }}>
+                {u.images.map((image, index) => (
+                  <button key={image.id} type="button" onClick={() => setViewing({ update: u, index })} aria-label="View image">
+                    {/* The panel scrolls down before pictures have loaded; follow the newest ones down. */}
+                    <img src={imageUrl(image.id, 'thumb')} alt="Attached image" onLoad={() => u.id === newest && toBottom()} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {viewing && (
+        <Lightbox
+          items={viewing.update.images.map((image) => ({
+            src: imageUrl(image.id, 'thumb'),
+            full: imageUrl(image.id, 'full'),
+            thumb: imageUrl(image.id, 'thumb'),
+            downloadUrl: downloadUrl?.(image.id),
+          }))}
+          index={viewing.index}
+          onIndex={(index) => setViewing({ ...viewing, index })}
+          onClose={() => setViewing(null)}
+        />
+      )}
+    </>
+  )
+}

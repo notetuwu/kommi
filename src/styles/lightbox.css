@@ -1,0 +1,136 @@
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.82);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.18s;
+  cursor: zoom-out;
+}
+.lightbox.show {
+  opacity: 1;
+}
+.lightbox-stage {
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+}
+.lightbox-stage img {
+  max-width: 92vw;
+  max-height: 82vh;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+  transition: transform 0.12s ease-out;
+  cursor: zoom-out;
+  user-select: none;
+  touch-action: none;
+}
+.lightbox.gallery .lightbox-stage img {
+  max-height: 68vh;
+}
+.lightbox-stage img.zoomed {
+  border-radius: 4px;
+  cursor: grab;
+}
+.lightbox-stage img.zoomed:active {
+  cursor: grabbing;
+}
+.lightbox-x,
+.lightbox-nav {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.15);
+  color: #fff;
+  cursor: pointer;
+}
+.lightbox-x:hover,
+.lightbox-nav:hover {
+  background: rgb(255 255 255 / 0.3);
+}
+.lightbox-x {
+  top: 18px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+}
+.lightbox-x svg {
+  width: 18px;
+  height: 18px;
+}
+.lightbox-nav {
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+}
+.lightbox-nav svg {
+  width: 22px;
+  height: 22px;
+}
+.lightbox-nav.prev {
+  left: 18px;
+}
+.lightbox-nav.next {
+  right: 18px;
+}
+.lightbox-bar {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 92vw;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgb(20 20 20 / 0.85);
+  transform: translateX(-50%);
+  cursor: default;
+}
+.lightbox.gallery .lightbox-bar {
+  bottom: 104px;
+}
+.lightbox-bar .hint {
+  color: #ddd;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.lightbox-count {
+  max-width: 60vw;
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lightbox-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lightbox-btn:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+.lightbox-btn svg {
+  width: 15px;
+  height: 15px;
+}

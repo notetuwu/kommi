@@ -1,0 +1,63 @@
+/* Connecting an outside service in Settings: numbered steps, then the fields. */
+.connect-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.guide-steps {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 8px;
+  font-size: 0.94rem;
+}
+.guide-steps li::marker {
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+.guide-steps a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.guide-steps code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+/* Section titles on the Settings page. */
+.settings-section {
+  margin: 14px 0 -6px;
+  font-size: 1.15rem;
+}
+
+/* The checklist a new site shows on the dashboard. */
+.todo-list {
+  display: grid;
+  gap: 2px;
+}
+.todo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+}
+.todo + .todo {
+  border-top: 1px solid var(--line);
+}
+.todo > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--muted);
+}
+.todo.done > svg {
+  color: var(--accent-ink);
+}
+.todo.done strong {
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: line-through;
+}

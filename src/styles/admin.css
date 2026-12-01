@@ -1,0 +1,125 @@
+.admin-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.admin-bar .container {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 62px;
+  max-width: 1320px;
+}
+.admin-nav {
+  display: flex;
+  gap: 2px;
+  margin-right: auto;
+}
+.admin-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.admin-nav a svg {
+  width: 16px;
+  height: 16px;
+}
+.admin-nav a:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.admin-nav a.active {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.admin-main {
+  padding: 28px 0 80px;
+}
+.admin-main .container {
+  max-width: 1320px;
+}
+.admin-title {
+  font-size: 1.9rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 26px;
+}
+.stat {
+  padding: 18px 20px;
+}
+.stat .stat-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.stat .stat-label svg {
+  width: 15px;
+  height: 15px;
+}
+.stat .stat-value {
+  margin-top: 6px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.stat .stat-sub {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+a.stat {
+  display: block;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+a.stat:hover {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow);
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.dash-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.dash-row {
+  text-decoration: none;
+}
+.dash-row:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+.dash-row .grow {
+  display: flex;
+  flex-direction: column;
+}
+.dash-row:hover strong.clamp1 {
+  color: var(--accent-ink);
+}

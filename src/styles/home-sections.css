@@ -1,0 +1,115 @@
+.section {
+  padding: 56px 0 0;
+  scroll-margin-top: 48px;
+}
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.section-head h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.2rem);
+}
+.eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.gallery {
+  columns: 3;
+  column-gap: 14px;
+}
+.gallery-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  overflow: hidden;
+  break-inside: avoid;
+  cursor: zoom-in;
+}
+.gallery-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.35s ease;
+}
+.gallery-item:hover img {
+  transform: scale(1.03);
+}
+.gallery-item .caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 14px 11px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.gallery-item:hover .caption,
+.gallery-item:focus-visible .caption {
+  opacity: 1;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+}
+.review blockquote {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.review cite {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 600;
+}
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  color: #e0a341;
+}
+.stars svg {
+  width: 16px;
+  height: 16px;
+}
+.stars .off {
+  color: var(--line);
+}
+.stars.pick {
+  gap: 4px;
+}
+.stars button {
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.stars.pick svg {
+  width: 26px;
+  height: 26px;
+}

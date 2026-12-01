@@ -1,0 +1,61 @@
+/** The home page. */
+export const home = {
+  hero: {
+    open: 'Commissions are open',
+    closed: 'Commissions are closed',
+    titlePrefix: 'Art commissions by',
+    request: 'Request a commission',
+    closedButton: 'Closed for now - check back soon',
+    track: 'Track my commission',
+    demoTitle: 'Your commission',
+    demoText: 'Every commission gets a private link, so you can see exactly where your piece is at.',
+  },
+  gallery: {
+    eyebrow: 'Portfolio',
+    title: 'Past work',
+    showFewer: 'Show fewer',
+    showAll: 'Show all {{count}}',
+    view: 'View {{title}}',
+    artwork: 'artwork',
+  },
+  offers: {
+    eyebrow: 'What I offer',
+    title: 'Commission types',
+    from: 'from',
+    request: 'Request',
+  },
+  steps: {
+    eyebrow: 'How it works',
+    title: 'Three simple steps',
+    sendTitle: 'Send a request',
+    sendText: 'Tell me what you have in mind and add your reference images. No payment up front.',
+    agreeTitle: 'We agree the details',
+    agreeText: 'I will get in touch to confirm the idea, the price and how payment works.',
+    followTitle: 'Follow along',
+    followText: 'Your private tracking link shows progress and payments, from sketch to finished piece.',
+  },
+  reviews: {
+    eyebrow: 'Reviews',
+    title: 'Kind words from clients',
+  },
+  queue: {
+    eyebrow: 'Queue',
+    title: 'Currently working on',
+    count_one: '{{count}} commission',
+    count_other: '{{count}} commissions',
+    empty: 'The queue is empty right now - a great time to ask.',
+    commission: 'Commission',
+    for: 'for {{name}}',
+  },
+  trackBox: {
+    title: 'Already commissioned?',
+    text: 'Check on your piece any time.',
+    lost: 'Lost your link?',
+    placeholder: 'Tracking link or code',
+    button: 'Track',
+  },
+  terms: {
+    eyebrow: 'Good to know',
+    title: 'Terms',
+  },
+}

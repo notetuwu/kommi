@@ -1,0 +1,123 @@
+@media (max-width: 900px) {
+  .hero {
+    padding: 44px 0 52px;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .hero-demo {
+    display: none;
+  }
+  .hero-collage {
+    height: 320px;
+    max-width: 440px;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .gallery {
+    columns: 2;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .detail-grid,
+  .track-grid {
+    grid-template-columns: 1fr;
+  }
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .track-box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .track-form {
+    max-width: none;
+  }
+  .board {
+    grid-template-columns: repeat(5, minmax(250px, 78vw));
+  }
+  .type-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .container {
+    padding: 0 16px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .gallery {
+    column-gap: 10px;
+  }
+  .gallery-item {
+    margin-bottom: 10px;
+  }
+  /* Phones zoom into a field whose text is smaller than 16px; keep the chat box above that. */
+  .composer textarea {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .trend-bands li:nth-child(even) .trend-label {
+    visibility: hidden;
+  }
+  .stepper .s {
+    font-size: 0.68rem;
+  }
+  .stepper .s .node {
+    width: 32px;
+    height: 32px;
+  }
+  .stepper .s::before {
+    top: 15px;
+  }
+  .stepper .s:not(.current) span {
+    display: none;
+  }
+  .admin-nav a span,
+  .hide-sm {
+    display: none;
+  }
+  .show-sm {
+    display: inline;
+  }
+  .admin-bar .container {
+    gap: 10px;
+  }
+  .track-hero,
+  .card.pad {
+    padding: 18px;
+  }
+  .request-row {
+    flex-wrap: wrap;
+  }
+  .request-row a.grow {
+    flex-basis: calc(100% - 50px);
+  }
+  .table th:nth-child(n + 4),
+  .table td:nth-child(n + 4) {
+    display: none;
+  }
+  .table th,
+  .table td {
+    padding: 12px;
+  }
+  .search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .stat .stat-value {
+    font-size: 1.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

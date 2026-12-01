@@ -1,0 +1,69 @@
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/fraunces'
+import '@fontsource-variable/fraunces/wght-italic.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import AdminLayout from './pages/admin/AdminLayout'
+import Dashboard from './pages/admin/Dashboard'
+import Invite from './pages/admin/Invite'
+import Detail from './pages/admin/Detail'
+import Login from './pages/admin/Login'
+import Overview from './pages/admin/Overview'
+import Settings from './pages/admin/Settings'
+import Showcase from './pages/admin/Showcase'
+import Client from './pages/Client'
+import Confirm from './pages/Confirm'
+import Find from './pages/Find'
+import Home from './pages/Home'
+import Request from './pages/Request'
+import Setup from './pages/Setup'
+import Track from './pages/Track'
+import { SiteProvider, useSite } from './site'
+import './styles/index.css'
+import { ToastProvider } from './ui'
+
+/** A site nobody has set up yet shows only the setup page. */
+function Pages() {
+  const { site } = useSite()
+  if (site.needsSetup) {
+    return (
+      <Routes>
+        <Route path="/setup/:code?" element={<Setup />} />
+        <Route path="*" element={<Navigate to="/setup" replace />} />
+      </Routes>
+    )
+  }
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/request" element={<Request />} />
+      <Route path="/confirm/:token" element={<Confirm />} />
+      <Route path="/track/:code" element={<Track />} />
+      <Route path="/client/:token" element={<Client />} />
+      <Route path="/find" element={<Find />} />
+      <Route path="/admin/login" element={<Login />} />
+      <Route path="/admin/invite/:token" element={<Invite />} />
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<Overview />} />
+        <Route path="commissions" element={<Dashboard />} />
+        <Route path="c/:id" element={<Detail />} />
+        <Route path="showcase" element={<Showcase />} />
+        <Route path="settings" element={<Settings />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <ToastProvider>
+        <SiteProvider>
+          <Pages />
+        </SiteProvider>
+      </ToastProvider>
+    </BrowserRouter>
+  </StrictMode>,
+)

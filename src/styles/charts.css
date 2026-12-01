@@ -1,0 +1,179 @@
+.chart-card .card-head {
+  margin-bottom: 18px;
+}
+.chart-card .segmented {
+  flex: none;
+}
+.chart-card .segmented button {
+  height: 30px;
+  padding: 0 9px;
+}
+.chart-empty {
+  padding: 28px 0;
+}
+.trend {
+  --plot-height: 190px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+.trend-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--plot-height);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.trend-axis span {
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.trend-axis span:last-child {
+  transform: translateY(50%);
+}
+.trend-plot {
+  position: relative;
+}
+.trend-grid {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  height: var(--plot-height);
+}
+.trend-grid i {
+  height: 1px;
+  background: var(--line);
+}
+.trend-grid i:first-child {
+  background: color-mix(in srgb, var(--muted) 45%, var(--line));
+}
+.trend-svg {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: var(--plot-height);
+  overflow: visible;
+}
+.trend-area {
+  fill: var(--accent);
+  opacity: 0.1;
+}
+.trend-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Keeps the line 2px thick although the drawing is stretched to the plot. */
+  vector-effect: non-scaling-stroke;
+}
+.trend-bands {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Each period's whole band is the hover target, so nobody has to aim at a 2px line. */
+.trend-bands li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+.trend-band-plot {
+  position: relative;
+  width: 100%;
+  height: var(--plot-height);
+}
+/* The hairline that marks the hovered period. */
+.trend-bands li.active .trend-band-plot::before,
+.trend-bands li:focus-visible .trend-band-plot::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.trend-point {
+  position: absolute;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.trend-dot {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  /* A ring in the card colour keeps the dot clear of the line it sits on. */
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.trend-bands li:focus-visible .trend-dot {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--ink);
+}
+.trend-value {
+  position: absolute;
+  bottom: 11px;
+  right: -12px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.trend-label {
+  flex: none;
+  height: 24px;
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.chart-tip {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* The tooltip sits beside the hairline, on whichever side has room. */
+.chart-tip.left {
+  left: auto;
+  right: 10px;
+  transform: none;
+}
+.chart-tip.right {
+  left: 10px;
+  transform: none;
+}
+.chart-tip strong {
+  font-size: 0.92rem;
+}
+.chart-tip span {
+  opacity: 0.72;
+}

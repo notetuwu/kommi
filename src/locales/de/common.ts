@@ -1,0 +1,46 @@
+import type { Locale } from '../en'
+
+export const common: Locale['common'] = {
+  nav: {
+    work: 'Arbeiten',
+    prices: 'Preise',
+    queue: 'Warteliste',
+    track: 'Verfolgen',
+    home: 'Start',
+    request: 'Anfragen',
+    requestFull: 'Auftrag anfragen',
+    language: 'Sprache',
+  },
+  status: {
+    requested: 'Angefragt',
+    queued: 'In der Warteliste',
+    sketch: 'Skizze',
+    in_progress: 'In Arbeit',
+    finishing: 'Feinschliff',
+    completed: 'Fertig',
+    declined: 'Abgelehnt',
+    cancelled: 'Storniert',
+  },
+  time: {
+    justNow: 'gerade eben',
+    minutes: 'vor {{count}} Min.',
+    hours: 'vor {{count}} Std.',
+    yesterday: 'gestern',
+    days: 'vor {{count}} Tagen',
+  },
+  images: {
+    add: 'Bilder hinzufügen',
+    drop: 'oder hierher ziehen',
+    limits: 'JPG, PNG, WebP oder GIF · je bis zu 10 MB · höchstens {{max}}',
+    onlyImages: 'Es können nur JPG-, PNG-, WebP- und GIF-Bilder hinzugefügt werden.',
+    tooBig: 'Bilder dürfen höchstens 10 MB groß sein.',
+    room: 'Du kannst noch bis zu {{count}} hinzufügen.',
+    remove: '{{name}} entfernen',
+    stars: '{{count}} von 5 Sternen',
+    rating: 'Bewertung',
+  },
+  optional: 'Optional',
+  paidInFull: 'Vollständig bezahlt',
+  backHome: 'Zur Startseite',
+  captchaFailed: 'Die Spam-Prüfung konnte nicht geladen werden. Prüfe deine Verbindung oder schalte Blocker für diese Seite aus und lade neu.',
+}

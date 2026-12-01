@@ -1,0 +1,33 @@
+/* Email texts in Settings: one collapsible row per email */
+.email-item {
+  border-top: 1px solid var(--line);
+}
+.email-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.email-toggle .grow {
+  min-width: 0;
+}
+.email-toggle > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+.email-toggle > svg.flip {
+  transform: rotate(180deg);
+}
+.email-editor {
+  padding: 0 0 18px;
+}

@@ -1,0 +1,21 @@
+/* Ticking several commissions, and the bar that acts on them */
+input[type='checkbox'].check {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.bulk-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}

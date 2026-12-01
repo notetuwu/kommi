@@ -1,0 +1,57 @@
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.status-card {
+  margin-bottom: 18px;
+}
+.pay-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.pay-summary div {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.pay-summary small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.pay-summary strong {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.line-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.line-item .btn.icon {
+  opacity: 0.5;
+}
+.line-item:first-child {
+  border-top: 0;
+}
+.card-head + .line-item {
+  border-top: 0;
+  padding-top: 0;
+}
+.line-item:hover .btn.icon {
+  opacity: 1;
+}

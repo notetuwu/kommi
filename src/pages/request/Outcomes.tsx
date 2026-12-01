@@ -1,0 +1,88 @@
+import { t } from '../../i18n'
+import { ArrowRight, Check, MailCheck, Moon } from 'lucide-react'
+import { Link } from 'react-router'
+import { trackUrl } from '../../lib'
+import { PublicShell } from '../../site'
+import { CopyButton, Empty } from '../../ui'
+
+/** Who sent the request, for the thank-you. */
+interface Sender {
+  name: string
+  contact: string
+}
+
+/** The request is waiting for its sender to open the link in their inbox. */
+export function AwaitingConfirm({ form }: { form: Sender }) {
+  return (
+    <PublicShell>
+      <div className="page container narrow">
+        <div className="card pad stack" style={{ alignItems: 'flex-start', padding: 32 }}>
+          <div className="success-mark">
+            <MailCheck />
+          </div>
+          <div>
+            <h1 className="page-title">{t('request.confirm.title')}</h1>
+            <p className="muted">
+              {t('request.confirm.text', { name: form.name.split(' ')[0], contact: form.contact })}
+            </p>
+          </div>
+          <p className="muted small">
+            {t('request.confirm.hint')}
+          </p>
+        </div>
+      </div>
+    </PublicShell>
+  )
+}
+
+/** The request went straight through: here is the tracking link. */
+export function Sent({ code, form }: { code: string; form: Sender }) {
+  const url = trackUrl(code)
+  return (
+    <PublicShell>
+      <div className="page container narrow">
+        <div className="card pad stack" style={{ alignItems: 'flex-start', padding: 32 }}>
+          <div className="success-mark">
+            <Check />
+          </div>
+          <div>
+            <h1 className="page-title">{t('request.sent.title')}</h1>
+            <p className="muted">
+              {t('request.sent.text', { name: form.name.split(' ')[0], contact: form.contact })}
+            </p>
+          </div>
+          <div style={{ width: '100%' }}>
+            <p className="small" style={{ fontWeight: 600, marginBottom: 8 }}>
+              {t('request.sent.linkTitle')}
+            </p>
+            <div className="linkbox">
+              <code>{url}</code>
+              <CopyButton text={url} />
+            </div>
+            <p className="muted small" style={{ marginTop: 8 }}>
+              {t('request.sent.linkHint')}
+            </p>
+          </div>
+          <Link to={`/track/${code}`} className="btn">
+            {t('request.sent.open')}
+            <ArrowRight />
+          </Link>
+        </div>
+      </div>
+    </PublicShell>
+  )
+}
+
+export function Closed() {
+  return (
+    <PublicShell>
+      <div className="page container narrow">
+        <div className="card">
+          <Empty icon={Moon} title={t('request.closedTitle')}>
+            {t('request.closedText')}
+          </Empty>
+        </div>
+      </div>
+    </PublicShell>
+  )
+}
