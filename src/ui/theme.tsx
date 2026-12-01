@@ -12,6 +12,8 @@ const currentTheme = (): 'light' | 'dark' =>
 export function ThemeToggle() {
   const [theme, setTheme] = useState(currentTheme)
   const next = theme === 'dark' ? 'light' : 'dark'
+  // The artist chose one look for everyone: there is nothing to switch.
+  const fixed = document.documentElement.dataset.look && document.documentElement.dataset.look !== 'auto'
   const flip = () => {
     document.documentElement.dataset.theme = next
     try {
@@ -21,6 +23,7 @@ export function ThemeToggle() {
     }
     setTheme(next)
   }
+  if (fixed) return null
   return (
     <Button variant="ghost" size="icon" onClick={flip} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}>
       {theme === 'dark' ? <Sun /> : <Moon />}

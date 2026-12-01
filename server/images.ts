@@ -32,7 +32,7 @@ export function removeImage(kind: ImageKind, key: string, ext = 'webp'): void {
   for (const variant of ['full', 'thumb'] as const) fs.rmSync(imagePath(kind, key, variant, ext), { force: true })
 }
 
-async function decode(file: File) {
+export async function decode(file: File) {
   if (file.size > MAX_IMAGE_BYTES) fail(413, `"${file.name}" is larger than 10 MB.`)
   const input = Buffer.from(await file.arrayBuffer())
   let format: { mime: string; ext: string } | undefined

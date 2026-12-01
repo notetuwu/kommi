@@ -1,0 +1,67 @@
+import { ZipArchive } from 'archiver'
+import { randomBytes } from 'node:crypto'
+import fs from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { Readable } from 'node:stream'
+import { backdropPath, removeBackdrop, storeBackdrop } from '../backdrop'
+import { DATA_DIR, db } from '../db'
+import { fail } from '../errors'
+import { readUpload, type Api } from '../http'
+import { withUploadSlot } from '../images'
+
+const RESTORE_NOTE = `This is a full copy of a commissions site.
+
+  commissions.db   the database: commissions, clients, payments, messages, settings, accounts
+  uploads/         every image and finished file
+
+To restore it on a server, stop the site, put both into its data folder (the "app_data"
+volume, mounted at /data) and start the site again. Connection keys for email, PayPal and
+the spam check are not part of this copy: connect those again in Settings.
+
+Keep this file private. It contains your clients' contact details.
+`
+
+/** The background picture, and the download of everything the site stores. */
+export function lookRoutes(api: Api) {
+  api.post('/admin/background', async (c) =>
+    withUploadSlot(async () => {
+      const { files } = await readUpload(c)
+      if (!files.length) fail(400, 'Choose an image.')
+      return c.json(await storeBackdrop(files[0]), 201)
+    }),
+  )
+
+  api.delete('/admin/background', (c) => c.json(removeBackdrop()))
+
+  /** Everything in one zip, for moving to another server or simply keeping a copy. Owner only: it holds all client data. */
+  api.get('/admin/export', async (c) => {
+    if (!c.get('user').is_owner) fail(403, 'Only the owner account can download the data.')
+    // A consistent snapshot of the database, even while the site is being used.
+    const snapshot = path.join(DATA_DIR, `export-${randomBytes(6).toString('hex')}.db`)
+    await db.backup(snapshot)
+    const zip = new ZipArchive({ zlib: { level: 1 } })
+    const cleanUp = () => fs.rmSync(snapshot, { force: true })
+    zip.on('end', cleanUp).on('error', cleanUp)
+    zip.file(snapshot, { name: 'commissions.db' })
+    zip.directory(path.join(DATA_DIR, 'uploads'), 'uploads')
+    zip.append(RESTORE_NOTE, { name: 'READ ME.txt' })
+    void zip.finalize()
+    return new Response(Readable.toWeb(zip) as ReadableStream, {
+      headers: {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': `attachment; filename="commissions-backup-${new Date().toISOString().slice(0, 10)}.zip"`,
+        'Cache-Control': 'private, no-store',
+      },
+    })
+  })
+}
+
+/** Public: the picture is part of the page everyone sees. Its name changes with every upload, so it can be cached for good. */
+export function backdropRoute(api: Api) {
+  api.get('/public/background/:key', async (c) => {
+    const key = c.req.param('key')
+    if (!/^[a-f0-9]{16}$/.test(key) || !fs.existsSync(backdropPath(key))) return fail(404, 'Not found.')
+    return c.body(await readFile(backdropPath(key)), 200, { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable' })
+  })
+}

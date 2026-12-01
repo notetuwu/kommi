@@ -1,16 +1,16 @@
 import { t } from './i18n'
 import { ArrowLeft, CloudOff } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { SiteData, SiteSettings } from '../shared/types'
 import { api } from './api'
-import { readableOn } from './lib'
+import { applyLook, showBackdrop } from './look'
 import { Button, Empty, LanguagePicker, Loader, ThemeToggle } from './ui'
 
 interface SiteContextValue {
   site: SiteData
   reload: () => Promise<void>
-  setSettings: (settings: SiteSettings) => void
+  setSettings: (settings: SiteSettings | ((current: SiteSettings) => SiteSettings)) => void
 }
 
 const SiteContext = createContext<SiteContextValue | null>(null)
@@ -39,12 +39,10 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   }, [reload])
 
   const settings = site?.settings
+  // Applied before the pages draw, so they never flash in the standard look first.
+  useMemo(() => settings && applyLook(settings), [settings])
   useEffect(() => {
-    if (!settings) return
-    const root = document.documentElement.style
-    root.setProperty('--accent', settings.accent)
-    root.setProperty('--on-accent', readableOn(settings.accent))
-    document.title = `${settings.artistName} · Commissions`
+    if (settings) document.title = `${settings.artistName} · Commissions`
   }, [settings])
 
   if (!site) {
@@ -59,7 +57,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     )
   }
 
-  const setSettings = (next: SiteSettings) => setSite({ ...site, settings: next })
+  const setSettings: SiteContextValue['setSettings'] = (next) => setSite((current) => current && { ...current, settings: typeof next === 'function' ? next(current.settings) : next })
   return <SiteContext.Provider value={{ site, reload, setSettings }}>{children}</SiteContext.Provider>
 }
 
@@ -67,6 +65,11 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 export function PublicShell({ children, home }: { children: ReactNode; home?: boolean }) {
   const { site } = useSite()
   const { settings } = site
+  const backdrop = !!settings.look.backgroundImage
+  useEffect(() => {
+    showBackdrop(backdrop)
+    return () => showBackdrop(false)
+  }, [backdrop])
   return (
     <>
       <header className="site-header">

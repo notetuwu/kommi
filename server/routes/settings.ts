@@ -1,4 +1,4 @@
-import type { SiteSettings } from '../../shared/types'
+import { cleanLook, type SiteSettings } from '../../shared/types'
 import { db } from '../db'
 import { fail } from '../errors'
 import { body, cents, idParam, text, type Api, type Row } from '../http'
@@ -36,6 +36,9 @@ export function settingsRoutes(api: Api) {
       confirmRequests: typeof data.confirmRequests === 'boolean' ? data.confirmRequests : current.confirmRequests,
       paypalMe: paypalHandle(data.paypalMe),
       watermarkText: text(data.watermarkText, 40),
+      heroTitle: text(data.heroTitle, 80),
+      showSteps: typeof data.showSteps === 'boolean' ? data.showSteps : current.showSteps,
+      look: cleanLook(data.look, current.look),
     }
     db.prepare("INSERT INTO settings (key, value) VALUES ('site', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(JSON.stringify(next))
     return c.json(next)

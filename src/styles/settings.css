@@ -58,3 +58,61 @@
   width: min(400px, 100%);
   padding: 32px;
 }
+
+/* Settings: groups listed down the left, the open group on the right. */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  max-width: 1060px;
+  margin: 0 auto;
+}
+.settings-tabs {
+  position: sticky;
+  top: 84px;
+  display: grid;
+  gap: 2px;
+}
+.settings-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.settings-tabs button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.settings-tabs button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.settings-tabs button[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+@media (max-width: 800px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .settings-tabs {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .settings-tabs button {
+    white-space: nowrap;
+  }
+}

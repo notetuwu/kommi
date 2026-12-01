@@ -9,7 +9,9 @@ export function getSettings(): SiteSettings {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'site'").get() as Row | undefined
   if (!row) return DEFAULT_SETTINGS
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(row.value) }
+    const stored = JSON.parse(row.value) as Partial<SiteSettings>
+    // Settings added in a newer version get their standard value on sites set up before it.
+    return { ...DEFAULT_SETTINGS, ...stored, look: { ...DEFAULT_SETTINGS.look, ...stored.look } }
   } catch {
     return DEFAULT_SETTINGS
   }

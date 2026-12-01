@@ -1,20 +1,38 @@
-import { useEffect, useState } from 'react'
+import { Brush, HardDriveDownload, Mail, Plug, Save, ShieldAlert, Store, UserRound, Users } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import type { AdminSession, SiteSettings } from '../../../shared/types'
 import { api } from '../../api'
+import { applyLook } from '../../look'
 import { useSite } from '../../site'
-import { useToast } from '../../ui'
+import { Button, useToast } from '../../ui'
 import AccountsCard from './Accounts'
 import EmailsCard from './Emails'
+import { AppearanceCards } from './settings/Appearance'
+import { BackdropCard } from './settings/Backdrop'
 import { AvailabilityCard, EmailCard, SessionsCard, type Toggle } from './settings/Cards'
 import { ConnectionCards } from './settings/Connections'
+import { DataCard } from './settings/DataCard'
 import { PageForm } from './settings/PageForm'
 import { TypesCard } from './settings/Types'
+import { SettingsTabs, useSettingsTab, type SettingsTab } from './SettingsTabs'
 import SpamCard from './Spam'
 import TwoFactorCard from './TwoFactor'
+
+const TABS: SettingsTab[] = [
+  { key: 'general', label: 'General', icon: Store },
+  { key: 'page', label: 'Your page', icon: UserRound },
+  { key: 'appearance', label: 'Appearance', icon: Brush },
+  { key: 'connections', label: 'Connections', icon: Plug },
+  { key: 'emails', label: 'Emails', icon: Mail },
+  { key: 'spam', label: 'Spam protection', icon: ShieldAlert },
+  { key: 'accounts', label: 'Accounts', icon: Users },
+  { key: 'data', label: 'Your data', icon: HardDriveDownload },
+]
 
 export default function Settings() {
   const { site, setSettings, reload } = useSite()
   const toast = useToast()
+  const [tab, setTab] = useSettingsTab(TABS)
   const [form, setForm] = useState<SiteSettings>(site.settings)
   const [saving, setSaving] = useState(false)
   const [session, setSession] = useState<AdminSession | null>(null)
@@ -26,14 +44,20 @@ export default function Settings() {
       .catch(() => {})
   useEffect(loadSession, [])
 
+  // Appearance changes show at once while editing; leaving without saving puts the saved look back.
+  const saved = useRef(site.settings)
+  saved.current = site.settings
+  useEffect(() => applyLook(form), [form.accent, form.look]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => applyLook(saved.current), [])
+
   const dirty = JSON.stringify(form) !== JSON.stringify(site.settings)
 
   const save = async () => {
     setSaving(true)
     try {
-      const saved = await api.saveSettings(form)
-      setSettings(saved)
-      setForm(saved)
+      const next = await api.saveSettings(form)
+      setSettings(next)
+      setForm(next)
       toast('Settings saved')
     } catch (err) {
       toast((err as Error).message, 'error')
@@ -54,36 +78,71 @@ export default function Settings() {
   }
 
   return (
-    <div style={{ maxWidth: 820, margin: '0 auto' }} className="stack">
-      <h1 className="admin-title">Settings</h1>
-      <AvailabilityCard form={form} toggle={toggle} />
-      <TypesCard />
-      <PageForm form={form} setForm={setForm} saving={saving} dirty={dirty} onSave={() => void save()} />
+    <>
+      <h1 className="admin-title" style={{ maxWidth: 1060, margin: '0 auto 22px' }}>
+        Settings
+      </h1>
+      <div className="settings-layout">
+        <SettingsTabs tabs={TABS} current={tab} onPick={setTab} />
+        <div className="stack">
+          {tab === 'general' && (
+            <>
+              <AvailabilityCard form={form} toggle={toggle} />
+              <TypesCard />
+            </>
+          )}
+          {tab === 'page' && <PageForm form={form} setForm={setForm} saving={saving} dirty={dirty} onSave={() => void save()} />}
+          {tab === 'appearance' && (
+            <>
+              <AppearanceCards form={form} setForm={setForm} />
+              <BackdropCard form={form} setForm={setForm} />
+            </>
+          )}
+          {tab === 'connections' && session && (
+            <ConnectionCards
+              isOwner={session.isOwner}
+              onChange={() => {
+                loadSession()
+                void reload()
+              }}
+            />
+          )}
+          {tab === 'emails' && (
+            <>
+              <EmailCard form={form} toggle={toggle} emailEnabled={session ? session.emailEnabled : null} />
+              <EmailsCard session={session} />
+            </>
+          )}
+          {tab === 'spam' && (
+            <SpamCard
+              session={session}
+              confirmRequests={form.confirmRequests}
+              onConfirmRequests={(v) => void toggle('confirmRequests', v, v ? 'Requests need confirming by email' : 'Requests arrive without confirmation')}
+            />
+          )}
+          {tab === 'accounts' && (
+            <>
+              <AccountsCard />
+              <TwoFactorCard />
+              <SessionsCard />
+            </>
+          )}
+          {tab === 'data' && session && <DataCard isOwner={session.isOwner} />}
 
-      <h2 className="settings-section">Connections</h2>
-      {session && (
-        <ConnectionCards
-          isOwner={session.isOwner}
-          onChange={() => {
-            loadSession()
-            void reload()
-          }}
-        />
-      )}
-
-      <h2 className="settings-section">Emails and spam</h2>
-      <EmailCard form={form} toggle={toggle} emailEnabled={session ? session.emailEnabled : null} />
-      <EmailsCard session={session} />
-      <SpamCard
-        session={session}
-        confirmRequests={form.confirmRequests}
-        onConfirmRequests={(v) => void toggle('confirmRequests', v, v ? 'Requests need confirming by email' : 'Requests arrive without confirmation')}
-      />
-
-      <h2 className="settings-section">Accounts and security</h2>
-      <AccountsCard />
-      <TwoFactorCard />
-      <SessionsCard />
-    </div>
+          {dirty && (
+            <div className="card save-bar" role="status">
+              <span className="grow">You have unsaved changes.</span>
+              <Button variant="ghost" size="sm" onClick={() => setForm(site.settings)} disabled={saving}>
+                Undo
+              </Button>
+              <Button size="sm" onClick={() => void save()} loading={saving}>
+                {!saving && <Save />}
+                Save changes
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
   )
 }

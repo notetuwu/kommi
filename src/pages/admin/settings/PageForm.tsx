@@ -1,7 +1,7 @@
-import { Brush, Save, UserRound } from 'lucide-react'
+import { Save, UserRound } from 'lucide-react'
 import type { Dispatch, SetStateAction } from 'react'
 import type { SiteSettings } from '../../../../shared/types'
-import { ACCENTS, CURRENCIES } from '../../../options'
+import { CURRENCIES } from '../../../options'
 import { useSite } from '../../../site'
 import { Button, Field } from '../../../ui'
 
@@ -77,29 +77,6 @@ export function PageForm({ form, setForm, saving, dirty, onSave }: Props) {
             ))}
           </select>
         </Field>
-        <div className="field">
-          <span className="label">
-            <span className="row" style={{ gap: 6 }}>
-              <Brush style={{ width: 14, height: 14 }} /> Accent colour
-            </span>
-          </span>
-          <div className="color-field">
-            <input type="color" value={form.accent} onChange={set('accent')} aria-label="Custom accent colour" />
-            <div className="swatches">
-              {ACCENTS.map((color) => (
-                <button
-                  key={color}
-                  type="button"
-                  className="swatch"
-                  style={{ background: color }}
-                  aria-label={`Use ${color}`}
-                  aria-pressed={form.accent.toLowerCase() === color}
-                  onClick={() => setForm((f) => ({ ...f, accent: color }))}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
     </form>
   )

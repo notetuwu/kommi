@@ -18,7 +18,11 @@ export function Hero() {
             {t(settings.open ? 'home.hero.open' : 'home.hero.closed')}
           </span>
           <h1>
-            {t('home.hero.titlePrefix')} <em>{settings.artistName}</em>
+            {settings.heroTitle || (
+                <>
+                  {t('home.hero.titlePrefix')} <em>{settings.artistName}</em>
+                </>
+              )}
           </h1>
           <p className="lede">{settings.tagline}</p>
           <div className="hero-actions">

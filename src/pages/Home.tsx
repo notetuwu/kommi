@@ -23,7 +23,7 @@ export default function Home() {
 
       <Gallery />
       <Offers />
-      <Steps />
+      {settings.showSteps && <Steps />}
       <Reviews />
       {settings.showQueue && <Queue />}
       <TrackBox />

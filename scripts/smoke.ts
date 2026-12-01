@@ -155,6 +155,21 @@ async function run() {
   await call(200, `/admin/works/${showcase.works[0].id}`, { method: 'DELETE' })
   assert.equal((await call(200, '/public/site')).reviews.length, 1)
 
+  // Appearance: colours are validated, the background picture is stored, and everything can be downloaded.
+  const looked = await call(200, '/admin/settings', { method: 'PUT', json: { ...settings, heroTitle: 'Hello', look: { ...settings.look, scheme: 'custom', background: '#101010', surface: 'nonsense', veil: 500 } } })
+  assert.deepEqual([looked.look.scheme, looked.look.background, looked.look.surface, looked.look.veil, looked.heroTitle], ['custom', '#101010', '#ffffff', 95, 'Hello'])
+  const backdrop = new FormData()
+  backdrop.append('images', image())
+  const withBackdrop = await call(201, '/admin/background', { form: backdrop })
+  assert.match(withBackdrop.look.backgroundImage, /^[a-f0-9]{16}$/)
+  assert.equal(withBackdrop.look.scheme, 'custom')
+  await call(200, `/public/background/${withBackdrop.look.backgroundImage}`)
+  assert.equal((await call(200, '/admin/background', { method: 'DELETE' })).look.backgroundImage, '')
+  await call(404, `/public/background/${withBackdrop.look.backgroundImage}`)
+  const zip = new Uint8Array(await call(200, '/admin/export'))
+  assert.equal(String.fromCharCode(zip[0], zip[1]), 'PK')
+  assert.ok(zip.length > 10_000)
+
   // Spam tools and email texts.
   const blocks = await call(201, '/admin/blocks', { json: { value: 'spam@example.com' } })
   await call(200, `/admin/blocks/${blocks[0].id}`, { method: 'DELETE' })

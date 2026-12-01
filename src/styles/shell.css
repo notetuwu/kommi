@@ -5,6 +5,9 @@
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(12px);
 }
+body.has-backdrop .site-footer {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+}
 .site-header .container {
   display: flex;
   align-items: center;

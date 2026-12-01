@@ -91,6 +91,8 @@ export const api = {
   saveCaptcha: (input: { siteKey: string; secret: string }) => request<Connections>('PUT', '/admin/connections/captcha', input),
   disconnect: (name: 'email' | 'paypal' | 'captcha') => request<Connections>('DELETE', `/admin/connections/${name}`, {}),
 
+  uploadBackground: (image: File) => request<SiteSettings>('POST', '/admin/background', imageForm([image])),
+  removeBackground: () => request<SiteSettings>('DELETE', '/admin/background', {}),
   saveSettings: (settings: SiteSettings) => request<SiteSettings>('PUT', '/admin/settings', settings),
   types: () => request<CommissionType[]>('GET', '/admin/types'),
   createType: (input: TypeInput) => request<CommissionType[]>('POST', '/admin/types', input),

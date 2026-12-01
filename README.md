@@ -71,6 +71,10 @@ https://commissions.yourname.com/setup/Ab3dE5gH7jK9mN
 
 You land on your dashboard, at `https://your-domain/admin`. A **Getting started** list there walks you through the rest: adding what you offer, uploading work, and the three connections below.
 
+## Making it yours
+
+**Settings → Appearance** changes how the site looks: ready-made looks, your own colours, corner shapes, heading style and the main heading of the home page. You can also put a picture behind your public pages. The page covers the middle of the screen, so download the template offered there and paint over it: it marks which parts stay visible.
+
 ## Step 6: Connections
 
 Open **Settings → Connections** in the dashboard. Each connection shows its own step-by-step instructions and checks your keys before saving them, so this is only an overview.
@@ -91,7 +95,7 @@ All three are optional. Without PayPal payments you can still put your PayPal.me
 cd /opt/commissions && git pull && bash setup.sh
 ```
 
-**Backups.** Everything you and your clients upload lives on the server. The site keeps a daily copy of its database for 14 days, but on the same server. For a real backup, switch on your provider's server backups (at Hetzner: the **Backups** tab of the server, 20% of the server price). To download a copy by hand, run this on the server:
+**Backups.** In the dashboard, **Settings → Your data** downloads everything as one zip file; do that now and then and keep the file somewhere safe. Everything you and your clients upload lives on the server. The site keeps a daily copy of its database for 14 days, but on the same server. For a real backup, switch on your provider's server backups (at Hetzner: the **Backups** tab of the server, 20% of the server price). To download a copy by hand, run this on the server:
 
 ```
 cd /opt/commissions && docker compose cp app:/data ./data-backup

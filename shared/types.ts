@@ -2,6 +2,7 @@ import type { SiteSettings } from './settings'
 import type { Status } from './status'
 
 export * from './admin'
+export * from './look'
 export * from './settings'
 export * from './status'
 

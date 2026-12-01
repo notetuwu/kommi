@@ -1,0 +1,116 @@
+/* What the artist chooses under Settings -> Appearance. The values come from src/look.ts. */
+
+/* Custom colours: the in-between shades are worked out from the three that were picked. */
+:root[data-look='custom'] {
+  --surface-2: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  --line: color-mix(in srgb, var(--ink) 14%, var(--surface));
+  --muted: color-mix(in srgb, var(--ink) 64%, var(--surface));
+}
+
+/* The background picture, behind everything, with the page colour laid over it as a veil. */
+body.has-backdrop::before,
+body.has-backdrop::after {
+  content: '';
+  position: var(--backdrop-attachment, fixed);
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body.has-backdrop {
+  position: relative;
+}
+body.has-backdrop::before {
+  background-image: var(--backdrop);
+  background-size: var(--backdrop-size, cover);
+  background-repeat: var(--backdrop-repeat, no-repeat);
+  background-position: center top;
+}
+body.has-backdrop::after {
+  background: var(--bg);
+  opacity: var(--veil, 0);
+}
+
+/* The page itself is a column down the middle; the picture shows at its sides (see the background template). */
+body.has-backdrop #root > main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  background: var(--column);
+  backdrop-filter: var(--panel-blur, none);
+}
+
+/* Panels let some of the picture through. */
+body.has-backdrop .card {
+  background: var(--panel, var(--surface));
+  backdrop-filter: var(--panel-blur, none);
+}
+
+/* The small preview in Settings. */
+.backdrop-preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--bg) center top / cover no-repeat;
+  display: grid;
+  place-items: center;
+}
+.backdrop-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: var(--veil, 0);
+}
+.backdrop-preview .card {
+  position: relative;
+  width: 58%;
+  padding: 16px 18px;
+}
+
+.colour-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.colour-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.colour-pick input[type='color'] {
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.range input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+/* Unsaved changes, pinned to the bottom of Settings. */
+.save-bar {
+  position: sticky;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  box-shadow: var(--shadow-lg);
+  z-index: 5;
+}
+@media (max-width: 600px) {
+  .colour-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,3 +1,5 @@
+import { DEFAULT_LOOK, type Look } from './look'
+
 export interface SiteSettings {
   artistName: string
   tagline: string
@@ -16,6 +18,11 @@ export interface SiteSettings {
   paypalMe: string
   /** Text stamped across preview images in updates. Empty means the artist name. */
   watermarkText: string
+  /** Replaces the home page's main heading. Empty shows the standard one, in the visitor's language. */
+  heroTitle: string
+  /** Show the "How it works" steps on the home page. */
+  showSteps: boolean
+  look: Look
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -32,4 +39,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   confirmRequests: true,
   paypalMe: '',
   watermarkText: '',
+  heroTitle: '',
+  showSteps: true,
+  look: DEFAULT_LOOK,
 }

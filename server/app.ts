@@ -13,6 +13,7 @@ import { blockRoutes } from './routes/blocks'
 import { commissionRoutes } from './routes/commissions'
 import { connectionRoutes } from './routes/connections'
 import { emailRoutes } from './routes/emails'
+import { backdropRoute, lookRoutes } from './routes/look'
 import { paypalRoutes } from './routes/paypal'
 import { progressRoutes } from './routes/progress'
 import { requestRoutes } from './routes/requests'
@@ -38,7 +39,7 @@ api.notFound((c) => c.json({ error: 'Not found.' }, 404))
 
 // Only the image upload routes accept large multipart bodies; everything else is small JSON.
 const isUploadRoute = (c: Context) =>
-  c.req.method === 'POST' && /^\/api\/(public\/requests|public\/track\/[a-z0-9]+\/messages|admin\/works|admin\/commissions\/\d+\/(attachments|updates))$/.test(c.req.path)
+  c.req.method === 'POST' && /^\/api\/(public\/requests|public\/track\/[a-z0-9]+\/messages|admin\/works|admin\/background|admin\/commissions\/\d+\/(attachments|updates))$/.test(c.req.path)
 // Finished files arrive as the raw request body and are streamed to disk with their own size limit.
 const isFileRoute = (c: Context) => c.req.method === 'POST' && /^\/api\/admin\/commissions\/\d+\/files$/.test(c.req.path)
 const tooLarge = (c: Context) => c.json({ error: 'That upload is too large.' }, 413)
@@ -68,9 +69,9 @@ api.use(async (c, next) => {
 })
 
 // Public routes first. authRoutes adds the login check, so everything registered after it is private.
-for (const routes of [siteRoutes, setupRoutes, requestRoutes, trackRoutes, paypalRoutes]) routes(api)
+for (const routes of [siteRoutes, backdropRoute, setupRoutes, requestRoutes, trackRoutes, paypalRoutes]) routes(api)
 authRoutes(api)
-for (const routes of [accountRoutes, commissionRoutes, blockRoutes, emailRoutes, uploadRoutes, progressRoutes, settingsRoutes, connectionRoutes, showcaseRoutes]) routes(api)
+for (const routes of [accountRoutes, commissionRoutes, blockRoutes, emailRoutes, uploadRoutes, progressRoutes, settingsRoutes, connectionRoutes, lookRoutes, showcaseRoutes]) routes(api)
 
 app.route('/api', api)
 
