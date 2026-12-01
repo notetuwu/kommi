@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import type { SiteData, SiteSettings } from '../shared/types'
 import { api } from './api'
 import { applyLook, showBackdrop } from './look'
+import { PROJECT_NAME, PROJECT_URL } from './options'
 import { Button, Empty, LanguagePicker, Loader, ThemeToggle } from './ui'
 
 interface SiteContextValue {
@@ -109,6 +110,22 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
               © {new Date().getFullYear()} {settings.artistName}
               {settings.contact && <> · {settings.contact}</>}
             </span>
+            {settings.showCredit && (
+              <span className="credit">
+                {t('common.madeWith')}{' '}
+                <span className="heart" role="img" aria-label={t('common.love')}>
+                  ♥
+                </span>{' '}
+                {t('common.madeUsing')}{' '}
+                {PROJECT_URL ? (
+                  <a href={PROJECT_URL} target="_blank" rel="noopener">
+                    {PROJECT_NAME}
+                  </a>
+                ) : (
+                  PROJECT_NAME
+                )}
+              </span>
+            )}
           </div>
         </div>
       </footer>

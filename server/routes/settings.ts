@@ -38,6 +38,7 @@ export function settingsRoutes(api: Api) {
       watermarkText: text(data.watermarkText, 40),
       heroTitle: text(data.heroTitle, 80),
       showSteps: typeof data.showSteps === 'boolean' ? data.showSteps : current.showSteps,
+      showCredit: typeof data.showCredit === 'boolean' ? data.showCredit : current.showCredit,
       look: cleanLook(data.look, current.look),
     }
     db.prepare("INSERT INTO settings (key, value) VALUES ('site', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(JSON.stringify(next))

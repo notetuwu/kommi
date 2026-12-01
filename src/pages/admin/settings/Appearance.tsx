@@ -136,6 +136,7 @@ export function AppearanceCards({ form, setForm }: LookProps) {
           <input className="input" value={form.heroTitle} onChange={(e) => setForm((f) => ({ ...f, heroTitle: e.target.value }))} maxLength={80} placeholder={`Art commissions by ${form.artistName}`} />
         </Field>
         <Switch checked={form.showSteps} onChange={(showSteps) => setForm((f) => ({ ...f, showSteps }))} title='Show the "How it works" section' description="Three short steps that explain commissioning to new visitors." />
+        <Switch checked={form.showCredit} onChange={(showCredit) => setForm((f) => ({ ...f, showCredit }))} title='Show "Made with ♥ using Commissions" in the footer' description="A small thank-you that helps other artists find this project. Entirely up to you." />
       </div>
     </>
   )

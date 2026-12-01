@@ -22,6 +22,8 @@ export interface SiteSettings {
   heroTitle: string
   /** Show the "How it works" steps on the home page. */
   showSteps: boolean
+  /** Show "Made with ♥ using Commissions" in the footer. */
+  showCredit: boolean
   look: Look
 }
 
@@ -41,5 +43,6 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   watermarkText: '',
   heroTitle: '',
   showSteps: true,
+  showCredit: true,
   look: DEFAULT_LOOK,
 }

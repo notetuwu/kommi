@@ -78,3 +78,8 @@ body.has-backdrop .site-footer {
   color: var(--ink);
   background: var(--surface);
 }
+
+/* The small credit at the end of the footer. */
+.credit .heart {
+  color: var(--accent);
+}

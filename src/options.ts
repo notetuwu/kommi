@@ -12,3 +12,7 @@ export const PRESETS: { name: string; accent: string; look: { scheme: 'auto' | '
   { name: 'Ink', accent: '#e0a341', look: { scheme: 'custom', background: '#0e0e10', surface: '#18181c', ink: '#f4f1ea' } },
   { name: 'Lavender', accent: '#8a55b8', look: { scheme: 'custom', background: '#f6f2fb', surface: '#ffffff', ink: '#2a2136' } },
 ]
+
+/** Where this project lives, linked from the footer credit. Leave empty to show the credit without a link. */
+export const PROJECT_URL = ''
+export const PROJECT_NAME = 'Commissions'
