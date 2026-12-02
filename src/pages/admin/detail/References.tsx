@@ -2,32 +2,37 @@ import { Download, Images, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { CommissionDetail } from '../../../../shared/types'
 import { api, attachmentDownloadUrl, attachmentUrl } from '../../../api'
+import { useSaveCommission } from '../../../api/save'
 import { Lightbox, UploadButton } from '../../../images'
-import type { Run } from './shared'
 
 /** The pictures the client sent along, or the artist added. */
-export function References({ data, run }: { data: CommissionDetail; run: Run }) {
+export function References({ data }: { data: CommissionDetail }) {
   const [viewing, setViewing] = useState<number | null>(null)
-  const [uploading, setUploading] = useState(false)
   const images = data.attachments
 
-  const upload = async (files: File[]) => {
-    setUploading(true)
-    await run(() => api.addAttachments(data.id, files), files.length === 1 ? 'Image added' : `${files.length} images added`)
-    setUploading(false)
-  }
+  const upload = useSaveCommission(data.id, {
+    save: (files: File[]) => api.addAttachments(data.id, files),
+    done: (_data, files) => (files.length === 1 ? 'Image added' : `${files.length} images added`),
+  })
+  const remove = useSaveCommission(data.id, { save: api.deleteAttachment, done: 'Image deleted' })
 
   return (
     <div className="card pad">
       <div className="card-head">
         <h3>
           <Images /> Reference images
-          {images.length > 0 && <span className="muted" style={{ fontWeight: 400 }}>{images.length}</span>}
+          {images.length > 0 && (
+            <span className="muted" style={{ fontWeight: 400 }}>
+              {images.length}
+            </span>
+          )}
         </h3>
-        <UploadButton onFiles={(files) => void upload(files)} busy={uploading} label="Add" />
+        <UploadButton onFiles={(files) => upload.mutate(files)} busy={upload.isPending} label="Add" />
       </div>
       {images.length === 0 ? (
-        <p className="muted small">No reference images. The client can upload them with their request, or you can add some here.</p>
+        <p className="muted small">
+          No reference images. The client can upload them with their request, or you can add some here.
+        </p>
       ) : (
         <div className="thumbs">
           {images.map((image, i) => (
@@ -40,7 +45,7 @@ export function References({ data, run }: { data: CommissionDetail; run: Run }) 
                 className="remove"
                 aria-label={`Delete ${image.name}`}
                 onClick={() => {
-                  if (window.confirm(`Delete "${image.name}"?`)) void run(() => api.deleteAttachment(image.id), 'Image deleted')
+                  if (window.confirm(`Delete "${image.name}"?`)) remove.mutate(image.id)
                 }}
               >
                 <Trash2 />

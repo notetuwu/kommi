@@ -45,7 +45,8 @@ export const request = {
     title: 'Request sent!',
     text: 'Thank you, {{name}}. I will look it over and get back to you at {{contact}}.',
     linkTitle: 'Your private tracking link',
-    linkHint: 'Save this link - it is the only way to check on your commission. Anyone who has it can see the status, so only share it with people you trust.',
+    linkHint:
+      'Save this link - it is the only way to check on your commission. Anyone who has it can see the status, so only share it with people you trust.',
     open: 'Open my tracking page',
   },
   client: {

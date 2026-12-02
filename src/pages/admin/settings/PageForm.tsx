@@ -1,30 +1,22 @@
 import { Save, UserRound } from 'lucide-react'
-import type { Dispatch, SetStateAction } from 'react'
+import type { UseFormReturn } from 'react-hook-form'
 import type { SiteSettings } from '../../../../shared/types'
 import { CURRENCIES } from '../../../options'
 import { useSite } from '../../../site'
 import { Button, Field } from '../../../ui'
 
 interface Props {
-  form: SiteSettings
-  setForm: Dispatch<SetStateAction<SiteSettings>>
+  form: UseFormReturn<SiteSettings>
   saving: boolean
   dirty: boolean
   onSave: () => void
 }
 
 /** What visitors see: name, texts, currency and colour. */
-export function PageForm({ form, setForm, saving, dirty, onSave }: Props) {
+export function PageForm({ form, saving, dirty, onSave }: Props) {
   const { site } = useSite()
-  const set = (key: keyof SiteSettings) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }))
   return (
-    <form
-      className="card pad"
-      onSubmit={(e) => {
-        e.preventDefault()
-        onSave()
-      }}
-    >
+    <form className="card pad" onSubmit={form.handleSubmit(onSave)}>
       <div className="card-head">
         <h3>
           <UserRound /> Your page
@@ -36,19 +28,24 @@ export function PageForm({ form, setForm, saving, dirty, onSave }: Props) {
       </div>
       <div className="form-grid">
         <Field label="Artist name">
-          <input className="input" value={form.artistName} onChange={set('artistName')} required maxLength={60} />
+          <input className="input" {...form.register('artistName')} required maxLength={60} />
         </Field>
         <Field label="Contact" hint="Shown in the footer and on tracking pages.">
-          <input className="input" value={form.contact} onChange={set('contact')} maxLength={200} placeholder="@handle or email" />
+          <input className="input" {...form.register('contact')} maxLength={200} placeholder="@handle or email" />
         </Field>
         <Field label="Tagline" className="full">
-          <input className="input" value={form.tagline} onChange={set('tagline')} maxLength={160} />
+          <input className="input" {...form.register('tagline')} maxLength={160} />
         </Field>
         <Field label="About you" optional className="full">
-          <textarea className="input" value={form.bio} onChange={set('bio')} maxLength={2000} rows={3} />
+          <textarea className="input" {...form.register('bio')} maxLength={2000} rows={3} />
         </Field>
-        <Field label="Terms" optional className="full" hint="Payment rules, what you will and won't draw, usage rights, turnaround...">
-          <textarea className="input" value={form.terms} onChange={set('terms')} maxLength={6000} rows={5} />
+        <Field
+          label="Terms"
+          optional
+          className="full"
+          hint="Payment rules, what you will and won't draw, usage rights, turnaround..."
+        >
+          <textarea className="input" {...form.register('terms')} maxLength={6000} rows={5} />
         </Field>
         <Field
           label="Watermark text"
@@ -56,7 +53,12 @@ export function PageForm({ form, setForm, saving, dirty, onSave }: Props) {
           className="full"
           hint="Stamped across preview images you attach to updates, when you leave the watermark switch on. Empty uses your artist name."
         >
-          <input className="input" value={form.watermarkText} onChange={set('watermarkText')} maxLength={40} placeholder={form.artistName} />
+          <input
+            className="input"
+            {...form.register('watermarkText')}
+            maxLength={40}
+            placeholder={form.watch('artistName')}
+          />
         </Field>
         <Field
           label="PayPal.me username"
@@ -68,10 +70,15 @@ export function PageForm({ form, setForm, saving, dirty, onSave }: Props) {
               : "Adds a pay button to each client's tracking page, with the amount they still owe filled in. You still record the payment here once it arrives."
           }
         >
-          <input className="input" value={form.paypalMe} onChange={set('paypalMe')} maxLength={80} placeholder="e.g. yourname (from paypal.me/yourname)" />
+          <input
+            className="input"
+            {...form.register('paypalMe')}
+            maxLength={80}
+            placeholder="e.g. yourname (from paypal.me/yourname)"
+          />
         </Field>
         <Field label="Currency">
-          <select className="input" value={form.currency} onChange={set('currency')}>
+          <select className="input" {...form.register('currency')}>
             {CURRENCIES.map((c) => (
               <option key={c}>{c}</option>
             ))}

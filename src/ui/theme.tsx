@@ -27,7 +27,13 @@ export function ThemeToggle() {
   const fixed = document.documentElement.dataset.look && document.documentElement.dataset.look !== 'auto'
   if (fixed) return null
   return (
-    <Button variant="ghost" size="icon" onClick={() => chooseTheme(next)} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}>
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={() => chooseTheme(next)}
+      aria-label={`Switch to ${next} theme`}
+      title={`Switch to ${next} theme`}
+    >
       {theme === 'dark' ? <Sun /> : <Moon />}
     </Button>
   )

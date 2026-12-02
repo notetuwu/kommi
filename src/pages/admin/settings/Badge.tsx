@@ -10,7 +10,11 @@ export function BadgeCard() {
   const image = `${home}${BADGE_PATH}`
   const alt = `${site.settings.artistName}: commissions`
   const snippets: [string, string, string][] = [
-    ['Website or Toyhouse (HTML)', 'Copy HTML', `<a href="${home}"><img src="${image}" alt="${alt.replace(/"/g, '&quot;')}" height="22"></a>`],
+    [
+      'Website or Toyhouse (HTML)',
+      'Copy HTML',
+      `<a href="${home}"><img src="${image}" alt="${alt.replace(/"/g, '&quot;')}" height="22"></a>`,
+    ],
     ['GitHub and Reddit (Markdown)', 'Copy Markdown', `[![${alt.replace(/[[\]]/g, '')}](${image})](${home})`],
     ['Forums (BBCode)', 'Copy BBCode', `[url=${home}][img]${image}[/img][/url]`],
   ]
@@ -21,11 +25,15 @@ export function BadgeCard() {
           <BadgeCheck /> Status badge
         </h3>
         {/* The settings and slot counts in play decide what it shows, so it is loaded fresh each time this tab opens. */}
-        <img src={`${BADGE_PATH}?preview=${site.settings.open}-${site.full}-${site.slotsLeft}`} alt="Your status badge" height={22} />
+        <img
+          src={`${BADGE_PATH}?preview=${site.settings.open}-${site.full}-${site.slotsLeft}`}
+          alt="Your status badge"
+          height={22}
+        />
       </div>
       <p className="muted small">
-        Shows "open", how many slots are left, "full" or "closed", and keeps itself up to date within a few minutes. Paste it wherever pictures from other
-        sites are allowed; it links back to your page.
+        Shows "open", how many slots are left, "full" or "closed", and keeps itself up to date within a few minutes.
+        Paste it wherever pictures from other sites are allowed; it links back to your page.
       </p>
       {snippets.map(([label, copy, code]) => (
         <div key={label}>

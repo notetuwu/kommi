@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Languages } from 'lucide-react'
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { LANGUAGES, language, setLanguage, t } from '../i18n'
 
 /** Lets a visitor read the site in another language. Hidden while there is only one. */
@@ -41,7 +41,14 @@ export function LanguagePicker() {
 
   return (
     <div className="language-picker" ref={root} onKeyDown={onKeyDown}>
-      <button type="button" className="btn ghost sm" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} title={t('common.nav.language')}>
+      <button
+        type="button"
+        className="btn ghost sm"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={t('common.nav.language')}
+      >
         <Languages />
         <span className="hide-sm">{LANGUAGES[current] ?? current}</span>
         <ChevronDown className="chevron" />

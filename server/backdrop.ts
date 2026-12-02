@@ -4,10 +4,10 @@ import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+import type { Look, Mode, SiteSettings } from '../shared/types'
 import { DATA_DIR, db } from './db'
 import { decode } from './images'
 import { getSettings } from './settings'
-import type { Look, Mode, SiteSettings } from '../shared/types'
 
 const DIR = path.join(DATA_DIR, 'uploads', 'site')
 fs.mkdirSync(DIR, { recursive: true })
@@ -31,8 +31,14 @@ function saveKey(name: 'backgroundImage' | 'backgroundImageDark' | 'icon', key: 
   const settings = getSettings()
   const look: Look = { ...settings.look, [name]: key }
   const next = { ...settings, look }
-  db.prepare("INSERT INTO settings (key, value) VALUES ('site', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(JSON.stringify(next))
-  const kept = [`background-${look.backgroundImage}.webp`, `background-${look.backgroundImageDark}.webp`, `icon-${look.icon}.png`]
+  db.prepare(
+    "INSERT INTO settings (key, value) VALUES ('site', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+  ).run(JSON.stringify(next))
+  const kept = [
+    `background-${look.backgroundImage}.webp`,
+    `background-${look.backgroundImageDark}.webp`,
+    `icon-${look.icon}.png`,
+  ]
   for (const file of fs.readdirSync(DIR)) if (!kept.includes(file)) fs.rmSync(path.join(DIR, file), { force: true })
   return next
 }
@@ -40,7 +46,11 @@ function saveKey(name: 'backgroundImage' | 'backgroundImageDark' | 'icon', key: 
 /** Stores a new background picture for one mode (re-encoded, which also drops location data) and returns the settings. */
 export async function storeBackdrop(file: File, mode: Mode): Promise<SiteSettings> {
   const { input } = await decode(file)
-  const image = await sharp(input, { limitInputPixels: 60_000_000 }).rotate().resize(MAX_EDGE, MAX_EDGE, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 84 }).toBuffer()
+  const image = await sharp(input, { limitInputPixels: 60_000_000 })
+    .rotate()
+    .resize(MAX_EDGE, MAX_EDGE, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 84 })
+    .toBuffer()
   const key = randomBytes(8).toString('hex')
   fs.writeFileSync(backdropPath(key), image)
   return saveKey(field(mode), key)

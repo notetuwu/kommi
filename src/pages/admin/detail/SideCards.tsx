@@ -2,9 +2,9 @@ import { Ban, ClipboardCheck, ExternalLink, Link2, StickyNote, Trash2 } from 'lu
 import { useState } from 'react'
 import type { CommissionDetail } from '../../../../shared/types'
 import { api } from '../../../api'
+import { useSaveCommission } from '../../../api/save'
 import { formatDate, money, trackUrl } from '../../../lib'
 import { Button, CopyButton, Modal } from '../../../ui'
-import type { Run } from './shared'
 
 /** The link the client follows their commission with. */
 export function TrackingLink({ data }: { data: CommissionDetail }) {
@@ -15,7 +15,14 @@ export function TrackingLink({ data }: { data: CommissionDetail }) {
         <h3>
           <Link2 /> Client tracking link
         </h3>
-        <a className="btn ghost sm icon" href={url} target="_blank" rel="noreferrer" aria-label="Open tracking page" title="Open tracking page">
+        <a
+          className="btn ghost sm icon"
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open tracking page"
+          title="Open tracking page"
+        >
           <ExternalLink />
         </a>
       </div>
@@ -49,7 +56,12 @@ export function AgreedCard({ data, currency }: { data: CommissionDetail; currenc
           <span className="tnum small">+{money(addon.amount, currency)}</span>
         </div>
       ))}
-      {data.addons.length > 0 && <p className="muted small" style={{ marginTop: 6 }}>Extras as they were priced when the request was sent. They are already part of the estimate in the price field.</p>}
+      {data.addons.length > 0 && (
+        <p className="muted small" style={{ marginTop: 6 }}>
+          Extras as they were priced when the request was sent. They are already part of the estimate in the price
+          field.
+        </p>
+      )}
       {data.termsAcceptedAt && (
         <p className="small" style={{ marginTop: data.addons.length ? 12 : 0 }}>
           {data.clientName.split(' ')[0]} accepted your terms on <strong>{formatDate(data.termsAcceptedAt)}</strong>.{' '}
@@ -63,7 +75,8 @@ export function AgreedCard({ data, currency }: { data: CommissionDetail; currenc
       {showTerms && (
         <Modal title="Terms as accepted" onClose={() => setShowTerms(false)}>
           <p className="muted small" style={{ marginBottom: 10 }}>
-            Kept exactly as they read on {formatDate(data.termsAcceptedAt!)}. Changing your terms later does not change this copy.
+            Kept exactly as they read on {formatDate(data.termsAcceptedAt ?? '')}. Changing your terms later does not
+            change this copy.
           </p>
           <p className="prewrap">{data.termsText}</p>
         </Modal>
@@ -73,7 +86,8 @@ export function AgreedCard({ data, currency }: { data: CommissionDetail; currenc
 }
 
 /** Shown on requests and stopped commissions: drops everything this sender sends from now on. */
-export function BlockCard({ data, run }: { data: CommissionDetail; run: Run }) {
+export function BlockCard({ data }: { data: CommissionDetail }) {
+  const block = useSaveCommission(data.id, { save: () => api.blockSender(data.id), done: 'Sender blocked' })
   return (
     <div className="card pad row between">
       <span className="muted small">
@@ -87,8 +101,12 @@ export function BlockCard({ data, run }: { data: CommissionDetail; run: Run }) {
           variant="secondary"
           size="sm"
           onClick={() => {
-            if (window.confirm(`Block ${data.clientContact || data.clientName}? New requests from them will be dropped without a trace.`)) {
-              void run(() => api.blockSender(data.id), 'Sender blocked')
+            if (
+              window.confirm(
+                `Block ${data.clientContact || data.clientName}? New requests from them will be dropped without a trace.`,
+              )
+            ) {
+              block.mutate()
             }
           }}
         >

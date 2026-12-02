@@ -1,21 +1,20 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyRound, ShieldCheck, ShieldOff } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { api } from '../../api'
+import { useState } from 'react'
+import { queries } from '../../api/queries'
 import { Button, useToast } from '../../ui'
 import { Disable, Setup } from './twofactor/Dialogs'
 
 /** Settings card for switching two-step login (authenticator app codes) on and off. */
 export default function TwoFactorCard() {
   const toast = useToast()
-  const [enabled, setEnabled] = useState<boolean | null>(null)
+  const cache = useQueryClient()
+  const enabled = useQuery(queries.me()).data?.twoFactor
+  const setEnabled = (twoFactor: boolean) => {
+    cache.setQueryData(queries.me().queryKey, (me) => me && { ...me, twoFactor })
+    void cache.invalidateQueries(queries.accounts())
+  }
   const [dialog, setDialog] = useState<'setup' | 'disable' | null>(null)
-
-  useEffect(() => {
-    api
-      .me()
-      .then((session) => setEnabled(session.twoFactor))
-      .catch(() => setEnabled(false))
-  }, [])
 
   return (
     <div className="card pad">
@@ -23,7 +22,9 @@ export default function TwoFactorCard() {
         <h3>
           <KeyRound /> Two-step login
         </h3>
-        {enabled !== null && <span className={`badge ${enabled ? 'p-paid' : 'p-none'}`}>{enabled ? 'On' : 'Off'}</span>}
+        {enabled !== undefined && (
+          <span className={`badge ${enabled ? 'p-paid' : 'p-none'}`}>{enabled ? 'On' : 'Off'}</span>
+        )}
       </div>
       <div className="row between wrap">
         <p className="muted small" style={{ maxWidth: '34rem' }}>
@@ -37,7 +38,7 @@ export default function TwoFactorCard() {
             Turn off
           </Button>
         ) : (
-          <Button size="sm" disabled={enabled === null} onClick={() => setDialog('setup')}>
+          <Button size="sm" disabled={enabled === undefined} onClick={() => setDialog('setup')}>
             <ShieldCheck />
             Turn on
           </Button>

@@ -33,7 +33,7 @@ export function removeImage(kind: ImageKind, key: string, ext = 'webp'): void {
 }
 
 export async function decode(file: File) {
-  if (file.size > MAX_IMAGE_BYTES) fail(413, `"${file.name}" is larger than 10 MB.`)
+  if (file.size > MAX_IMAGE_BYTES) return fail(413, `"${file.name}" is larger than 10 MB.`)
   const input = Buffer.from(await file.arrayBuffer())
   let format: { mime: string; ext: string } | undefined
   try {
@@ -42,8 +42,8 @@ export async function decode(file: File) {
   } catch {
     fail(400, `"${file.name}" is not an image this site can read.`)
   }
-  if (!format) fail(400, 'Only JPG, PNG, WebP and GIF images are supported.')
-  return { input, format: format! }
+  if (!format) return fail(400, 'Only JPG, PNG, WebP and GIF images are supported.')
+  return { input, format: format }
 }
 
 /** Refuses an upload that would take all stored files past the total allowance. */
@@ -55,7 +55,8 @@ export function checkQuota(extraBytes: number) {
       )
       .get() as { used: number }
   ).used
-  if (used + extraBytes > QUOTA_BYTES) fail(413, 'File storage is full. Remove some older files, or use links instead.')
+  if (used + extraBytes > QUOTA_BYTES)
+    return fail(413, 'File storage is full. Remove some older files, or use links instead.')
 }
 
 const pipeline = (input: Buffer) => sharp(input, { limitInputPixels: MAX_PIXELS }).rotate()
@@ -75,7 +76,10 @@ export async function storeReference(file: File) {
     .toBuffer()
   checkQuota(full.length)
   const key = randomBytes(16).toString('hex')
-  const thumb = await pipeline(input).resize(480, 480, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer()
+  const thumb = await pipeline(input)
+    .resize(480, 480, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 78 })
+    .toBuffer()
   fs.writeFileSync(imagePath('refs', key, 'full'), full)
   fs.writeFileSync(imagePath('refs', key, 'thumb'), thumb)
   return { key, ext: 'webp', mime: 'image/webp', size: full.length }
@@ -126,11 +130,16 @@ export async function storeUpdateImage(file: File, watermark: string | null) {
     .toBuffer({ resolveWithObject: true })
   const { width, height } = base.info
   const label = watermark?.trim().slice(0, 40)
-  const stamped = label ? sharp(base.data).composite([{ input: watermarkOverlay(width, height, label) }]) : sharp(base.data)
+  const stamped = label
+    ? sharp(base.data).composite([{ input: watermarkOverlay(width, height, label) }])
+    : sharp(base.data)
   const full = await stamped.webp({ quality: 84 }).toBuffer()
   checkQuota(full.length)
   const key = randomBytes(16).toString('hex')
-  const thumb = await sharp(full).resize(600, 600, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer()
+  const thumb = await sharp(full)
+    .resize(600, 600, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 78 })
+    .toBuffer()
   fs.writeFileSync(imagePath('updates', key, 'full'), full)
   fs.writeFileSync(imagePath('updates', key, 'thumb'), thumb)
   return { key, width, height, size: full.length }
@@ -145,7 +154,10 @@ export async function storeWork(file: File) {
     .toBuffer({ resolveWithObject: true })
   checkQuota(full.data.length)
   const key = randomBytes(16).toString('hex')
-  const thumb = await pipeline(input).resize(720, 720, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()
+  const thumb = await pipeline(input)
+    .resize(720, 720, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer()
   fs.writeFileSync(imagePath('works', key, 'full'), full.data)
   fs.writeFileSync(imagePath('works', key, 'thumb'), thumb)
   return { key, width: full.info.width, height: full.info.height, size: full.data.length }
@@ -154,7 +166,7 @@ export async function storeWork(file: File) {
 // Uploads are read into memory, so only a few are handled at once.
 let activeUploads = 0
 export async function withUploadSlot<T>(work: () => Promise<T>): Promise<T> {
-  if (activeUploads >= 3) fail(503, 'The server is busy. Please try again in a moment.')
+  if (activeUploads >= 3) return fail(503, 'The server is busy. Please try again in a moment.')
   activeUploads++
   try {
     return await work()

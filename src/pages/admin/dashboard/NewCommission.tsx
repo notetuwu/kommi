@@ -1,63 +1,61 @@
-import { useState, type FormEvent } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
+import { z } from 'zod'
+import { newCommissionSchema } from '../../../../shared/schemas/commission'
 import { api } from '../../../api'
-import { toCents } from '../../../lib'
+import { useSave } from '../../../api/save'
+import { firstError, optionalDate, optionalMoneyText } from '../../../forms'
+import { fromCents } from '../../../lib'
 import { useSite } from '../../../site'
 import { Button, Field, FormError, Modal } from '../../../ui'
+
+const { clientName, clientContact, typeName, title } = newCommissionSchema.shape
+const schema = z.object({
+  clientName,
+  clientContact,
+  typeName,
+  title,
+  price: optionalMoneyText(),
+  dueDate: optionalDate,
+})
 
 /** Adds a commission that was agreed somewhere else. */
 export function NewCommission({ onClose }: { onClose: () => void }) {
   const { site, reload } = useSite()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ clientName: '', clientContact: '', typeName: '', title: '', price: '', dueDate: '' })
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }))
-
-  const pickType = (name: string) => {
-    const type = site.types.find((t) => t.name === name)
-    setForm((f) => ({ ...f, typeName: name, price: f.price || !type ? f.price : String(type.price / 100) }))
-  }
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    const price = form.price.trim() ? toCents(form.price) : null
-    if (form.price.trim() && price === null) return setError('Enter the price as a number, like 45 or 45.50.')
-    setBusy(true)
-    setError(null)
-    try {
-      const created = await api.createCommission({
-        clientName: form.clientName,
-        clientContact: form.clientContact,
-        typeName: form.typeName,
-        title: form.title,
-        price,
-        dueDate: form.dueDate || null,
-        status: 'queued',
-      })
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { clientName: '', clientContact: '', typeName: '', title: '', price: '', dueDate: '' },
+  })
+  const create = useSave({
+    showsOwnError: true,
+    save: api.createCommission,
+    onSaved: (created) => {
       void reload()
       navigate(`/admin/c/${created.id}`)
-    } catch (err) {
-      setError((err as Error).message)
-      setBusy(false)
-    }
+    },
+  })
+
+  /** Picking a type fills in its price, unless one was typed already. */
+  const fillPrice = (name: string) => {
+    const type = site.types.find((t) => t.name === name)
+    if (type && !form.getValues('price')) form.setValue('price', fromCents(type.price))
   }
 
   return (
     <Modal title="New commission" onClose={onClose}>
-      <form className="stack" onSubmit={submit}>
+      <form className="stack" onSubmit={form.handleSubmit((values) => create.mutate({ ...values, status: 'queued' }))}>
         <p className="muted small">For commissions agreed somewhere else, like DMs. It goes straight into the queue.</p>
         <div className="form-grid">
           <Field label="Client name">
-            <input className="input" value={form.clientName} onChange={set('clientName')} required maxLength={80} autoFocus />
+            <input className="input" {...form.register('clientName')} required maxLength={80} autoFocus />
           </Field>
           <Field label="Contact" optional>
-            <input className="input" value={form.clientContact} onChange={set('clientContact')} maxLength={160} />
+            <input className="input" {...form.register('clientContact')} maxLength={160} />
           </Field>
           <Field label="Type">
-            <select className="input" value={form.typeName} onChange={(e) => pickType(e.target.value)}>
+            <select className="input" {...form.register('typeName', { onChange: (e) => fillPrice(e.target.value) })}>
               <option value="">Custom</option>
               {site.types.map((t) => (
                 <option key={t.id} value={t.name}>
@@ -67,21 +65,21 @@ export function NewCommission({ onClose }: { onClose: () => void }) {
             </select>
           </Field>
           <Field label={`Price (${site.settings.currency})`} optional>
-            <input className="input" value={form.price} onChange={set('price')} inputMode="decimal" placeholder="0" />
+            <input className="input" {...form.register('price')} inputMode="decimal" placeholder="0" />
           </Field>
           <Field label="Title" optional className="full">
-            <input className="input" value={form.title} onChange={set('title')} maxLength={120} placeholder="e.g. Portrait of Mochi" />
+            <input className="input" {...form.register('title')} maxLength={120} placeholder="e.g. Portrait of Mochi" />
           </Field>
           <Field label="Due date" optional>
-            <input className="input" type="date" value={form.dueDate} onChange={set('dueDate')} />
+            <input className="input" type="date" {...form.register('dueDate')} />
           </Field>
         </div>
-        <FormError message={error} />
+        <FormError message={firstError(form.formState.errors, create.error)} />
         <div className="modal-actions" style={{ marginTop: 4 }}>
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={busy}>
+          <Button type="submit" loading={create.isPending}>
             Create
           </Button>
         </div>

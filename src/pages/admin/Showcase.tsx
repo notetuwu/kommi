@@ -1,48 +1,30 @@
+import { useQuery } from '@tanstack/react-query'
 import { Images, MessageSquareHeart, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import type { Showcase as ShowcaseData } from '../../../shared/types'
+import { useState } from 'react'
 import { api, workUrl } from '../../api'
+import { queries } from '../../api/queries'
+import { useSaveShowcase } from '../../api/save'
 import { Lightbox, UploadButton } from '../../images'
-import { useSite } from '../../site'
-import { Button, Empty, Loader, useToast } from '../../ui'
-import { ReviewEditor, ReviewRow, type Run } from './showcase/Reviews'
+import { Button, Empty, Loader } from '../../ui'
+import { ReviewEditor, ReviewRow } from './showcase/Reviews'
 import { WorkCard } from './showcase/WorkCard'
 
 export default function Showcase() {
-  const toast = useToast()
-  const { reload } = useSite()
-  const [data, setData] = useState<ShowcaseData | null>(null)
-  const [uploading, setUploading] = useState(false)
+  const { data } = useQuery(queries.showcase())
   const [viewing, setViewing] = useState<number | null>(null)
   const [addingReview, setAddingReview] = useState(false)
 
-  useEffect(() => {
-    api
-      .showcase()
-      .then(setData)
-      .catch((err: Error) => toast(err.message, 'error'))
-  }, [toast])
+  const upload = useSaveShowcase({
+    save: api.addWorks,
+    done: (_data, files: File[]) => (files.length === 1 ? 'Image added' : `${files.length} images added`),
+  })
+  const rename = useSaveShowcase({
+    save: ({ id, title }: { id: number; title: string }) => api.updateWork(id, title),
+    done: 'Title saved',
+  })
+  const remove = useSaveShowcase({ save: api.deleteWork, done: 'Image removed' })
 
   if (!data) return <Loader />
-
-  /** Runs a change, shows the fresh data, and refreshes what the public page shows. */
-  const run: Run = async (action, done) => {
-    try {
-      setData(await action())
-      if (done) toast(done)
-      void reload()
-      return true
-    } catch (err) {
-      toast((err as Error).message, 'error')
-      return false
-    }
-  }
-
-  const upload = async (files: File[]) => {
-    setUploading(true)
-    await run(() => api.addWorks(files), files.length === 1 ? 'Image added' : `${files.length} images added`)
-    setUploading(false)
-  }
 
   const pending = data.reviews.filter((r) => !r.approved)
   const published = data.reviews.filter((r) => r.approved)
@@ -61,7 +43,7 @@ export default function Showcase() {
           <h3>
             <Images /> Past work
           </h3>
-          <UploadButton onFiles={(files) => void upload(files)} busy={uploading} label="Add images" />
+          <UploadButton onFiles={(files) => upload.mutate(files)} busy={upload.isPending} label="Add images" />
         </div>
         {data.works.length === 0 ? (
           <Empty icon={Images} title="No artwork yet">
@@ -74,9 +56,9 @@ export default function Showcase() {
                 key={work.id}
                 work={work}
                 onOpen={() => setViewing(i)}
-                onTitle={(title) => void run(() => api.updateWork(work.id, title), 'Title saved')}
+                onTitle={(title) => rename.mutate({ id: work.id, title })}
                 onDelete={() => {
-                  if (window.confirm('Remove this image from your gallery?')) void run(() => api.deleteWork(work.id), 'Image removed')
+                  if (window.confirm('Remove this image from your gallery?')) remove.mutate(work.id)
                 }}
               />
             ))}
@@ -95,8 +77,8 @@ export default function Showcase() {
           </Button>
         </div>
         <p className="muted small" style={{ marginBottom: 6 }}>
-          Clients can leave a review from their tracking page once a commission is completed. Nothing shows on your
-          page until you approve it.
+          Clients can leave a review from their tracking page once a commission is completed. Nothing shows on your page
+          until you approve it.
         </p>
 
         {pending.length > 0 && (
@@ -105,7 +87,7 @@ export default function Showcase() {
               Waiting for your approval
             </p>
             {pending.map((review) => (
-              <ReviewRow key={review.id} review={review} run={run} />
+              <ReviewRow key={review.id} review={review} />
             ))}
           </>
         )}
@@ -115,7 +97,7 @@ export default function Showcase() {
               On your page
             </p>
             {published.map((review) => (
-              <ReviewRow key={review.id} review={review} run={run} />
+              <ReviewRow key={review.id} review={review} />
             ))}
           </>
         )}
@@ -124,22 +106,18 @@ export default function Showcase() {
 
       {viewing !== null && (
         <Lightbox
-          items={data.works.map((work) => ({ src: workUrl(work.id, 'thumb'), full: workUrl(work.id), thumb: workUrl(work.id, 'thumb'), title: work.title }))}
+          items={data.works.map((work) => ({
+            src: workUrl(work.id, 'thumb'),
+            full: workUrl(work.id),
+            thumb: workUrl(work.id, 'thumb'),
+            title: work.title,
+          }))}
           index={viewing}
           onIndex={setViewing}
           onClose={() => setViewing(null)}
         />
       )}
-      {addingReview && (
-        <ReviewEditor
-          onClose={() => setAddingReview(false)}
-          onSave={async (input) => {
-            const ok = await run(() => api.addReview(input), 'Review added')
-            if (ok) setAddingReview(false)
-            return ok
-          }}
-        />
-      )}
+      {addingReview && <ReviewEditor onClose={() => setAddingReview(false)} />}
     </div>
   )
 }

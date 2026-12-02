@@ -1,5 +1,5 @@
 import nodemailer, { type Transporter } from 'nodemailer'
-import { emailConfig, onConnectionsChange, type EmailConfig } from './secrets'
+import { type EmailConfig, emailConfig, onConnectionsChange } from './secrets'
 
 // Email is optional: until it is set up the app works the same, it just sends nothing.
 export const mailEnabled = () => !!emailConfig()
@@ -18,7 +18,12 @@ let transport: { key: string; smtp: Transporter } | null = null
 onConnectionsChange(() => (transport = null))
 
 async function post(url: string, headers: Record<string, string>, body: unknown) {
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(20_000) })
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20_000),
+  })
   if (res.ok) return
   const data = (await res.json().catch(() => null)) as { message?: string } | null
   throw new Error(data?.message ?? `The email service answered with error ${res.status}.`)
@@ -28,11 +33,19 @@ async function post(url: string, headers: Record<string, string>, body: unknown)
 export async function sendWith(config: EmailConfig, to: string, rawSubject: string, text: string): Promise<void> {
   const subject = rawSubject.replace(/[\r\n]+/g, ' ').slice(0, 160)
   if (config.provider === 'resend') {
-    return post('https://api.resend.com/emails', { Authorization: `Bearer ${config.secret}` }, { from: config.from, to: [to], subject, text })
+    return post(
+      'https://api.resend.com/emails',
+      { Authorization: `Bearer ${config.secret}` },
+      { from: config.from, to: [to], subject, text },
+    )
   }
   if (config.provider === 'brevo') {
     const sender = parseSender(config.from)
-    return post('https://api.brevo.com/v3/smtp/email', { 'api-key': config.secret }, { sender: sender.name ? sender : { email: sender.email }, to: [{ email: to }], subject, textContent: text })
+    return post(
+      'https://api.brevo.com/v3/smtp/email',
+      { 'api-key': config.secret },
+      { sender: sender.name ? sender : { email: sender.email }, to: [{ email: to }], subject, textContent: text },
+    )
   }
   const key = JSON.stringify([config.host, config.port, config.user, config.secret])
   if (transport?.key !== key) {
@@ -52,7 +65,9 @@ export async function sendWith(config: EmailConfig, to: string, rawSubject: stri
 export function sendMail(to: string, subject: string, text: string): void {
   const config = emailConfig()
   if (!config || !looksLikeEmail(to)) return
-  sendWith(config, to, subject, text).catch((err: Error) => console.error(`[mail] could not send "${subject}": ${err.message}`))
+  sendWith(config, to, subject, text).catch((err: Error) =>
+    console.error(`[mail] could not send "${subject}": ${err.message}`),
+  )
 }
 
 /** Sends and waits for the result, so a problem can be shown to whoever asked (the test email in Settings). */

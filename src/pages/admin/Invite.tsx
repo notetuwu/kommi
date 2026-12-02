@@ -1,53 +1,40 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useQuery } from '@tanstack/react-query'
 import { Check, KeyRound, Link2Off } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useForm } from 'react-hook-form'
 import { Link, useParams } from 'react-router'
+import { z } from 'zod'
+import { choosePasswordSchema } from '../../../shared/schemas/account'
 import { api } from '../../api'
+import { queries } from '../../api/queries'
+import { useSave } from '../../api/save'
+import { firstError } from '../../forms'
 import { Button, Empty, Field, FormError, Loader } from '../../ui'
+
+const schema = choosePasswordSchema.extend({ repeat: z.string() }).refine((form) => form.password === form.repeat, {
+  message: 'The two passwords do not match.',
+  path: ['repeat'],
+})
 
 /** Where an invited person chooses the password for their new account. */
 export default function Invite() {
   const { token = '' } = useParams()
-  const [username, setUsername] = useState<string | null>(null)
-  const [invalid, setInvalid] = useState<string | null>(null)
-  const [password, setPassword] = useState('')
-  const [repeat, setRepeat] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [done, setDone] = useState(false)
-
-  useEffect(() => {
-    api
-      .invite(token)
-      .then((invite) => setUsername(invite.username))
-      .catch((err: Error) => setInvalid(err.message))
-  }, [token])
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (password !== repeat) return setError('The two passwords do not match.')
-    setBusy(true)
-    setError(null)
-    try {
-      await api.acceptInvite(token, password)
-      setDone(true)
-    } catch (err) {
-      setError((err as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const invite = useQuery(queries.invite(token))
+  const username = invite.data?.username
+  const form = useForm({ resolver: zodResolver(schema), defaultValues: { password: '', repeat: '' } })
+  const accept = useSave({ showsOwnError: true, save: (password: string) => api.acceptInvite(token, password) })
 
   return (
     <div className="login-wrap">
-      {invalid ? (
+      {invite.error ? (
         <div className="card login-card">
           <Empty icon={Link2Off} title="This link does not work">
-            {invalid}
+            {invite.error.message}
           </Empty>
         </div>
-      ) : username === null ? (
+      ) : username === undefined ? (
         <Loader />
-      ) : done ? (
+      ) : accept.isSuccess ? (
         <div className="card login-card stack">
           <div className="success-mark">
             <Check />
@@ -63,7 +50,7 @@ export default function Invite() {
           </Link>
         </div>
       ) : (
-        <form className="card login-card stack" onSubmit={submit}>
+        <form className="card login-card stack" onSubmit={form.handleSubmit(({ password }) => accept.mutate(password))}>
           <div className="step-num" style={{ marginBottom: 0 }}>
             <KeyRound />
           </div>
@@ -76,13 +63,27 @@ export default function Invite() {
           {/* Lets password managers save the right username with the new password. */}
           <input type="text" autoComplete="username" value={username} readOnly hidden />
           <Field label="New password" hint="At least 12 characters. A few random words works well.">
-            <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={12} autoFocus required />
+            <input
+              className="input"
+              type="password"
+              {...form.register('password')}
+              autoComplete="new-password"
+              minLength={12}
+              autoFocus
+              required
+            />
           </Field>
           <Field label="Type it again">
-            <input className="input" type="password" value={repeat} onChange={(e) => setRepeat(e.target.value)} autoComplete="new-password" required />
+            <input
+              className="input"
+              type="password"
+              {...form.register('repeat')}
+              autoComplete="new-password"
+              required
+            />
           </Field>
-          <FormError message={error} />
-          <Button type="submit" block loading={busy}>
+          <FormError message={firstError(form.formState.errors, accept.error)} />
+          <Button type="submit" block loading={accept.isPending}>
             Save password
           </Button>
         </form>

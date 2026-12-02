@@ -1,0 +1,48 @@
+import type { EmailOverrides } from '../../shared/emails'
+import type { TestEmailInput } from '../../shared/schemas/emails'
+import type { AddonInput, TypeInput } from '../../shared/schemas/settings'
+import type { NewReviewInput } from '../../shared/schemas/showcase'
+import type { Mode, SiteSettings } from '../../shared/types'
+import { client, send } from './client'
+
+const { admin } = client
+const id = (value: number) => ({ id: String(value) })
+
+/** What the artist sets up: settings, types, extras, the gallery, reviews, email texts and the look. */
+export const siteApi = {
+  saveSettings: (settings: SiteSettings) => send(admin.settings.$put({ json: settings })),
+  uploadBackground: (image: File, mode: Mode) =>
+    send(admin.background.$post({ query: { mode }, form: { images: [image] } })),
+  removeBackground: (mode: Mode) => send(admin.background.$delete({ query: { mode } })),
+  uploadIcon: (image: File) => send(admin.icon.$post({ form: { images: [image] } })),
+  removeIcon: () => send(admin.icon.$delete()),
+
+  types: () => send(admin.types.$get()),
+  createType: (input: TypeInput) => send(admin.types.$post({ json: input })),
+  updateType: (typeId: number, input: TypeInput) => send(admin.types[':id'].$patch({ param: id(typeId), json: input })),
+  deleteType: (typeId: number) => send(admin.types[':id'].$delete({ param: id(typeId) })),
+
+  addons: () => send(admin.addons.$get()),
+  createAddon: (input: AddonInput) => send(admin.addons.$post({ json: input })),
+  updateAddon: (addonId: number, input: AddonInput) =>
+    send(admin.addons[':id'].$patch({ param: id(addonId), json: input })),
+  deleteAddon: (addonId: number) => send(admin.addons[':id'].$delete({ param: id(addonId) })),
+
+  waitlist: () => send(admin.waitlist.$get()),
+  removeFromWaitlist: (entryId: number) => send(admin.waitlist[':id'].$delete({ param: id(entryId) })),
+  notifyWaitlist: () => send(admin.waitlist.notify.$post()),
+
+  showcase: () => send(admin.showcase.$get()),
+  addWorks: (images: File[]) => send(admin.works.$post({ form: { images } })),
+  updateWork: (workId: number, title: string) =>
+    send(admin.works[':id'].$patch({ param: id(workId), json: { title } })),
+  deleteWork: (workId: number) => send(admin.works[':id'].$delete({ param: id(workId) })),
+  addReview: (input: NewReviewInput) => send(admin.reviews.$post({ json: input })),
+  approveReview: (reviewId: number, approved: boolean) =>
+    send(admin.reviews[':id'].$patch({ param: id(reviewId), json: { approved } })),
+  deleteReview: (reviewId: number) => send(admin.reviews[':id'].$delete({ param: id(reviewId) })),
+
+  emails: () => send(admin.emails.$get()),
+  saveEmails: (emails: EmailOverrides) => send(admin.emails.$put({ json: emails })),
+  testEmail: (input: TestEmailInput) => send(admin.emails.test.$post({ json: input })),
+}

@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import type { Connections } from '../../../../../shared/types'
 import { api } from '../../../../api'
-import { Button, useToast } from '../../../../ui'
+import { useSave } from '../../../../api/save'
+import { Button } from '../../../../ui'
 
 export interface FormProps {
   /** Called with the fresh state once the keys were checked and saved. */
@@ -26,17 +27,10 @@ interface Props {
 
 /** One outside service: whether it is connected, and the way to connect or disconnect it. */
 export function ConnectionCard({ icon: Icon, title, about, name, state, summary, isOwner, onChange, form }: Props) {
-  const toast = useToast()
   const [open, setOpen] = useState(false)
-
-  const disconnect = async () => {
-    if (!window.confirm(`Disconnect ${title.toLowerCase()}? The saved keys are deleted.`)) return
-    try {
-      onChange(await api.disconnect(name))
-      toast('Disconnected')
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    }
+  const disconnect = useSave({ save: () => api.disconnect(name), done: 'Disconnected', onSaved: onChange })
+  const askDisconnect = () => {
+    if (window.confirm(`Disconnect ${title.toLowerCase()}? The saved keys are deleted.`)) disconnect.mutate()
   }
 
   return (
@@ -57,7 +51,7 @@ export function ConnectionCard({ icon: Icon, title, about, name, state, summary,
         {isOwner && !state.locked && !open && (
           <div className="row">
             {state.on && (
-              <Button variant="ghost" size="sm" onClick={() => void disconnect()}>
+              <Button variant="ghost" size="sm" onClick={askDisconnect}>
                 Disconnect
               </Button>
             )}

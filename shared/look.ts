@@ -71,8 +71,10 @@ export const DEFAULT_LOOK: Look = {
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 const KEY = /^[a-f0-9]{16}$/
-const oneOf = <T extends string>(value: unknown, options: readonly T[], fallback: T): T => (options.includes(value as T) ? (value as T) : fallback)
-const hex = (value: unknown, fallback: string) => (typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : fallback)
+const oneOf = <T extends string>(value: unknown, options: readonly T[], fallback: T): T =>
+  options.includes(value as T) ? (value as T) : fallback
+const hex = (value: unknown, fallback: string) =>
+  typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : fallback
 const flag = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback)
 const percent = (value: unknown, min: number, max: number, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value))) : fallback
@@ -80,7 +82,11 @@ const record = (value: unknown) => (value && typeof value === 'object' ? value :
 
 function palette(input: unknown, current: Palette): Palette {
   const data = record(input)
-  return { background: hex(data.background, current.background), surface: hex(data.surface, current.surface), ink: hex(data.ink, current.ink) }
+  return {
+    background: hex(data.background, current.background),
+    surface: hex(data.surface, current.surface),
+    ink: hex(data.ink, current.ink),
+  }
 }
 
 /** Whatever was sent, turned into a valid look. The background pictures and the app icon are kept as they are. */
@@ -126,5 +132,10 @@ export function storedLook(stored: unknown): Look {
     data = { ...data, scheme: mode, colours: 'custom', [mode]: old }
   }
   const key = (value: unknown) => (typeof value === 'string' && KEY.test(value) ? value : '')
-  return { ...cleanLook(data, DEFAULT_LOOK), backgroundImage: key(data.backgroundImage), backgroundImageDark: key(data.backgroundImageDark), icon: key(data.icon) }
+  return {
+    ...cleanLook(data, DEFAULT_LOOK),
+    backgroundImage: key(data.backgroundImage),
+    backgroundImageDark: key(data.backgroundImageDark),
+    icon: key(data.icon),
+  }
 }

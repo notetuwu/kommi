@@ -39,7 +39,8 @@ export const track = {
     history: 'Payments',
     receipt: 'Receipt',
     payWith: 'Pay {{amount}} with PayPal',
-    depositHint: 'Paying a deposit? You can change the amount on PayPal. Payments are confirmed by hand, so it can take a little while to show up here.',
+    depositHint:
+      'Paying a deposit? You can change the amount on PayPal. Payments are confirmed by hand, so it can take a little while to show up here.',
   },
   extras: 'Extras',
   approval: {
@@ -101,6 +102,7 @@ export const track = {
     badAmount: 'Enter the amount as a number, like 25 or 25.50.',
     tooMuch: 'That is more than the {{amount}} left to pay.',
     failed: 'The payment did not go through. Nothing was charged - please try again.',
-    notLoaded: 'PayPal could not be loaded. Check your connection, or switch off any blocker for this page, and reload.',
+    notLoaded:
+      'PayPal could not be loaded. Check your connection, or switch off any blocker for this page, and reload.',
   },
 }

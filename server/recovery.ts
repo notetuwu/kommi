@@ -16,6 +16,6 @@ export function ownerRecoveryLink(): string | null {
 export function printOwnerRecoveryLink() {
   const link = ownerRecoveryLink()
   if (!link) return console.log('[recovery] There is no owner account yet. Open the site and finish the setup first.')
-  console.log(`\n[recovery] Two-step login is off for the owner account "${ownerRow()!.username}".`)
+  console.log(`\n[recovery] Two-step login is off for the owner account "${ownerRow()?.username ?? ''}".`)
   console.log(`[recovery] Open this link to choose a new password (works once, for 7 days):\n\n  ${link}\n`)
 }

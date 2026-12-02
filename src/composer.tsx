@@ -2,7 +2,7 @@
 // grows with what is written, and a row of tools with the paperclip on the left and the send button on the right.
 // Enter sends, Shift+Enter starts a new line; pictures can also be pasted in or dropped on the box.
 import { ArrowUp, LoaderCircle, Paperclip, X } from 'lucide-react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { IMAGE_ACCEPT, useImageFilter } from './images'
 import { Lightbox } from './lightbox'
 
@@ -38,7 +38,12 @@ export function Composer({
   const [over, setOver] = useState(false)
   const [viewing, setViewing] = useState<number | null>(null)
   const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files])
-  useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews])
+  useEffect(
+    () => () => {
+      for (const url of previews) URL.revokeObjectURL(url)
+    },
+    [previews],
+  )
 
   const canSend = !busy && (!!value.trim() || files.length > 0)
   const send = () => canSend && onSend()
@@ -65,7 +70,8 @@ export function Composer({
       }}
       onClick={(e) => {
         // A click on the box's own padding puts the cursor in the text.
-        if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('composer-fill')) box.current?.focus()
+        if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('composer-fill'))
+          box.current?.focus()
       }}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes('Files')) {
@@ -87,7 +93,12 @@ export function Composer({
           {files.map((file, i) => (
             <span key={previews[i]} className="composer-thumb">
               <img src={previews[i]} alt={file.name} title="Click to see it big" onClick={() => setViewing(i)} />
-              <button type="button" title="Remove" aria-label={`Remove ${file.name}`} onClick={() => onFiles(files.filter((_, n) => n !== i))}>
+              <button
+                type="button"
+                title="Remove"
+                aria-label={`Remove ${file.name}`}
+                onClick={() => onFiles(files.filter((_, n) => n !== i))}
+              >
                 <X />
               </button>
             </span>
@@ -117,7 +128,10 @@ export function Composer({
         }}
       />
       <div className="composer-tools">
-        <label className="composer-tool" title={`Attach pictures - up to ${maxFiles}, 10 MB each (you can also paste or drop them)`}>
+        <label
+          className="composer-tool"
+          title={`Attach pictures - up to ${maxFiles}, 10 MB each (you can also paste or drop them)`}
+        >
           <Paperclip />
           <input
             type="file"
@@ -133,7 +147,13 @@ export function Composer({
         </label>
         {tools}
         <span className="composer-fill" />
-        <button className="composer-send" type="submit" disabled={!canSend} title="Send (Enter) · new line with Shift+Enter" aria-label="Send">
+        <button
+          className="composer-send"
+          type="submit"
+          disabled={!canSend}
+          title="Send (Enter) · new line with Shift+Enter"
+          aria-label="Send"
+        >
           {busy ? <LoaderCircle className="spin" /> : <ArrowUp />}
         </button>
       </div>

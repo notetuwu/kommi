@@ -61,8 +61,11 @@ export function Lightbox({
     Object.assign(view.current, { scale: 1, x: 0, y: 0 })
     apply()
     setSrc(item.src)
-    stripRef.current?.querySelector<HTMLElement>(`button[data-i="${index}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
-    if (!item.full || item.full === item.src) {
+    stripRef.current
+      ?.querySelector<HTMLElement>(`button[data-i="${index}"]`)
+      ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+    const full = item.full
+    if (!full || full === item.src) {
       setHint(mouseHint('Scroll to zoom · drag to move'))
       return
     }
@@ -71,24 +74,34 @@ export function Lightbox({
     const big = new Image()
     big.onload = () => {
       if (moved) return
-      setSrc(item.full!)
+      setSrc(full)
       setHint(mouseHint('Scroll to zoom · drag to move'))
     }
     big.onerror = () => !moved && setHint(mouseHint('Scroll to zoom · drag to move'))
-    big.src = item.full
+    big.src = full
     return () => {
       moved = true
     }
   }, [index, item?.src, item?.full]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => attachGestures(boxRef.current!, imgRef.current!, view.current, live, apply, setShown), []) // eslint-disable-line react-hooks/exhaustive-deps
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the gestures are attached once, when the viewer opens
+  useEffect(() => {
+    if (boxRef.current && imgRef.current)
+      return attachGestures(boxRef.current, imgRef.current, view.current, live, apply, setShown)
+  }, [])
 
   if (!item) return null
   const count = [many ? `${index + 1} / ${items.length}` : '', item.title].filter(Boolean).join(' · ')
 
   // Over an open window too (a modal window is above everything else on the page, even a fixed layer in the body).
   return createPortal(
-    <div ref={boxRef} className={`lightbox ${many ? 'gallery' : ''} ${shown ? 'show' : ''}`} role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div
+      ref={boxRef}
+      className={`lightbox ${many ? 'gallery' : ''} ${shown ? 'show' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Image viewer"
+    >
       <div className="lightbox-stage">
         <img ref={imgRef} src={src} alt={item.title ?? ''} draggable={false} />
       </div>
@@ -97,10 +110,22 @@ export function Lightbox({
       </button>
       {many && (
         <>
-          <button type="button" className="lightbox-nav prev" title="Previous (←)" aria-label="Previous image" onClick={() => onIndex((index - 1 + items.length) % items.length)}>
+          <button
+            type="button"
+            className="lightbox-nav prev"
+            title="Previous (←)"
+            aria-label="Previous image"
+            onClick={() => onIndex((index - 1 + items.length) % items.length)}
+          >
             <ChevronLeft />
           </button>
-          <button type="button" className="lightbox-nav next" title="Next (→)" aria-label="Next image" onClick={() => onIndex((index + 1) % items.length)}>
+          <button
+            type="button"
+            className="lightbox-nav next"
+            title="Next (→)"
+            aria-label="Next image"
+            onClick={() => onIndex((index + 1) % items.length)}
+          >
             <ChevronRight />
           </button>
         </>
@@ -120,7 +145,14 @@ export function Lightbox({
       {many && (
         <div ref={stripRef} className="lightbox-strip">
           {items.map((it, i) => (
-            <button key={i} type="button" data-i={i} className={i === index ? 'on' : ''} onClick={() => onIndex(i)} aria-label={`Image ${i + 1}`}>
+            <button
+              key={i}
+              type="button"
+              data-i={i}
+              className={i === index ? 'on' : ''}
+              onClick={() => onIndex(i)}
+              aria-label={`Image ${i + 1}`}
+            >
               <img src={it.thumb || it.src} alt="" loading="lazy" draggable={false} />
             </button>
           ))}

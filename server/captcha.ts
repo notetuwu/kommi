@@ -36,7 +36,11 @@ export async function checkCaptcha(token: string, ip: string): Promise<CaptchaRe
     const res = await fetch(VERIFY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ secret: captchaConfig()?.secret ?? '', response: token, ...(ip && ip !== 'unknown' ? { remoteip: ip } : {}) }),
+      body: new URLSearchParams({
+        secret: captchaConfig()?.secret ?? '',
+        response: token,
+        ...(ip && ip !== 'unknown' ? { remoteip: ip } : {}),
+      }),
       signal: AbortSignal.timeout(10_000),
     })
     const data = (await res.json().catch(() => null)) as { success?: boolean } | null

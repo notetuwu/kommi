@@ -1,0 +1,120 @@
+import { Check } from 'lucide-react'
+import type { CSSProperties, Dispatch, SetStateAction } from 'react'
+import type { Palette as PaletteColours } from '../../../../shared/look'
+import type { SiteSettings } from '../../../../shared/types'
+import type { Preset } from '../../../options'
+
+/* The small pieces the Appearance settings are built from. */
+
+export interface LookProps {
+  form: SiteSettings
+  setForm: Dispatch<SetStateAction<SiteSettings>>
+}
+
+/** One row of mutually exclusive choices. */
+export function Choice<T extends string>({
+  value,
+  options,
+  onPick,
+  label,
+}: {
+  value: T
+  options: [T, string][]
+  onPick: (value: T) => void
+  label: string
+}) {
+  return (
+    <div className="segmented" role="group" aria-label={label}>
+      {options.map(([key, name]) => (
+        <button key={key} type="button" aria-pressed={value === key} onClick={() => onPick(key)}>
+          {name}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function ColourPick({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <label className="colour-pick">
+      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} />
+      <span>
+        <strong style={{ fontWeight: 600 }}>{label}</strong>
+        <span className="muted small" style={{ display: 'block' }}>
+          {value}
+        </span>
+      </span>
+    </label>
+  )
+}
+
+/** A ready-made look, drawn as a small page: light mode on the left, dark mode on the right. */
+export function LookTile({ preset, picked, onPick }: { preset: Preset; picked: boolean; onPick: () => void }) {
+  const half = (palette: PaletteColours, accent: string) => (
+    <span
+      style={
+        {
+          '--p-bg': palette.background,
+          '--p-surface': palette.surface,
+          '--p-ink': palette.ink,
+          '--p-accent': accent,
+        } as CSSProperties
+      }
+    >
+      <i>
+        <b />
+        <b />
+        <b />
+      </i>
+    </span>
+  )
+  return (
+    <button type="button" className="look-tile" aria-pressed={picked} onClick={onPick}>
+      <span className="look-art" aria-hidden="true">
+        {half(preset.look.light, preset.accent)}
+        {half(preset.look.dark, preset.look.accentDark || preset.accent)}
+      </span>
+      <span className="name">
+        {preset.name}
+        {picked && <Check />}
+      </span>
+    </button>
+  )
+}
+
+export function Range({
+  label,
+  hint,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string
+  hint: string
+  value: number
+  min: number
+  max: number
+  onChange: (value: number) => void
+}) {
+  return (
+    <label className="field">
+      <span className="label">{label}</span>
+      <span className="range">
+        <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+        <span className="tnum small" style={{ width: '3.2em', textAlign: 'right' }}>
+          {value}%
+        </span>
+      </span>
+      <span className="hint">{hint}</span>
+    </label>
+  )
+}

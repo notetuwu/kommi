@@ -1,37 +1,38 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, ReceiptText, Trash2, Wallet } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { type PaymentInput, paymentSchema } from '../../../../shared/schemas/commission'
 import type { CommissionDetail } from '../../../../shared/types'
 import { api } from '../../../api'
-import { formatDate, fromCents, money, owed, toCents, today } from '../../../lib'
+import { useSaveCommission } from '../../../api/save'
+import { firstError, moneyText } from '../../../forms'
+import { formatDate, fromCents, money, owed, today } from '../../../lib'
 import { Button, Field, FormError, PayBar } from '../../../ui'
-import type { Run } from './shared'
 
 const METHODS = ['PayPal', 'Ko-fi', 'Bank transfer', 'Cash', 'Other']
 
-export function Payments({ data, currency, run }: { data: CommissionDetail; currency: string; run: Run }) {
+const AMOUNT = 'Enter the amount as a number, like 25 or 25.50.'
+const schema = paymentSchema.extend({ amount: moneyText(AMOUNT).pipe(z.number().positive(AMOUNT)) })
+
+export function Payments({ data, currency }: { data: CommissionDetail; currency: string }) {
+  const add = useSaveCommission(data.id, {
+    save: (input: PaymentInput) => api.addPayment(data.id, input),
+    done: 'Payment recorded',
+    onSaved: () => setAdding(false),
+    showsOwnError: true,
+  })
+  const remove = useSaveCommission(data.id, {
+    save: (paymentId: number) => api.deletePayment(data.id, paymentId),
+    done: 'Payment removed',
+  })
   const blank = { amount: '', method: METHODS[0], paidAt: today(), note: '' }
   const [adding, setAdding] = useState(false)
-  const [form, setForm] = useState(blank)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const form = useForm({ resolver: zodResolver(schema), defaultValues: blank })
   const remaining = owed(data)
 
-  const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }))
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    const amount = toCents(form.amount)
-    if (!amount) return setError('Enter the amount as a number, like 25 or 25.50.')
-    setBusy(true)
-    setError(null)
-    const ok = await run(() => api.addPayment(data.id, { ...form, amount }), 'Payment recorded')
-    setBusy(false)
-    if (ok) {
-      setForm(blank)
-      setAdding(false)
-    }
-  }
+  const submit = form.handleSubmit((values) => add.mutate(values))
 
   return (
     <div className="card pad">
@@ -44,7 +45,7 @@ export function Payments({ data, currency, run }: { data: CommissionDetail; curr
             variant="secondary"
             size="sm"
             onClick={() => {
-              setForm({ ...blank, amount: remaining ? fromCents(remaining) : '' })
+              form.reset({ ...blank, amount: remaining ? fromCents(remaining) : '' })
               setAdding(true)
             }}
           >
@@ -76,7 +77,9 @@ export function Payments({ data, currency, run }: { data: CommissionDetail; curr
           </span>
           <span className="muted">
             {money(data.deposit, currency)} due before you start
-            {data.paid > 0 && data.paid < data.deposit && `, ${money(data.deposit - data.paid, currency)} still missing`}
+            {data.paid > 0 &&
+              data.paid < data.deposit &&
+              `, ${money(data.deposit - data.paid, currency)} still missing`}
           </span>
         </p>
       )}
@@ -85,28 +88,28 @@ export function Payments({ data, currency, run }: { data: CommissionDetail; curr
         <form className="stack" onSubmit={submit} style={{ marginTop: 16 }}>
           <div className="form-grid">
             <Field label={`Amount (${currency})`}>
-              <input className="input" value={form.amount} onChange={set('amount')} inputMode="decimal" autoFocus required />
+              <input className="input" {...form.register('amount')} inputMode="decimal" autoFocus required />
             </Field>
             <Field label="Date">
-              <input className="input" type="date" value={form.paidAt} onChange={set('paidAt')} required />
+              <input className="input" type="date" {...form.register('paidAt')} required />
             </Field>
             <Field label="Method">
-              <select className="input" value={form.method} onChange={set('method')}>
+              <select className="input" {...form.register('method')}>
                 {METHODS.map((m) => (
                   <option key={m}>{m}</option>
                 ))}
               </select>
             </Field>
             <Field label="Note" optional>
-              <input className="input" value={form.note} onChange={set('note')} maxLength={200} placeholder="e.g. 50% deposit" />
+              <input className="input" {...form.register('note')} maxLength={200} placeholder="e.g. 50% deposit" />
             </Field>
           </div>
-          <FormError message={error} />
+          <FormError message={firstError(form.formState.errors, add.error)} />
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             <Button variant="ghost" size="sm" onClick={() => setAdding(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" loading={busy}>
+            <Button type="submit" size="sm" loading={add.isPending}>
               Record payment
             </Button>
           </div>
@@ -125,7 +128,15 @@ export function Payments({ data, currency, run }: { data: CommissionDetail; curr
                 {p.note && ` · ${p.note}`}
               </div>
             </div>
-            <a className="btn ghost sm icon" style={{ opacity: 1 }} href={`/track/${data.code}/receipt/${p.id}`} target="_blank" rel="noreferrer" aria-label="Open the receipt" title="Open the receipt the client sees">
+            <a
+              className="btn ghost sm icon"
+              style={{ opacity: 1 }}
+              href={`/track/${data.code}/receipt/${p.id}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open the receipt"
+              title="Open the receipt the client sees"
+            >
               <ReceiptText />
             </a>
             <Button
@@ -134,7 +145,7 @@ export function Payments({ data, currency, run }: { data: CommissionDetail; curr
               aria-label="Delete payment"
               onClick={() => {
                 if (window.confirm(`Remove the ${money(p.amount, currency)} payment?`)) {
-                  void run(() => api.deletePayment(data.id, p.id), 'Payment removed')
+                  remove.mutate(p.id)
                 }
               }}
             >

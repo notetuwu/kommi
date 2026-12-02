@@ -1,27 +1,31 @@
-import { t } from '../../i18n'
 import { Search } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
+import { t } from '../../i18n'
 
 /** Accepts a bare code or a pasted tracking link. */
 export function extractCode(input: string): string {
-  return (input.trim().split(/[/?#\s]/).filter(Boolean).pop() ?? '').toLowerCase()
+  return (
+    input
+      .trim()
+      .split(/[/?#\s]/)
+      .filter(Boolean)
+      .pop() ?? ''
+  ).toLowerCase()
 }
 
 function TrackForm() {
   const navigate = useNavigate()
-  const [value, setValue] = useState('')
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const code = extractCode(value)
+  const form = useForm({ defaultValues: { link: '' } })
+  const submit = form.handleSubmit(({ link }) => {
+    const code = extractCode(link)
     if (code) navigate(`/track/${code}`)
-  }
+  })
   return (
     <form className="track-form" onSubmit={submit}>
       <input
         className="input"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
+        {...form.register('link')}
         placeholder={t('home.trackBox.placeholder')}
         aria-label={t('home.trackBox.placeholder')}
       />

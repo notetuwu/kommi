@@ -14,7 +14,8 @@ function base32Encode(bytes: Buffer): string {
 
 function base32Decode(text: string): Buffer {
   let bits = ''
-  for (const char of text.toUpperCase().replace(/[^A-Z2-7]/g, '')) bits += ALPHABET.indexOf(char).toString(2).padStart(5, '0')
+  for (const char of text.toUpperCase().replace(/[^A-Z2-7]/g, ''))
+    bits += ALPHABET.indexOf(char).toString(2).padStart(5, '0')
   const bytes: number[] = []
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2))
   return Buffer.from(bytes)

@@ -1,6 +1,6 @@
-import { t } from '../i18n'
 import { Check, CircleAlert, Copy, LoaderCircle, type LucideIcon } from 'lucide-react'
-import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { type ButtonHTMLAttributes, type ReactNode, useState } from 'react'
+import { t } from '../i18n'
 import { useToast } from './toast'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -60,7 +60,11 @@ export function Switch({
     <label className="switch">
       <span>
         <strong style={{ fontWeight: 600 }}>{title}</strong>
-        {description && <span className="muted small" style={{ display: 'block' }}>{description}</span>}
+        {description && (
+          <span className="muted small" style={{ display: 'block' }}>
+            {description}
+          </span>
+        )}
       </span>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span className="track" />

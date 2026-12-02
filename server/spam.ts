@@ -4,19 +4,32 @@ import { normContact } from './clients'
 import type { StoredReference } from './commissions'
 import { MIN } from './config'
 import { db } from './db'
-import { now, siteUrl, type Row } from './http'
+import { now, type Row, siteUrl } from './http'
 import { removeImage } from './images'
 import { tellArtist } from './notify'
 
-export const mapBlock = (r: Row): Block => ({ id: r.id, kind: r.kind === 'ip' ? 'ip' : 'contact', value: r.value, createdAt: r.created_at })
-export const allBlocks = () => db.prepare('SELECT * FROM blocks ORDER BY id DESC').all().map((r) => mapBlock(r as Row))
+export const mapBlock = (r: Row): Block => ({
+  id: r.id,
+  kind: r.kind === 'ip' ? 'ip' : 'contact',
+  value: r.value,
+  createdAt: r.created_at,
+})
+export const allBlocks = () =>
+  db
+    .prepare('SELECT * FROM blocks ORDER BY id DESC')
+    .all()
+    .map((r) => mapBlock(r as Row))
 export const addBlock = (kind: Block['kind'], value: string) =>
   db.prepare('INSERT OR IGNORE INTO blocks (kind, value, created_at) VALUES (?, ?, ?)').run(kind, value, now())
 
 /** True when requests from this contact or network address are to be dropped. */
 export function isBlocked(contact: string, ip: string): boolean {
   const key = normContact(contact)
-  return !!db.prepare("SELECT 1 FROM blocks WHERE (kind = 'contact' AND value = ? AND value != '') OR (kind = 'ip' AND value = ? AND value != '')").get(key, ip)
+  return !!db
+    .prepare(
+      "SELECT 1 FROM blocks WHERE (kind = 'contact' AND value = ? AND value != '') OR (kind = 'ip' AND value = ? AND value != '')",
+    )
+    .get(key, ip)
 }
 
 /** Blocks whoever sent this commission: their contact, and the address the request came from if still known. */
@@ -47,12 +60,15 @@ export interface PendingPayload {
 
 function cleanUpSpamData() {
   try {
-    const stale = db.prepare('SELECT id, payload FROM pending_requests WHERE created_at < ?').all(new Date(Date.now() - PENDING_HOURS * 60 * MIN).toISOString()) as Row[]
+    const stale = db
+      .prepare('SELECT id, payload FROM pending_requests WHERE created_at < ?')
+      .all(new Date(Date.now() - PENDING_HOURS * 60 * MIN).toISOString()) as Row[]
     for (const row of stale) {
       // Confirmed requests have handed their images over to the commission; only abandoned ones still own files.
       if (row.payload) {
         try {
-          for (const image of (JSON.parse(row.payload) as PendingPayload).images) removeImage('refs', image.key, image.ext)
+          for (const image of (JSON.parse(row.payload) as PendingPayload).images)
+            removeImage('refs', image.key, image.ext)
         } catch {
           // Nothing to remove for a row that cannot be read.
         }
@@ -73,8 +89,14 @@ export function startSpamCleanup() {
 }
 
 /** Tells the artist about a request that has (been confirmed and) arrived. */
-export function announceRequest(c: Context, id: number, p: Pick<PendingPayload, 'clientName' | 'clientContact' | 'title' | 'description' | 'images' | 'addons'>) {
-  const extras = p.addons?.length ? `\n\nExtras: ${p.addons.map((a) => (a.qty > 1 ? `${a.qty} x ${a.name}` : a.name)).join(', ')}` : ''
+export function announceRequest(
+  c: Context,
+  id: number,
+  p: Pick<PendingPayload, 'clientName' | 'clientContact' | 'title' | 'description' | 'images' | 'addons'>,
+) {
+  const extras = p.addons?.length
+    ? `\n\nExtras: ${p.addons.map((a) => (a.qty > 1 ? `${a.qty} x ${a.name}` : a.name)).join(', ')}`
+    : ''
   tellArtist(
     `New commission request from ${p.clientName}`,
     `${p.clientName} (${p.clientContact}) asked for: ${p.title}\n\n${p.description}${extras}\n\n${p.images.length} reference image(s) attached.`,

@@ -1,7 +1,7 @@
-import { t } from '../../i18n'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { workUrl } from '../../api'
+import { t } from '../../i18n'
 import { useSite } from '../../site'
 import { StatusBadge, Stepper } from '../../ui'
 import { WaitlistBox } from './Waitlist'
@@ -19,21 +19,23 @@ export function Hero() {
           <span className="availability">
             <span className={`pulse ${taking ? '' : 'closed'}`} />
             {t(taking ? 'home.hero.open' : settings.open ? 'home.hero.full' : 'home.hero.closed')}
-            {taking && slotsLeft !== null && <span className="muted">· {t('home.hero.slots', { count: slotsLeft })}</span>}
+            {taking && slotsLeft !== null && (
+              <span className="muted">· {t('home.hero.slots', { count: slotsLeft })}</span>
+            )}
           </span>
           <h1>
             {settings.heroTitle || (
-                <>
-                  {t('home.hero.titlePrefix')} <em>{settings.artistName}</em>
-                </>
-              )}
+              <>
+                {t('home.hero.titlePrefix')} <em>{settings.artistName}</em>
+              </>
+            )}
           </h1>
           <p className="lede">{settings.tagline}</p>
           <div className="hero-actions">
             {taking ? (
               <Link to="/request" className="btn lg">
                 {t('home.hero.request')}
-              <ArrowRight />
+                <ArrowRight />
               </Link>
             ) : (
               <span className="btn lg secondary" aria-disabled="true" style={{ cursor: 'default' }}>

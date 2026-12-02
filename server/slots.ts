@@ -8,12 +8,23 @@ import { mapAddon, mapType } from './model'
 const HOLDING = ['requested', ...ACTIVE]
 
 /** The types on offer with their free slots, and what is free over the whole site. */
-export function availability(settings: SiteSettings, activeOnly = true): { types: CommissionType[]; slotsLeft: number | null; full: boolean } {
-  const rows = db.prepare(`SELECT type_name, COUNT(*) AS n FROM commissions WHERE status IN (${HOLDING.map(() => '?').join(',')}) GROUP BY type_name`).all(...HOLDING) as Row[]
+export function availability(
+  settings: SiteSettings,
+  activeOnly = true,
+): { types: CommissionType[]; slotsLeft: number | null; full: boolean } {
+  const rows = db
+    .prepare(
+      `SELECT type_name, COUNT(*) AS n FROM commissions WHERE status IN (${HOLDING.map(() => '?').join(',')}) GROUP BY type_name`,
+    )
+    .all(...HOLDING) as Row[]
   const taken = new Map(rows.map((r) => [r.type_name as string, r.n as number]))
   const total = rows.reduce((sum, r) => sum + (r.n as number), 0)
 
-  const types = (db.prepare(`SELECT * FROM commission_types ${activeOnly ? 'WHERE active = 1' : ''} ORDER BY sort, id`).all() as Row[]).map((r) => {
+  const types = (
+    db
+      .prepare(`SELECT * FROM commission_types ${activeOnly ? 'WHERE active = 1' : ''} ORDER BY sort, id`)
+      .all() as Row[]
+  ).map((r) => {
     const type = mapType(r)
     return { ...type, slotsLeft: type.slots === null ? null : Math.max(0, type.slots - (taken.get(type.name) ?? 0)) }
   })
@@ -24,7 +35,8 @@ export function availability(settings: SiteSettings, activeOnly = true): { types
   return { types, slotsLeft, full }
 }
 
-export const activeAddons = (): Addon[] => (db.prepare('SELECT * FROM addons WHERE active = 1 ORDER BY sort, id').all() as Row[]).map(mapAddon)
+export const activeAddons = (): Addon[] =>
+  (db.prepare('SELECT * FROM addons WHERE active = 1 ORDER BY sort, id').all() as Row[]).map(mapAddon)
 
 /**
  * Prices the extras picked on the request form. `picked` is what the form sent: { "<id>": quantity }.

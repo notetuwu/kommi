@@ -27,11 +27,12 @@ export const SERVICES: Record<ServiceKey, Service> = {
           Create a free account at <Out href="https://www.brevo.com">brevo.com</Out>.
         </li>
         <li>
-          In Brevo, open <strong>Senders, Domains &amp; Dedicated IPs</strong> and add the email address your emails should come from. Brevo sends you a
-          message to confirm that the address is yours.
+          In Brevo, open <strong>Senders, Domains &amp; Dedicated IPs</strong> and add the email address your emails
+          should come from. Brevo sends you a message to confirm that the address is yours.
         </li>
         <li>
-          Open <strong>Settings → SMTP &amp; API → API keys</strong>, press <strong>Generate a new API key</strong> and copy it. It is shown only once.
+          Open <strong>Settings → SMTP &amp; API → API keys</strong>, press <strong>Generate a new API key</strong> and
+          copy it. It is shown only once.
         </li>
         <li>Paste the key below, with the same address you confirmed in Brevo.</li>
       </Steps>
@@ -43,18 +44,22 @@ export const SERVICES: Record<ServiceKey, Service> = {
     label: 'Gmail',
     provider: 'smtp',
     host: 'smtp.gmail.com',
-    about: 'Sends from your own Gmail address. Works on your own server; some hosting services (Railway, Render) block it. If the test fails there, use Brevo.',
+    about:
+      'Sends from your own Gmail address. Works on your own server; some hosting services (Railway, Render) block it. If the test fails there, use Brevo.',
     steps: (
       <Steps>
         <li>
-          Switch on 2-Step Verification for your Google account at <Out href="https://myaccount.google.com/security">myaccount.google.com/security</Out>, if
-          it is not on yet.
+          Switch on 2-Step Verification for your Google account at{' '}
+          <Out href="https://myaccount.google.com/security">myaccount.google.com/security</Out>, if it is not on yet.
         </li>
         <li>
-          Open <Out href="https://myaccount.google.com/apppasswords">myaccount.google.com/apppasswords</Out>, type a name such as "Commissions" and press{' '}
-          <strong>Create</strong>.
+          Open <Out href="https://myaccount.google.com/apppasswords">myaccount.google.com/apppasswords</Out>, type a
+          name such as "Commissions" and press <strong>Create</strong>.
         </li>
-        <li>Google shows a 16-letter password. Paste it below. It is not your normal Google password, and you can delete it there at any time.</li>
+        <li>
+          Google shows a 16-letter password. Paste it below. It is not your normal Google password, and you can delete
+          it there at any time.
+        </li>
       </Steps>
     ),
     secretLabel: 'App password from Google',
@@ -63,14 +68,16 @@ export const SERVICES: Record<ServiceKey, Service> = {
   resend: {
     label: 'Resend',
     provider: 'resend',
-    about: 'For sending from an address on your own domain, such as hello@yourname.com. Needs a few records added where your domain is managed.',
+    about:
+      'For sending from an address on your own domain, such as hello@yourname.com. Needs a few records added where your domain is managed.',
     steps: (
       <Steps>
         <li>
           Create a free account at <Out href="https://resend.com">resend.com</Out>.
         </li>
         <li>
-          Open <strong>Domains</strong>, add your domain, and add the records it lists where your domain is managed. Wait until Resend shows it as verified.
+          Open <strong>Domains</strong>, add your domain, and add the records it lists where your domain is managed.
+          Wait until Resend shows it as verified.
         </li>
         <li>
           Open <strong>API Keys</strong>, create a key and copy it.
@@ -84,7 +91,8 @@ export const SERVICES: Record<ServiceKey, Service> = {
   smtp: {
     label: 'Other',
     provider: 'smtp',
-    about: 'Any other mail service. It will list these settings under "SMTP". Some hosting services block SMTP; if the test times out, use Brevo.',
+    about:
+      'Any other mail service. It will list these settings under "SMTP". Some hosting services block SMTP; if the test times out, use Brevo.',
     steps: null,
     secretLabel: 'Password',
     fromHint: 'An address this mail service lets you send from.',

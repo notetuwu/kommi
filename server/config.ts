@@ -10,4 +10,8 @@ export const SESSION_DAYS = 30
 export const MIN = 60_000
 
 /** The site's public address when the server has been told it (PUBLIC_URL or DOMAIN). Empty otherwise. */
-export const BASE_URL = process.env.PUBLIC_URL ? process.env.PUBLIC_URL.replace(/\/$/, '') : process.env.DOMAIN ? `https://${process.env.DOMAIN}` : ''
+export const BASE_URL = process.env.PUBLIC_URL
+  ? process.env.PUBLIC_URL.replace(/\/$/, '')
+  : process.env.DOMAIN
+    ? `https://${process.env.DOMAIN}`
+    : ''

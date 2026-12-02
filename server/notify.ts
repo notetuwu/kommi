@@ -5,7 +5,8 @@ import { discordConfig } from './secrets'
 import { getSettings } from './settings'
 
 /** Only real Discord webhook addresses are ever called, so the setting cannot be pointed at anything else. */
-export const DISCORD_WEBHOOK = /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d{5,30}\/[\w-]{20,200}$/
+export const DISCORD_WEBHOOK =
+  /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d{5,30}\/[\w-]{20,200}$/
 
 /** Text written by clients is shown as typed: no formatting, no hidden links. */
 const plain = (text: string) => text.replace(/([\\*_~`|>[\]()#-])/g, '\\$1')
@@ -32,7 +33,12 @@ export async function postToDiscord(url: string, title: string, text: string, li
       ],
     }),
   })
-  if (!res.ok) throw new Error(res.status === 404 || res.status === 401 ? 'Discord does not know this webhook. It may have been deleted.' : `Discord answered with error ${res.status}.`)
+  if (!res.ok)
+    throw new Error(
+      res.status === 404 || res.status === 401
+        ? 'Discord does not know this webhook. It may have been deleted.'
+        : `Discord answered with error ${res.status}.`,
+    )
 }
 
 /**
@@ -42,5 +48,8 @@ export async function postToDiscord(url: string, title: string, text: string, li
 export function tellArtist(title: string, text: string, link: string) {
   if (artistEmail()) sendMail(artistEmail(), title, `${text}\n\nOpen it: ${link}`)
   const discord = discordConfig()
-  if (discord) postToDiscord(discord.url, title, text, link).catch((err: Error) => console.error(`[discord] could not post "${title}": ${err.message}`))
+  if (discord)
+    postToDiscord(discord.url, title, text, link).catch((err: Error) =>
+      console.error(`[discord] could not post "${title}": ${err.message}`),
+    )
 }

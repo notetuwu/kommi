@@ -30,7 +30,15 @@ export function useSettingsTab(tabs: SettingsTab[]): [string, (key: string) => v
 }
 
 /** The list of settings groups down the left side (a row across the top on a phone). */
-export function SettingsTabs({ tabs, current, onPick }: { tabs: SettingsTab[]; current: string; onPick: (key: string) => void }) {
+export function SettingsTabs({
+  tabs,
+  current,
+  onPick,
+}: {
+  tabs: SettingsTab[]
+  current: string
+  onPick: (key: string) => void
+}) {
   return (
     <nav className="settings-tabs" aria-label="Settings sections">
       {tabs.map(({ key, label, icon: Icon }) => (

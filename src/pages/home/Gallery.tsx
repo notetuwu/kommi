@@ -1,6 +1,6 @@
-import { t } from '../../i18n'
 import { useState } from 'react'
 import { workUrl } from '../../api'
+import { t } from '../../i18n'
 import { Lightbox } from '../../images'
 import { useSite } from '../../site'
 import { Button } from '../../ui'
@@ -31,8 +31,20 @@ export function Gallery() {
           </div>
           <div className="gallery">
             {shown.map((work, i) => (
-              <button key={work.id} type="button" className="gallery-item" onClick={() => setViewing(i)} aria-label={t('home.gallery.view', { title: work.title || t('home.gallery.artwork') })}>
-                <img src={workUrl(work.id, 'thumb')} alt={work.title} width={work.width} height={work.height} loading="lazy" />
+              <button
+                key={work.id}
+                type="button"
+                className="gallery-item"
+                onClick={() => setViewing(i)}
+                aria-label={t('home.gallery.view', { title: work.title || t('home.gallery.artwork') })}
+              >
+                <img
+                  src={workUrl(work.id, 'thumb')}
+                  alt={work.title}
+                  width={work.width}
+                  height={work.height}
+                  loading="lazy"
+                />
                 {work.title && <span className="caption">{work.title}</span>}
               </button>
             ))}
@@ -41,7 +53,12 @@ export function Gallery() {
       </section>
       {viewing !== null && (
         <Lightbox
-          items={shown.map((work) => ({ src: workUrl(work.id, 'thumb'), full: workUrl(work.id), thumb: workUrl(work.id, 'thumb'), title: work.title }))}
+          items={shown.map((work) => ({
+            src: workUrl(work.id, 'thumb'),
+            full: workUrl(work.id),
+            thumb: workUrl(work.id, 'thumb'),
+            title: work.title,
+          }))}
           index={viewing}
           onIndex={setViewing}
           onClose={() => setViewing(null)}

@@ -1,5 +1,5 @@
 import { ChartLine, Table2 } from 'lucide-react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 
 /** Chart card with a switch between the chart and the same numbers as a table. */
 export function ChartCard({
@@ -22,10 +22,22 @@ export function ChartCard({
           {subtitle && <p className="muted small">{subtitle}</p>}
         </div>
         <div className="segmented" role="group" aria-label={`${title}: view`}>
-          <button type="button" aria-pressed={view === 'chart'} onClick={() => setView('chart')} aria-label="Chart" title="Chart">
+          <button
+            type="button"
+            aria-pressed={view === 'chart'}
+            onClick={() => setView('chart')}
+            aria-label="Chart"
+            title="Chart"
+          >
             <ChartLine />
           </button>
-          <button type="button" aria-pressed={view === 'table'} onClick={() => setView('table')} aria-label="Table" title="Table">
+          <button
+            type="button"
+            aria-pressed={view === 'table'}
+            onClick={() => setView('table')}
+            aria-label="Table"
+            title="Table"
+          >
             <Table2 />
           </button>
         </div>
@@ -40,7 +52,7 @@ function niceScale(max: number, ticks = 4): { top: number; step: number } {
   if (max <= 0) return { top: ticks, step: 1 }
   const rough = max / ticks
   const magnitude = 10 ** Math.floor(Math.log10(rough))
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= rough)!
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= rough) ?? 10 * magnitude
   return { top: step * ticks, step }
 }
 

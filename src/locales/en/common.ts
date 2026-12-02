@@ -44,5 +44,6 @@ export const common = {
   love: 'love',
   paidInFull: 'Paid in full',
   backHome: 'Back to home',
-  captchaFailed: 'The spam check could not be loaded. Check your connection, or switch off any blocker for this page, and reload.',
+  captchaFailed:
+    'The spam check could not be loaded. Check your connection, or switch off any blocker for this page, and reload.',
 }

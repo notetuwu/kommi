@@ -36,7 +36,9 @@ export const THEME_EVENT = 'themechange'
 /** The mode the page is drawn in right now. */
 export const currentTheme = (): Mode => {
   const chosen = document.documentElement.dataset.theme
-  return chosen === 'dark' || (chosen !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
+  return chosen === 'dark' || (chosen !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    ? 'dark'
+    : 'light'
 }
 
 /** Switches this device to light or dark and remembers it. */
@@ -57,7 +59,8 @@ export function chooseTheme(mode: Mode) {
  */
 export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'>) {
   const root = document.documentElement
-  const set = (name: string, value: string | null) => (value === null ? root.style.removeProperty(name) : root.style.setProperty(name, value))
+  const set = (name: string, value: string | null) =>
+    value === null ? root.style.removeProperty(name) : root.style.setProperty(name, value)
   const custom = look.colours === 'custom'
 
   const accentDark = (custom && look.accentDark) || accent
@@ -67,7 +70,10 @@ export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'
   set('--d-on-accent', readableOn(accentDark))
 
   root.dataset.colours = look.colours
-  for (const [prefix, palette] of [['--l', look.light], ['--d', look.dark]] as const) {
+  for (const [prefix, palette] of [
+    ['--l', look.light],
+    ['--d', look.dark],
+  ] as const) {
     set(`${prefix}-bg`, custom ? palette.background : null)
     set(`${prefix}-surface`, custom ? palette.surface : null)
     set(`${prefix}-ink`, custom ? palette.ink : null)
@@ -104,7 +110,12 @@ export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'
   set('--veil', String(look.veil / 100))
   set('--panel', any ? `color-mix(in srgb, var(--surface) ${look.panelOpacity}%, transparent)` : null)
   // The middle of the page, where the text is, always gets enough of the page colour to stay readable.
-  set('--column', any ? `color-mix(in srgb, var(--bg) ${Math.max(look.veil, Math.min(90, look.panelOpacity - 6))}%, transparent)` : null)
+  set(
+    '--column',
+    any
+      ? `color-mix(in srgb, var(--bg) ${Math.max(look.veil, Math.min(90, look.panelOpacity - 6))}%, transparent)`
+      : null,
+  )
   set('--panel-blur', any && look.panelBlur && look.panelOpacity < 100 ? 'blur(14px)' : null)
 }
 

@@ -1,33 +1,25 @@
-import { t } from '../../i18n'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Heart } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { type ClientReviewInput, clientReviewSchema } from '../../../shared/schemas/showcase'
 import { api } from '../../api'
+import { useSave } from '../../api/save'
+import { firstError } from '../../forms'
+import { t } from '../../i18n'
 import { StarInput } from '../../images'
 import { Button, Field, FormError } from '../../ui'
 
 /** Shown once a commission is finished. The review stays hidden until the artist approves it. */
 export function ReviewForm({ code, name }: { code: string; name: string }) {
-  const [form, setForm] = useState({ author: name, body: '', rating: 5 })
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [sent, setSent] = useState(false)
+  const form = useForm({
+    resolver: zodResolver(clientReviewSchema),
+    defaultValues: { author: name, body: '', rating: 5 },
+  })
+  const send = useSave({ showsOwnError: true, save: (input: ClientReviewInput) => api.submitReview(code, input) })
   const [open, setOpen] = useState(false)
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    setBusy(true)
-    setError(null)
-    try {
-      await api.submitReview(code, form)
-      setSent(true)
-    } catch (err) {
-      setError((err as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (sent) {
+  if (send.isSuccess) {
     return (
       <div className="card pad row">
         <Heart style={{ width: 20, height: 20, color: 'var(--accent)' }} />
@@ -57,23 +49,27 @@ export function ReviewForm({ code, name }: { code: string; name: string }) {
   }
 
   return (
-    <form className="card pad stack" onSubmit={submit}>
+    <form className="card pad stack" onSubmit={form.handleSubmit((values) => send.mutate(values))}>
       <div>
         <h3 style={{ fontSize: '1.1rem' }}>{t('track.review.formTitle')}</h3>
         <p className="muted small" style={{ marginTop: 2 }}>
           {t('track.review.formHint')}
         </p>
       </div>
-      <StarInput value={form.rating} onChange={(rating) => setForm({ ...form, rating })} />
+      <Controller
+        control={form.control}
+        name="rating"
+        render={({ field }) => <StarInput value={Number(field.value)} onChange={field.onChange} />}
+      />
       <Field label={t('track.review.body')}>
-        <textarea className="input" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} required minLength={5} maxLength={800} rows={3} />
+        <textarea className="input" {...form.register('body')} required minLength={5} maxLength={800} rows={3} />
       </Field>
       <Field label={t('track.review.name')}>
-        <input className="input" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} maxLength={60} required />
+        <input className="input" {...form.register('author')} maxLength={60} required />
       </Field>
-      <FormError message={error} />
+      <FormError message={firstError(form.formState.errors, send.error)} />
       <div className="row" style={{ justifyContent: 'flex-end' }}>
-        <Button type="submit" loading={busy}>
+        <Button type="submit" loading={send.isPending}>
           {t('track.review.send')}
         </Button>
       </div>

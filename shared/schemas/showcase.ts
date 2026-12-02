@@ -1,0 +1,25 @@
+import { z } from 'zod'
+import { line, paragraphs, requiredLine } from './common'
+
+const rating = (message: string) => z.coerce.number(message).int(message).min(1, message).max(5, message)
+
+/** A review the artist adds themselves. */
+export const newReviewSchema = z.object({
+  author: requiredLine(60, 'Who is the review from?'),
+  body: paragraphs(800).refine((value) => value.length > 0, 'Write the review text.'),
+  rating: rating('Pick a rating from 1 to 5.'),
+})
+export type NewReviewInput = z.input<typeof newReviewSchema>
+
+/** A review a client leaves from their tracking page. */
+export const clientReviewSchema = z.object({
+  body: paragraphs(800).refine((value) => value.length >= 5, 'Please write a few words.'),
+  /** Left empty, the client's first name is used. */
+  author: line(60),
+  rating: rating('Please pick a rating from 1 to 5.'),
+})
+export type ClientReviewInput = z.input<typeof clientReviewSchema>
+
+export const approveReviewSchema = z.object({ approved: z.boolean().optional() })
+
+export const workTitleSchema = z.object({ title: line(120) })

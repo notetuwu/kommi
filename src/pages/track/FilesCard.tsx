@@ -1,11 +1,19 @@
-import { t } from '../../i18n'
 import { Download, Lock, PackageCheck } from 'lucide-react'
 import type { PublicTrack } from '../../../shared/types'
 import { clientFileUrl } from '../../api'
+import { t } from '../../i18n'
 import { formatBytes, money } from '../../lib'
 
 /** The finished files, downloadable once they are released. */
-export function FilesCard({ data, remaining, currency }: { data: PublicTrack; remaining: number | null; currency: string }) {
+export function FilesCard({
+  data,
+  remaining,
+  currency,
+}: {
+  data: PublicTrack
+  remaining: number | null
+  currency: string
+}) {
   return (
     <div className="card pad" style={{ marginTop: 16 }}>
       <div className="card-head">
@@ -32,12 +40,12 @@ export function FilesCard({ data, remaining, currency }: { data: PublicTrack; re
           {data.filesLocked ? (
             <span className="chip">
               <Lock style={{ width: 12, height: 12, marginRight: 5 }} />
-            {t('track.files.lockedChip')}
+              {t('track.files.lockedChip')}
             </span>
           ) : (
             <a className="btn sm" href={clientFileUrl(data.code, file.id)} download>
               <Download />
-            {t('track.files.download')}
+              {t('track.files.download')}
             </a>
           )}
         </div>

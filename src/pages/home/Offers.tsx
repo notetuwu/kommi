@@ -1,6 +1,6 @@
-import { t } from '../../i18n'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
+import { t } from '../../i18n'
 import { addonLabel, money } from '../../lib'
 import { useSite } from '../../site'
 
@@ -27,7 +27,9 @@ export function Offers() {
                   {type.name}
                   {/* Free slots of a type only mean something while the site as a whole still has room. */}
                   {type.slotsLeft !== null && (taking || (settings.open && type.slotsLeft === 0)) && (
-                    <span className={`slots ${type.slotsLeft === 0 ? 'none' : ''}`}>{type.slotsLeft === 0 ? t('home.offers.full') : t('home.hero.slots', { count: type.slotsLeft })}</span>
+                    <span className={`slots ${type.slotsLeft === 0 ? 'none' : ''}`}>
+                      {type.slotsLeft === 0 ? t('home.offers.full') : t('home.hero.slots', { count: type.slotsLeft })}
+                    </span>
                   )}
                 </h3>
                 <p className="muted prewrap">{type.description}</p>

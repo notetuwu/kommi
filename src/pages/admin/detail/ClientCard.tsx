@@ -1,11 +1,20 @@
 import { UserRound } from 'lucide-react'
 import type { CommissionDetail } from '../../../../shared/types'
 import { api } from '../../../api'
+import { useSaveCommission } from '../../../api/save'
 import { Button, CopyButton } from '../../../ui'
-import type { Run } from './shared'
 
 /** Groups this commission with the client's others behind one private page. */
-export function ClientCard({ data, run }: { data: CommissionDetail; run: Run }) {
+export function ClientCard({ data }: { data: CommissionDetail }) {
+  const link = useSaveCommission(data.id, {
+    /** Without a client, a new page is made. */
+    save: (clientId: number | undefined) => api.linkClient(data.id, clientId),
+    done: (_data, clientId) => (clientId ? 'Added to client page' : 'Client page created'),
+  })
+  const unlink = useSaveCommission(data.id, {
+    save: () => api.unlinkClient(data.id),
+    done: 'Removed from client page',
+  })
   const first = data.clientName.split(' ')[0]
   const url = data.client ? `${window.location.origin}/client/${data.client.token}` : ''
   return (
@@ -19,7 +28,7 @@ export function ClientCard({ data, run }: { data: CommissionDetail; run: Run }) 
             variant="ghost"
             size="sm"
             onClick={() => {
-              if (window.confirm('Take this commission off the client page?')) void run(() => api.unlinkClient(data.id), 'Removed from client page')
+              if (window.confirm('Take this commission off the client page?')) unlink.mutate()
             }}
           >
             Remove
@@ -43,12 +52,14 @@ export function ClientCard({ data, run }: { data: CommissionDetail; run: Run }) 
             The contact matches <strong>{data.returningClient.name}</strong>, who has {data.returningClient.count}{' '}
             {data.returningClient.count === 1 ? 'commission' : 'commissions'} on a client page.
           </p>
-          <p className="muted small">Only add this one if you are sure it is the same person - contact details on a request are not verified.</p>
+          <p className="muted small">
+            Only add this one if you are sure it is the same person - contact details on a request are not verified.
+          </p>
           <div className="row">
-            <Button size="sm" onClick={() => void run(() => api.linkClient(data.id, data.returningClient!.id), 'Added to client page')}>
+            <Button size="sm" onClick={() => link.mutate(data.returningClient?.id)}>
               Add to their page
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => void run(() => api.linkClient(data.id), 'Client page created')}>
+            <Button variant="ghost" size="sm" onClick={() => link.mutate(undefined)}>
               Separate page
             </Button>
           </div>
@@ -58,7 +69,7 @@ export function ClientCard({ data, run }: { data: CommissionDetail; run: Run }) 
           <p className="muted small" style={{ maxWidth: '26rem' }}>
             Give {first} one private link that lists all their commissions with you.
           </p>
-          <Button variant="secondary" size="sm" onClick={() => void run(() => api.linkClient(data.id), 'Client page created')}>
+          <Button variant="secondary" size="sm" onClick={() => link.mutate(undefined)}>
             Create
           </Button>
         </div>

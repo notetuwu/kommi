@@ -1,8 +1,8 @@
-import { t } from '../i18n'
 import { BellOff, Check } from 'lucide-react'
-import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../api'
+import { useSave } from '../api/save'
+import { t } from '../i18n'
 import { PublicShell } from '../site'
 import { Button, Empty, FormError } from '../ui'
 
@@ -12,28 +12,13 @@ import { Button, Empty, FormError } from '../ui'
  */
 export default function Leave() {
   const { token = '' } = useParams()
-  const [busy, setBusy] = useState(false)
-  const [left, setLeft] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const leave = async () => {
-    setBusy(true)
-    setError(null)
-    try {
-      await api.leaveWaitlist(token)
-      setLeft(true)
-    } catch (err) {
-      setError((err as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const leave = useSave({ save: api.leaveWaitlist, showsOwnError: true })
 
   return (
     <PublicShell>
       <div className="page container narrow">
         <div className="card">
-          {left ? (
+          {leave.isSuccess ? (
             <Empty icon={Check} title={t('home.waitlist.leftTitle')}>
               <span style={{ display: 'block', marginBottom: 14 }}>{t('home.waitlist.leftText')}</span>
               <Link to="/" className="btn sm secondary">
@@ -43,10 +28,10 @@ export default function Leave() {
           ) : (
             <Empty icon={BellOff} title={t('home.waitlist.leaveTitle')}>
               <span style={{ display: 'block', marginBottom: 14 }}>{t('home.waitlist.leaveText')}</span>
-              <Button size="sm" loading={busy} onClick={() => void leave()}>
+              <Button size="sm" loading={leave.isPending} onClick={() => leave.mutate(token)}>
                 {t('home.waitlist.leaveButton')}
               </Button>
-              <FormError message={error} />
+              <FormError message={leave.error?.message ?? null} />
             </Empty>
           )}
         </div>

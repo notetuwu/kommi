@@ -1,6 +1,6 @@
-import Database from 'better-sqlite3'
 import fs from 'node:fs'
 import path from 'node:path'
+import Database from 'better-sqlite3'
 
 export const DATA_DIR = path.resolve(process.env.DATA_DIR ?? './data')
 const MIGRATIONS_DIR = path.resolve(process.env.MIGRATIONS_DIR ?? './migrations')
@@ -16,8 +16,16 @@ db.pragma('busy_timeout = 5000')
 
 function migrate() {
   db.exec('CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)')
-  const done = new Set(db.prepare('SELECT name FROM _migrations').all().map((r) => (r as { name: string }).name))
-  const files = fs.readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort()
+  const done = new Set(
+    db
+      .prepare('SELECT name FROM _migrations')
+      .all()
+      .map((r) => (r as { name: string }).name),
+  )
+  const files = fs
+    .readdirSync(MIGRATIONS_DIR)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
   for (const file of files) {
     if (done.has(file)) continue
     const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8')
@@ -37,7 +45,12 @@ async function backup() {
     const target = path.join(BACKUP_DIR, `commissions-${new Date().toISOString().slice(0, 10)}.db`)
     if (fs.existsSync(target)) return
     await db.backup(target)
-    const old = fs.readdirSync(BACKUP_DIR).filter((f) => f.endsWith('.db')).sort().reverse().slice(KEEP_BACKUPS)
+    const old = fs
+      .readdirSync(BACKUP_DIR)
+      .filter((f) => f.endsWith('.db'))
+      .sort()
+      .reverse()
+      .slice(KEEP_BACKUPS)
     for (const f of old) fs.unlinkSync(path.join(BACKUP_DIR, f))
     console.log(`[db] backup written: ${target}`)
   } catch (err) {

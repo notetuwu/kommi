@@ -1,4 +1,4 @@
-import { STANDARD_DARK, STANDARD_LIGHT, type Look } from '../shared/look'
+import { type Look, STANDARD_DARK, STANDARD_LIGHT } from '../shared/look'
 
 /** Accent colours offered as one-click choices. Any other colour can be picked by hand. */
 export const ACCENTS = ['#b8456b', '#d2603a', '#c08a1e', '#3f8f6b', '#2f7fa8', '#5b62c9', '#8a55b8', '#3b3340']
@@ -15,7 +15,13 @@ export interface Preset {
   look: Pick<Look, 'colours' | 'light' | 'dark' | 'accentDark'>
 }
 
-const preset = (name: string, accent: string, light: [string, string, string], accentDark: string, dark: [string, string, string]): Preset => ({
+const preset = (
+  name: string,
+  accent: string,
+  light: [string, string, string],
+  accentDark: string,
+  dark: [string, string, string],
+): Preset => ({
   name,
   accent,
   look: {
@@ -27,7 +33,11 @@ const preset = (name: string, accent: string, light: [string, string, string], a
 })
 
 export const PRESETS: Preset[] = [
-  { name: 'Paper', accent: '#b8456b', look: { colours: 'standard', light: STANDARD_LIGHT, dark: STANDARD_DARK, accentDark: '' } },
+  {
+    name: 'Paper',
+    accent: '#b8456b',
+    look: { colours: 'standard', light: STANDARD_LIGHT, dark: STANDARD_DARK, accentDark: '' },
+  },
   preset('Midnight', '#5b62c9', ['#f3f4fb', '#ffffff', '#1b1d33'], '#8f9bff', ['#11131f', '#1a1d2e', '#eceefb']),
   preset('Sakura', '#d4577d', ['#fff3f5', '#ffffff', '#3a2430'], '#f08aa8', ['#1f151a', '#2a1d24', '#fbeaf0']),
   preset('Forest', '#3f8f6b', ['#f1f5ef', '#fbfdfa', '#1d2a22'], '#5fbf94', ['#111815', '#19231e', '#e6f1ea']),

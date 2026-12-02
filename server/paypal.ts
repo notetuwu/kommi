@@ -11,7 +11,8 @@ export const paypalClientId = () => paypalConfig()?.clientId ?? ''
 /** Currencies PayPal only accepts as whole numbers. */
 const NO_DECIMALS = new Set(['JPY', 'HUF', 'TWD'])
 
-const toValue = (cents: number, currency: string) => (NO_DECIMALS.has(currency) ? String(Math.round(cents / 100)) : (cents / 100).toFixed(2))
+const toValue = (cents: number, currency: string) =>
+  NO_DECIMALS.has(currency) ? String(Math.round(cents / 100)) : (cents / 100).toFixed(2)
 const toCents = (value: unknown) => Math.round(parseFloat(String(value)) * 100)
 
 export class PaypalError extends Error {
@@ -58,7 +59,10 @@ async function fetchToken(clientId: string, secret: string, sandbox: boolean) {
   return { value: data.access_token, expiresAt: Date.now() + (data.expires_in ?? 300) * 1000 }
 }
 
-async function call(method: string, path: string, body?: unknown, requestId?: string): Promise<any> {
+// biome-ignore lint/suspicious/noExplicitAny: PayPal's answers are large; the few fields used are each checked where they are read
+type PaypalAnswer = any
+
+async function call(method: string, path: string, body?: unknown, requestId?: string): Promise<PaypalAnswer> {
   const res = await fetch(`${baseUrl(!!paypalConfig()?.sandbox)}${path}`, {
     method,
     headers: {
@@ -70,13 +74,19 @@ async function call(method: string, path: string, body?: unknown, requestId?: st
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(20_000),
   })
-  const data: any = await res.json().catch(() => null)
+  const data: PaypalAnswer = await res.json().catch(() => null)
   if (!res.ok) throw new PaypalError(res.status, data?.details?.[0]?.issue ?? data?.name ?? 'UNKNOWN')
   return data
 }
 
 /** Creates an order for `cents` and returns its PayPal id. */
-export async function createOrder(input: { cents: number; currency: string; description: string; reference: string; brand: string }): Promise<string> {
+export async function createOrder(input: {
+  cents: number
+  currency: string
+  description: string
+  reference: string
+  brand: string
+}): Promise<string> {
   const order = await call('POST', '/v2/checkout/orders', {
     intent: 'CAPTURE',
     purchase_units: [
@@ -112,7 +122,7 @@ export interface Capture {
 /** Takes the money for an approved order. Safe to call again for an order that was already captured. */
 export async function captureOrder(orderId: string): Promise<Capture | null> {
   const path = `/v2/checkout/orders/${encodeURIComponent(orderId)}`
-  let order: any
+  let order: PaypalAnswer
   try {
     order = await call('POST', `${path}/capture`, undefined, `capture-${orderId}`)
   } catch (err) {

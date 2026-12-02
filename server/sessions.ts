@@ -10,7 +10,12 @@ export function startSession(c: Context, userId: number) {
   const token = newToken()
   const expires = Date.now() + SESSION_DAYS * 24 * 60 * MIN
   db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now())
-  db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)').run(sha256(token), userId, expires, Date.now())
+  db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)').run(
+    sha256(token),
+    userId,
+    expires,
+    Date.now(),
+  )
   db.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').run(now(), userId)
   setCookie(c, SESSION_COOKIE, token, {
     httpOnly: true,

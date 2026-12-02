@@ -1,26 +1,29 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Brush, HardDriveDownload, Mail, Plug, Save, ShieldAlert, Store, UserRound, Users } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import type { AdminSession, SiteSettings } from '../../../shared/types'
+import { useEffect, useRef } from 'react'
 import { api } from '../../api'
+import { queries } from '../../api/queries'
+import { useSave } from '../../api/save'
 import { applyLook } from '../../look'
 import { useSite } from '../../site'
-import { Button, useToast } from '../../ui'
+import { Button } from '../../ui'
 import AccountsCard from './Accounts'
 import EmailsCard from './Emails'
+import { type SettingsTab, SettingsTabs, useSettingsTab } from './SettingsTabs'
+import SpamCard from './Spam'
 import { AddonsCard } from './settings/Addons'
 import { AppearanceCards } from './settings/Appearance'
 import { BackdropCard } from './settings/Backdrop'
-import { IconCard } from './settings/Icon'
 import { BadgeCard } from './settings/Badge'
-import { SlotsCard } from './settings/Slots'
-import { WorkflowCard } from './settings/Workflow'
-import { AvailabilityCard, EmailCard, SessionsCard, type Toggle } from './settings/Cards'
+import { AvailabilityCard, EmailCard, type Flip, SessionsCard, type Toggle } from './settings/Cards'
 import { ConnectionCards } from './settings/Connections'
 import { DataCard } from './settings/DataCard'
+import { IconCard } from './settings/Icon'
 import { PageForm } from './settings/PageForm'
+import { SlotsCard } from './settings/Slots'
 import { TypesCard } from './settings/Types'
-import { SettingsTabs, useSettingsTab, type SettingsTab } from './SettingsTabs'
-import SpamCard from './Spam'
+import { useSettingsForm } from './settings/useSettingsForm'
+import { WorkflowCard } from './settings/Workflow'
 import TwoFactorCard from './TwoFactor'
 
 const TABS: SettingsTab[] = [
@@ -36,18 +39,10 @@ const TABS: SettingsTab[] = [
 
 export default function Settings() {
   const { site, setSettings, reload } = useSite()
-  const toast = useToast()
   const [tab, setTab] = useSettingsTab(TABS)
-  const [form, setForm] = useState<SiteSettings>(site.settings)
-  const [saving, setSaving] = useState(false)
-  const [session, setSession] = useState<AdminSession | null>(null)
-
-  const loadSession = () =>
-    void api
-      .me()
-      .then(setSession)
-      .catch(() => {})
-  useEffect(loadSession, [])
+  const { form: rhf, values: form, change: setForm, dirty } = useSettingsForm(site.settings)
+  const cache = useQueryClient()
+  const session = useQuery(queries.me()).data ?? null
 
   // Appearance changes show at once while editing; leaving without saving puts the saved look back.
   const saved = useRef(site.settings)
@@ -55,34 +50,28 @@ export default function Settings() {
   useEffect(() => applyLook(form), [form.accent, form.look]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => applyLook(saved.current), [])
 
-  const dirty = JSON.stringify(form) !== JSON.stringify(site.settings)
-
-  const save = async () => {
-    setSaving(true)
-    try {
-      const next = await api.saveSettings(form)
+  const { mutate, isPending: saving } = useSave({
+    save: api.saveSettings,
+    done: 'Settings saved',
+    // A new slot limit changes what the page says is free.
+    refreshes: [queries.site()],
+    onSaved: (next) => {
       setSettings(next)
       setForm(next)
-      toast('Settings saved')
-      // A new slot limit changes what the page says is free.
-      void reload()
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    } finally {
-      setSaving(false)
-    }
-  }
+    },
+  })
+  const save = () => mutate(form)
 
-  const toggle: Toggle = async (key, value, message) => {
+  const flip = useSave({
+    save: ({ key, value }: Flip) => api.saveSettings({ ...site.settings, [key]: value }),
+    done: (_settings, { message }) => message,
+    refreshes: [queries.site()],
+    onSaved: setSettings,
+    onFailed: (_error, { key, value }) => setForm((f) => ({ ...f, [key]: !value })),
+  })
+  const toggle: Toggle = (key, value, message) => {
     setForm((f) => ({ ...f, [key]: value }))
-    try {
-      setSettings(await api.saveSettings({ ...site.settings, [key]: value }))
-      toast(message)
-      void reload()
-    } catch (err) {
-      setForm((f) => ({ ...f, [key]: !value }))
-      toast((err as Error).message, 'error')
-    }
+    flip.mutate({ key, value, message })
   }
 
   return (
@@ -104,7 +93,7 @@ export default function Settings() {
           )}
           {tab === 'page' && (
             <>
-              <PageForm form={form} setForm={setForm} saving={saving} dirty={dirty} onSave={() => void save()} />
+              <PageForm form={rhf} saving={saving} dirty={dirty} onSave={save} />
               <BadgeCard />
             </>
           )}
@@ -119,7 +108,7 @@ export default function Settings() {
             <ConnectionCards
               isOwner={session.isOwner}
               onChange={() => {
-                loadSession()
+                void cache.invalidateQueries(queries.me())
                 void reload()
               }}
             />
@@ -134,7 +123,13 @@ export default function Settings() {
             <SpamCard
               session={session}
               confirmRequests={form.confirmRequests}
-              onConfirmRequests={(v) => void toggle('confirmRequests', v, v ? 'Requests need confirming by email' : 'Requests arrive without confirmation')}
+              onConfirmRequests={(v) =>
+                toggle(
+                  'confirmRequests',
+                  v,
+                  v ? 'Requests need confirming by email' : 'Requests arrive without confirmation',
+                )
+              }
             />
           )}
           {tab === 'accounts' && (
@@ -152,7 +147,7 @@ export default function Settings() {
               <Button variant="ghost" size="sm" onClick={() => setForm(site.settings)} disabled={saving}>
                 Undo
               </Button>
-              <Button size="sm" onClick={() => void save()} loading={saving}>
+              <Button size="sm" onClick={save} loading={saving}>
                 {!saving && <Save />}
                 Save changes
               </Button>

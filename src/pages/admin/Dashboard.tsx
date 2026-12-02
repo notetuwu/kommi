@@ -1,12 +1,15 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { STATUS_LABEL, type AdminOverview, type Status } from '../../../shared/types'
+import { useMemo, useState } from 'react'
+import { type AdminOverview, STATUS_LABEL, type Status } from '../../../shared/types'
 import { api } from '../../api'
+import { queries } from '../../api/queries'
+import { useSave } from '../../api/save'
 import { useSite } from '../../site'
-import { Button, Loader, useToast } from '../../ui'
+import { Button, Loader } from '../../ui'
 import { Board } from './dashboard/Board'
 import { BulkBar } from './dashboard/BulkBar'
-import { FILTERS, initialView, type Filter, type Select, type View } from './dashboard/filters'
+import { FILTERS, type Filter, initialView, type Select, type View } from './dashboard/filters'
 import { ListTable } from './dashboard/ListTable'
 import { NewCommission } from './dashboard/NewCommission'
 import { Requests } from './dashboard/Requests'
@@ -14,48 +17,40 @@ import { Toolbar } from './dashboard/Toolbar'
 
 /** Every commission, as a board or a list. */
 export default function Dashboard() {
-  const { site, reload: reloadSite } = useSite()
+  const { site } = useSite()
   const { currency } = site.settings
-  const toast = useToast()
 
-  const [data, setData] = useState<AdminOverview | null>(null)
+  const cache = useQueryClient()
+  const { data } = useQuery(queries.overview())
+  const { queryKey } = queries.overview()
   const [view, setView] = useState<View>(initialView)
   const [filter, setFilter] = useState<Filter>('active')
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   /** Ticked commissions, for deleting several at once after a wave of spam. */
   const [selected, setSelected] = useState<Set<number>>(new Set())
-  const [deleting, setDeleting] = useState(false)
-
-  const load = useCallback(async () => {
-    try {
-      setData(await api.overview())
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    }
-  }, [toast])
-
-  useEffect(() => {
-    void load()
-  }, [load])
 
   const changeView = (next: View) => {
     setView(next)
     localStorage.setItem('commission-view', next)
   }
 
+  const move = useSave({
+    save: ({ id, status }: { id: number; status: Status; before: AdminOverview }) =>
+      api.updateCommission(id, { status }),
+    refreshes: [queries.site()],
+    done: (_answer, { status }) => `Moved to ${STATUS_LABEL[status]}`,
+    onFailed: (_error, { before }) => cache.setQueryData(queryKey, before),
+  })
   const setStatus = async (id: number, status: Status) => {
     if (!data) return
-    const before = data
-    setData({ ...data, commissions: data.commissions.map((c) => (c.id === id ? { ...c, status } : c)) })
-    try {
-      await api.updateCommission(id, { status })
-      toast(`Moved to ${STATUS_LABEL[status]}`)
-      void reloadSite()
-    } catch (err) {
-      setData(before)
-      toast((err as Error).message, 'error')
-    }
+    // Moved on screen straight away; put back if the server says no.
+    await cache.cancelQueries({ queryKey })
+    cache.setQueryData(queryKey, {
+      ...data,
+      commissions: data.commissions.map((c) => (c.id === id ? { ...c, status } : c)),
+    })
+    move.mutate({ id, status, before: data })
   }
 
   const select: Select = (ids, on) =>
@@ -65,40 +60,41 @@ export default function Dashboard() {
       return next
     })
 
-  const deleteSelected = async (block: boolean) => {
+  const removeMany = useSave({
+    save: ({ ids, block }: { ids: number[]; block: boolean }) => api.deleteCommissions(ids, block),
+    refreshes: [queries.overview(), queries.site()],
+    done: ({ deleted }, { block }) => `${deleted} deleted${block ? ', senders blocked' : ''}`,
+    onSaved: () => setSelected(new Set()),
+  })
+  const deleteSelected = (block: boolean) => {
     const chosen = (data?.commissions ?? []).filter((c) => selected.has(c.id))
     if (!chosen.length) return
     const paid = chosen.filter((c) => c.paid > 0).length
     const what = chosen.length === 1 ? 'this commission' : `these ${chosen.length} commissions`
     const question =
       `Delete ${what} for good${block ? ' and block their senders' : ''}? This cannot be undone.` +
-      (paid ? `\n\nCareful: ${paid} of them ${paid === 1 ? 'has' : 'have'} payments recorded, which will be deleted too.` : '')
-    if (!window.confirm(question)) return
-    setDeleting(true)
-    try {
-      const { deleted } = await api.deleteCommissions(chosen.map((c) => c.id), block)
-      toast(`${deleted} deleted${block ? ', senders blocked' : ''}`)
-      setSelected(new Set())
-      await load()
-      void reloadSite()
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    } finally {
-      setDeleting(false)
-    }
+      (paid
+        ? `\n\nCareful: ${paid} of them ${paid === 1 ? 'has' : 'have'} payments recorded, which will be deleted too.`
+        : '')
+    if (window.confirm(question)) removeMany.mutate({ ids: chosen.map((c) => c.id), block })
   }
 
   const commissions = data?.commissions ?? []
   const needle = query.trim().toLowerCase()
   const searched = useMemo(
-    () => (needle ? commissions.filter((c) => [c.title, c.clientName, c.clientContact, c.typeName].some((v) => v.toLowerCase().includes(needle))) : commissions),
+    () =>
+      needle
+        ? commissions.filter((c) =>
+            [c.title, c.clientName, c.clientContact, c.typeName].some((v) => v.toLowerCase().includes(needle)),
+          )
+        : commissions,
     [commissions, needle],
   )
 
   if (!data) return <Loader />
 
   const requests = commissions.filter((c) => c.status === 'requested')
-  const listed = searched.filter(FILTERS.find((f) => f.key === filter)!.match)
+  const listed = searched.filter((FILTERS.find((f) => f.key === filter) ?? FILTERS[0]).match)
 
   return (
     <>
@@ -110,9 +106,19 @@ export default function Dashboard() {
         </Button>
       </div>
 
-      {requests.length > 0 && <Requests requests={requests} selected={selected} select={select} setStatus={setStatus} />}
+      {requests.length > 0 && (
+        <Requests requests={requests} selected={selected} select={select} setStatus={setStatus} />
+      )}
 
-      <Toolbar query={query} setQuery={setQuery} view={view} changeView={changeView} filter={filter} setFilter={setFilter} searched={searched} />
+      <Toolbar
+        query={query}
+        setQuery={setQuery}
+        view={view}
+        changeView={changeView}
+        filter={filter}
+        setFilter={setFilter}
+        searched={searched}
+      />
 
       {view === 'board' ? (
         <Board
@@ -128,7 +134,14 @@ export default function Dashboard() {
         <ListTable listed={listed} needle={needle} selected={selected} select={select} currency={currency} />
       )}
 
-      {selected.size > 0 && <BulkBar count={selected.size} deleting={deleting} onClear={() => setSelected(new Set())} onDelete={(block) => void deleteSelected(block)} />}
+      {selected.size > 0 && (
+        <BulkBar
+          count={selected.size}
+          deleting={removeMany.isPending}
+          onClear={() => setSelected(new Set())}
+          onDelete={(block) => deleteSelected(block)}
+        />
+      )}
 
       {creating && <NewCommission onClose={() => setCreating(false)} />}
     </>

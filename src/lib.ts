@@ -1,5 +1,5 @@
-import { language, t } from './i18n'
 import type { Addon, Commission } from '../shared/types'
+import { language, t } from './i18n'
 
 export function money(amount: number, currency: string): string {
   const whole = amount % 100 === 0
@@ -16,11 +16,15 @@ export function money(amount: number, currency: string): string {
 }
 
 /** What an extra costs on top of a type's starting price `base`, for one of them. */
-export const addonAmount = (addon: Pick<Addon, 'price' | 'percent'>, base: number): number => addon.price + Math.round((base * addon.percent) / 100)
+export const addonAmount = (addon: Pick<Addon, 'price' | 'percent'>, base: number): number =>
+  addon.price + Math.round((base * addon.percent) / 100)
 
 /** An extra's price as it is listed: "+€10", "+50% of the price", "+€10 each". Empty when it is free. */
 export function addonLabel(addon: Addon, currency: string): string {
-  const parts = [addon.price > 0 ? money(addon.price, currency) : '', addon.percent > 0 ? t('home.offers.ofPrice', { percent: addon.percent }) : ''].filter(Boolean)
+  const parts = [
+    addon.price > 0 ? money(addon.price, currency) : '',
+    addon.percent > 0 ? t('home.offers.ofPrice', { percent: addon.percent }) : '',
+  ].filter(Boolean)
   if (!parts.length) return ''
   return `+${parts.join(' + ')}${addon.multiple ? ` ${t('home.offers.each')}` : ''}`
 }

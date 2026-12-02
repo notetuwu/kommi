@@ -46,7 +46,8 @@ export const request: Locale['request'] = {
     title: 'Anfrage gesendet!',
     text: 'Danke, {{name}}. Ich sehe sie mir an und melde mich unter {{contact}}.',
     linkTitle: 'Dein privater Link',
-    linkHint: 'Speichere diesen Link - nur damit kannst du nach deinem Auftrag sehen. Wer ihn hat, sieht den Status, also teile ihn nur mit Menschen, denen du vertraust.',
+    linkHint:
+      'Speichere diesen Link - nur damit kannst du nach deinem Auftrag sehen. Wer ihn hat, sieht den Status, also teile ihn nur mit Menschen, denen du vertraust.',
     open: 'Meinen Auftrag öffnen',
   },
   client: {
@@ -59,7 +60,8 @@ export const request: Locale['request'] = {
   },
   find: {
     title: 'Meine Aufträge finden',
-    intro: 'Gib die E-Mail-Adresse ein, die du bei der Anfrage angegeben hast. Du bekommst einen Link zu einer Seite mit all deinen Aufträgen.',
+    intro:
+      'Gib die E-Mail-Adresse ein, die du bei der Anfrage angegeben hast. Du bekommst einen Link zu einer Seite mit all deinen Aufträgen.',
     email: 'E-Mail-Adresse',
     send: 'Link zusenden',
     inbox: 'Sieh in dein Postfach',

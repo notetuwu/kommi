@@ -1,6 +1,6 @@
-import { t } from './i18n'
 import { ImagePlus, Star, X } from 'lucide-react'
-import { useEffect, useMemo, useState, type DragEvent } from 'react'
+import { type DragEvent, useEffect, useMemo, useState } from 'react'
+import { t } from './i18n'
 import { useToast } from './ui'
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
@@ -37,7 +37,12 @@ export function ImagePicker({
   const filter = useImageFilter()
   const [over, setOver] = useState(false)
   const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files])
-  useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews])
+  useEffect(
+    () => () => {
+      for (const url of previews) URL.revokeObjectURL(url)
+    },
+    [previews],
+  )
 
   const add = (incoming: File[]) => onChange([...files, ...filter(incoming, max - files.length)])
   const drop = (e: DragEvent) => {
@@ -62,11 +67,7 @@ export function ImagePicker({
           <span>
             <strong>{t('common.images.add')}</strong> {t('common.images.drop')}
           </span>
-          {!compact && (
-            <span className="small">
-              {t('common.images.limits', { max })}
-            </span>
-          )}
+          {!compact && <span className="small">{t('common.images.limits', { max })}</span>}
           <input
             type="file"
             accept={ACCEPT}
@@ -83,7 +84,12 @@ export function ImagePicker({
           {files.map((file, i) => (
             <div key={previews[i]} className="thumb">
               <img src={previews[i]} alt={file.name} />
-              <button type="button" className="remove" aria-label={t('common.images.remove', { name: file.name })} onClick={() => onChange(files.filter((_, n) => n !== i))}>
+              <button
+                type="button"
+                className="remove"
+                aria-label={t('common.images.remove', { name: file.name })}
+                onClick={() => onChange(files.filter((_, n) => n !== i))}
+              >
                 <X />
               </button>
             </div>
@@ -145,7 +151,14 @@ export function StarInput({ value, onChange }: { value: number; onChange: (value
   return (
     <span className="stars pick" role="radiogroup" aria-label={t('common.images.rating')}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} star${n === 1 ? '' : 's'}`} onClick={() => onChange(n)}>
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={value === n}
+          aria-label={`${n} star${n === 1 ? '' : 's'}`}
+          onClick={() => onChange(n)}
+        >
           <Star className={n <= value ? '' : 'off'} fill="currentColor" />
         </button>
       ))}

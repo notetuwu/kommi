@@ -1,6 +1,5 @@
 import type { Context } from 'hono'
 import type { ChosenAddon, Commission, CommissionDetail, PublicTrack, Status } from '../shared/types'
-import { receiptNote } from './routes/income'
 import { clientByContact, clientLink, normContact } from './clients'
 import { db } from './db'
 import { fail } from './errors'
@@ -8,6 +7,7 @@ import { removeFile } from './files'
 import { now, type Row } from './http'
 import { removeImage, type storeReference } from './images'
 import { filesOf, filesReleased, mapAttachment, mapCommission, mapPayment, updatesOf } from './model'
+import { receiptNote } from './routes/income'
 import { newTrackingCode } from './security'
 import { isBlocked } from './spam'
 
@@ -18,21 +18,27 @@ export const COMMISSION_SELECT = `
 
 export function getDetail(id: number): CommissionDetail {
   const row = db.prepare(`${COMMISSION_SELECT} WHERE c.id = ?`).get(id) as Row | undefined
-  if (!row) fail(404, 'Commission not found.')
+  if (!row) return fail(404, 'Commission not found.')
   return {
-    ...mapCommission(row!),
-    payments: db.prepare('SELECT * FROM payments WHERE commission_id = ? ORDER BY paid_at DESC, id DESC').all(id).map((r) => mapPayment(r as Row)),
+    ...mapCommission(row),
+    payments: db
+      .prepare('SELECT * FROM payments WHERE commission_id = ? ORDER BY paid_at DESC, id DESC')
+      .all(id)
+      .map((r) => mapPayment(r as Row)),
     updates: updatesOf(id),
-    attachments: db.prepare('SELECT * FROM attachments WHERE commission_id = ? ORDER BY id').all(id).map((r) => mapAttachment(r as Row)),
+    attachments: db
+      .prepare('SELECT * FROM attachments WHERE commission_id = ? ORDER BY id')
+      .all(id)
+      .map((r) => mapAttachment(r as Row)),
     files: filesOf(id),
-    termsText: row!.terms_text ?? null,
-    senderBlocked: isBlocked(row!.client_contact, row!.request_ip ?? ''),
-    canBlock: !!(normContact(row!.client_contact) || row!.request_ip),
-    client: row!.client_id ? clientLink(row!.client_id) : null,
-    returningClient: row!.client_id
+    termsText: row.terms_text ?? null,
+    senderBlocked: isBlocked(row.client_contact, row.request_ip ?? ''),
+    canBlock: !!(normContact(row.client_contact) || row.request_ip),
+    client: row.client_id ? clientLink(row.client_id) : null,
+    returningClient: row.client_id
       ? null
       : (() => {
-          const match = clientByContact(row!.client_contact)
+          const match = clientByContact(row.client_contact)
           const link = match ? clientLink(match.id) : null
           return link ? { id: link.id, name: link.name, count: link.count } : null
         })(),
@@ -57,7 +63,7 @@ export function pulseOf(id: number): string {
   return row ? [row.updated_at, row.status, row.updates, row.paid, row.files].join('|') : ''
 }
 
-export const touch =(id: number) => db.prepare('UPDATE commissions SET updated_at = ? WHERE id = ?').run(now(), id)
+export const touch = (id: number) => db.prepare('UPDATE commissions SET updated_at = ? WHERE id = ?').run(now(), id)
 
 export function insertCommission(input: {
   clientName: string
@@ -107,9 +113,12 @@ export function insertCommission(input: {
 export type StoredReference = Awaited<ReturnType<typeof storeReference>> & { name: string }
 
 export function insertAttachments(commissionId: number, images: StoredReference[]) {
-  const insert = db.prepare('INSERT INTO attachments (commission_id, file_key, ext, mime, name, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+  const insert = db.prepare(
+    'INSERT INTO attachments (commission_id, file_key, ext, mime, name, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  )
   db.transaction(() => {
-    for (const image of images) insert.run(commissionId, image.key, image.ext, image.mime, image.name, image.size, now())
+    for (const image of images)
+      insert.run(commissionId, image.key, image.ext, image.mime, image.name, image.size, now())
   })()
 }
 
@@ -117,7 +126,9 @@ export function insertAttachments(commissionId: number, images: StoredReference[
 export function deleteCommission(id: number): boolean {
   const files = db.prepare('SELECT file_key, ext FROM attachments WHERE commission_id = ?').all(id) as Row[]
   const finished = db.prepare('SELECT file_key FROM deliverables WHERE commission_id = ?').all(id) as Row[]
-  const previews = db.prepare('SELECT ui.file_key FROM update_images ui JOIN updates u ON u.id = ui.update_id WHERE u.commission_id = ?').all(id) as Row[]
+  const previews = db
+    .prepare('SELECT ui.file_key FROM update_images ui JOIN updates u ON u.id = ui.update_id WHERE u.commission_id = ?')
+    .all(id) as Row[]
   const result = db.prepare('DELETE FROM commissions WHERE id = ?').run(id)
   if (!result.changes) return false
   for (const file of files) removeImage('refs', file.file_key, file.ext)
@@ -129,9 +140,11 @@ export function deleteCommission(id: number): boolean {
 /** Looks a commission up by tracking code for the public routes below. */
 export function commissionByCode(c: Context): Commission {
   const code = (c.req.param('code') ?? '').toLowerCase()
-  const row = /^[a-z0-9]{12}$/.test(code) ? (db.prepare(`${COMMISSION_SELECT} WHERE c.code = ?`).get(code) as Row | undefined) : undefined
-  if (!row) fail(404, 'No commission found for that code.')
-  return mapCommission(row!)
+  const row = /^[a-z0-9]{12}$/.test(code)
+    ? (db.prepare(`${COMMISSION_SELECT} WHERE c.code = ?`).get(code) as Row | undefined)
+    : undefined
+  if (!row) return fail(404, 'No commission found for that code.')
+  return mapCommission(row)
 }
 
 /** What the client may see of their commission. */
@@ -156,14 +169,19 @@ export function publicTrack(cm: Commission): PublicTrack {
     deposit: cm.status === 'requested' ? 0 : cm.deposit,
     revisions: cm.revisions,
     revisionsUsed: cm.revisionsUsed,
-    payments: (db.prepare('SELECT id, amount, method, paid_at FROM payments WHERE commission_id = ? ORDER BY paid_at, id').all(cm.id) as Row[]).map((r) => ({
+    payments: (
+      db
+        .prepare('SELECT id, amount, method, paid_at FROM payments WHERE commission_id = ? ORDER BY paid_at, id')
+        .all(cm.id) as Row[]
+    ).map((r) => ({
       id: r.id,
       amount: r.amount,
       method: r.method,
       paidAt: r.paid_at,
     })),
     termsAcceptedAt: cm.termsAcceptedAt,
-    termsText: (db.prepare('SELECT terms_text FROM commissions WHERE id = ?').get(cm.id) as Row | undefined)?.terms_text ?? null,
+    termsText:
+      (db.prepare('SELECT terms_text FROM commissions WHERE id = ?').get(cm.id) as Row | undefined)?.terms_text ?? null,
     receiptNote: receiptNote(),
   }
   track.filesLocked = track.files.length > 0 && !filesReleased(cm)

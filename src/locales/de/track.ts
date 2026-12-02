@@ -5,7 +5,8 @@ export const track: Locale['track'] = {
   notFoundHint: 'Prüfe den Link, den du bekommen hast.',
   back: 'Alle meine Aufträge',
   confirmedTitle: 'Deine Anfrage ist bestätigt und auf dem Weg zu mir.',
-  confirmedText: 'Das ist deine private Seite zum Auftrag. Der Link steht auch in deinem Postfach - bewahre ihn gut auf.',
+  confirmedText:
+    'Das ist deine private Seite zum Auftrag. Der Link steht auch in deinem Postfach - bewahre ihn gut auf.',
   requested: 'Angefragt am {{date}}',
   for: 'für {{name}}',
   blurb: {
@@ -21,7 +22,8 @@ export const track: Locale['track'] = {
   files: {
     title: 'Deine fertigen Dateien',
     locked: 'Deine Dateien sind fertig und werden freigegeben, sobald der Auftrag vollständig bezahlt ist.',
-    lockedWith: 'Deine Dateien sind fertig und werden freigegeben, sobald der Auftrag vollständig bezahlt ist (noch {{amount}} offen).',
+    lockedWith:
+      'Deine Dateien sind fertig und werden freigegeben, sobald der Auftrag vollständig bezahlt ist (noch {{amount}} offen).',
     lockedChip: 'Gesperrt',
     download: 'Herunterladen',
   },
@@ -40,7 +42,8 @@ export const track: Locale['track'] = {
     history: 'Zahlungen',
     receipt: 'Beleg',
     payWith: '{{amount}} mit PayPal bezahlen',
-    depositHint: 'Du zahlst eine Anzahlung? Den Betrag kannst du bei PayPal ändern. Zahlungen werden von Hand bestätigt, es kann also etwas dauern, bis sie hier erscheinen.',
+    depositHint:
+      'Du zahlst eine Anzahlung? Den Betrag kannst du bei PayPal ändern. Zahlungen werden von Hand bestätigt, es kann also etwas dauern, bis sie hier erscheinen.',
   },
   extras: 'Extras',
   approval: {
@@ -102,6 +105,7 @@ export const track: Locale['track'] = {
     badAmount: 'Gib den Betrag als Zahl ein, zum Beispiel 25 oder 25,50.',
     tooMuch: 'Das ist mehr als die noch offenen {{amount}}.',
     failed: 'Die Zahlung ist nicht durchgegangen. Es wurde nichts abgebucht - bitte versuch es noch einmal.',
-    notLoaded: 'PayPal konnte nicht geladen werden. Prüfe deine Verbindung oder schalte Blocker für diese Seite aus und lade neu.',
+    notLoaded:
+      'PayPal konnte nicht geladen werden. Prüfe deine Verbindung oder schalte Blocker für diese Seite aus und lade neu.',
   },
 }

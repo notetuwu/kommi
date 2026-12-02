@@ -1,9 +1,9 @@
-import { t } from '../i18n'
+import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Printer, SearchX } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
-import type { PublicTrack } from '../../shared/types'
-import { api } from '../api'
+import { queries } from '../api/queries'
+import { t } from '../i18n'
 import { formatDate, money } from '../lib'
 import { useSite } from '../site'
 import { Button, Empty, Loader } from '../ui'
@@ -16,19 +16,7 @@ import { Button, Empty, Loader } from '../ui'
 export default function ReceiptPage() {
   const { code = '', paymentId = '' } = useParams()
   const { settings } = useSite().site
-  const [data, setData] = useState<PublicTrack | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    api
-      .track(code)
-      .then((track) => !cancelled && setData(track))
-      .catch(() => !cancelled && setFailed(true))
-    return () => {
-      cancelled = true
-    }
-  }, [code])
+  const { data, isError } = useQuery(queries.track(code))
 
   // Receipts are as private as the tracking page they belong to.
   useEffect(() => {
@@ -40,7 +28,7 @@ export default function ReceiptPage() {
   }, [])
 
   const payment = data?.payments.find((p) => p.id === Number(paymentId))
-  if (!data && !failed) return <Loader />
+  if (!data && !isError) return <Loader />
   if (!data || !payment) {
     return (
       <div className="page container narrow">
@@ -56,7 +44,9 @@ export default function ReceiptPage() {
   }
 
   /** Everything paid up to and including this payment, which is what the receipt can vouch for. */
-  const paidSoFar = data.payments.filter((p) => p.paidAt < payment.paidAt || (p.paidAt === payment.paidAt && p.id <= payment.id)).reduce((sum, p) => sum + p.amount, 0)
+  const paidSoFar = data.payments
+    .filter((p) => p.paidAt < payment.paidAt || (p.paidAt === payment.paidAt && p.id <= payment.id))
+    .reduce((sum, p) => sum + p.amount, 0)
   const row = (label: string, value: string) => (
     <div className="kv">
       <span>{label}</span>

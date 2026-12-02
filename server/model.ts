@@ -1,5 +1,18 @@
 // Turns database rows into the shapes the front end works with.
-import type { Addon, Attachment, ChosenAddon, Commission, CommissionType, FinishedFile, Payment, Review, Showcase, SiteSettings, Update, Work } from '../shared/types'
+import type {
+  Addon,
+  Attachment,
+  ChosenAddon,
+  Commission,
+  CommissionType,
+  FinishedFile,
+  Payment,
+  Review,
+  Showcase,
+  SiteSettings,
+  Update,
+  Work,
+} from '../shared/types'
 import { db } from './db'
 import type { Row } from './http'
 import { getSettings } from './settings'
@@ -68,30 +81,55 @@ export const mapCommission = (r: Row, settings: SiteSettings = getSettings()): C
   updatedAt: r.updated_at,
 })
 
-export const mapPayment = (r: Row): Payment => ({ id: r.id, amount: r.amount, method: r.method, note: r.note, paidAt: r.paid_at })
+export const mapPayment = (r: Row): Payment => ({
+  id: r.id,
+  amount: r.amount,
+  method: r.method,
+  note: r.note,
+  paidAt: r.paid_at,
+})
 /** The conversation on a commission, newest first, with the preview images of each update. */
 export function updatesOf(commissionId: number): Update[] {
   const images = db
-    .prepare('SELECT ui.id, ui.update_id, ui.width, ui.height FROM update_images ui JOIN updates u ON u.id = ui.update_id WHERE u.commission_id = ? ORDER BY ui.id')
+    .prepare(
+      'SELECT ui.id, ui.update_id, ui.width, ui.height FROM update_images ui JOIN updates u ON u.id = ui.update_id WHERE u.commission_id = ? ORDER BY ui.id',
+    )
     .all(commissionId) as Row[]
-  return (db.prepare('SELECT * FROM updates WHERE commission_id = ? ORDER BY id DESC').all(commissionId) as Row[]).map((r) => ({
-    id: r.id,
-    message: r.message,
-    createdAt: r.created_at,
-    author: r.author === 'client' ? 'client' : 'artist',
-    approval: r.approval === 'pending' || r.approval === 'approved' || r.approval === 'changes' ? r.approval : null,
-    images: images.filter((i) => i.update_id === r.id).map((i) => ({ id: i.id, width: i.width, height: i.height })),
-  }))
+  return (db.prepare('SELECT * FROM updates WHERE commission_id = ? ORDER BY id DESC').all(commissionId) as Row[]).map(
+    (r) => ({
+      id: r.id,
+      message: r.message,
+      createdAt: r.created_at,
+      author: r.author === 'client' ? 'client' : 'artist',
+      approval: r.approval === 'pending' || r.approval === 'approved' || r.approval === 'changes' ? r.approval : null,
+      images: images.filter((i) => i.update_id === r.id).map((i) => ({ id: i.id, width: i.width, height: i.height })),
+    }),
+  )
 }
 
 export const updateImage = (data: Uint8Array) =>
-  new Response(data, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400', 'Content-Security-Policy': "default-src 'none'; sandbox" } })
+  new Response(new Uint8Array(data), {
+    headers: {
+      'Content-Type': 'image/webp',
+      'Cache-Control': 'private, max-age=86400',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+    },
+  })
 export const mapFile = (r: Row): FinishedFile => ({ id: r.id, name: r.name, size: r.size, createdAt: r.created_at })
 export const filesOf = (commissionId: number) =>
-  db.prepare('SELECT * FROM deliverables WHERE commission_id = ? ORDER BY id').all(commissionId).map((r) => mapFile(r as Row))
+  db
+    .prepare('SELECT * FROM deliverables WHERE commission_id = ? ORDER BY id')
+    .all(commissionId)
+    .map((r) => mapFile(r as Row))
 /** Finished files unlock for the client straight away, or once nothing is owed when they are on hold. */
 export const filesReleased = (cm: Commission) => !cm.holdFiles || (cm.price !== null && cm.paid >= cm.price)
-export const mapAttachment = (r: Row): Attachment => ({ id: r.id, name: r.name, mime: r.mime, size: r.size, createdAt: r.created_at })
+export const mapAttachment = (r: Row): Attachment => ({
+  id: r.id,
+  name: r.name,
+  mime: r.mime,
+  size: r.size,
+  createdAt: r.created_at,
+})
 export const mapWork = (r: Row): Work => ({ id: r.id, title: r.title, width: r.width, height: r.height })
 export const mapReview = (r: Row): Review => ({
   id: r.id,
@@ -103,8 +141,15 @@ export const mapReview = (r: Row): Review => ({
   createdAt: r.created_at,
 })
 
-export const allWorks = () => db.prepare('SELECT * FROM works ORDER BY id DESC').all().map((r) => mapWork(r as Row))
+export const allWorks = () =>
+  db
+    .prepare('SELECT * FROM works ORDER BY id DESC')
+    .all()
+    .map((r) => mapWork(r as Row))
 export const showcase = (): Showcase => ({
   works: allWorks(),
-  reviews: db.prepare('SELECT * FROM reviews ORDER BY approved, id DESC').all().map((r) => mapReview(r as Row)),
+  reviews: db
+    .prepare('SELECT * FROM reviews ORDER BY approved, id DESC')
+    .all()
+    .map((r) => mapReview(r as Row)),
 })

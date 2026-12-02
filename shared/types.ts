@@ -1,8 +1,8 @@
-import type { SiteSettings } from './settings'
 import type { Status } from './status'
 
 export * from './admin'
 export * from './look'
+export * from './public'
 export * from './settings'
 export * from './status'
 
@@ -145,116 +145,4 @@ export interface ClientLink {
   name: string
   token: string
   count: number
-}
-
-/** What a client sees on their own page: all of their commissions. */
-export interface ClientPage {
-  name: string
-  commissions: {
-    code: string
-    title: string
-    typeName: string
-    status: Status
-    price: number | null
-    paid: number
-    createdAt: string
-  }[]
-}
-
-export interface Work {
-  id: number
-  title: string
-  width: number
-  height: number
-}
-
-export interface Review {
-  id: number
-  author: string
-  body: string
-  rating: number
-  approved: boolean
-  /** Left by a client from their tracking page, as opposed to added by the artist. */
-  fromClient: boolean
-  createdAt: string
-}
-
-export type PublicReview = Pick<Review, 'id' | 'author' | 'body' | 'rating'>
-
-export interface Showcase {
-  works: Work[]
-  reviews: Review[]
-}
-
-export interface QueueItem {
-  label: string
-  typeName: string
-  status: Status
-}
-
-export interface SiteData {
-  /** Nobody has created the owner account yet: every page leads to the setup page. */
-  needsSetup: boolean
-  settings: SiteSettings
-  types: CommissionType[]
-  queue: QueueItem[]
-  works: Work[]
-  reviews: PublicReview[]
-  /** Extras clients can add on the request form. */
-  addons: Addon[]
-  /** Commissions are open, but every slot is taken. */
-  full: boolean
-  /** Free slots over the whole site. null when there is no overall limit. */
-  slotsLeft: number | null
-  /** Visitors can ask for an email when commissions open again (needs email set up). */
-  waitlist: boolean
-  /** Set when PayPal Checkout is configured on the server: tracking pages then take payments directly. */
-  paypalClientId: string
-  /** Requests need an email address, and only count once the client confirms from their inbox. */
-  confirmEmail: boolean
-  /** Set when the spam check is configured: the request form then shows it. */
-  turnstileSiteKey: string
-}
-
-export interface PublicTrack {
-  code: string
-  clientName: string
-  typeName: string
-  title: string
-  status: Status
-  price: number | null
-  paid: number
-  dueDate: string | null
-  createdAt: string
-  updates: Update[]
-  /** Finished and not reviewed yet: the client may leave a review. */
-  canReview: boolean
-  files: FinishedFile[]
-  /** There are finished files, but they unlock only once the commission is paid in full. */
-  filesLocked: boolean
-  addons: ChosenAddon[]
-  /** Deposit due before work starts, in cents. 0 when there is none. */
-  deposit: number
-  /** Rounds of changes included (0 when not counted), and how many are used. */
-  revisions: number
-  revisionsUsed: number
-  /** Each payment, for the receipts. */
-  payments: Pick<Payment, 'id' | 'amount' | 'method' | 'paidAt'>[]
-  termsAcceptedAt: string | null
-  termsText: string | null
-  /** The artist's own lines for receipts (an address or a tax note). */
-  receiptNote: string
-}
-
-/** Payments received in one year, for the artist's own records. */
-export interface Income {
-  /** Every year with at least one payment, newest first. */
-  years: number[]
-  year: number
-  total: number
-  count: number
-  /** All twelve months, `month` as YYYY-MM. */
-  months: { month: string; total: number; count: number }[]
-  /** Who paid, biggest first. */
-  clients: { name: string; total: number; count: number }[]
 }

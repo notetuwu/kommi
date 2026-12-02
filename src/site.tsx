@@ -1,9 +1,10 @@
-import { t } from './i18n'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, CloudOff } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, type ReactNode, useContext, useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import type { SiteData, SiteSettings } from '../shared/types'
-import { api } from './api'
+import { queries } from './api/queries'
+import { t } from './i18n'
 import { applyLook, showBackdrop } from './look'
 import { PROJECT_NAME, PROJECT_URL } from './options'
 import { Button, Empty, LanguagePicker, Loader, ThemeToggle } from './ui'
@@ -23,21 +24,10 @@ export function useSite(): SiteContextValue {
 }
 
 export function SiteProvider({ children }: { children: ReactNode }) {
-  const [site, setSite] = useState<SiteData | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  const reload = useCallback(async () => {
-    try {
-      setSite(await api.site())
-      setFailed(false)
-    } catch {
-      setFailed(true)
-    }
-  }, [])
-
-  useEffect(() => {
-    void reload()
-  }, [reload])
+  const cache = useQueryClient()
+  const { data: site, isError } = useQuery(queries.site())
+  const { queryKey } = queries.site()
+  const reload = () => cache.invalidateQueries({ queryKey })
 
   const settings = site?.settings
   // Applied before the pages draw, so they never flash in the standard look first.
@@ -47,7 +37,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   }, [settings])
 
   if (!site) {
-    if (!failed) return <Loader />
+    if (!isError) return <Loader />
     return (
       <Empty icon={CloudOff} title="Could not load the site">
         <span style={{ display: 'block', marginBottom: 12 }}>Check your connection and try again.</span>
@@ -58,7 +48,12 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     )
   }
 
-  const setSettings: SiteContextValue['setSettings'] = (next) => setSite((current) => current && { ...current, settings: typeof next === 'function' ? next(current.settings) : next })
+  const setSettings: SiteContextValue['setSettings'] = (next) => {
+    cache.setQueryData(
+      queryKey,
+      (current) => current && { ...current, settings: typeof next === 'function' ? next(current.settings) : next },
+    )
+  }
   return <SiteContext.Provider value={{ site, reload, setSettings }}>{children}</SiteContext.Provider>
 }
 
@@ -91,14 +86,14 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
             )}
           </nav>
           <div className="row" style={{ gap: 6 }}>
-          <LanguagePicker />
-          <ThemeToggle />
-          {settings.open && !site.full && (
-            <Link to="/request" className="btn sm">
-              <span className="show-sm">{t('common.nav.request')}</span>
-              <span className="hide-sm">{t('common.nav.requestFull')}</span>
-            </Link>
-          )}
+            <LanguagePicker />
+            <ThemeToggle />
+            {settings.open && !site.full && (
+              <Link to="/request" className="btn sm">
+                <span className="show-sm">{t('common.nav.request')}</span>
+                <span className="hide-sm">{t('common.nav.requestFull')}</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>

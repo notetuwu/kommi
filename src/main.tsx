@@ -2,13 +2,15 @@ import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/fraunces'
 import '@fontsource-variable/fraunces/wght-italic.css'
 import '@fontsource-variable/fredoka'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { queryClient } from './api/query'
 import AdminLayout from './pages/admin/AdminLayout'
 import Dashboard from './pages/admin/Dashboard'
-import Invite from './pages/admin/Invite'
 import Detail from './pages/admin/Detail'
+import Invite from './pages/admin/Invite'
 import Login from './pages/admin/Login'
 import Overview from './pages/admin/Overview'
 import Settings from './pages/admin/Settings'
@@ -61,14 +63,19 @@ function Pages() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')
+if (!root) throw new Error('index.html has no element with the id "root".')
+
+createRoot(root).render(
   <StrictMode>
-    <BrowserRouter>
-      <ToastProvider>
-        <SiteProvider>
-          <Pages />
-        </SiteProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <ToastProvider>
+          <SiteProvider>
+            <Pages />
+          </SiteProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   </StrictMode>,
 )

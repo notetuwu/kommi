@@ -1,6 +1,17 @@
+import {
+  Ban,
+  CalendarDays,
+  Check,
+  CircleCheck,
+  Hourglass,
+  Inbox,
+  type LucideIcon,
+  Paintbrush,
+  PencilLine,
+  Sparkles,
+} from 'lucide-react'
+import { type Commission, PIPELINE, STATUS_LABEL, type Status } from '../../shared/types'
 import { t } from '../i18n'
-import { Ban, CalendarDays, Check, CircleCheck, Hourglass, Inbox, Paintbrush, PencilLine, Sparkles, type LucideIcon } from 'lucide-react'
-import { PIPELINE, STATUS_LABEL, type Commission, type Status } from '../../shared/types'
 import { daysUntil, formatShortDate, PAY_LABEL, payState } from '../lib'
 
 export const STATUS_ICON: Record<Status, LucideIcon> = {

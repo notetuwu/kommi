@@ -1,68 +1,76 @@
-import { t } from '../i18n'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Send } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router'
+import { z } from 'zod'
+import { requestSchema } from '../../shared/schemas/request'
 import { api } from '../api'
+import { useSave } from '../api/save'
 import { Captcha } from '../captcha'
+import { firstError } from '../forms'
+import { t } from '../i18n'
 import { ImagePicker } from '../images'
-import { addonAmount, addonLabel, money } from '../lib'
 import { PublicShell, useSite } from '../site'
 import { Button, Field, FormError } from '../ui'
+import { Choices } from './request/Choices'
 import { AwaitingConfirm, Closed, Sent } from './request/Outcomes'
+
+const schema = requestSchema.omit({ addons: true, terms: true, captcha: true }).extend({
+  typeId: z.string(),
+  /** How many of each extra are wanted, by its id. */
+  picked: z.record(z.string(), z.number()),
+  accepted: z.boolean(),
+})
 
 export default function Request() {
   const { site, reload } = useSite()
-  const { settings, types, addons } = site
+  const { settings, types } = site
   const [params] = useSearchParams()
-  const preselected = Number(params.get('type'))
+  const preselected = types.find((type) => type.id === Number(params.get('type')) && type.slotsLeft !== 0)
 
-  const [typeId, setTypeId] = useState<number | null>(types.some((t) => t.id === preselected && t.slotsLeft !== 0) ? preselected : null)
-  /** How many of each extra are wanted, by its id. */
-  const [picked, setPicked] = useState<Record<number, number>>({})
-  const [accepted, setAccepted] = useState(false)
-  const [form, setForm] = useState({ name: '', contact: '', title: '', description: '', refs: '', website: '' })
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      name: '',
+      contact: '',
+      title: '',
+      description: '',
+      refs: '',
+      website: '',
+      typeId: preselected ? String(preselected.id) : '',
+      picked: {},
+      accepted: false,
+    },
+  })
   const [images, setImages] = useState<File[]>([])
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [code, setCode] = useState<string | null>(null)
-  /** The request is waiting for the client to confirm it from their inbox. */
-  const [awaitingConfirm, setAwaitingConfirm] = useState(false)
   const [captcha, setCaptcha] = useState('')
   /** Bumped after a failed attempt, to get a fresh spam-check token: each one works once. */
   const [captchaRound, setCaptchaRound] = useState(0)
 
-  const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }))
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    setBusy(true)
-    setError(null)
-    try {
-      const result = await api.submitRequest({ ...form, typeId, captcha, addons: JSON.stringify(picked), terms: accepted ? '1' : '' }, images)
-      if (result.code) setCode(result.code)
-      else setAwaitingConfirm(true)
+  const send = useSave({
+    showsOwnError: true,
+    save: api.submitRequest,
+    onSaved: () => {
       window.scrollTo({ top: 0 })
       void reload()
-    } catch (err) {
-      setError((err as Error).message)
+    },
+    onFailed: () => {
       setCaptcha('')
       setCaptchaRound((round) => round + 1)
-    } finally {
-      setBusy(false)
-    }
-  }
+    },
+  })
+  const submit = form.handleSubmit(({ picked, accepted, ...fields }) =>
+    send.mutate({ ...fields, addons: JSON.stringify(picked), terms: accepted ? '1' : '', captcha, images }),
+  )
 
-  if (awaitingConfirm) return <AwaitingConfirm form={form} />
-  if (code) return <Sent code={code} form={form} />
+  if (send.data) {
+    const { name = '', contact = '' } = form.getValues()
+    const sender = { name: name.trim(), contact: contact.trim() }
+    return 'code' in send.data ? <Sent code={send.data.code} form={sender} /> : <AwaitingConfirm form={sender} />
+  }
   if (!settings.open) return <Closed />
   if (site.full) return <Closed full />
-
-  // The same sum the server makes when the request arrives; this one is only for showing.
-  const base = types.find((type) => type.id === typeId)?.price ?? null
-  const extras = addons.reduce((sum, addon) => sum + addonAmount(addon, base ?? 0) * (picked[addon.id] ?? 0), 0)
-  const estimate = base === null && extras === 0 ? null : (base ?? 0) + extras
-  const pick = (id: number, qty: number) => setPicked((p) => ({ ...p, [id]: qty }))
 
   return (
     <PublicShell>
@@ -73,92 +81,57 @@ export default function Request() {
         </p>
 
         <form className="card pad stack" onSubmit={submit} style={{ gap: 22 }}>
-          {types.length > 0 && (
-            <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-              <legend className="small" style={{ fontWeight: 600, marginBottom: 8, padding: 0 }}>
-                {t('request.what')}
-              </legend>
-              <div className="type-picker">
-                {types.map((type) => (
-                  <label key={type.id} className={`type-option ${type.slotsLeft === 0 ? 'full' : ''}`}>
-                    <input type="radio" name="type" checked={typeId === type.id} onChange={() => setTypeId(type.id)} disabled={type.slotsLeft === 0} />
-                    <strong>{type.name}</strong>
-                    <span>{t('request.from', { price: money(type.price, settings.currency) })}</span>
-                    {type.slotsLeft !== null && <span className="slots-note">{type.slotsLeft === 0 ? t('request.typeFull') : t('home.hero.slots', { count: type.slotsLeft })}</span>}
-                  </label>
-                ))}
-                <label className="type-option">
-                  <input type="radio" name="type" checked={typeId === null} onChange={() => setTypeId(null)} />
-                  <strong>{t('request.other')}</strong>
-                  <span>{t('request.otherHint')}</span>
-                </label>
-              </div>
-            </fieldset>
-          )}
-
-          {addons.length > 0 && (
-            <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-              <legend className="small" style={{ fontWeight: 600, padding: 0 }}>
-                {t('request.extras')}
-              </legend>
-              <p className="muted small" style={{ margin: '2px 0 8px' }}>
-                {t('request.extrasHint')}
-              </p>
-              <div className="addon-list">
-                {addons.map((addon) => (
-                  <label key={addon.id} className="addon-option">
-                    {addon.multiple ? (
-                      <select className="input" value={picked[addon.id] ?? 0} onChange={(e) => pick(addon.id, Number(e.target.value))} aria-label={t('request.quantity', { name: addon.name })}>
-                        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                          <option key={n} value={n}>
-                            {n}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input type="checkbox" checked={!!picked[addon.id]} onChange={(e) => pick(addon.id, e.target.checked ? 1 : 0)} />
-                    )}
-                    <span className="grow">
-                      <strong>{addon.name}</strong>
-                      {addon.description && <span className="muted small"> · {addon.description}</span>}
-                    </span>
-                    <span className="tnum small">{addonLabel(addon, settings.currency)}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-
-          {estimate !== null && (
-            <div className="estimate">
-              <span>
-                <strong>{t('request.estimate')}</strong>
-                <span className="muted small" style={{ display: 'block' }}>
-                  {t('request.estimateHint')}
-                </span>
-              </span>
-              <strong className="tnum">{t('request.from', { price: money(estimate, settings.currency) })}</strong>
-            </div>
-          )}
+          <Choices
+            typeId={form.watch('typeId')}
+            onType={(id) => form.setValue('typeId', id)}
+            picked={form.watch('picked')}
+            onPick={(id, qty) => form.setValue('picked', { ...form.getValues('picked'), [id]: qty })}
+          />
 
           <div className="form-grid">
             <Field label={t('request.name')}>
-              <input className="input" value={form.name} onChange={set('name')} required maxLength={80} autoComplete="name" />
+              <input className="input" {...form.register('name')} required maxLength={80} autoComplete="name" />
             </Field>
             {site.confirmEmail ? (
               <Field label={t('request.email')} hint={t('request.emailHint')}>
-                <input className="input" type="email" value={form.contact} onChange={set('contact')} required maxLength={160} placeholder="you@example.com" autoComplete="email" />
+                <input
+                  className="input"
+                  type="email"
+                  {...form.register('contact')}
+                  required
+                  maxLength={160}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                />
               </Field>
             ) : (
               <Field label={t('request.contact')} hint={t('request.contactHint')}>
-                <input className="input" value={form.contact} onChange={set('contact')} required maxLength={160} placeholder="you@example.com" />
+                <input
+                  className="input"
+                  {...form.register('contact')}
+                  required
+                  maxLength={160}
+                  placeholder="you@example.com"
+                />
               </Field>
             )}
             <Field label={t('request.titleLabel')} optional className="full">
-              <input className="input" value={form.title} onChange={set('title')} maxLength={120} placeholder={t('request.titlePlaceholder')} />
+              <input
+                className="input"
+                {...form.register('title')}
+                maxLength={120}
+                placeholder={t('request.titlePlaceholder')}
+              />
             </Field>
             <Field label={t('request.idea')} className="full" hint={t('request.ideaHint')}>
-              <textarea className="input" value={form.description} onChange={set('description')} required minLength={10} maxLength={4000} rows={6} />
+              <textarea
+                className="input"
+                {...form.register('description')}
+                required
+                minLength={10}
+                maxLength={4000}
+                rows={6}
+              />
             </Field>
             <div className="field full">
               <span className="label">
@@ -169,7 +142,13 @@ export default function Request() {
               <span className="hint">{t('request.imagesHint')}</span>
             </div>
             <Field label={t('request.links')} optional className="full" hint={t('request.linksHint')}>
-              <textarea className="input" value={form.refs} onChange={set('refs')} maxLength={2000} rows={2} style={{ minHeight: 64 }} />
+              <textarea
+                className="input"
+                {...form.register('refs')}
+                maxLength={2000}
+                rows={2}
+                style={{ minHeight: 64 }}
+              />
             </Field>
           </div>
 
@@ -177,7 +156,7 @@ export default function Request() {
           <div className="hp" aria-hidden="true">
             <label>
               Website
-              <input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} />
+              <input tabIndex={-1} autoComplete="off" {...form.register('website')} />
             </label>
           </div>
 
@@ -188,20 +167,22 @@ export default function Request() {
                 <p className="prewrap muted small">{settings.terms}</p>
               </details>
               <label className="row" style={{ alignItems: 'flex-start' }}>
-                <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required />
+                <input type="checkbox" {...form.register('accepted')} required />
                 <span>{t('request.terms')}</span>
               </label>
             </div>
           )}
 
-          {site.turnstileSiteKey && <Captcha siteKey={site.turnstileSiteKey} round={captchaRound} onToken={setCaptcha} />}
+          {site.turnstileSiteKey && (
+            <Captcha siteKey={site.turnstileSiteKey} round={captchaRound} onToken={setCaptcha} />
+          )}
 
-          <FormError message={error} />
+          <FormError message={firstError(form.formState.errors, send.error)} />
           <div className="row between wrap">
             <span className="muted small">{t('request.note')}</span>
-            <Button type="submit" size="lg" loading={busy} disabled={!!site.turnstileSiteKey && !captcha}>
-              {!busy && <Send />}
-              {busy && images.length ? t('request.uploading') : t('request.send')}
+            <Button type="submit" size="lg" loading={send.isPending} disabled={!!site.turnstileSiteKey && !captcha}>
+              {!send.isPending && <Send />}
+              {send.isPending && images.length ? t('request.uploading') : t('request.send')}
             </Button>
           </div>
         </form>

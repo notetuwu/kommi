@@ -1,9 +1,14 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useQuery } from '@tanstack/react-query'
 import { Ban, Plus, ShieldAlert, X } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
-import type { AdminSession, Block } from '../../../shared/types'
+import { useForm } from 'react-hook-form'
+import { blockSchema } from '../../../shared/schemas/spam'
+import type { AdminSession } from '../../../shared/types'
 import { api } from '../../api'
+import { queries } from '../../api/queries'
+import { useSave } from '../../api/save'
 import { formatDate } from '../../lib'
-import { Button, Switch, useToast } from '../../ui'
+import { Button, Switch } from '../../ui'
 
 /** Settings card: what keeps fake requests out, and who is blocked. */
 export default function SpamCard({
@@ -15,41 +20,16 @@ export default function SpamCard({
   confirmRequests: boolean
   onConfirmRequests: (value: boolean) => void
 }) {
-  const toast = useToast()
-  const [blocks, setBlocks] = useState<Block[] | null>(null)
-  const [value, setValue] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { data: blocks } = useQuery(queries.blocks())
+  const form = useForm({ resolver: zodResolver(blockSchema), defaultValues: { value: '' } })
 
-  useEffect(() => {
-    api
-      .blocks()
-      .then(setBlocks)
-      .catch((err: Error) => toast(err.message, 'error'))
-  }, [toast])
-
-  const add = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!value.trim()) return
-    setBusy(true)
-    try {
-      setBlocks(await api.addBlock(value))
-      setValue('')
-      toast('Blocked')
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const remove = async (block: Block) => {
-    try {
-      setBlocks(await api.removeBlock(block.id))
-      toast('Unblocked')
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    }
-  }
+  const add = useSave({
+    save: api.addBlock,
+    stores: queries.blocks(),
+    done: 'Blocked',
+    onSaved: () => form.reset(),
+  })
+  const remove = useSave({ save: api.removeBlock, stores: queries.blocks(), done: 'Unblocked' })
 
   return (
     <div className="card pad">
@@ -68,8 +48,8 @@ export default function SpamCard({
           />
         ) : (
           <p className="muted small">
-            <strong>Email confirmation is off</strong> because email is not connected yet (see Connections above). Once it is, requests
-            only reach you after the sender confirms them from their inbox.
+            <strong>Email confirmation is off</strong> because email is not connected yet (see Connections above). Once
+            it is, requests only reach you after the sender confirms them from their inbox.
           </p>
         )}
         <div className="row between wrap">
@@ -81,7 +61,11 @@ export default function SpamCard({
                 : 'Not switched on yet. Set it up under Connections above.'}
             </span>
           </span>
-          {session && <span className={`badge ${session.captchaEnabled ? 'p-paid' : 'p-none'}`}>{session.captchaEnabled ? 'On' : 'Not set up'}</span>}
+          {session && (
+            <span className={`badge ${session.captchaEnabled ? 'p-paid' : 'p-none'}`}>
+              {session.captchaEnabled ? 'On' : 'Not set up'}
+            </span>
+          )}
         </div>
 
         <div>
@@ -101,24 +85,31 @@ export default function SpamCard({
                   {block.kind === 'ip' ? 'Network address' : 'Contact'} · blocked {formatDate(block.createdAt)}
                 </div>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => void remove(block)}>
+              <Button variant="ghost" size="sm" onClick={() => remove.mutate(block.id)}>
                 <X />
                 Unblock
               </Button>
             </div>
           ))}
-          {blocks?.length === 0 && <p className="muted small" style={{ marginTop: 10 }}>Nobody is blocked.</p>}
-          <form className="row" style={{ marginTop: 12 }} onSubmit={add}>
+          {blocks?.length === 0 && (
+            <p className="muted small" style={{ marginTop: 10 }}>
+              Nobody is blocked.
+            </p>
+          )}
+          <form
+            className="row"
+            style={{ marginTop: 12 }}
+            onSubmit={form.handleSubmit(({ value }) => add.mutate(value))}
+          >
             <input
               className="input grow"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
+              {...form.register('value')}
               maxLength={160}
               placeholder="Email address or contact to block"
               aria-label="Email address or contact to block"
             />
-            <Button type="submit" variant="secondary" loading={busy} disabled={!value.trim()}>
-              {!busy && <Plus />}
+            <Button type="submit" variant="secondary" loading={add.isPending} disabled={!form.watch('value')?.trim()}>
+              {!add.isPending && <Plus />}
               Block
             </Button>
           </form>

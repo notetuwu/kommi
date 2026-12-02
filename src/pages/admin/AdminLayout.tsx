@@ -1,19 +1,22 @@
+import { useQuery } from '@tanstack/react-query'
 import { ExternalLink, Images, LayoutDashboard, LogOut, Palette, Settings } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
-import { api } from '../../api'
+import { ApiError, api } from '../../api'
+import { queries } from '../../api/queries'
+import { forgetAccount } from '../../api/query'
+import { useSave } from '../../api/save'
 import { Button, Loader, ThemeToggle } from '../../ui'
 
 export default function AdminLayout() {
   const navigate = useNavigate()
-  const [auth, setAuth] = useState<'checking' | 'in' | 'out'>('checking')
+  const me = useQuery(queries.me())
 
-  useEffect(() => {
-    api
-      .me()
-      .then(() => setAuth('in'))
-      .catch(() => setAuth('out'))
-  }, [])
+  const leave = () => {
+    navigate('/admin/login')
+    forgetAccount()
+  }
+  const logout = useSave({ save: api.logout, showsOwnError: true, onSaved: leave, onFailed: leave })
 
   // The dashboard is private: keep it out of search engines.
   useEffect(() => {
@@ -24,13 +27,9 @@ export default function AdminLayout() {
     return () => meta.remove()
   }, [])
 
-  if (auth === 'checking') return <Loader />
-  if (auth === 'out') return <Navigate to="/admin/login" replace />
-
-  const logout = async () => {
-    await api.logout().catch(() => {})
-    navigate('/admin/login')
-  }
+  const loggedOut = me.error instanceof ApiError && me.error.status === 401
+  if (me.isPending) return <Loader />
+  if (loggedOut || !me.data) return <Navigate to="/admin/login" replace />
 
   return (
     <>
@@ -59,7 +58,7 @@ export default function AdminLayout() {
             <ExternalLink />
             <span className="hide-sm">View site</span>
           </a>
-          <Button variant="ghost" size="sm" onClick={logout}>
+          <Button variant="ghost" size="sm" onClick={() => logout.mutate()}>
             <LogOut />
             <span className="hide-sm">Log out</span>
           </Button>

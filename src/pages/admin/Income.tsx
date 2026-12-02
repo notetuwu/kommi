@@ -1,26 +1,14 @@
+import { useQuery } from '@tanstack/react-query'
 import { Download, ReceiptText } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import type { Income } from '../../../shared/types'
-import { api, incomeExportUrl } from '../../api'
+import { useState } from 'react'
+import { incomeExportUrl } from '../../api'
+import { queries } from '../../api/queries'
 import { money } from '../../lib'
-import { useToast } from '../../ui'
 
 /** Payments received in one calendar year: the total, who paid, and the whole list as a spreadsheet. */
 export function IncomeCard({ currency }: { currency: string }) {
-  const toast = useToast()
   const [year, setYear] = useState<number | undefined>()
-  const [data, setData] = useState<Income | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    api
-      .income(year)
-      .then((income) => !cancelled && setData(income))
-      .catch((err: Error) => toast(err.message, 'error'))
-    return () => {
-      cancelled = true
-    }
-  }, [year, toast])
+  const { data } = useQuery(queries.income(year))
 
   if (!data) return null
   const monthName = (month: string) => new Date(`${month}-01T00:00`).toLocaleDateString('en', { month: 'long' })
@@ -32,7 +20,13 @@ export function IncomeCard({ currency }: { currency: string }) {
           <ReceiptText /> Income records
         </h3>
         <div className="row">
-          <select className="input" style={{ minHeight: 34, width: 'auto', paddingTop: 4, paddingBottom: 4 }} value={data.year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Year">
+          <select
+            className="input"
+            style={{ minHeight: 34, width: 'auto', paddingTop: 4, paddingBottom: 4 }}
+            value={data.year}
+            onChange={(e) => setYear(Number(e.target.value))}
+            aria-label="Year"
+          >
             {data.years.map((y) => (
               <option key={y}>{y}</option>
             ))}
@@ -98,8 +92,8 @@ export function IncomeCard({ currency }: { currency: string }) {
         </div>
       )}
       <p className="muted small" style={{ marginTop: 12 }}>
-        The spreadsheet lists every payment of the year with its date, client, commission and method, ready for your own bookkeeping or tax return. It counts
-        money when it arrived, not when the commission was finished.
+        The spreadsheet lists every payment of the year with its date, client, commission and method, ready for your own
+        bookkeeping or tax return. It counts money when it arrived, not when the commission was finished.
       </p>
     </div>
   )

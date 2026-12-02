@@ -1,47 +1,41 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, KeyRound, Lock } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
-import { api, ApiError } from '../../api'
+import { loginSchema } from '../../../shared/schemas/account'
+import { ApiError, api } from '../../api'
+import { forgetAccount } from '../../api/query'
+import { useSave } from '../../api/save'
+import { firstError } from '../../forms'
 import { Button, Field, FormError } from '../../ui'
 
 export default function Login() {
   const navigate = useNavigate()
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [code, setCode] = useState('')
   /** The password was accepted and the server now wants the authenticator code. */
   const [needCode, setNeedCode] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    setBusy(true)
-    setError(null)
-    try {
-      await api.login(username, password, needCode ? code : undefined)
+  const form = useForm({ resolver: zodResolver(loginSchema), defaultValues: { username: '', password: '', code: '' } })
+  const login = useSave({
+    showsOwnError: true,
+    save: api.login,
+    onSaved: () => {
+      forgetAccount()
       navigate('/admin', { replace: true })
-    } catch (err) {
-      const failure = err as ApiError
-      if (failure.needCode) {
-        // The first time this is just the prompt for the code, not a mistake.
-        if (needCode) setError(failure.message)
-        setNeedCode(true)
-        setCode('')
-      } else {
-        setError(failure.message)
-        setNeedCode(false)
-        setPassword('')
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
+    },
+    onFailed: (err) => {
+      const asksForCode = err instanceof ApiError && err.needCode
+      form.setValue('code', '')
+      if (!asksForCode) form.setValue('password', '')
+      // The first time this is just the prompt for the code, not a mistake.
+      if (!asksForCode || needCode) form.setError('root', { message: err.message })
+      setNeedCode(asksForCode)
+    },
+  })
 
   return (
     <div className="login-wrap">
       <div>
-        <form className="card login-card stack" onSubmit={submit}>
+        <form className="card login-card stack" onSubmit={form.handleSubmit((values) => login.mutate(values))}>
           <div className="step-num" style={{ marginBottom: 0 }}>
             {needCode ? <KeyRound /> : <Lock />}
           </div>
@@ -58,8 +52,7 @@ export default function Login() {
               <input
                 key="code"
                 className="input"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
+                {...form.register('code')}
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={12}
@@ -70,34 +63,32 @@ export default function Login() {
             </Field>
           ) : (
             <>
-            <Field label="Username">
-              <input
-                key="username"
-                className="input"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
-                autoFocus
-                required
-              />
-            </Field>
-            <Field label="Password">
-              <input
-                key="password"
-                className="input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
-            </Field>
+              <Field label="Username">
+                <input
+                  key="username"
+                  className="input"
+                  {...form.register('username')}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  autoFocus
+                  required
+                />
+              </Field>
+              <Field label="Password">
+                <input
+                  key="password"
+                  className="input"
+                  type="password"
+                  {...form.register('password')}
+                  autoComplete="current-password"
+                  required
+                />
+              </Field>
             </>
           )}
-          <FormError message={error} />
-          <Button type="submit" block loading={busy}>
+          <FormError message={firstError(form.formState.errors)} />
+          <Button type="submit" block loading={login.isPending}>
             {needCode ? 'Verify' : 'Log in'}
           </Button>
         </form>

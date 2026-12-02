@@ -1,8 +1,8 @@
 import { Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { Update } from '../shared/types'
-import { Lightbox } from './lightbox'
 import { timeAgo } from './lib'
+import { Lightbox } from './lightbox'
 import { Button } from './ui'
 
 /**
@@ -60,9 +60,18 @@ export function Thread({
             {u.images.length > 0 && (
               <div className="thread-images" style={{ marginTop: u.message ? 8 : 2 }}>
                 {u.images.map((image, index) => (
-                  <button key={image.id} type="button" onClick={() => setViewing({ update: u, index })} aria-label="View image">
+                  <button
+                    key={image.id}
+                    type="button"
+                    onClick={() => setViewing({ update: u, index })}
+                    aria-label="View image"
+                  >
                     {/* The panel scrolls down before pictures have loaded; follow the newest ones down. */}
-                    <img src={imageUrl(image.id, 'thumb')} alt="Attached image" onLoad={() => u.id === newest && toBottom()} />
+                    <img
+                      src={imageUrl(image.id, 'thumb')}
+                      alt="Attached image"
+                      onLoad={() => u.id === newest && toBottom()}
+                    />
                   </button>
                 ))}
               </div>

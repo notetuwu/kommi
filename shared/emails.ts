@@ -123,7 +123,8 @@ export type EmailOverrides = Partial<Record<EmailKey, EmailText>>
 export const EMAIL_SUBJECT_MAX = 150
 export const EMAIL_BODY_MAX = 4000
 
-export const emailTemplate = (key: EmailKey): EmailTemplate => EMAIL_TEMPLATES.find((t) => t.key === key)!
+export const emailTemplate = (key: EmailKey): EmailTemplate =>
+  EMAIL_TEMPLATES.find((t) => t.key === key) ?? EMAIL_TEMPLATES[0]
 
 /** Fills {placeholders} in. Unknown ones are left as typed, so a typo is easy to spot in a test email. */
 export const fillEmail = (text: string, values: Record<string, string>): string =>

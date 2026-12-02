@@ -29,9 +29,7 @@ export interface UserRow {
   last_login_at: string | null
 }
 
-export const USERNAME_RULE = /^[A-Za-z0-9_.-]{2,30}$/
 export const INVITE_DAYS = 7
-export const MIN_PASSWORD = 12
 
 export const ownerRow = () => db.prepare('SELECT * FROM users WHERE is_owner = 1').get() as UserRow | undefined
 
@@ -39,7 +37,8 @@ export const ownerRow = () => db.prepare('SELECT * FROM users WHERE is_owner = 1
 {
   const owner = ownerRow()
   const legacy = process.env.ADMIN_PASSWORD_HASH
-  if (owner && !owner.password_hash && legacy) db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(legacy, owner.id)
+  if (owner && !owner.password_hash && legacy)
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(legacy, owner.id)
 }
 
 /** True until someone has created the owner account on the setup page. */
@@ -53,7 +52,11 @@ export async function createOwner(username: string, password: string): Promise<n
     db.prepare('UPDATE users SET username = ?, password_hash = ? WHERE id = ?').run(username, hash, owner.id)
     return owner.id
   }
-  return Number(db.prepare('INSERT INTO users (username, password_hash, is_owner, created_at) VALUES (?, ?, 1, ?)').run(username, hash, now()).lastInsertRowid)
+  return Number(
+    db
+      .prepare('INSERT INTO users (username, password_hash, is_owner, created_at) VALUES (?, ?, 1, ?)')
+      .run(username, hash, now()).lastInsertRowid,
+  )
 }
 
 // Checked when the username is unknown, so a wrong username takes as long as a wrong password.
@@ -106,16 +109,22 @@ export const accounts = (currentId: number): Account[] =>
 /** Makes a fresh one-time link for choosing a password. Only its hash is stored. */
 export function issueInvite(userId: number): string {
   const token = newToken()
-  db.prepare('UPDATE users SET invite_hash = ?, invite_expires = ? WHERE id = ?').run(sha256(token), Date.now() + INVITE_DAYS * 24 * 60 * MIN, userId)
+  db.prepare('UPDATE users SET invite_hash = ?, invite_expires = ? WHERE id = ?').run(
+    sha256(token),
+    Date.now() + INVITE_DAYS * 24 * 60 * MIN,
+    userId,
+  )
   return token
 }
 
 export function userForInvite(c: Context): UserRow {
-  if (overLimit(`invite:${clientIp(c)}`, 30, 15 * MIN)) fail(429, 'Too many attempts. Try again later.')
+  if (overLimit(`invite:${clientIp(c)}`, 30, 15 * MIN)) return fail(429, 'Too many attempts. Try again later.')
   const token = c.req.param('token') ?? ''
   const user = /^[A-Za-z0-9_-]{20,80}$/.test(token)
-    ? (db.prepare('SELECT * FROM users WHERE invite_hash = ? AND invite_expires > ?').get(sha256(token), Date.now()) as UserRow | undefined)
+    ? (db.prepare('SELECT * FROM users WHERE invite_hash = ? AND invite_expires > ?').get(sha256(token), Date.now()) as
+        | UserRow
+        | undefined)
     : undefined
-  if (!user) fail(404, 'This link has expired or was already used. Ask for a new one.')
-  return user!
+  if (!user) return fail(404, 'This link has expired or was already used. Ask for a new one.')
+  return user
 }

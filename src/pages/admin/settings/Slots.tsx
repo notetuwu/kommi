@@ -1,10 +1,12 @@
+import { useQuery } from '@tanstack/react-query'
 import { BellRing, Send, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import type { WaitlistEntry } from '../../../../shared/types'
+import { useState } from 'react'
 import { api } from '../../../api'
+import { queries } from '../../../api/queries'
+import { useSave } from '../../../api/save'
 import { formatDate } from '../../../lib'
 import { useSite } from '../../../site'
-import { Button, Field, Switch, useToast } from '../../../ui'
+import { Button, Field, Switch } from '../../../ui'
 import type { LookProps } from './Appearance'
 
 /** A whole number typed into a field; empty or anything else counts as zero. */
@@ -16,39 +18,22 @@ export const wholeNumber = (value: string, max: number): number => {
 /** How many commissions run at once, and the people waiting to hear that there is room again. */
 export function SlotsCard({ form, setForm }: LookProps) {
   const { site } = useSite()
-  const toast = useToast()
-  const [entries, setEntries] = useState<WaitlistEntry[] | null>(null)
+  const waitlist = useQuery(queries.waitlist())
+  const removeEntry = useSave({ save: api.removeFromWaitlist, stores: queries.waitlist() })
+  const notifyAll = useSave({
+    save: api.notifyWaitlist,
+    refreshes: [queries.waitlist()],
+    done: ({ sent }) => `${sent} ${sent === 1 ? 'email is' : 'emails are'} on the way`,
+  })
+  const entries = waitlist.data ?? null
   const [showAll, setShowAll] = useState(false)
-  const [sending, setSending] = useState(false)
+  const sending = notifyAll.isPending
 
-  useEffect(() => {
-    api
-      .waitlist()
-      .then(setEntries)
-      .catch((err: Error) => toast(err.message, 'error'))
-  }, [toast])
-
-  const notify = async () => {
+  const notify = () => {
     if (!entries?.length) return
-    if (!window.confirm(`Email ${entries.length === 1 ? 'the one person' : `all ${entries.length} people`} on the waitlist that commissions are open?`)) return
-    setSending(true)
-    try {
-      const result = await api.notifyWaitlist()
-      setEntries(result.entries)
-      toast(`${result.sent} ${result.sent === 1 ? 'email is' : 'emails are'} on the way`)
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    } finally {
-      setSending(false)
-    }
-  }
-
-  const remove = async (entry: WaitlistEntry) => {
-    try {
-      setEntries(await api.removeFromWaitlist(entry.id))
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    }
+    const who = entries.length === 1 ? 'the one person' : `all ${entries.length} people`
+    if (!window.confirm(`Email ${who} on the waitlist that commissions are open?`)) return
+    notifyAll.mutate()
   }
 
   const shown = showAll ? (entries ?? []) : (entries ?? []).slice(0, 5)
@@ -60,7 +45,7 @@ export function SlotsCard({ form, setForm }: LookProps) {
           <BellRing /> Slots and waitlist
         </h3>
         {entries && entries.length > 0 && (
-          <Button variant="secondary" size="sm" loading={sending} disabled={!site.waitlist} onClick={() => void notify()}>
+          <Button variant="secondary" size="sm" loading={sending} disabled={!site.waitlist} onClick={notify}>
             {!sending && <Send />}
             Email the waitlist
           </Button>
@@ -89,7 +74,8 @@ export function SlotsCard({ form, setForm }: LookProps) {
         <span className="label">Waitlist</span>
         {!site.waitlist ? (
           <p className="muted small" style={{ marginTop: 4 }}>
-            Connect email under Connections first. Visitors can then leave their address while you are closed or full, and get told when you open again.
+            Connect email under Connections first. Visitors can then leave their address while you are closed or full,
+            and get told when you open again.
           </p>
         ) : !entries ? null : entries.length === 0 ? (
           <p className="muted small" style={{ marginTop: 4 }}>
@@ -98,7 +84,8 @@ export function SlotsCard({ form, setForm }: LookProps) {
         ) : (
           <>
             <p className="muted small" style={{ margin: '4px 0 6px' }}>
-              {entries.length} {entries.length === 1 ? 'person is' : 'people are'} waiting. They stay on the list until they leave it with the link in each email.
+              {entries.length} {entries.length === 1 ? 'person is' : 'people are'} waiting. They stay on the list until
+              they leave it with the link in each email.
             </p>
             {shown.map((entry) => (
               <div key={entry.id} className="line-item">
@@ -111,7 +98,12 @@ export function SlotsCard({ form, setForm }: LookProps) {
                     {entry.notifiedAt && ` · last emailed ${formatDate(entry.notifiedAt)}`}
                   </div>
                 </div>
-                <Button variant="ghost" size="icon" aria-label={`Remove ${entry.email}`} onClick={() => void remove(entry)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remove ${entry.email}`}
+                  onClick={() => removeEntry.mutate(entry.id)}
+                >
                   <Trash2 />
                 </Button>
               </div>

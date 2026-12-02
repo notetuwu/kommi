@@ -1,0 +1,41 @@
+import { z } from 'zod'
+import { line, paragraphs, requiredLine } from './common'
+
+/** Forms that carry pictures send them next to their text fields, under this name. */
+export type WithImages<Fields> = Fields & { images?: File[] }
+
+/** The text fields of the request form. Pictures travel with them as `images`. */
+export const requestSchema = z.object({
+  name: requiredLine(80, 'Please tell me your name.'),
+  contact: requiredLine(160, 'Please add a way to contact you.'),
+  title: line(120),
+  description: paragraphs(4000).refine(
+    (value) => value.length >= 10,
+    'Please describe what you would like in a little more detail.',
+  ),
+  refs: paragraphs(2000),
+  /** The id of the chosen commission type; empty for "something else". */
+  typeId: line(20),
+  /** How many of each extra are wanted, as JSON: { [extra id]: quantity }. */
+  addons: line(2000),
+  /** '1' once the terms are accepted. */
+  terms: line(1),
+  /** The token from the spam check, when the site uses one. */
+  captcha: line(2048),
+  /** Spam trap: people never see this field, so anything in it comes from a bot. */
+  website: line(200),
+})
+export type RequestInput = z.input<typeof requestSchema>
+
+/** A client's reply on their tracking page. */
+export const messageSchema = z.object({ message: paragraphs(1500) })
+
+/** The artist's update for the client. `approval` and `watermark` are '1' when switched on. */
+export const updateSchema = z.object({ message: paragraphs(1000), approval: line(1), watermark: line(1) })
+export type UpdateInput = z.input<typeof updateSchema>
+
+/** Pictures for the gallery, with one title for all of them. */
+export const workSchema = z.object({ title: line(120) })
+
+/** An upload that is only pictures. */
+export const imagesSchema = z.looseObject({})

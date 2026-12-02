@@ -1,0 +1,66 @@
+import { z } from 'zod'
+import { cents, line, orNull, paragraphs, requiredLine, whole } from './common'
+
+/** A switch that keeps its saved state when what was sent is not a yes or no. */
+const keep = z.boolean().optional().catch(undefined)
+/** A number that keeps its saved value when what was sent is not usable. */
+const keepNumber = (min: number, max: number) => z.number().int().min(min).max(max).optional().catch(undefined)
+
+/**
+ * The site settings as the Settings page saves them. Saving never fails over one odd value: text is
+ * trimmed to length, and a switch or number that makes no sense keeps what was saved before.
+ */
+export const settingsSchema = z.object({
+  artistName: line(60),
+  tagline: line(160),
+  bio: paragraphs(2000),
+  contact: line(200),
+  terms: paragraphs(6000),
+  open: keep,
+  showQueue: keep,
+  currency: line(3),
+  accent: line(7),
+  notifyClients: keep,
+  confirmRequests: keep,
+  paypalMe: line(80),
+  watermarkText: line(40),
+  heroTitle: line(80),
+  showSteps: keep,
+  showCredit: keep,
+  slots: keepNumber(0, 999),
+  waitlistAuto: keep,
+  depositPercent: keepNumber(0, 100),
+  revisionRounds: keepNumber(0, 20),
+  /** Checked value by value by `cleanLook` in shared/look.ts. */
+  look: z.unknown().optional(),
+})
+
+/** A commission type on offer. */
+export const typeSchema = z.object({
+  name: requiredLine(80, 'Give the type a name.'),
+  description: paragraphs(400),
+  price: cents('Price'),
+  active: z.boolean().optional(),
+  /** How many can be open at once; empty for no limit. */
+  slots: orNull(whole(0, 999, 0)),
+})
+export type TypeInput = z.input<typeof typeSchema>
+
+/** A priced extra for the request form. */
+export const addonSchema = z.object({
+  name: requiredLine(80, 'Give the extra a name.'),
+  description: line(200),
+  price: cents('Price').optional(),
+  percent: whole(0, 500, 0).optional(),
+  multiple: z.boolean().optional(),
+  active: z.boolean().optional(),
+})
+export type AddonInput = z.input<typeof addonSchema>
+
+export const receiptNoteSchema = z.object({ note: paragraphs(600) })
+
+/** Which of the two background pictures is meant; anything but 'dark' is the light one. */
+export const modeQuerySchema = z.object({ mode: z.string().optional() })
+
+/** The year of the income records; left out for the current one. */
+export const yearQuerySchema = z.object({ year: z.string().optional() })

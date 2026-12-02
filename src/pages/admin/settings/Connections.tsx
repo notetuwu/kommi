@@ -1,28 +1,21 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail, MessagesSquare, ShieldCheck, Wallet } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import type { Connections } from '../../../../shared/types'
-import { api } from '../../../api'
-import { Loader, useToast } from '../../../ui'
+import { queries } from '../../../api/queries'
+import { Loader } from '../../../ui'
 import { ConnectionCard } from './connections/Card'
 import { EmailForm } from './connections/EmailForm'
 import { CaptchaForm, DiscordForm, PaypalForm } from './connections/KeyForms'
 
 /** Email, payments and the spam check: each is connected by pasting a key, with the steps shown right there. */
 export function ConnectionCards({ isOwner, onChange }: { isOwner: boolean; onChange: () => void }) {
-  const toast = useToast()
-  const [data, setData] = useState<Connections | null>(null)
-
-  useEffect(() => {
-    api
-      .connections()
-      .then(setData)
-      .catch((err: Error) => toast(err.message, 'error'))
-  }, [toast])
+  const cache = useQueryClient()
+  const { data } = useQuery(queries.connections())
 
   if (!data) return <Loader />
 
   const changed = (next: Connections) => {
-    setData(next)
+    cache.setQueryData(queries.connections().queryKey, next)
     onChange()
   }
 

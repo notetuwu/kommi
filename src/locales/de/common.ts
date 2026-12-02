@@ -45,5 +45,6 @@ export const common: Locale['common'] = {
   love: 'Liebe',
   paidInFull: 'Vollständig bezahlt',
   backHome: 'Zur Startseite',
-  captchaFailed: 'Die Spam-Prüfung konnte nicht geladen werden. Prüfe deine Verbindung oder schalte Blocker für diese Seite aus und lade neu.',
+  captchaFailed:
+    'Die Spam-Prüfung konnte nicht geladen werden. Prüfe deine Verbindung oder schalte Blocker für diese Seite aus und lade neu.',
 }

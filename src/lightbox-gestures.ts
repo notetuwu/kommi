@@ -17,8 +17,16 @@ export interface Live {
 }
 
 /** Wires the viewer up, and returns the function that undoes it. */
-export function attachGestures(box: HTMLDivElement, img: HTMLImageElement, v: View, live: { current: Live }, apply: () => void, setShown: (shown: boolean) => void): () => void {
-  const stage = box.querySelector<HTMLElement>('.lightbox-stage')!
+export function attachGestures(
+  box: HTMLDivElement,
+  img: HTMLImageElement,
+  v: View,
+  live: { current: Live },
+  apply: () => void,
+  setShown: (shown: boolean) => void,
+): () => void {
+  // The picture's frame; the box itself stands in if the markup ever changes.
+  const stage = box.querySelector<HTMLElement>('.lightbox-stage') ?? box
   const go = (i: number) => {
     const { count, onIndex: move } = live.current
     move(((i % count) + count) % count)
@@ -84,7 +92,11 @@ export function attachGestures(box: HTMLDivElement, img: HTMLImageElement, v: Vi
   /** The fingers' middle, and how far apart two of them are. */
   const hold = () => {
     const [a, b = a] = [...fingers.values()]
-    return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, gap: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }
+    return {
+      x: (a.clientX + b.clientX) / 2,
+      y: (a.clientY + b.clientY) / 2,
+      gap: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+    }
   }
   const onTouchDown = (e: PointerEvent) => {
     if (e.pointerType !== 'touch') return

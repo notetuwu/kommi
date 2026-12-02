@@ -1,0 +1,58 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "src/**",
+      "server/**",
+      "shared/**",
+      "scripts/**",
+      "tests/**",
+      "*.ts",
+      "*.json",
+      "*.jsonc",
+      "!package-lock.json"
+    ]
+  },
+  // One style for everything, applied by `npm run format`. Nobody has to think about layout.
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" } },
+  "css": { "formatter": { "quoteStyle": "single" } },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        // A file that grows past this is doing more than one job: split it.
+        "noExcessiveLinesPerFile": { "level": "error", "options": { "maxLines": 200 } },
+        // Stylesheets are loaded in a fixed order (src/styles/index.css), and later ones are meant to win.
+        "noDescendingSpecificity": "off"
+      },
+      "complexity": {
+        // The few `!important` rules override inline styles on purpose, for print and for reduced motion.
+        "noImportantStyles": "off"
+      },
+      "suspicious": {
+        // The patterns that match control characters are there to strip them out of what people type.
+        "noControlCharactersInRegex": "off",
+        // To fix: lists that use their position as the React key.
+        "noArrayIndexKey": "warn"
+      },
+      "a11y": {
+        // Dialogs put the cursor in their first field on purpose.
+        "noAutofocus": "off",
+        // To fix: places where a plain element is clickable, or a role stands in for the real element.
+        "useSemanticElements": "warn",
+        "useKeyWithClickEvents": "warn",
+        "noStaticElementInteractions": "warn",
+        "noLabelWithoutControl": "warn",
+        "noNoninteractiveTabindex": "warn",
+        "noRedundantAlt": "warn"
+      },
+      "correctness": {
+        // To fix: effects that leave out something they use. Most go away as pages move to TanStack Query.
+        "useExhaustiveDependencies": "warn"
+      }
+    }
+  }
+}

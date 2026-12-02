@@ -1,8 +1,8 @@
-import { CircleCheck, Circle, Rocket } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Circle, CircleCheck, Rocket } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import type { AdminSession } from '../../../shared/types'
-import { api } from '../../api'
+import { queries } from '../../api/queries'
 import { useSite } from '../../site'
 import { Button } from '../../ui'
 
@@ -11,25 +11,48 @@ const HIDDEN_KEY = 'getting-started-hidden'
 /** A short checklist for a new site. It disappears once everything is done, or when dismissed. */
 export function GettingStarted() {
   const { site } = useSite()
-  const [session, setSession] = useState<AdminSession | null>(null)
+  const { data: session } = useQuery(queries.me())
   const [hidden, setHidden] = useState(() => localStorage.getItem(HIDDEN_KEY) === '1')
-
-  useEffect(() => {
-    api
-      .me()
-      .then(setSession)
-      .catch(() => {})
-  }, [])
 
   if (hidden || !session) return null
 
   const todos = [
-    { done: site.types.length > 0, to: '/admin/settings', title: 'Add what you offer', hint: 'Your commission types and their starting prices.' },
-    { done: site.works.length > 0, to: '/admin/showcase', title: 'Show some of your work', hint: 'A few finished pieces for your home page.' },
-    { done: !!site.settings.bio || !!site.settings.terms, to: '/admin/settings', title: 'Write your introduction and terms', hint: 'Who you are, and the rules for commissioning you.' },
-    { done: session.emailEnabled, to: '/admin/settings', title: 'Connect email', hint: 'So you hear about new requests, and clients hear about progress.' },
-    { done: !!site.paypalClientId || !!site.settings.paypalMe, to: '/admin/settings', title: 'Choose how clients pay', hint: 'A PayPal.me link, or PayPal payments right on the tracking page.' },
-    { done: session.captchaEnabled, to: '/admin/settings', title: 'Switch on the spam check', hint: 'Keeps automated junk out of your requests.' },
+    {
+      done: site.types.length > 0,
+      to: '/admin/settings',
+      title: 'Add what you offer',
+      hint: 'Your commission types and their starting prices.',
+    },
+    {
+      done: site.works.length > 0,
+      to: '/admin/showcase',
+      title: 'Show some of your work',
+      hint: 'A few finished pieces for your home page.',
+    },
+    {
+      done: !!site.settings.bio || !!site.settings.terms,
+      to: '/admin/settings',
+      title: 'Write your introduction and terms',
+      hint: 'Who you are, and the rules for commissioning you.',
+    },
+    {
+      done: session.emailEnabled,
+      to: '/admin/settings',
+      title: 'Connect email',
+      hint: 'So you hear about new requests, and clients hear about progress.',
+    },
+    {
+      done: !!site.paypalClientId || !!site.settings.paypalMe,
+      to: '/admin/settings',
+      title: 'Choose how clients pay',
+      hint: 'A PayPal.me link, or PayPal payments right on the tracking page.',
+    },
+    {
+      done: session.captchaEnabled,
+      to: '/admin/settings',
+      title: 'Switch on the spam check',
+      hint: 'Keeps automated junk out of your requests.',
+    },
   ]
   if (todos.every((todo) => todo.done)) return null
 
@@ -57,7 +80,11 @@ export function GettingStarted() {
             {todo.done ? <CircleCheck /> : <Circle />}
             <span>
               <strong>{todo.title}</strong>
-              {!todo.done && <span className="muted small" style={{ display: 'block' }}>{todo.hint}</span>}
+              {!todo.done && (
+                <span className="muted small" style={{ display: 'block' }}>
+                  {todo.hint}
+                </span>
+              )}
             </span>
           </Link>
         ))}

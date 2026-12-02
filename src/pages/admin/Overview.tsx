@@ -1,14 +1,15 @@
-import { ArrowRight, CalendarClock, HandCoins, Inbox, Palette, PiggyBank, Wallet } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { ArrowRight, CalendarClock, HandCoins } from 'lucide-react'
 import { Link } from 'react-router'
-import { ACTIVE, type AdminOverview } from '../../../shared/types'
-import { api } from '../../api'
+import { ACTIVE } from '../../../shared/types'
+import { queries } from '../../api/queries'
 import { BarList, ChartCard, DataTable, TrendChart } from '../../charts'
 import { money, owed } from '../../lib'
 import { useSite } from '../../site'
-import { DueTag, Loader, StatusBadge, useToast } from '../../ui'
+import { DueTag, Loader, StatusBadge } from '../../ui'
 import { GettingStarted } from './GettingStarted'
 import { IncomeCard } from './Income'
+import { OverviewStats } from './OverviewStats'
 
 const MAX_TYPES = 6
 
@@ -24,15 +25,7 @@ function monthNames(month: string) {
 export default function Overview() {
   const { site } = useSite()
   const { currency } = site.settings
-  const toast = useToast()
-  const [data, setData] = useState<AdminOverview | null>(null)
-
-  useEffect(() => {
-    api
-      .overview()
-      .then(setData)
-      .catch((err: Error) => toast(err.message, 'error'))
-  }, [toast])
+  const { data } = useQuery(queries.overview())
 
   if (!data) return <Loader />
 
@@ -42,7 +35,7 @@ export default function Overview() {
   const billable = commissions.filter((c) => ACTIVE.includes(c.status) || c.status === 'completed')
   const owing = billable.filter((c) => owed(c) > 0).sort((a, b) => owed(b) - owed(a))
   const outstanding = owing.reduce((sum, c) => sum + owed(c), 0)
-  const dueSoon = active.filter((c) => c.dueDate).sort((a, b) => a.dueDate!.localeCompare(b.dueDate!))
+  const dueSoon = active.filter((c) => c.dueDate).sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''))
 
   const months = data.monthly.map((m) => ({ ...monthNames(m.month), value: m.total }))
   const yearTotal = months.reduce((sum, m) => sum + m.value, 0)
@@ -51,12 +44,21 @@ export default function Overview() {
   const types = [...data.byType]
   if (types.length > MAX_TYPES) {
     const tail = types.splice(MAX_TYPES - 1)
-    types.push({ name: 'Other', count: tail.reduce((n, t) => n + t.count, 0), earned: tail.reduce((n, t) => n + t.earned, 0) })
+    types.push({
+      name: 'Other',
+      count: tail.reduce((n, t) => n + t.count, 0),
+      earned: tail.reduce((n, t) => n + t.earned, 0),
+    })
   }
 
   const compact = (value: number) => {
     try {
-      return new Intl.NumberFormat(undefined, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(value / 100)
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency,
+        notation: 'compact',
+        maximumFractionDigits: 1,
+      }).format(value / 100)
     } catch {
       return money(value, currency)
     }
@@ -67,38 +69,15 @@ export default function Overview() {
       <h1 className="admin-title">Dashboard</h1>
       <GettingStarted />
 
-      <div className="stats">
-        <Link to="/admin/commissions" className="stat card">
-          <div className="stat-label">
-            <Palette /> In progress
-          </div>
-          <div className="stat-value">{active.length}</div>
-          <div className="stat-sub">accepted and not finished</div>
-        </Link>
-        <Link to="/admin/commissions" className="stat card">
-          <div className="stat-label">
-            <Inbox /> New requests
-          </div>
-          <div className="stat-value">{requests.length}</div>
-          <div className="stat-sub">{requests.length ? 'waiting for your answer' : 'all caught up'}</div>
-        </Link>
-        <div className="stat card">
-          <div className="stat-label">
-            <Wallet /> Still owed
-          </div>
-          <div className="stat-value">{money(outstanding, currency)}</div>
-          <div className="stat-sub">
-            across {owing.length} {owing.length === 1 ? 'commission' : 'commissions'}
-          </div>
-        </div>
-        <div className="stat card">
-          <div className="stat-label">
-            <PiggyBank /> Earned this month
-          </div>
-          <div className="stat-value">{money(data.earnedThisMonth, currency)}</div>
-          <div className="stat-sub">{money(data.earnedTotal, currency)} all time</div>
-        </div>
-      </div>
+      <OverviewStats
+        currency={currency}
+        inProgress={active.length}
+        requests={requests.length}
+        owing={owing.length}
+        outstanding={outstanding}
+        earnedThisMonth={data.earnedThisMonth}
+        earnedTotal={data.earnedTotal}
+      />
 
       <div className="dash-grid">
         <div className="dash-col">
@@ -112,7 +91,12 @@ export default function Overview() {
                 <p className="muted small chart-empty">No payments recorded in the last 12 months.</p>
               )
             }
-            table={<DataTable head={['Month', 'Received']} rows={[...months].reverse().map((m) => [m.name, money(m.value, currency)])} />}
+            table={
+              <DataTable
+                head={['Month', 'Received']}
+                rows={[...months].reverse().map((m) => [m.name, money(m.value, currency)])}
+              />
+            }
           />
 
           <ChartCard
@@ -121,14 +105,23 @@ export default function Overview() {
             chart={
               types.some((t) => t.earned > 0) ? (
                 <BarList
-                  data={types.map((t) => ({ name: t.name, value: t.earned, note: `${t.count} ${t.count === 1 ? 'commission' : 'commissions'}` }))}
+                  data={types.map((t) => ({
+                    name: t.name,
+                    value: t.earned,
+                    note: `${t.count} ${t.count === 1 ? 'commission' : 'commissions'}`,
+                  }))}
                   format={(v) => money(v, currency)}
                 />
               ) : (
                 <p className="muted small chart-empty">Nothing earned yet.</p>
               )
             }
-            table={<DataTable head={['Type', 'Commissions', 'Received']} rows={types.map((t) => [t.name, t.count, money(t.earned, currency)])} />}
+            table={
+              <DataTable
+                head={['Type', 'Commissions', 'Received']}
+                rows={types.map((t) => [t.name, t.count, money(t.earned, currency)])}
+              />
+            }
           />
 
           <IncomeCard currency={currency} />

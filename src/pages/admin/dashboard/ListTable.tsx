@@ -33,7 +33,12 @@ export function ListTable({ listed, needle, selected, select, currency }: Props)
                     type="checkbox"
                     className="check"
                     checked={listed.every((c) => selected.has(c.id))}
-                    onChange={(e) => select(listed.map((c) => c.id), e.target.checked)}
+                    onChange={(e) =>
+                      select(
+                        listed.map((c) => c.id),
+                        e.target.checked,
+                      )
+                    }
                     aria-label="Select all in this list"
                   />
                 </th>
@@ -61,7 +66,11 @@ export function ListTable({ listed, needle, selected, select, currency }: Props)
                     <Link to={`/admin/c/${c.id}`} onClick={(e) => e.stopPropagation()}>
                       {c.title}
                     </Link>
-                    {c.clientUnread > 0 && <span className="badge p-partial" style={{ marginLeft: 8 }}>New message</span>}
+                    {c.clientUnread > 0 && (
+                      <span className="badge p-partial" style={{ marginLeft: 8 }}>
+                        New message
+                      </span>
+                    )}
                     <div className="muted small">
                       {c.clientName}
                       {c.typeName && ` · ${c.typeName}`}
@@ -83,7 +92,11 @@ export function ListTable({ listed, needle, selected, select, currency }: Props)
                     )}
                   </td>
                   <td>
-                    {c.dueDate ? <DueTag date={c.dueDate} done={!ACTIVE.includes(c.status)} /> : <span className="muted">-</span>}
+                    {c.dueDate ? (
+                      <DueTag date={c.dueDate} done={!ACTIVE.includes(c.status)} />
+                    ) : (
+                      <span className="muted">-</span>
+                    )}
                   </td>
                   <td className="muted small" style={{ whiteSpace: 'nowrap' }}>
                     {formatShortDate(c.updatedAt)}

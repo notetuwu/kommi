@@ -1,8 +1,8 @@
 import type { Context } from 'hono'
-import { emailTemplate, fillEmail, type EmailKey, type EmailOverrides, type EmailText } from '../shared/emails'
-import { DEFAULT_SETTINGS, storedLook, type Commission, type SiteSettings } from '../shared/types'
+import { type EmailKey, type EmailOverrides, type EmailText, emailTemplate, fillEmail } from '../shared/emails'
+import { type Commission, DEFAULT_SETTINGS, type SiteSettings, storedLook } from '../shared/types'
 import { db } from './db'
-import { siteUrl, type Row } from './http'
+import { type Row, siteUrl } from './http'
 import { looksLikeEmail, sendMail } from './mail'
 
 export function getSettings(): SiteSettings {

@@ -20,9 +20,13 @@ export const filePath = (key: string) => path.join(DIR, key)
 export const removeFile = (key: string) => fs.rmSync(filePath(key), { force: true })
 
 /** Streams an upload to disk, stopping as soon as it grows past the size limit. */
-export async function storeFile(body: ReadableStream<Uint8Array> | null, declaredSize: number): Promise<{ key: string; size: number }> {
-  if (!body) fail(400, 'No file was sent.')
-  if (declaredSize > MAX_FILE_BYTES) fail(413, `Files can be up to ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB.`)
+export async function storeFile(
+  body: ReadableStream<Uint8Array> | null,
+  declaredSize: number,
+): Promise<{ key: string; size: number }> {
+  if (!body) return fail(400, 'No file was sent.')
+  if (declaredSize > MAX_FILE_BYTES)
+    return fail(413, `Files can be up to ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB.`)
   checkQuota(Math.max(declaredSize, 0))
 
   const key = randomBytes(16).toString('hex')
@@ -30,13 +34,18 @@ export async function storeFile(body: ReadableStream<Uint8Array> | null, declare
   const counter = new Transform({
     transform(chunk: Buffer, _encoding, done) {
       size += chunk.length
-      if (size > MAX_FILE_BYTES) done(new HttpError(413, `Files can be up to ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB.`))
+      if (size > MAX_FILE_BYTES)
+        done(new HttpError(413, `Files can be up to ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB.`))
       else done(null, chunk)
     },
   })
   try {
-    await pipeline(Readable.fromWeb(body as import('node:stream/web').ReadableStream), counter, fs.createWriteStream(filePath(key)))
-    if (size === 0) fail(400, 'That file is empty.')
+    await pipeline(
+      Readable.fromWeb(body as import('node:stream/web').ReadableStream),
+      counter,
+      fs.createWriteStream(filePath(key)),
+    )
+    if (size === 0) return fail(400, 'That file is empty.')
     checkQuota(0)
   } catch (err) {
     removeFile(key)

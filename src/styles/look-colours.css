@@ -1,0 +1,82 @@
+/* Settings -> Appearance: custom colours and the bar for unsaved changes. */
+
+/* Custom colours, one column per mode. */
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+.palette {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.palette.shown {
+  border-color: var(--accent-line);
+}
+.palette-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  font-weight: 650;
+}
+.palette-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.palette-head svg {
+  width: 16px;
+  height: 16px;
+}
+.colour-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.colour-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.colour-pick input[type='color'] {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.range input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+/* Unsaved changes, pinned to the bottom of Settings. */
+.save-bar {
+  position: sticky;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  box-shadow: var(--shadow-lg);
+  z-index: 5;
+}
+@media (max-width: 600px) {
+  .backdrop-slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

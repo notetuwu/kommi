@@ -16,7 +16,9 @@ if (process.env.RESET_OWNER === '1') printOwnerRecoveryLink()
 const server = serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) => {
   console.log(`[server] listening on http://${info.address}:${info.port}`)
   if (needsSetup()) {
-    console.log(`\n[setup] This site has no owner yet. Finish the setup here:\n\n  ${BASE_URL || '<the address of your site>'}/setup/${setupCode()}\n`)
+    console.log(
+      `\n[setup] This site has no owner yet. Finish the setup here:\n\n  ${BASE_URL || '<the address of your site>'}/setup/${setupCode()}\n`,
+    )
   }
 })
 

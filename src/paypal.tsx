@@ -1,7 +1,8 @@
-import { t } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { PublicTrack } from '../shared/types'
 import { api } from './api'
+import { useSave } from './api/save'
+import { t } from './i18n'
 import { fromCents, money, toCents } from './lib'
 import { Field, FormError } from './ui'
 
@@ -64,11 +65,13 @@ export function PayPalCheckout({
   const [amount, setAmount] = useState(fromCents(suggested))
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const create = useSave({ save: (cents: number) => api.paypalCreate(code, cents), showsOwnError: true })
+  const capture = useSave({ save: (orderId: string) => api.paypalCapture(code, orderId), showsOwnError: true })
+  const busy = capture.isPending
   const holder = useRef<HTMLDivElement>(null)
   // PayPal's buttons are created once; they read the latest values through this ref.
-  const latest = useRef({ amount, remaining, onPaid })
-  latest.current = { amount, remaining, onPaid }
+  const latest = useRef({ amount, remaining, onPaid, create, capture })
+  latest.current = { amount, remaining, onPaid, create, capture }
 
   // What is owed changed (a part payment, or the price was raised): start from the new balance.
   useEffect(() => setAmount(fromCents(suggested)), [suggested])
@@ -93,23 +96,20 @@ export function PayPalCheckout({
             else if (cents > remaining) reason = t('track.paypal.tooMuch', { amount: money(remaining, currency) })
             if (reason) throw new Error(reason)
             try {
-              return (await api.paypalCreate(code, cents!)).id
+              return (await latest.current.create.mutateAsync(cents ?? 0)).id
             } catch (err) {
               reason = (err as Error).message
               throw err
             }
           },
           onApprove: async ({ orderID }) => {
-            setBusy(true)
             const cents = toCents(latest.current.amount) ?? 0
             try {
-              const track = await api.paypalCapture(code, orderID)
+              const track = await latest.current.capture.mutateAsync(orderID)
               latest.current.onPaid(track, cents)
             } catch (err) {
               reason = (err as Error).message
               throw err
-            } finally {
-              setBusy(false)
             }
           },
           onError: () => setError(reason ?? t('track.paypal.failed')),
@@ -131,7 +131,13 @@ export function PayPalCheckout({
   return (
     <div className="stack tight" style={{ marginTop: 16 }}>
       <Field label={t('track.paypal.amount', { currency })} hint={t('track.paypal.hint')}>
-        <input className="input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" disabled={busy} />
+        <input
+          className="input"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          inputMode="decimal"
+          disabled={busy}
+        />
       </Field>
       {/* PayPal draws on white; keep it readable on the dark theme too. */}
       <div ref={holder} style={{ minHeight: ready ? undefined : 44, colorScheme: 'light' }} aria-busy={!ready} />

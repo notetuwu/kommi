@@ -2,14 +2,22 @@ import { Download, FileArchive, PackageCheck, Trash2, Upload } from 'lucide-reac
 import { useState } from 'react'
 import type { CommissionDetail } from '../../../../shared/types'
 import { adminFileUrl, api, MAX_FILE_BYTES, uploadFinishedFile } from '../../../api'
+import { useSaveCommission } from '../../../api/save'
 import { formatBytes, timeAgo } from '../../../lib'
 import { Button, Switch, useToast } from '../../../ui'
-import type { Run } from './shared'
 
 /** Final artwork and source files for the client to download from their tracking page. */
-export function FinishedFiles({ data, run, apply }: { data: CommissionDetail; run: Run; apply: (next: CommissionDetail) => void }) {
+export function FinishedFiles({ data }: { data: CommissionDetail }) {
   const toast = useToast()
   const [uploading, setUploading] = useState<{ name: string; fraction: number } | null>(null)
+  const send = useSaveCommission(data.id, {
+    save: (file: File) => uploadFinishedFile(data.id, file, (fraction) => setUploading({ name: file.name, fraction })),
+  })
+  const remove = useSaveCommission(data.id, { save: api.deleteFinishedFile, done: 'File deleted' })
+  const hold = useSaveCommission(data.id, {
+    save: (holdFiles: boolean) => api.updateCommission(data.id, { holdFiles }),
+    done: (_data, holdFiles) => (holdFiles ? 'Files held until paid' : 'Files available to the client'),
+  })
   const paidUp = data.price !== null && data.paid >= data.price
 
   const upload = async (files: File[]) => {
@@ -20,9 +28,9 @@ export function FinishedFiles({ data, run, apply }: { data: CommissionDetail; ru
       }
       setUploading({ name: file.name, fraction: 0 })
       try {
-        apply(await uploadFinishedFile(data.id, file, (fraction) => setUploading({ name: file.name, fraction })))
-      } catch (err) {
-        toast((err as Error).message, 'error')
+        await send.mutateAsync(file)
+      } catch {
+        // The problem is on screen as a toast; the files after this one are not sent.
         break
       }
     }
@@ -34,9 +42,16 @@ export function FinishedFiles({ data, run, apply }: { data: CommissionDetail; ru
       <div className="card-head">
         <h3>
           <PackageCheck /> Finished files
-          {data.files.length > 0 && <span className="muted" style={{ fontWeight: 400 }}>{data.files.length}</span>}
+          {data.files.length > 0 && (
+            <span className="muted" style={{ fontWeight: 400 }}>
+              {data.files.length}
+            </span>
+          )}
         </h3>
-        <label className="btn secondary sm" style={{ cursor: uploading ? 'progress' : 'pointer', opacity: uploading ? 0.6 : 1 }}>
+        <label
+          className="btn secondary sm"
+          style={{ cursor: uploading ? 'progress' : 'pointer', opacity: uploading ? 0.6 : 1 }}
+        >
           <Upload />
           Upload
           <input
@@ -82,7 +97,14 @@ export function FinishedFiles({ data, run, apply }: { data: CommissionDetail; ru
                 {formatBytes(file.size)} · {timeAgo(file.createdAt)}
               </div>
             </div>
-            <a className="btn ghost icon" style={{ opacity: 1 }} href={adminFileUrl(file.id)} download aria-label={`Download ${file.name}`} title="Download">
+            <a
+              className="btn ghost icon"
+              style={{ opacity: 1 }}
+              href={adminFileUrl(file.id)}
+              download
+              aria-label={`Download ${file.name}`}
+              title="Download"
+            >
               <Download />
             </a>
             <Button
@@ -91,7 +113,7 @@ export function FinishedFiles({ data, run, apply }: { data: CommissionDetail; ru
               aria-label={`Delete ${file.name}`}
               onClick={() => {
                 if (window.confirm(`Delete "${file.name}"? The client will no longer be able to download it.`)) {
-                  void run(() => api.deleteFinishedFile(file.id), 'File deleted')
+                  remove.mutate(file.id)
                 }
               }}
             >
@@ -104,9 +126,7 @@ export function FinishedFiles({ data, run, apply }: { data: CommissionDetail; ru
       <hr className="divider" />
       <Switch
         checked={data.holdFiles}
-        onChange={(holdFiles) =>
-          void run(() => api.updateCommission(data.id, { holdFiles }), holdFiles ? 'Files held until paid' : 'Files available to the client')
-        }
+        onChange={(holdFiles) => hold.mutate(holdFiles)}
         title="Hold until paid in full"
         description={
           !data.holdFiles

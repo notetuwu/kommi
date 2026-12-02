@@ -1,5 +1,5 @@
-import { t } from './i18n'
 import { useEffect, useRef, useState } from 'react'
+import { t } from './i18n'
 
 // The small part of Cloudflare Turnstile used here.
 interface Turnstile {
@@ -28,7 +28,8 @@ function loadTurnstile(): Promise<Turnstile> {
   script ??= new Promise<Turnstile>((resolve, reject) => {
     const tag = document.createElement('script')
     tag.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-    tag.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('The spam check did not load.')))
+    tag.onload = () =>
+      window.turnstile ? resolve(window.turnstile) : reject(new Error('The spam check did not load.'))
     tag.onerror = () => reject(new Error('The spam check did not load.'))
     document.head.appendChild(tag)
   }).catch((err) => {
@@ -43,7 +44,15 @@ function loadTurnstile(): Promise<Turnstile> {
  * send along with the form, and '' while there is none. Change `round` to get a fresh token
  * after a failed attempt: each token works once.
  */
-export function Captcha({ siteKey, round, onToken }: { siteKey: string; round: number; onToken: (token: string) => void }) {
+export function Captcha({
+  siteKey,
+  round,
+  onToken,
+}: {
+  siteKey: string
+  round: number
+  onToken: (token: string) => void
+}) {
   const holder = useRef<HTMLDivElement>(null)
   const widget = useRef<string | null>(null)
   const report = useRef(onToken)

@@ -75,20 +75,33 @@ const env = process.env
 
 const emailFromEnv = (): EmailConfig | null =>
   env.SMTP_HOST && env.MAIL_FROM
-    ? { provider: 'smtp', host: env.SMTP_HOST, port: Number(env.SMTP_PORT ?? 587), user: env.SMTP_USER ?? '', secret: env.SMTP_PASS ?? '', from: env.MAIL_FROM, notify: env.NOTIFY_EMAIL ?? '' }
+    ? {
+        provider: 'smtp',
+        host: env.SMTP_HOST,
+        port: Number(env.SMTP_PORT ?? 587),
+        user: env.SMTP_USER ?? '',
+        secret: env.SMTP_PASS ?? '',
+        from: env.MAIL_FROM,
+        notify: env.NOTIFY_EMAIL ?? '',
+      }
     : null
 
 const paypalFromEnv = (): PaypalConfig | null =>
-  env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET ? { clientId: env.PAYPAL_CLIENT_ID, secret: env.PAYPAL_CLIENT_SECRET, sandbox: env.PAYPAL_ENV === 'sandbox' } : null
+  env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET
+    ? { clientId: env.PAYPAL_CLIENT_ID, secret: env.PAYPAL_CLIENT_SECRET, sandbox: env.PAYPAL_ENV === 'sandbox' }
+    : null
 
 const captchaFromEnv = (): CaptchaConfig | null =>
-  env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY ? { siteKey: env.TURNSTILE_SITE_KEY, secret: env.TURNSTILE_SECRET_KEY } : null
+  env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY
+    ? { siteKey: env.TURNSTILE_SITE_KEY, secret: env.TURNSTILE_SECRET_KEY }
+    : null
 
 /** Each connection as it is used right now, or null when it is not set up. `locked` means it comes from .env. */
 export const emailConfig = () => withLock(emailFromEnv(), stored.email)
 export const paypalConfig = () => withLock(paypalFromEnv(), stored.paypal)
 export const captchaConfig = () => withLock(captchaFromEnv(), stored.captcha)
-export const discordConfig = () => withLock(env.DISCORD_WEBHOOK_URL ? { url: env.DISCORD_WEBHOOK_URL } : null, stored.discord)
+export const discordConfig = () =>
+  withLock(env.DISCORD_WEBHOOK_URL ? { url: env.DISCORD_WEBHOOK_URL } : null, stored.discord)
 
 function withLock<T>(fromEnv: T | null, fromFile: T | undefined): (T & { locked: boolean }) | null {
   if (fromEnv) return { ...fromEnv, locked: true }
@@ -107,8 +120,9 @@ export function saveConnection<K extends 'email' | 'paypal' | 'captcha' | 'disco
 export function setupCode(): string {
   if (env.SETUP_CODE) return env.SETUP_CODE
   if (env.NODE_ENV !== 'production') return 'dev'
-  if (!stored.setupCode) write({ ...stored, setupCode: randomBytes(9).toString('base64url') })
-  return stored.setupCode!
+  const code = stored.setupCode ?? randomBytes(9).toString('base64url')
+  if (!stored.setupCode) write({ ...stored, setupCode: code })
+  return code
 }
 
 export function clearSetupCode() {

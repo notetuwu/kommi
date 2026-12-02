@@ -1,14 +1,21 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, EyeOff, Trash2 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
-import type { Review, Showcase } from '../../../../shared/types'
+import { Controller, useForm } from 'react-hook-form'
+import { newReviewSchema } from '../../../../shared/schemas/showcase'
+import type { Review } from '../../../../shared/types'
 import { api } from '../../../api'
+import { useSaveShowcase } from '../../../api/save'
+import { firstError } from '../../../forms'
 import { StarInput, Stars } from '../../../images'
 import { formatDate } from '../../../lib'
 import { Button, Field, FormError, Modal } from '../../../ui'
 
-/** Runs a change and shows the fresh data. */
-export type Run = (action: () => Promise<Showcase>, done?: string) => Promise<boolean>
-export function ReviewRow({ review, run }: { review: Review; run: Run }) {
+export function ReviewRow({ review }: { review: Review }) {
+  const approve = useSaveShowcase({
+    save: (approved: boolean) => api.approveReview(review.id, approved),
+    done: (_data, approved) => (approved ? 'Review published' : 'Review hidden'),
+  })
+  const remove = useSaveShowcase({ save: () => api.deleteReview(review.id), done: 'Review deleted' })
   return (
     <div className="line-item" style={{ alignItems: 'flex-start' }}>
       <div className="grow">
@@ -23,12 +30,12 @@ export function ReviewRow({ review, run }: { review: Review; run: Run }) {
         <div className="muted small">{formatDate(review.createdAt)}</div>
       </div>
       {review.approved ? (
-        <Button variant="ghost" size="sm" onClick={() => void run(() => api.approveReview(review.id, false), 'Review hidden')}>
+        <Button variant="ghost" size="sm" onClick={() => approve.mutate(false)}>
           <EyeOff />
           Hide
         </Button>
       ) : (
-        <Button size="sm" onClick={() => void run(() => api.approveReview(review.id, true), 'Review published')}>
+        <Button size="sm" onClick={() => approve.mutate(true)}>
           <Check />
           Approve
         </Button>
@@ -39,7 +46,7 @@ export function ReviewRow({ review, run }: { review: Review; run: Run }) {
         style={{ opacity: 1 }}
         aria-label="Delete review"
         onClick={() => {
-          if (window.confirm('Delete this review for good?')) void run(() => api.deleteReview(review.id), 'Review deleted')
+          if (window.confirm('Delete this review for good?')) remove.mutate()
         }}
       >
         <Trash2 />
@@ -48,39 +55,40 @@ export function ReviewRow({ review, run }: { review: Review; run: Run }) {
   )
 }
 
-export function ReviewEditor({ onClose, onSave }: { onClose: () => void; onSave: (input: { author: string; body: string; rating: number }) => Promise<boolean> }) {
-  const [form, setForm] = useState({ author: '', body: '', rating: 5 })
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!form.author.trim() || !form.body.trim()) return setError('Add a name and the review text.')
-    setBusy(true)
-    await onSave(form)
-    setBusy(false)
-  }
+/** The dialog for adding a review that was received somewhere else. */
+export function ReviewEditor({ onClose }: { onClose: () => void }) {
+  const add = useSaveShowcase({ save: api.addReview, done: 'Review added', onSaved: onClose, showsOwnError: true })
+  const form = useForm({
+    resolver: zodResolver(newReviewSchema),
+    defaultValues: { author: '', body: '', rating: 5 },
+  })
 
   return (
     <Modal title="Add a review" onClose={onClose}>
-      <form className="stack" onSubmit={submit}>
-        <p className="muted small">For feedback you received somewhere else, like a DM. Only add reviews people really gave you.</p>
+      <form className="stack" onSubmit={form.handleSubmit((values) => add.mutate(values))}>
+        <p className="muted small">
+          For feedback you received somewhere else, like a DM. Only add reviews people really gave you.
+        </p>
         <Field label="From">
-          <input className="input" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} maxLength={60} autoFocus placeholder="Name or handle" />
+          <input className="input" {...form.register('author')} maxLength={60} autoFocus placeholder="Name or handle" />
         </Field>
         <div className="field">
           <span className="label">Rating</span>
-          <StarInput value={form.rating} onChange={(rating) => setForm({ ...form, rating })} />
+          <Controller
+            control={form.control}
+            name="rating"
+            render={({ field }) => <StarInput value={Number(field.value)} onChange={field.onChange} />}
+          />
         </div>
         <Field label="What they said">
-          <textarea className="input" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} maxLength={800} rows={4} />
+          <textarea className="input" {...form.register('body')} maxLength={800} rows={4} />
         </Field>
-        <FormError message={error} />
+        <FormError message={firstError(form.formState.errors, add.error)} />
         <div className="modal-actions" style={{ marginTop: 4 }}>
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={busy}>
+          <Button type="submit" loading={add.isPending}>
             Add review
           </Button>
         </div>

@@ -10,12 +10,12 @@ export function DataCard({ isOwner }: { isOwner: boolean }) {
         </h3>
       </div>
       <p className="muted small">
-        One zip file with everything: commissions, clients, payments, messages, settings, and every image and finished file. A note inside explains how to
-        put it back. It can be large if you have uploaded many files.
+        One zip file with everything: commissions, clients, payments, messages, settings, and every image and finished
+        file. A note inside explains how to put it back. It can be large if you have uploaded many files.
       </p>
       <p className="muted small">
-        The file contains your clients' contact details, so keep it somewhere private. The keys for email, PayPal and the spam check are left out on
-        purpose.
+        The file contains your clients' contact details, so keep it somewhere private. The keys for email, PayPal and
+        the spam check are left out on purpose.
       </p>
       {isOwner ? (
         <div>

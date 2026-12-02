@@ -27,7 +27,12 @@ export function Requests({ requests, selected, select, setStatus }: Props) {
             type="checkbox"
             className="check"
             checked={requests.every((c) => selected.has(c.id))}
-            onChange={(e) => select(requests.map((c) => c.id), e.target.checked)}
+            onChange={(e) =>
+              select(
+                requests.map((c) => c.id),
+                e.target.checked,
+              )
+            }
           />
         </label>
       </div>

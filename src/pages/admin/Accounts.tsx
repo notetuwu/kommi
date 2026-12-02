@@ -1,7 +1,10 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyRound, Link2, Plus, ShieldOff, Trash2, Users } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import type { Account, AdminSession } from '../../../shared/types'
+import { useState } from 'react'
+import type { Account } from '../../../shared/types'
 import { api } from '../../api'
+import { queries } from '../../api/queries'
+import { useSave } from '../../api/save'
 import { timeAgo } from '../../lib'
 import { Button, CopyButton, Loader, Modal, useToast } from '../../ui'
 import { AddAccount, ChangePassword } from './accounts/Dialogs'
@@ -11,21 +14,24 @@ const inviteUrl = (token: string) => `${window.location.origin}/admin/invite/${t
 /** Settings card: who can log in, inviting someone new, and changing your own password. */
 export default function AccountsCard() {
   const toast = useToast()
-  const [me, setMe] = useState<AdminSession | null>(null)
-  const [list, setList] = useState<Account[] | null>(null)
+  const cache = useQueryClient()
+  const { data: me } = useQuery(queries.me())
+  const { data: list } = useQuery(queries.accounts())
+  const setList = (accounts: Account[]) => cache.setQueryData(queries.accounts().queryKey, accounts)
   const [adding, setAdding] = useState(false)
   const [changing, setChanging] = useState(false)
   /** A freshly made one-time link, shown once so it can be passed on. */
   const [link, setLink] = useState<{ username: string; url: string; isNew: boolean } | null>(null)
 
-  useEffect(() => {
-    Promise.all([api.me(), api.accounts()])
-      .then(([session, accounts]) => {
-        setMe(session)
-        setList(accounts)
-      })
-      .catch((err: Error) => toast(err.message, 'error'))
-  }, [toast])
+  const resetTwoFactor = useSave({ save: api.resetTwoFactor, stores: queries.accounts(), done: 'Two-step login reset' })
+  const remove = useSave({ save: api.removeAccount, stores: queries.accounts(), done: 'Account removed' })
+  const newLink = useSave({
+    save: (account: Account) => api.newPasswordLink(account.id),
+    onSaved: (result, account) => {
+      setList(result.accounts)
+      setLink({ username: account.username, url: inviteUrl(result.inviteToken), isNew: false })
+    },
+  })
 
   if (!me || !list) {
     return (
@@ -33,25 +39,6 @@ export default function AccountsCard() {
         <Loader />
       </div>
     )
-  }
-
-  const act = async (work: () => Promise<Account[]>, done: string) => {
-    try {
-      setList(await work())
-      toast(done)
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    }
-  }
-
-  const newLink = async (account: Account) => {
-    try {
-      const result = await api.newPasswordLink(account.id)
-      setList(result.accounts)
-      setLink({ username: account.username, url: inviteUrl(result.inviteToken), isNew: false })
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    }
   }
 
   return (
@@ -80,7 +67,11 @@ export default function AccountsCard() {
               {account.twoFactor && <span className="badge p-paid">Two-step on</span>}
             </div>
             <div className="muted small">
-              {account.pending ? 'Has not used the invite link yet' : account.lastLoginAt ? `Last login ${timeAgo(account.lastLoginAt)}` : 'Never logged in'}
+              {account.pending
+                ? 'Has not used the invite link yet'
+                : account.lastLoginAt
+                  ? `Last login ${timeAgo(account.lastLoginAt)}`
+                  : 'Never logged in'}
             </div>
           </div>
           {account.you && (
@@ -91,7 +82,12 @@ export default function AccountsCard() {
           )}
           {!account.you && !account.isOwner && (
             <>
-              <Button variant="ghost" size="sm" onClick={() => void newLink(account)} title="Make a one-time link so they can choose a new password">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => newLink.mutate(account)}
+                title="Make a one-time link so they can choose a new password"
+              >
                 <Link2 />
                 <span className="hide-sm">{account.pending ? 'New invite link' : 'Password link'}</span>
               </Button>
@@ -101,8 +97,12 @@ export default function AccountsCard() {
                   size="sm"
                   title="For a lost phone: switches their two-step login off"
                   onClick={() => {
-                    if (window.confirm(`Switch off two-step login for ${account.username}? Only do this if they asked you to.`)) {
-                      void act(() => api.resetTwoFactor(account.id), 'Two-step login reset')
+                    if (
+                      window.confirm(
+                        `Switch off two-step login for ${account.username}? Only do this if they asked you to.`,
+                      )
+                    ) {
+                      resetTwoFactor.mutate(account.id)
                     }
                   }}
                 >
@@ -116,8 +116,10 @@ export default function AccountsCard() {
                 style={{ opacity: 1 }}
                 aria-label={`Remove ${account.username}`}
                 onClick={() => {
-                  if (window.confirm(`Remove the account "${account.username}"? They will be logged out straight away.`)) {
-                    void act(() => api.removeAccount(account.id), 'Account removed')
+                  if (
+                    window.confirm(`Remove the account "${account.username}"? They will be logged out straight away.`)
+                  ) {
+                    remove.mutate(account.id)
                   }
                 }}
               >

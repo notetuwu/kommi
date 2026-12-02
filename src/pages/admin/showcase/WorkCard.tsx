@@ -4,7 +4,17 @@ import type { Work } from '../../../../shared/types'
 import { workUrl } from '../../../api'
 
 /** One gallery image with its editable title. */
-export function WorkCard({ work, onOpen, onTitle, onDelete }: { work: Work; onOpen: () => void; onTitle: (title: string) => void; onDelete: () => void }) {
+export function WorkCard({
+  work,
+  onOpen,
+  onTitle,
+  onDelete,
+}: {
+  work: Work
+  onOpen: () => void
+  onTitle: (title: string) => void
+  onDelete: () => void
+}) {
   const [title, setTitle] = useState(work.title)
   return (
     <div className="work-card">

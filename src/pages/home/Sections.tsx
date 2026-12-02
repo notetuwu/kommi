@@ -1,5 +1,5 @@
-import { t } from '../../i18n'
 import { MessageSquareText, PackageCheck, Send } from 'lucide-react'
+import { t } from '../../i18n'
 import { Stars } from '../../images'
 import { useSite } from '../../site'
 import { StatusBadge } from '../../ui'
@@ -79,14 +79,10 @@ export function Queue() {
             <span className="eyebrow">{t('home.queue.eyebrow')}</span>
             <h2>{t('home.queue.title')}</h2>
           </div>
-          <span className="muted small">
-            {t('home.queue.count', { count: queue.length })}
-          </span>
+          <span className="muted small">{t('home.queue.count', { count: queue.length })}</span>
         </div>
         <div className="queue card">
-          {queue.length === 0 && (
-            <div className="queue-row muted">{t('home.queue.empty')}</div>
-          )}
+          {queue.length === 0 && <div className="queue-row muted">{t('home.queue.empty')}</div>}
           {queue.map((item, i) => (
             <div key={i} className="queue-row">
               <span className="queue-pos">{i + 1}</span>

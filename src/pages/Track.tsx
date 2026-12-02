@@ -1,9 +1,10 @@
-import { t } from '../i18n'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, CalendarDays, CircleCheck, SearchX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import type { PublicTrack } from '../../shared/types'
-import { api, ApiError } from '../api'
+import { queries } from '../api/queries'
+import { t } from '../i18n'
 import { formatDate } from '../lib'
 import { useLive } from '../live'
 import { PublicShell, useSite } from '../site'
@@ -21,30 +22,15 @@ export default function Track() {
   const justConfirmed = (useLocation().state as { confirmed?: boolean } | null)?.confirmed === true
   const { site } = useSite()
   const { currency, contact } = site.settings
-  const [data, setData] = useState<PublicTrack | null>(null)
+  const cache = useQueryClient()
+  const { data, error } = useQuery(queries.track(code))
+  const { queryKey } = queries.track(code)
+  const setData = (track: PublicTrack) => cache.setQueryData(queryKey, track)
   /** The amount just paid with PayPal on this visit, for the thank-you note. */
   const [justPaid, setJustPaid] = useState<number | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    setData(null)
-    setError(null)
-    api
-      .track(code)
-      .then((d) => !cancelled && setData(d))
-      .catch((err: ApiError) => !cancelled && setError(err.message))
-    return () => {
-      cancelled = true
-    }
-  }, [code])
 
   // New messages, status changes and payments show up by themselves, without reloading the page.
-  useLive(
-    () => api.trackPulse(code),
-    () => void api.track(code).then(setData, () => {}),
-    !!data,
-  )
+  useLive(queries.trackPulse(code), queryKey, !!data)
 
   // Tracking pages are private: keep them out of search engines.
   useEffect(() => {
@@ -55,13 +41,15 @@ export default function Track() {
     return () => meta.remove()
   }, [])
 
-  if (error) {
+  if (error && !data) {
     return (
       <PublicShell>
         <div className="page container narrow">
           <div className="card">
             <Empty icon={SearchX} title={t('track.notFoundTitle')}>
-              <span style={{ display: 'block', marginBottom: 14 }}>{error} {t('track.notFoundHint')}</span>
+              <span style={{ display: 'block', marginBottom: 14 }}>
+                {error.message} {t('track.notFoundHint')}
+              </span>
               <Link to="/" className="btn sm secondary">
                 {t('common.backHome')}
               </Link>
@@ -115,7 +103,8 @@ export default function Track() {
           </p>
           {data.addons.length > 0 && (
             <p className="muted small" style={{ marginTop: 4 }}>
-              {t('track.extras')}: {data.addons.map((addon) => (addon.qty > 1 ? `${addon.qty} × ${addon.name}` : addon.name)).join(', ')}
+              {t('track.extras')}:{' '}
+              {data.addons.map((addon) => (addon.qty > 1 ? `${addon.qty} × ${addon.name}` : addon.name)).join(', ')}
             </p>
           )}
 
@@ -136,7 +125,7 @@ export default function Track() {
         {data.files.length > 0 && <FilesCard data={data} remaining={remaining} currency={currency} />}
         <div className="track-grid">
           <div className="stack">
-            <Conversation data={data} artist={site.settings.artistName} onUpdates={(updates) => setData({ ...data, updates })} onTrack={setData} />
+            <Conversation data={data} artist={site.settings.artistName} />
             {data.canReview && <ReviewForm code={data.code} name={data.clientName} />}
           </div>
 

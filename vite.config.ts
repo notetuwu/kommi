@@ -1,5 +1,5 @@
-import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
 
 // `npm run dev` picks free ports and passes the API one in here.
 const apiPort = process.env.API_PORT ?? '8787'

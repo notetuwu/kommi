@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react'
+import { type DragEvent, useState } from 'react'
 import { Link } from 'react-router'
 import type { Commission, Status } from '../../../../shared/types'
 import { money } from '../../../lib'
@@ -74,7 +74,11 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
                 }}
               >
                 <div className="title">{c.title}</div>
-                {c.clientUnread > 0 && <span className="badge p-partial" style={{ alignSelf: 'flex-start' }}>New message</span>}
+                {c.clientUnread > 0 && (
+                  <span className="badge p-partial" style={{ alignSelf: 'flex-start' }}>
+                    New message
+                  </span>
+                )}
                 <div className="meta">
                   <span className="clamp1">{c.clientName}</span>
                   {c.typeName && <span className="chip">{c.typeName}</span>}
@@ -82,9 +86,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
                 {c.price !== null && <PayBar paid={c.paid} price={c.price} />}
                 <div className="meta">
                   <span className="tnum">
-                    {c.price === null
-                      ? 'No price yet'
-                      : `${money(c.paid, currency)} of ${money(c.price, currency)}`}
+                    {c.price === null ? 'No price yet' : `${money(c.paid, currency)} of ${money(c.price, currency)}`}
                   </span>
                   <DueTag date={c.dueDate} done={status === 'completed'} />
                 </div>
@@ -92,11 +94,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
             ))}
             {cards.length === 0 && <div className="col-empty">Nothing here</div>}
             {hidden > 0 && (
-              <button
-                type="button"
-                className="btn ghost sm"
-                onClick={onMore}
-              >
+              <button type="button" className="btn ghost sm" onClick={onMore}>
                 +{hidden} more
               </button>
             )}

@@ -1,10 +1,10 @@
-import { t } from '../../i18n'
 import { ArrowRight, Check, Hourglass, MailCheck, Moon } from 'lucide-react'
-import { WaitlistBox } from '../home/Waitlist'
 import { Link } from 'react-router'
+import { t } from '../../i18n'
 import { trackUrl } from '../../lib'
 import { PublicShell } from '../../site'
 import { CopyButton, Empty } from '../../ui'
+import { WaitlistBox } from '../home/Waitlist'
 
 /** Who sent the request, for the thank-you. */
 interface Sender {
@@ -27,9 +27,7 @@ export function AwaitingConfirm({ form }: { form: Sender }) {
               {t('request.confirm.text', { name: form.name.split(' ')[0], contact: form.contact })}
             </p>
           </div>
-          <p className="muted small">
-            {t('request.confirm.hint')}
-          </p>
+          <p className="muted small">{t('request.confirm.hint')}</p>
         </div>
       </div>
     </PublicShell>
@@ -48,9 +46,7 @@ export function Sent({ code, form }: { code: string; form: Sender }) {
           </div>
           <div>
             <h1 className="page-title">{t('request.sent.title')}</h1>
-            <p className="muted">
-              {t('request.sent.text', { name: form.name.split(' ')[0], contact: form.contact })}
-            </p>
+            <p className="muted">{t('request.sent.text', { name: form.name.split(' ')[0], contact: form.contact })}</p>
           </div>
           <div style={{ width: '100%' }}>
             <p className="small" style={{ fontWeight: 600, marginBottom: 8 }}>
