@@ -1,6 +1,9 @@
 import { t } from '../../i18n'
 import { addonAmount, addonLabel, money } from '../../lib'
 import { useSite } from '../../site'
+import { Dropdown } from '../../ui'
+
+const QUANTITIES = Array.from({ length: 11 }, (_, n) => ({ value: n, name: String(n) }))
 
 interface Props {
   /** The id of the chosen type; empty for "something else". */
@@ -64,20 +67,15 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
           </p>
           <div className="addon-list">
             {addons.map((addon) => (
-              <label key={addon.id} className="addon-option">
+              <label key={addon.id} className={`addon-option ${addon.multiple && picked[addon.id] ? 'picked' : ''}`}>
                 {addon.multiple ? (
-                  <select
-                    className="input"
+                  <Dropdown
+                    variant="field"
+                    label={t('request.quantity', { name: addon.name })}
                     value={picked[addon.id] ?? 0}
-                    onChange={(e) => pick(addon.id, Number(e.target.value))}
-                    aria-label={t('request.quantity', { name: addon.name })}
-                  >
-                    {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
+                    options={QUANTITIES}
+                    onPick={(n) => pick(addon.id, n)}
+                  />
                 ) : (
                   <input
                     type="checkbox"

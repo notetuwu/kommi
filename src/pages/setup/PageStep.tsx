@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import type { z } from 'zod'
 import { setupSchema } from '../../../shared/schemas/account'
 import { firstError } from '../../forms'
 import { ACCENTS, CURRENCIES } from '../../options'
-import { Field } from '../../ui'
+import { Dropdown, Field } from '../../ui'
 import { StepCard } from './StepCard'
 
 const schema = setupSchema.pick({ artistName: true, tagline: true, currency: true, accent: true })
@@ -45,11 +45,19 @@ export function PageStep({ values, saving, error, onBack, onDone }: Props) {
         />
       </Field>
       <Field label="Currency for your prices">
-        <select className="input" {...form.register('currency')}>
-          {CURRENCIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
+        <Controller
+          control={form.control}
+          name="currency"
+          render={({ field }) => (
+            <Dropdown
+              variant="field"
+              label="Currency for your prices"
+              value={field.value ?? ''}
+              options={CURRENCIES.map((c) => ({ value: c, name: c }))}
+              onPick={field.onChange}
+            />
+          )}
+        />
       </Field>
       <div className="field">
         <span className="label">Accent colour</span>

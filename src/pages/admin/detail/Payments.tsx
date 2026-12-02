@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, ReceiptText, Trash2, Wallet } from 'lucide-react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { type PaymentInput, paymentSchema } from '../../../../shared/schemas/commission'
 import type { CommissionDetail } from '../../../../shared/types'
@@ -9,7 +9,7 @@ import { api } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
 import { firstError, moneyText } from '../../../forms'
 import { formatDate, fromCents, money, owed, today } from '../../../lib'
-import { Button, Field, FormError, PayBar } from '../../../ui'
+import { Button, Dropdown, Field, FormError, PayBar } from '../../../ui'
 
 const METHODS = ['PayPal', 'Ko-fi', 'Bank transfer', 'Cash', 'Other']
 
@@ -94,11 +94,19 @@ export function Payments({ data, currency }: { data: CommissionDetail; currency:
               <input className="input" type="date" {...form.register('paidAt')} required />
             </Field>
             <Field label="Method">
-              <select className="input" {...form.register('method')}>
-                {METHODS.map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-              </select>
+              <Controller
+                control={form.control}
+                name="method"
+                render={({ field }) => (
+                  <Dropdown
+                    variant="field"
+                    label="Method"
+                    value={field.value ?? ''}
+                    options={METHODS.map((m) => ({ value: m, name: m }))}
+                    onPick={field.onChange}
+                  />
+                )}
+              />
             </Field>
             <Field label="Note" optional>
               <input className="input" {...form.register('note')} maxLength={200} placeholder="e.g. 50% deposit" />

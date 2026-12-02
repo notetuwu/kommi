@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { newCommissionSchema } from '../../../../shared/schemas/commission'
@@ -8,7 +8,7 @@ import { useSave } from '../../../api/save'
 import { firstError, optionalDate, optionalMoneyText } from '../../../forms'
 import { fromCents } from '../../../lib'
 import { useSite } from '../../../site'
-import { Button, Field, FormError, Modal } from '../../../ui'
+import { Button, Dropdown, Field, FormError, Modal } from '../../../ui'
 
 const { clientName, clientContact, typeName, title } = newCommissionSchema.shape
 const schema = z.object({
@@ -55,14 +55,22 @@ export function NewCommission({ onClose }: { onClose: () => void }) {
             <input className="input" {...form.register('clientContact')} maxLength={160} />
           </Field>
           <Field label="Type">
-            <select className="input" {...form.register('typeName', { onChange: (e) => fillPrice(e.target.value) })}>
-              <option value="">Custom</option>
-              {site.types.map((t) => (
-                <option key={t.id} value={t.name}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={form.control}
+              name="typeName"
+              render={({ field }) => (
+                <Dropdown
+                  variant="field"
+                  label="Type"
+                  value={field.value ?? ''}
+                  options={[{ value: '', name: 'Custom' }, ...site.types.map((t) => ({ value: t.name, name: t.name }))]}
+                  onPick={(name) => {
+                    field.onChange(name)
+                    fillPrice(name)
+                  }}
+                />
+              )}
+            />
           </Field>
           <Field label={`Price (${site.settings.currency})`} optional>
             <input className="input" {...form.register('price')} inputMode="decimal" placeholder="0" />

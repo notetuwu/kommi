@@ -1,5 +1,5 @@
 import { Check, ChevronDown, type LucideIcon } from 'lucide-react'
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react'
 
 interface Props<Value extends string | number> {
   /** What is being chosen, for screen readers and as a tooltip. */
@@ -7,64 +7,116 @@ interface Props<Value extends string | number> {
   value: Value
   options: { value: Value; name: string; lang?: string }[]
   onPick: (value: Value) => void
-  variant?: 'ghost' | 'secondary'
+  /** 'field' looks like the other boxes of a form. */
+  variant?: 'ghost' | 'secondary' | 'field'
   icon?: LucideIcon
   /** Shows only the icon on phones. */
   compact?: boolean
 }
 
+/** Puts the list under its button, or above it when there is more room there, and never outside the window. */
+function place(list: HTMLElement, anchor: DOMRect) {
+  const gap = 6
+  const below = window.innerHeight - anchor.bottom
+  const above = anchor.top
+  const upwards = below < list.offsetHeight + 2 * gap && above > below
+  list.style.minWidth = `${Math.max(anchor.width, 64)}px`
+  list.style.maxHeight = `${Math.min(280, (upwards ? above : below) - 2 * gap)}px`
+  list.style.left = `${Math.max(gap, Math.min(anchor.left, window.innerWidth - list.offsetWidth - gap))}px`
+  list.style.top = `${upwards ? anchor.top - gap - list.offsetHeight : anchor.bottom + gap}px`
+}
+
 /** A button that opens a short list to pick one thing from, in the site's own look. */
 export function Dropdown<Value extends string | number>(props: Props<Value>) {
   const { label, value, options, onPick, variant = 'ghost', icon: Icon, compact } = props
+  const field = variant === 'field'
   const current = options.find((option) => option.value === value)?.name ?? String(value)
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const button = () => root.current?.querySelector<HTMLElement>('button')
+  const items = () => [...(menu.current?.querySelectorAll<HTMLElement>('button') ?? [])]
 
-  // A click anywhere else closes the list.
-  useEffect(() => {
-    if (!open) return
-    const outside = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false)
+  // The list lies above everything else on the page, so no window or panel can cut it off.
+  useLayoutEffect(() => {
+    const list = menu.current
+    const anchor = root.current
+    if (!open || !list || !anchor) return
+    list.showPopover()
+    const follow = () => place(list, anchor.getBoundingClientRect())
+    follow()
+    const chosen = list.querySelector<HTMLElement>('[aria-checked="true"]') ?? list.querySelector('button')
+    chosen?.focus()
+
+    const close = () => setOpen(false)
+    // A click on the field's own label is left to the button.
+    const onPointer = (e: PointerEvent) => {
+      if (!(anchor.closest('label') ?? anchor).contains(e.target as Node)) close()
     }
-    document.addEventListener('pointerdown', outside)
-    return () => document.removeEventListener('pointerdown', outside)
-  }, [open])
-
-  // Opening puts the keyboard on the current choice.
-  useEffect(() => {
-    if (open) root.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+    const onScroll = (e: Event) => {
+      if (e.target !== list) follow()
+    }
+    document.addEventListener('pointerdown', onPointer)
+    window.addEventListener('scroll', onScroll, true)
+    window.addEventListener('resize', follow)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', follow)
+    }
   }, [open])
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!open) return
-    if (e.key === 'Escape') {
+    if (!open) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+      e.preventDefault()
+      setOpen(true)
+    } else if (e.key === 'Escape') {
+      // Only the list closes, not the window it is in.
+      e.preventDefault()
       setOpen(false)
-      root.current?.querySelector<HTMLElement>('button')?.focus()
+      button()?.focus()
+    } else if (e.key === 'Tab') {
+      button()?.focus()
+      setOpen(false)
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
-      const items = [...(root.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
-      const at = items.indexOf(document.activeElement as HTMLElement)
-      items[(at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus()
+      const list = items()
+      const at = list.indexOf(document.activeElement as HTMLElement)
+      list[(at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus()
+    } else if (e.key.length === 1 && e.key !== ' ') {
+      const letter = e.key.toLowerCase()
+      const match = items().find((item) => item.textContent?.toLowerCase().startsWith(letter))
+      match?.focus()
     }
   }
 
   return (
-    <div className="dropdown" ref={root} onKeyDown={onKeyDown}>
+    <div className={`dropdown ${field ? 'wide' : ''}`} ref={root} onKeyDown={onKeyDown}>
       <button
         type="button"
-        className={`btn ${variant} sm`}
+        className={field ? 'input dropdown-field' : `btn ${variant} sm`}
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${label}: ${current}`}
-        title={label}
+        title={field ? undefined : label}
       >
         {Icon && <Icon />}
         <span className={compact ? 'hide-sm' : undefined}>{current}</span>
         <ChevronDown className="chevron" />
       </button>
       {open && (
-        <div className="dropdown-menu" role="menu" aria-label={label}>
+        <div
+          ref={menu}
+          popover="manual"
+          className="dropdown-menu"
+          role="menu"
+          tabIndex={-1}
+          aria-label={label}
+          // Inside a field's label, a click next to the choices would otherwise press the button again.
+          onClick={(e) => e.preventDefault()}
+        >
           {options.map((option) => (
             <button
               key={option.value}
@@ -74,7 +126,7 @@ export function Dropdown<Value extends string | number>(props: Props<Value>) {
               lang={option.lang}
               onClick={() => {
                 setOpen(false)
-                root.current?.querySelector<HTMLElement>('button')?.focus()
+                button()?.focus()
                 if (option.value !== value) onPick(option.value)
               }}
             >

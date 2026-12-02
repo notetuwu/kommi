@@ -1,9 +1,9 @@
 import { Save, UserRound } from 'lucide-react'
-import type { UseFormReturn } from 'react-hook-form'
+import { Controller, type UseFormReturn } from 'react-hook-form'
 import type { SiteSettings } from '../../../../shared/types'
 import { CURRENCIES } from '../../../options'
 import { useSite } from '../../../site'
-import { Button, Field } from '../../../ui'
+import { Button, Dropdown, Field } from '../../../ui'
 
 interface Props {
   form: UseFormReturn<SiteSettings>
@@ -78,11 +78,19 @@ export function PageForm({ form, saving, dirty, onSave }: Props) {
           />
         </Field>
         <Field label="Currency">
-          <select className="input" {...form.register('currency')}>
-            {CURRENCIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <Controller
+            control={form.control}
+            name="currency"
+            render={({ field }) => (
+              <Dropdown
+                variant="field"
+                label="Currency"
+                value={field.value ?? ''}
+                options={CURRENCIES.map((c) => ({ value: c, name: c }))}
+                onPick={field.onChange}
+              />
+            )}
+          />
         </Field>
       </div>
     </form>
