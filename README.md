@@ -2,8 +2,6 @@
 
 A commission website for artists that you host yourself. Clients send requests and follow their commission on a private page. You manage everything from a dashboard.
 
-<a href="https://www.buymeacoffee.com/notetwo" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
-
 ![The public page of a sample artist](docs/public.png)
 
 ![The dashboard: new requests on top, commissions by stage below](docs/dashboard.png)
@@ -137,6 +135,12 @@ It prints a one-time link for choosing a new password, and switches two-step log
 - [Other kinds of hosting](docs/hosting.md)
 - [Developing](docs/developing.md)
 - [Security](docs/security.md)
+
+## Support
+
+If you like it, you can buy me a coffee.
+
+<a href="https://www.buymeacoffee.com/notetwo" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="32"></a>
 
 ## License
 
