@@ -61,4 +61,6 @@ export interface Connections {
   email: Connection & { provider: EmailProvider; host: string; port: number; user: string; from: string; notify: string }
   paypal: Connection & { clientId: string; sandbox: boolean }
   captcha: Connection & { siteKey: string }
+  /** A Discord channel that gets a message for everything the artist is told about. */
+  discord: Connection
 }

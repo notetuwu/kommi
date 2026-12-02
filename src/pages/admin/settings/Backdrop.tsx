@@ -1,11 +1,11 @@
-import { Download, Image, Trash2 } from 'lucide-react'
+import { Download, Image, Moon, Sun, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import type { Look } from '../../../../shared/look'
+import type { Look, Mode } from '../../../../shared/look'
 import { api } from '../../../api'
 import { UploadButton } from '../../../images'
 import { backdropUrl } from '../../../look'
 import { useSite } from '../../../site'
-import { Button, Switch, useToast } from '../../../ui'
+import { Button, Switch, useTheme, useToast } from '../../../ui'
 import { Choice, type LookProps } from './Appearance'
 
 function Range({ label, hint, value, min, max, onChange }: { label: string; hint: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
@@ -28,6 +28,7 @@ export function BackdropCard({ form, setForm }: LookProps) {
   const toast = useToast()
   const { setSettings } = useSite()
   const [busy, setBusy] = useState(false)
+  const theme = useTheme()
   const look = form.look
   const setLook = (change: Partial<Look>) => setForm((f) => ({ ...f, look: { ...f.look, ...change } }))
 
@@ -36,9 +37,9 @@ export function BackdropCard({ form, setForm }: LookProps) {
     setBusy(true)
     try {
       const saved = await action()
-      const backgroundImage = saved.look.backgroundImage
-      setSettings((current) => ({ ...current, look: { ...current.look, backgroundImage } }))
-      setLook({ backgroundImage })
+      const { backgroundImage, backgroundImageDark } = saved.look
+      setSettings((current) => ({ ...current, look: { ...current.look, backgroundImage, backgroundImageDark } }))
+      setLook({ backgroundImage, backgroundImageDark })
       toast(done)
     } catch (err) {
       toast((err as Error).message, 'error')
@@ -47,21 +48,41 @@ export function BackdropCard({ form, setForm }: LookProps) {
     }
   }
 
+  const any = !!(look.backgroundImage || look.backgroundImageDark)
+
+  /** One of the two pictures: what is there now, and the buttons to change it. */
+  const slot = (mode: Mode) => {
+    const own = mode === 'dark' ? look.backgroundImageDark : look.backgroundImage
+    const other = mode === 'dark' ? look.backgroundImage : look.backgroundImageDark
+    const Icon = mode === 'dark' ? Moon : Sun
+    return (
+      <div className="backdrop-slot">
+        <strong className="row" style={{ gap: 8 }}>
+          <Icon style={{ width: 16, height: 16 }} /> {mode === 'dark' ? 'Dark mode' : 'Light mode'}
+        </strong>
+        <div className={`backdrop-thumb ${own || other ? 'filled' : ''}`} style={own || other ? { backgroundImage: `url("${backdropUrl(own || other)}")`, opacity: own ? 1 : 0.55 } : undefined}>
+          {!own && !other && 'No picture'}
+        </div>
+        {!own && other && <span className="muted small">Uses the {mode === 'dark' ? 'light' : 'dark'} mode picture until it gets its own.</span>}
+        <div className="row">
+          <UploadButton room={1} busy={busy} label={own ? 'Replace' : 'Upload'} onFiles={(files) => void store(() => api.uploadBackground(files[0], mode), 'Background added')} />
+          {own && (
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => void store(() => api.removeBackground(mode), 'Background removed')}>
+              <Trash2 />
+              Remove
+            </Button>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="card pad stack">
       <div className="card-head" style={{ marginBottom: 0 }}>
         <h3>
           <Image /> Background picture
         </h3>
-        <div className="row">
-          {look.backgroundImage && (
-            <Button variant="ghost" size="sm" disabled={busy} onClick={() => void store(() => api.removeBackground(), 'Background removed')}>
-              <Trash2 />
-              Remove
-            </Button>
-          )}
-          <UploadButton room={1} busy={busy} label={look.backgroundImage ? 'Replace' : 'Upload'} onFiles={(files) => void store(() => api.uploadBackground(files[0]), 'Background added')} />
-        </div>
       </div>
       <p className="muted small">
         Shown behind your public pages, not in this dashboard. The page's panels sit in the middle of the screen, so the parts of a picture that matter
@@ -71,10 +92,16 @@ export function BackdropCard({ form, setForm }: LookProps) {
         </a>{' '}
         and paint over it: it marks what stays visible. A picture 2560 pixels wide or more looks sharp on large screens.
       </p>
+      <div className="backdrop-slots">
+        {slot('light')}
+        {slot('dark')}
+      </div>
+      <p className="muted small">A bright picture rarely suits dark mode, so each mode can have its own. One picture alone is used for both.</p>
 
-      {look.backgroundImage && (
+      {any && (
         <>
-          <div className="backdrop-preview" style={{ backgroundImage: `url("${backdropUrl(look.backgroundImage)}")`, backgroundSize: look.backgroundFit === 'tile' ? '25%' : 'cover', backgroundRepeat: look.backgroundFit === 'tile' ? 'repeat' : 'no-repeat' }}>
+          <span className="label">How it looks in {theme} mode</span>
+          <div className="backdrop-preview" style={{ backgroundSize: look.backgroundFit === 'tile' ? '25%' : 'cover', backgroundRepeat: look.backgroundFit === 'tile' ? 'repeat' : 'no-repeat' }}>
             <div className="card" style={{ background: `color-mix(in srgb, var(--surface) ${look.panelOpacity}%, transparent)`, backdropFilter: look.panelBlur && look.panelOpacity < 100 ? 'blur(8px)' : 'none' }}>
               <strong>A panel on your page</strong>
               <p className="muted small">This is how text sits on top of your picture.</p>

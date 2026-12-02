@@ -1,10 +1,50 @@
 /* What the artist chooses under Settings -> Appearance. The values come from src/look.ts. */
 
+/* Colours and pictures arrive for both modes (--l-... for light, --d-... for dark). The blocks below
+   pick the pair for the mode in use. As in tokens.css, each dark block exists twice: once for the
+   switch in the header, once for a device that prefers dark. The two must stay identical. */
+:root {
+  --accent: var(--l-accent, #b8456b);
+  --on-accent: var(--l-on-accent, #ffffff);
+  --backdrop: var(--l-backdrop, none);
+}
+:root[data-theme='dark'] {
+  --accent: var(--d-accent, #b8456b);
+  --on-accent: var(--d-on-accent, #ffffff);
+  --backdrop: var(--d-backdrop, none);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --accent: var(--d-accent, #b8456b);
+    --on-accent: var(--d-on-accent, #ffffff);
+    --backdrop: var(--d-backdrop, none);
+  }
+}
+
 /* Custom colours: the in-between shades are worked out from the three that were picked. */
-:root[data-look='custom'] {
+:root[data-colours='custom'] {
+  --bg: var(--l-bg);
+  --surface: var(--l-surface);
+  --ink: var(--l-ink);
   --surface-2: color-mix(in srgb, var(--ink) 6%, var(--surface));
   --line: color-mix(in srgb, var(--ink) 14%, var(--surface));
   --muted: color-mix(in srgb, var(--ink) 64%, var(--surface));
+}
+:root[data-colours='custom'][data-theme='dark'] {
+  --bg: var(--d-bg);
+  --surface: var(--d-surface);
+  --ink: var(--d-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-colours='custom']:not([data-theme='light']) {
+    --bg: var(--d-bg);
+    --surface: var(--d-surface);
+    --ink: var(--d-ink);
+  }
+}
+
+:root[data-glow='off'] .hero {
+  background: none;
 }
 
 /* The background picture, behind everything, with the page colour laid over it as a veil. */
@@ -52,7 +92,7 @@ body.has-backdrop .card {
   border-radius: var(--radius);
   border: 1px solid var(--line);
   overflow: hidden;
-  background: var(--bg) center top / cover no-repeat;
+  background: var(--bg) var(--backdrop) center top / cover no-repeat;
   display: grid;
   place-items: center;
 }
@@ -69,10 +109,163 @@ body.has-backdrop .card {
   padding: 16px 18px;
 }
 
+/* The two background pictures in Settings, one per mode. */
+.backdrop-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.backdrop-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.backdrop-thumb {
+  aspect-ratio: 16 / 9;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2) center / cover no-repeat;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.backdrop-thumb.filled {
+  border-style: solid;
+}
+
+/* The app icon in Settings, shown the way a phone and a browser tab show it. */
+.icon-thumb {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+  object-fit: contain;
+}
+
+/* Ready-made looks: each tile is a small picture of a page, light on the left and dark on the right. */
+.look-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 12px;
+}
+.look-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+.look-tile:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+  transform: translateY(-1px);
+}
+.look-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.look-tile .name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.look-tile .name svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent-ink);
+}
+.look-art {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 62px;
+  border-radius: calc(var(--radius-sm) - 4px);
+  overflow: hidden;
+}
+.look-art > span {
+  display: grid;
+  place-items: center;
+  background: var(--p-bg);
+}
+.look-art i {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 70%;
+  padding: 7px 6px;
+  border-radius: 5px;
+  background: var(--p-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-ink) 12%, transparent);
+}
+.look-art b {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--p-ink);
+  opacity: 0.75;
+}
+.look-art b:nth-child(2) {
+  width: 60%;
+  opacity: 0.35;
+}
+.look-art b:last-child {
+  width: 46%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--p-accent);
+  opacity: 1;
+}
+
+/* Custom colours, one column per mode. */
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+.palette {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.palette.shown {
+  border-color: var(--accent-line);
+}
+.palette-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  font-weight: 650;
+}
+.palette-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.palette-head svg {
+  width: 16px;
+  height: 16px;
+}
 .colour-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 .colour-pick {
   display: flex;
@@ -80,8 +273,9 @@ body.has-backdrop .card {
   gap: 10px;
 }
 .colour-pick input[type='color'] {
-  width: 44px;
-  height: 44px;
+  flex: none;
+  width: 40px;
+  height: 40px;
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -110,7 +304,7 @@ body.has-backdrop .card {
   z-index: 5;
 }
 @media (max-width: 600px) {
-  .colour-row {
+  .backdrop-slots {
     grid-template-columns: minmax(0, 1fr);
   }
 }

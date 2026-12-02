@@ -1,5 +1,6 @@
 import { t } from '../../i18n'
-import { ArrowRight, Check, MailCheck, Moon } from 'lucide-react'
+import { ArrowRight, Check, Hourglass, MailCheck, Moon } from 'lucide-react'
+import { WaitlistBox } from '../home/Waitlist'
 import { Link } from 'react-router'
 import { trackUrl } from '../../lib'
 import { PublicShell } from '../../site'
@@ -73,15 +74,17 @@ export function Sent({ code, form }: { code: string; form: Sender }) {
   )
 }
 
-export function Closed() {
+/** No request can be sent: commissions are closed, or every slot is taken. */
+export function Closed({ full }: { full?: boolean }) {
   return (
     <PublicShell>
       <div className="page container narrow">
         <div className="card">
-          <Empty icon={Moon} title={t('request.closedTitle')}>
-            {t('request.closedText')}
+          <Empty icon={full ? Hourglass : Moon} title={t(full ? 'request.fullTitle' : 'request.closedTitle')}>
+            {t(full ? 'request.fullText' : 'request.closedText')}
           </Empty>
         </div>
+        <WaitlistBox />
       </div>
     </PublicShell>
   )

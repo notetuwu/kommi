@@ -1,7 +1,8 @@
 // Turns database rows into the shapes the front end works with.
-import type { Attachment, Commission, CommissionType, FinishedFile, Payment, Review, Showcase, Update, Work } from '../shared/types'
+import type { Addon, Attachment, ChosenAddon, Commission, CommissionType, FinishedFile, Payment, Review, Showcase, SiteSettings, Update, Work } from '../shared/types'
 import { db } from './db'
 import type { Row } from './http'
+import { getSettings } from './settings'
 
 export const mapType = (r: Row): CommissionType => ({
   id: r.id,
@@ -10,9 +11,44 @@ export const mapType = (r: Row): CommissionType => ({
   price: r.price,
   active: !!r.active,
   sort: r.sort,
+  slots: r.slots ?? null,
+  // Filled in where the open commissions are counted (slots.ts).
+  slotsLeft: null,
 })
 
-export const mapCommission = (r: Row): Commission => ({
+export const mapAddon = (r: Row): Addon => ({
+  id: r.id,
+  name: r.name,
+  description: r.description,
+  price: r.price,
+  percent: r.percent,
+  multiple: !!r.multiple,
+  active: !!r.active,
+})
+
+function chosenAddons(raw: unknown): ChosenAddon[] {
+  try {
+    const list: unknown = JSON.parse(String(raw ?? '[]'))
+    return Array.isArray(list) ? (list as ChosenAddon[]) : []
+  } catch {
+    return []
+  }
+}
+
+/** The deposit due on a commission: its own amount, or the site's standard share of the price. Never more than the price. */
+function depositDue(r: Row, settings: SiteSettings): number {
+  if (r.price === null) return r.deposit ?? 0
+  return Math.min(r.price, r.deposit ?? Math.round((r.price * settings.depositPercent) / 100))
+}
+
+export const mapCommission = (r: Row, settings: SiteSettings = getSettings()): Commission => ({
+  addons: chosenAddons(r.addons),
+  deposit: depositDue(r, settings),
+  depositOwn: r.deposit ?? null,
+  revisions: r.revisions ?? settings.revisionRounds,
+  revisionsOwn: r.revisions ?? null,
+  revisionsUsed: r.revisions_used ?? 0,
+  termsAcceptedAt: r.terms_accepted_at ?? null,
   id: r.id,
   code: r.code,
   clientName: r.client_name,
@@ -43,6 +79,7 @@ export function updatesOf(commissionId: number): Update[] {
     message: r.message,
     createdAt: r.created_at,
     author: r.author === 'client' ? 'client' : 'artist',
+    approval: r.approval === 'pending' || r.approval === 'approved' || r.approval === 'changes' ? r.approval : null,
     images: images.filter((i) => i.update_id === r.id).map((i) => ({ id: i.id, width: i.width, height: i.height })),
   }))
 }

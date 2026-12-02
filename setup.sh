@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the commissions site on a fresh Ubuntu or Debian server.
+# Installs Kommi on a fresh Ubuntu or Debian server.
 #   sudo bash setup.sh
 # It asks for your domain, installs what is missing, starts the site and prints the link for finishing
 # the setup in your browser. Running it again later is safe: it keeps your settings and only updates.

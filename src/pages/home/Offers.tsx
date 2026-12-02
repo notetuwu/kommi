@@ -1,13 +1,14 @@
 import { t } from '../../i18n'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { money } from '../../lib'
+import { addonLabel, money } from '../../lib'
 import { useSite } from '../../site'
 
-/** The commission types on offer, with their starting prices. */
+/** The commission types on offer, with their starting prices and free slots, and the extras below them. */
 export function Offers() {
-  const { settings, types } = useSite().site
+  const { settings, types, addons, full } = useSite().site
   if (!types.length) return null
+  const taking = settings.open && !full
   return (
     <section className="section" id="prices">
       <div className="container">
@@ -19,16 +20,23 @@ export function Offers() {
         </div>
         <div className="offer-grid">
           {types.map((type) => {
+            const free = taking && type.slotsLeft !== 0
             const content = (
               <>
-                <h3>{type.name}</h3>
+                <h3>
+                  {type.name}
+                  {/* Free slots of a type only mean something while the site as a whole still has room. */}
+                  {type.slotsLeft !== null && (taking || (settings.open && type.slotsLeft === 0)) && (
+                    <span className={`slots ${type.slotsLeft === 0 ? 'none' : ''}`}>{type.slotsLeft === 0 ? t('home.offers.full') : t('home.hero.slots', { count: type.slotsLeft })}</span>
+                  )}
+                </h3>
                 <p className="muted prewrap">{type.description}</p>
                 <div className="price">
                   <span>
                     <span className="muted small">{t('home.offers.from')} </span>
                     <strong>{money(type.price, settings.currency)}</strong>
                   </span>
-                  {settings.open && (
+                  {free && (
                     <span className="go">
                       {t('home.offers.request')} <ArrowRight />
                     </span>
@@ -36,7 +44,7 @@ export function Offers() {
                 </div>
               </>
             )
-            return settings.open ? (
+            return free ? (
               <Link key={type.id} to={`/request?type=${type.id}`} className="offer card">
                 {content}
               </Link>
@@ -47,6 +55,23 @@ export function Offers() {
             )
           })}
         </div>
+        {addons.length > 0 && (
+          <div className="extras card">
+            <div className="extras-head">
+              <h3>{t('home.offers.extras')}</h3>
+              <span className="muted small">{t('home.offers.extrasHint')}</span>
+            </div>
+            {addons.map((addon) => (
+              <div key={addon.id} className="extras-row">
+                <span className="grow">
+                  <strong>{addon.name}</strong>
+                  {addon.description && <span className="muted small"> · {addon.description}</span>}
+                </span>
+                <span className="tnum">{addonLabel(addon, settings.currency)}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

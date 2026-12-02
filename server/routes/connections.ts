@@ -5,8 +5,9 @@ import { MIN } from '../config'
 import { fail } from '../errors'
 import { body, text, type Api } from '../http'
 import { looksLikeEmail, parseSender, sendWith } from '../mail'
+import { DISCORD_WEBHOOK, postToDiscord } from '../notify'
 import { paypalKeysWork } from '../paypal'
-import { captchaConfig, emailConfig, paypalConfig, saveConnection, type EmailConfig } from '../secrets'
+import { captchaConfig, discordConfig, emailConfig, paypalConfig, saveConnection, type EmailConfig } from '../secrets'
 import { overLimit } from '../security'
 import { getSettings } from '../settings'
 import type { UserRow } from '../users'
@@ -32,6 +33,7 @@ function connections(): Connections {
     },
     paypal: { on: !!paypal, locked: !!paypal?.locked, clientId: paypal?.clientId ?? '', sandbox: !!paypal?.sandbox, hasSecret: !!paypal?.secret },
     captcha: { on: !!captcha, locked: !!captcha?.locked, siteKey: captcha?.siteKey ?? '', hasSecret: !!captcha?.secret },
+    discord: { on: !!discordConfig(), locked: !!discordConfig()?.locked, hasSecret: !!discordConfig() },
   }
 }
 
@@ -105,10 +107,25 @@ export function connectionRoutes(api: Api) {
     return c.json(connections())
   })
 
+  /** Saves the Discord webhook, but only after a first message has really arrived in the channel. */
+  api.put('/admin/connections/discord', async (c) => {
+    owner(c, discordConfig()?.locked)
+    const url = text((await body(c)).url, 300)
+    if (!DISCORD_WEBHOOK.test(url)) fail(400, 'That does not look like a Discord webhook address. It starts with https://discord.com/api/webhooks/')
+    try {
+      await postToDiscord(url, 'Discord is connected', 'New requests, messages from clients, payments and reviews will show up in this channel.')
+    } catch (err) {
+      console.error('[discord] connection test failed:', (err as Error).message)
+      return fail(400, `The test message could not be posted, so nothing was saved. ${(err as Error).message}`)
+    }
+    saveConnection('discord', { url })
+    return c.json(connections())
+  })
+
   api.delete('/admin/connections/:name', (c) => {
     const name = c.req.param('name')
-    if (name !== 'email' && name !== 'paypal' && name !== 'captcha') return fail(404, 'Not found.')
-    owner(c, { email: emailConfig, paypal: paypalConfig, captcha: captchaConfig }[name]()?.locked)
+    if (name !== 'email' && name !== 'paypal' && name !== 'captcha' && name !== 'discord') return fail(404, 'Not found.')
+    owner(c, { email: emailConfig, paypal: paypalConfig, captcha: captchaConfig, discord: discordConfig }[name]()?.locked)
     saveConnection(name, null)
     return c.json(connections())
   })

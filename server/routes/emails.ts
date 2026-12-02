@@ -43,6 +43,8 @@ export function emailRoutes(api: Api) {
       link: `${siteUrl(c)}/track/example`,
       artist: getSettings().artistName,
       message: 'The sketch is done - have a look and tell me what you think!',
+      amount: '25.00 EUR',
+      unsubscribe: `${siteUrl(c)}/waitlist/leave/example`,
     }
     const subject = text(data.subject, EMAIL_SUBJECT_MAX) || template!.subject
     const mailBody = text(data.body, EMAIL_BODY_MAX, true) || template!.body

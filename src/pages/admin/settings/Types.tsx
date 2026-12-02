@@ -58,6 +58,11 @@ export function TypesCard() {
                 {!type.active && <span className="chip" style={{ marginLeft: 8 }}>Hidden</span>}
                 <div className="muted small clamp1">{type.description || 'No description'}</div>
               </div>
+              {type.slots !== null && (
+                <span className={`chip ${type.slotsLeft === 0 ? 'warn' : ''}`} title="Free slots of this type">
+                  {type.slotsLeft} of {type.slots} free
+                </span>
+              )}
               <span className="tnum small" style={{ whiteSpace: 'nowrap' }}>
                 from <strong>{money(type.price, site.settings.currency)}</strong>
               </span>
@@ -99,6 +104,7 @@ function TypeEditor({
     description: type?.description ?? '',
     price: type ? fromCents(type.price) : '',
     active: type?.active ?? true,
+    slots: type?.slots === null || type?.slots === undefined ? '' : String(type.slots),
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -107,10 +113,12 @@ function TypeEditor({
     e.preventDefault()
     const price = toCents(form.price || '0')
     if (price === null) return setError('Enter the price as a number, like 45 or 45.50.')
+    const slots = form.slots.trim() === '' ? null : Number(form.slots)
+    if (slots !== null && !(Number.isInteger(slots) && slots >= 0 && slots <= 999)) return setError('Enter the slots as a whole number, or leave the box empty for no limit.')
     setBusy(true)
     setError(null)
     try {
-      const input = { ...form, price }
+      const input = { ...form, price, slots }
       onSaved(type ? await api.updateType(type.id, input) : await api.createType(input))
       toast(type ? 'Type updated' : 'Type added')
     } catch (err) {
@@ -131,6 +139,9 @@ function TypeEditor({
           </Field>
           <Field label="Description" optional className="full">
             <textarea className="input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} maxLength={400} rows={3} />
+          </Field>
+          <Field label="Slots" optional className="full" hint="How many of this type you take at once. When they are taken the type shows as full until one is finished or declined. Empty means no limit.">
+            <input className="input" style={{ maxWidth: 160 }} value={form.slots} onChange={(e) => setForm({ ...form, slots: e.target.value })} inputMode="numeric" placeholder="No limit" />
           </Field>
         </div>
         <Switch

@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises'
-import { COMMISSION_SELECT, commissionByCode, publicTrack } from '../commissions'
+import { COMMISSION_SELECT, commissionByCode, publicTrack, pulseOf } from '../commissions'
 import { MIN } from '../config'
 import { db } from '../db'
 import { fail } from '../errors'
 import { downloadResponse } from '../files'
-import { clientIp, idParam, now, readUpload, siteUrl, text, type Api, type Row } from '../http'
+import { body, clientIp, idParam, now, readUpload, siteUrl, text, type Api, type Row } from '../http'
 import { imagePath, removeImage, storeUpdateImage, withUploadSlot } from '../images'
-import { artistEmail, sendMail } from '../mail'
+import { tellArtist } from '../notify'
 import { filesReleased, mapCommission, updateImage, updatesOf } from '../model'
 import { hit, isLimited, overLimit } from '../security'
 
@@ -15,6 +15,12 @@ export function trackRoutes(api: Api) {
   api.get('/public/track/:code', (c) => {
     if (overLimit(`track:${clientIp(c)}`, 60, MIN)) fail(429, 'Too many lookups. Please wait a minute.')
     return c.json(publicTrack(commissionByCode(c)))
+  })
+
+  /** Asked every few seconds by an open tracking page, to learn whether there is anything new to load. */
+  api.get('/public/track/:code/pulse', (c) => {
+    if (overLimit(`pulse:${clientIp(c)}`, 120, MIN)) fail(429, 'Too many requests. Please wait a minute.')
+    return c.json({ pulse: pulseOf(commissionByCode(c).id) })
   })
 
   /** A preview image from an update, for the client holding the tracking code. */
@@ -69,15 +75,50 @@ export function trackRoutes(api: Api) {
       })()
 
       // One email when a conversation starts, not one per message while it is still unread.
-      if (artistEmail() && cm.clientUnread === 0) {
-        sendMail(
-          artistEmail(),
+      if (cm.clientUnread === 0) {
+        tellArtist(
           `Message from ${cm.clientName} about "${cm.title}"`,
-          `${cm.clientName} wrote:\n\n${message || '(images only)'}${stored.length ? `\n\n${stored.length} image(s) attached.` : ''}\n\nOpen it: ${siteUrl(c)}/admin/c/${cm.id}`,
+          `${cm.clientName} wrote:\n\n${message || '(images only)'}${stored.length ? `\n\n${stored.length} image(s) attached.` : ''}`,
+          `${siteUrl(c)}/admin/c/${cm.id}`,
         )
       }
       return c.json({ updates: updatesOf(cm.id) }, 201)
     })
+  })
+
+  /**
+   * The client answers an update that asked for their approval: go ahead, or change something.
+   * Asking for changes needs a few words on what to change, and uses up one of the included rounds.
+   */
+  api.post('/public/track/:code/updates/:updateId/approval', async (c) => {
+    if (overLimit(`approval:${clientIp(c)}`, 20, 10 * MIN)) fail(429, 'Too many attempts. Please wait a few minutes.')
+    const cm = commissionByCode(c)
+    if (cm.status === 'declined' || cm.status === 'cancelled') fail(400, 'This commission is closed.')
+    const updateId = idParam(c, 'updateId')
+    const data = await body(c)
+    const decision = data.decision === 'approved' ? 'approved' : data.decision === 'changes' ? 'changes' : null
+    if (!decision) fail(400, 'Invalid request.')
+    const message = text(data.message, 1500, true)
+    if (decision === 'changes' && message.length < 5) fail(400, 'Please say in a few words what you would like changed.')
+
+    const answered = db.transaction(() => {
+      // Answered once: a second click, or a second tab, finds nothing left to answer.
+      const claimed = db
+        .prepare("UPDATE updates SET approval = ?, answered_at = ? WHERE id = ? AND commission_id = ? AND author = 'artist' AND approval = 'pending'")
+        .run(decision, now(), updateId, cm.id)
+      if (!claimed.changes) return false
+      if (message) db.prepare("INSERT INTO updates (commission_id, message, author, created_at) VALUES (?, ?, 'client', ?)").run(cm.id, message, now())
+      db.prepare('UPDATE commissions SET client_unread = client_unread + 1, updated_at = ? WHERE id = ?').run(now(), cm.id)
+      return true
+    })()
+    if (!answered) fail(400, 'This has already been answered.')
+
+    tellArtist(
+      decision === 'approved' ? `${cm.clientName} approved "${cm.title}"` : `${cm.clientName} asked for changes on "${cm.title}"`,
+      decision === 'approved' ? `${cm.clientName} is happy for you to continue.${message ? `\n\n${message}` : ''}` : `${cm.clientName} wrote:\n\n${message}`,
+      `${siteUrl(c)}/admin/c/${cm.id}`,
+    )
+    return c.json(publicTrack(commissionByCode(c)))
   })
 
   api.get('/public/track/:code/files/:fileId', (c) => {

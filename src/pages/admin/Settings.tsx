@@ -7,8 +7,13 @@ import { useSite } from '../../site'
 import { Button, useToast } from '../../ui'
 import AccountsCard from './Accounts'
 import EmailsCard from './Emails'
+import { AddonsCard } from './settings/Addons'
 import { AppearanceCards } from './settings/Appearance'
 import { BackdropCard } from './settings/Backdrop'
+import { IconCard } from './settings/Icon'
+import { BadgeCard } from './settings/Badge'
+import { SlotsCard } from './settings/Slots'
+import { WorkflowCard } from './settings/Workflow'
 import { AvailabilityCard, EmailCard, SessionsCard, type Toggle } from './settings/Cards'
 import { ConnectionCards } from './settings/Connections'
 import { DataCard } from './settings/DataCard'
@@ -59,6 +64,8 @@ export default function Settings() {
       setSettings(next)
       setForm(next)
       toast('Settings saved')
+      // A new slot limit changes what the page says is free.
+      void reload()
     } catch (err) {
       toast((err as Error).message, 'error')
     } finally {
@@ -71,6 +78,7 @@ export default function Settings() {
     try {
       setSettings(await api.saveSettings({ ...site.settings, [key]: value }))
       toast(message)
+      void reload()
     } catch (err) {
       setForm((f) => ({ ...f, [key]: !value }))
       toast((err as Error).message, 'error')
@@ -88,14 +96,23 @@ export default function Settings() {
           {tab === 'general' && (
             <>
               <AvailabilityCard form={form} toggle={toggle} />
+              <SlotsCard form={form} setForm={setForm} />
               <TypesCard />
+              <AddonsCard />
+              <WorkflowCard form={form} setForm={setForm} />
             </>
           )}
-          {tab === 'page' && <PageForm form={form} setForm={setForm} saving={saving} dirty={dirty} onSave={() => void save()} />}
+          {tab === 'page' && (
+            <>
+              <PageForm form={form} setForm={setForm} saving={saving} dirty={dirty} onSave={() => void save()} />
+              <BadgeCard />
+            </>
+          )}
           {tab === 'appearance' && (
             <>
               <AppearanceCards form={form} setForm={setForm} />
               <BackdropCard form={form} setForm={setForm} />
+              <IconCard form={form} setForm={setForm} />
             </>
           )}
           {tab === 'connections' && session && (

@@ -9,6 +9,7 @@ import { removeImage, storeReference, withUploadSlot } from '../images'
 import { looksLikeEmail, mailEnabled } from '../mail'
 import { hit, isLimited, newToken, newTrackingCode, overLimit, sha256 } from '../security'
 import { firstName, getSettings, sendTemplate } from '../settings'
+import { availability, priceAddons } from '../slots'
 import { announceRequest, isBlocked, type PendingPayload } from '../spam'
 
 /** The request form, and the confirmation link from its email. */
@@ -42,13 +43,28 @@ export function requestRoutes(api: Api) {
       if (confirm && !looksLikeEmail(clientContact)) fail(400, 'Please enter your email address - you will get a link there to confirm your request.')
       if (description.length < 10) fail(400, 'Please describe what you would like in a little more detail.')
 
+      const open = availability(settings)
+      if (open.full) fail(403, 'All slots are taken right now. Please check back soon.')
       let typeName = ''
       let price: number | null = null
       if (field('typeId')) {
-        const type = db.prepare('SELECT * FROM commission_types WHERE id = ? AND active = 1').get(Number(field('typeId'))) as Row | undefined
+        const type = open.types.find((t) => t.id === Number(field('typeId')))
         if (!type) fail(400, 'That commission type is not available.')
+        if (type!.slotsLeft === 0) fail(403, `All slots for "${type!.name}" are taken right now. Please pick something else or check back soon.`)
         typeName = type!.name
         price = type!.price
+      }
+
+      // Extras are priced here, from what is on offer right now: an amount sent by the form is never trusted.
+      const addons = priceAddons(field('addons'), price ?? 0)
+      const extras = addons.reduce((sum, addon) => sum + addon.amount, 0)
+      if (extras > 0 || price !== null) price = (price ?? 0) + extras
+
+      // The terms are kept exactly as they read at this moment, so later edits never change what was agreed.
+      let terms: { text: string; acceptedAt: string } | null = null
+      if (settings.terms.trim()) {
+        if (field('terms') !== '1') fail(400, 'Please read and accept the terms.')
+        terms = { text: settings.terms, acceptedAt: now() }
       }
 
       if (captchaSiteKey()) {
@@ -85,7 +101,7 @@ export function requestRoutes(api: Api) {
       if (confirm) {
         hit(`confirm-to:${contactKey}`, 24 * 60 * MIN)
         const token = newToken()
-        const payload: PendingPayload = { clientName, clientContact, typeName, price, title, description, refs, images: stored }
+        const payload: PendingPayload = { clientName, clientContact, typeName, price, title, description, refs, images: stored, addons, terms }
         try {
           db.prepare('INSERT INTO pending_requests (token_hash, contact, ip, payload, size, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
             sha256(token),
@@ -108,9 +124,9 @@ export function requestRoutes(api: Api) {
         return c.json({ confirm: true }, 201)
       }
 
-      const { id, code } = insertCommission({ clientName, clientContact, typeName, title, description, refs, status: 'requested', price, dueDate: null, requestIp: ip })
+      const { id, code } = insertCommission({ clientName, clientContact, typeName, title, description, refs, status: 'requested', price, dueDate: null, requestIp: ip, addons, terms })
       insertAttachments(id, stored)
-      announceRequest(c, id, { clientName, clientContact, title, description, images: stored })
+      announceRequest(c, id, { clientName, clientContact, title, description, images: stored, addons })
       return c.json({ code }, 201)
     })
   })
@@ -136,6 +152,8 @@ export function requestRoutes(api: Api) {
         price: p.price,
         dueDate: null,
         requestIp: row!.ip,
+        addons: p.addons,
+        terms: p.terms,
       })
       insertAttachments(commission.id, p.images)
       db.prepare("UPDATE pending_requests SET confirmed_code = ?, payload = '', size = 0 WHERE id = ?").run(commission.code, row!.id)

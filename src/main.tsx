@@ -1,6 +1,7 @@
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/fraunces'
 import '@fontsource-variable/fraunces/wght-italic.css'
+import '@fontsource-variable/fredoka'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
@@ -16,6 +17,8 @@ import Client from './pages/Client'
 import Confirm from './pages/Confirm'
 import Find from './pages/Find'
 import Home from './pages/Home'
+import Leave from './pages/Leave'
+import ReceiptPage from './pages/Receipt'
 import Request from './pages/Request'
 import Setup from './pages/Setup'
 import Track from './pages/Track'
@@ -40,6 +43,8 @@ function Pages() {
       <Route path="/request" element={<Request />} />
       <Route path="/confirm/:token" element={<Confirm />} />
       <Route path="/track/:code" element={<Track />} />
+      <Route path="/track/:code/receipt/:paymentId" element={<ReceiptPage />} />
+      <Route path="/waitlist/leave/:token" element={<Leave />} />
       <Route path="/client/:token" element={<Client />} />
       <Route path="/find" element={<Find />} />
       <Route path="/admin/login" element={<Login />} />

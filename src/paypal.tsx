@@ -50,15 +50,18 @@ export function PayPalCheckout({
   clientId,
   currency,
   remaining,
+  suggested = remaining,
   onPaid,
 }: {
   code: string
   clientId: string
   currency: string
   remaining: number
+  /** The amount filled in to start with: the deposit while that is open, otherwise everything owed. */
+  suggested?: number
   onPaid: (track: PublicTrack, amount: number) => void
 }) {
-  const [amount, setAmount] = useState(fromCents(remaining))
+  const [amount, setAmount] = useState(fromCents(suggested))
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -68,7 +71,7 @@ export function PayPalCheckout({
   latest.current = { amount, remaining, onPaid }
 
   // What is owed changed (a part payment, or the price was raised): start from the new balance.
-  useEffect(() => setAmount(fromCents(remaining)), [remaining])
+  useEffect(() => setAmount(fromCents(suggested)), [suggested])
 
   useEffect(() => {
     let cancelled = false

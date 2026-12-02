@@ -3,7 +3,7 @@ import { MIN } from '../config'
 import { db } from '../db'
 import { fail } from '../errors'
 import { body, cents, clientIp, now, siteUrl, type Api, type Row } from '../http'
-import { artistEmail, sendMail } from '../mail'
+import { tellArtist } from '../notify'
 import { captureOrder, createOrder, PaypalError, paypalClientId } from '../paypal'
 import { overLimit } from '../security'
 import { getSettings } from '../settings'
@@ -71,24 +71,20 @@ export function paypalRoutes(api: Api) {
       const link = `${siteUrl(c)}/admin/c/${cm.id}`
       if (!capture || capture.currency !== order!.currency) {
         console.error('[paypal] unexpected capture for order', orderId, capture)
-        if (artistEmail()) {
-          sendMail(
-            artistEmail(),
-            `Check a PayPal payment from ${cm.clientName}`,
-            `A PayPal payment for "${cm.title}" (order ${orderId}) could not be recorded automatically. Please check your PayPal account and record it by hand.\n\nOpen it: ${link}`,
-          )
-        }
+        tellArtist(
+          `Check a PayPal payment from ${cm.clientName}`,
+          `A PayPal payment for "${cm.title}" (order ${orderId}) could not be recorded automatically. Please check your PayPal account and record it by hand.`,
+          link,
+        )
         return fail(400, 'Your payment went through, but it could not be added here automatically. It will be confirmed by hand.')
       }
       if (capture.status !== 'COMPLETED') {
         // PayPal is holding or reviewing the money (an eCheck, for example). Not counted as paid until it clears.
-        if (artistEmail()) {
-          sendMail(
-            artistEmail(),
-            `Pending PayPal payment from ${cm.clientName}`,
-            `${cm.clientName} paid for "${cm.title}" with PayPal, but PayPal has marked the payment as ${capture.status.toLowerCase()} (transaction ${capture.id}). Record it by hand once it clears.\n\nOpen it: ${link}`,
-          )
-        }
+        tellArtist(
+          `Pending PayPal payment from ${cm.clientName}`,
+          `${cm.clientName} paid for "${cm.title}" with PayPal, but PayPal has marked the payment as ${capture.status.toLowerCase()} (transaction ${capture.id}). Record it by hand once it clears.`,
+          link,
+        )
         return fail(400, 'PayPal is still processing your payment. It will show up here once it has cleared.')
       }
 
@@ -105,15 +101,13 @@ export function paypalRoutes(api: Api) {
       })()
       if (recorded) {
         touch(cm.id)
-        if (artistEmail()) {
-          const amount = `${(paid.cents / 100).toFixed(2)} ${paid.currency}`
-          const left = Math.max(0, cm.price! - cm.paid - paid.cents)
-          sendMail(
-            artistEmail(),
-            `${cm.clientName} paid ${amount}`,
-            `${cm.clientName} paid ${amount} with PayPal for "${cm.title}". ${left ? `${(left / 100).toFixed(2)} ${paid.currency} is still to pay.` : 'It is now paid in full.'}\n\nOpen it: ${link}`,
-          )
-        }
+        const amount = `${(paid.cents / 100).toFixed(2)} ${paid.currency}`
+        const left = Math.max(0, cm.price! - cm.paid - paid.cents)
+        tellArtist(
+          `${cm.clientName} paid ${amount}`,
+          `${cm.clientName} paid ${amount} with PayPal for "${cm.title}". ${left ? `${(left / 100).toFixed(2)} ${paid.currency} is still to pay.` : 'It is now paid in full.'}`,
+          link,
+        )
       }
     }
     return c.json(publicTrack(commissionByCode(c)))

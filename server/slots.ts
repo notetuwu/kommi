@@ -1,0 +1,49 @@
+// Slots: how many commissions can be open at once, per type and over the whole site.
+import { ACTIVE, type Addon, type ChosenAddon, type CommissionType, type SiteSettings } from '../shared/types'
+import { db } from './db'
+import type { Row } from './http'
+import { mapAddon, mapType } from './model'
+
+/** A request takes its slot from the moment it arrives, and gives it back when it is finished, declined or cancelled. */
+const HOLDING = ['requested', ...ACTIVE]
+
+/** The types on offer with their free slots, and what is free over the whole site. */
+export function availability(settings: SiteSettings, activeOnly = true): { types: CommissionType[]; slotsLeft: number | null; full: boolean } {
+  const rows = db.prepare(`SELECT type_name, COUNT(*) AS n FROM commissions WHERE status IN (${HOLDING.map(() => '?').join(',')}) GROUP BY type_name`).all(...HOLDING) as Row[]
+  const taken = new Map(rows.map((r) => [r.type_name as string, r.n as number]))
+  const total = rows.reduce((sum, r) => sum + (r.n as number), 0)
+
+  const types = (db.prepare(`SELECT * FROM commission_types ${activeOnly ? 'WHERE active = 1' : ''} ORDER BY sort, id`).all() as Row[]).map((r) => {
+    const type = mapType(r)
+    return { ...type, slotsLeft: type.slots === null ? null : Math.max(0, type.slots - (taken.get(type.name) ?? 0)) }
+  })
+  const slotsLeft = settings.slots > 0 ? Math.max(0, settings.slots - total) : null
+  const offered = types.filter((t) => t.active)
+  // Full when the site as a whole is, or when every type on offer has a limit and has reached it.
+  const full = slotsLeft === 0 || (offered.length > 0 && offered.every((t) => t.slotsLeft === 0))
+  return { types, slotsLeft, full }
+}
+
+export const activeAddons = (): Addon[] => (db.prepare('SELECT * FROM addons WHERE active = 1 ORDER BY sort, id').all() as Row[]).map(mapAddon)
+
+/**
+ * Prices the extras picked on the request form. `picked` is what the form sent: { "<id>": quantity }.
+ * Anything unknown, switched off or malformed is left out.
+ */
+export function priceAddons(picked: string, base: number): ChosenAddon[] {
+  let wanted: Record<string, unknown> = {}
+  try {
+    const parsed: unknown = JSON.parse(picked || '{}')
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) wanted = parsed as Record<string, unknown>
+  } catch {
+    return []
+  }
+  const chosen: ChosenAddon[] = []
+  for (const addon of activeAddons()) {
+    const asked = Number(wanted[String(addon.id)])
+    if (!Number.isInteger(asked) || asked < 1) continue
+    const qty = addon.multiple ? Math.min(asked, 10) : 1
+    chosen.push({ name: addon.name, qty, amount: (addon.price + Math.round((base * addon.percent) / 100)) * qty })
+  }
+  return chosen
+}

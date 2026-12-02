@@ -1,7 +1,26 @@
 import type { EmailKey, EmailOverrides } from '../../shared/emails'
-import type { Account, AdminOverview, Connections, EmailProvider, AdminSession, Block, ClientPage, CommissionDetail, CommissionType, PublicTrack, Showcase, SiteData, SiteSettings, Update } from '../../shared/types'
+import type {
+  Account,
+  Addon,
+  AdminOverview,
+  AdminSession,
+  Block,
+  ClientPage,
+  CommissionDetail,
+  CommissionType,
+  Connections,
+  EmailProvider,
+  Income,
+  Mode,
+  PublicTrack,
+  Showcase,
+  SiteData,
+  SiteSettings,
+  Update,
+  WaitlistEntry,
+} from '../../shared/types'
 import { imageForm, request } from './http'
-import type { CommissionInput, PaymentInput, RequestInput, ReviewInput, TypeInput } from './inputs'
+import type { AddonInput, CommissionInput, PaymentInput, RequestInput, ReviewInput, TypeInput } from './inputs'
 
 export * from './files'
 export { ApiError } from './http'
@@ -21,8 +40,14 @@ export const api = {
   clientPage: (token: string) => request<ClientPage>('GET', `/public/client/${encodeURIComponent(token)}`),
   sendMessage: (code: string, message: string, images: File[]) =>
     request<{ updates: Update[] }>('POST', `/public/track/${encodeURIComponent(code)}/messages`, imageForm(images, { message })),
+  answerApproval: (code: string, updateId: number, decision: 'approved' | 'changes', message: string) =>
+    request<PublicTrack>('POST', `/public/track/${encodeURIComponent(code)}/updates/${updateId}/approval`, { decision, message }),
+  joinWaitlist: (email: string, website: string) => request<{ ok: true }>('POST', '/public/waitlist', { email, website }),
+  leaveWaitlist: (token: string) => request<{ ok: true }>('POST', `/public/waitlist/leave/${encodeURIComponent(token)}`, {}),
   lookup: (contact: string) => request<{ sent: boolean; message: string }>('POST', '/public/lookup', { contact }),
   track: (code: string) => request<PublicTrack>('GET', `/public/track/${encodeURIComponent(code)}`),
+  trackPulse: (code: string) => request<{ pulse: string }>('GET', `/public/track/${encodeURIComponent(code)}/pulse`).then((r) => r.pulse),
+  commissionPulse: (id: number) => request<{ pulse: string }>('GET', `/admin/commissions/${id}/pulse`).then((r) => r.pulse),
   paypalCreate: (code: string, amount: number) =>
     request<{ id: string }>('POST', `/public/track/${encodeURIComponent(code)}/paypal/orders`, { amount }),
   paypalCapture: (code: string, orderId: string) =>
@@ -64,8 +89,8 @@ export const api = {
     request<CommissionDetail>('POST', `/admin/commissions/${id}/payments`, input),
   deletePayment: (id: number, paymentId: number) =>
     request<CommissionDetail>('DELETE', `/admin/commissions/${id}/payments/${paymentId}`, {}),
-  addUpdate: (id: number, message: string, images: File[], watermark: boolean) =>
-    request<CommissionDetail>('POST', `/admin/commissions/${id}/updates`, imageForm(images, { message, watermark: watermark ? '1' : '0' })),
+  addUpdate: (id: number, message: string, images: File[], watermark: boolean, approval: boolean) =>
+    request<CommissionDetail>('POST', `/admin/commissions/${id}/updates`, imageForm(images, { message, watermark: watermark ? '1' : '0', approval: approval ? '1' : '0' })),
   deleteUpdate: (id: number, updateId: number) =>
     request<CommissionDetail>('DELETE', `/admin/commissions/${id}/updates/${updateId}`, {}),
 
@@ -89,10 +114,24 @@ export const api = {
     request<Connections>('PUT', '/admin/connections/email', input),
   savePaypal: (input: { clientId: string; secret: string; sandbox: boolean }) => request<Connections>('PUT', '/admin/connections/paypal', input),
   saveCaptcha: (input: { siteKey: string; secret: string }) => request<Connections>('PUT', '/admin/connections/captcha', input),
-  disconnect: (name: 'email' | 'paypal' | 'captcha') => request<Connections>('DELETE', `/admin/connections/${name}`, {}),
+  saveDiscord: (url: string) => request<Connections>('PUT', '/admin/connections/discord', { url }),
+  disconnect: (name: 'email' | 'paypal' | 'captcha' | 'discord') => request<Connections>('DELETE', `/admin/connections/${name}`, {}),
 
-  uploadBackground: (image: File) => request<SiteSettings>('POST', '/admin/background', imageForm([image])),
-  removeBackground: () => request<SiteSettings>('DELETE', '/admin/background', {}),
+  waitlist: () => request<WaitlistEntry[]>('GET', '/admin/waitlist'),
+  removeFromWaitlist: (id: number) => request<WaitlistEntry[]>('DELETE', `/admin/waitlist/${id}`, {}),
+  notifyWaitlist: () => request<{ sent: number; entries: WaitlistEntry[] }>('POST', '/admin/waitlist/notify', {}),
+  addons: () => request<Addon[]>('GET', '/admin/addons'),
+  createAddon: (input: AddonInput) => request<Addon[]>('POST', '/admin/addons', input),
+  updateAddon: (id: number, input: AddonInput) => request<Addon[]>('PATCH', `/admin/addons/${id}`, input),
+  deleteAddon: (id: number) => request<Addon[]>('DELETE', `/admin/addons/${id}`, {}),
+  income: (year?: number) => request<Income>('GET', `/admin/income${year ? `?year=${year}` : ''}`),
+  receiptNote: () => request<{ note: string }>('GET', '/admin/receipt-note'),
+  saveReceiptNote: (note: string) => request<{ note: string }>('PUT', '/admin/receipt-note', { note }),
+
+  uploadBackground: (image: File, mode: Mode) => request<SiteSettings>('POST', `/admin/background?mode=${mode}`, imageForm([image])),
+  removeBackground: (mode: Mode) => request<SiteSettings>('DELETE', `/admin/background?mode=${mode}`, {}),
+  uploadIcon: (image: File) => request<SiteSettings>('POST', '/admin/icon', imageForm([image])),
+  removeIcon: () => request<SiteSettings>('DELETE', '/admin/icon', {}),
   saveSettings: (settings: SiteSettings) => request<SiteSettings>('PUT', '/admin/settings', settings),
   types: () => request<CommissionType[]>('GET', '/admin/types'),
   createType: (input: TypeInput) => request<CommissionType[]>('POST', '/admin/types', input),

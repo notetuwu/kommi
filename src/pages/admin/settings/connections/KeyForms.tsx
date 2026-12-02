@@ -69,6 +69,37 @@ export function PaypalForm({ paypal, onSaved }: FormProps & { paypal: Connection
   )
 }
 
+/** A Discord channel that gets a message for every request, client message, payment and review. */
+export function DiscordForm({ onSaved }: FormProps) {
+  const [url, setUrl] = useState('')
+  const { busy, error, save } = useSave(onSaved, 'Discord is connected')
+  return (
+    <form className="stack" onSubmit={(e) => void save(e, () => api.saveDiscord(url.trim()))}>
+      <Steps>
+        <li>
+          In Discord, pick the channel the messages should go to. A private channel on your own server works best: what arrives there includes clients' names
+          and messages.
+        </li>
+        <li>
+          Open the channel's settings (the cog next to its name), then <strong>Integrations</strong> and <strong>Webhooks</strong>.
+        </li>
+        <li>
+          Press <strong>New Webhook</strong>, then <strong>Copy Webhook URL</strong>, and paste it below.
+        </li>
+      </Steps>
+      <Field label="Webhook URL" hint="Treat it like a password: anyone who has it can post in that channel. It is never shown here again.">
+        <input className="input" type="password" value={url} onChange={(e) => setUrl(e.target.value)} autoComplete="off" required placeholder="https://discord.com/api/webhooks/..." />
+      </Field>
+      <FormError message={error} />
+      <div>
+        <Button type="submit" loading={busy}>
+          Post a test message and connect
+        </Button>
+      </div>
+    </form>
+  )
+}
+
 /** The spam check on the request form (Cloudflare Turnstile). */
 export function CaptchaForm({ captcha, onSaved }: FormProps & { captcha: Connections['captcha'] }) {
   const [form, setForm] = useState({ siteKey: captcha.siteKey, secret: '' })

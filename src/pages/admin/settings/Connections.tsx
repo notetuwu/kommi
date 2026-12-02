@@ -1,11 +1,11 @@
-import { Mail, ShieldCheck, Wallet } from 'lucide-react'
+import { Mail, MessagesSquare, ShieldCheck, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Connections } from '../../../../shared/types'
 import { api } from '../../../api'
 import { Loader, useToast } from '../../../ui'
 import { ConnectionCard } from './connections/Card'
 import { EmailForm } from './connections/EmailForm'
-import { CaptchaForm, PaypalForm } from './connections/KeyForms'
+import { CaptchaForm, DiscordForm, PaypalForm } from './connections/KeyForms'
 
 /** Email, payments and the spam check: each is connected by pasting a key, with the steps shown right there. */
 export function ConnectionCards({ isOwner, onChange }: { isOwner: boolean; onChange: () => void }) {
@@ -60,6 +60,17 @@ export function ConnectionCards({ isOwner, onChange }: { isOwner: boolean; onCha
         isOwner={isOwner}
         onChange={changed}
         form={(props) => <CaptchaForm captcha={data.captcha} {...props} />}
+      />
+      <ConnectionCard
+        icon={MessagesSquare}
+        title="Discord notifications"
+        name="discord"
+        state={data.discord}
+        summary="Posting to your channel."
+        about="Posts a message in a Discord channel of yours for every new request, client message, approval, payment and review, each with a link straight to the commission. Works alongside email, or on its own."
+        isOwner={isOwner}
+        onChange={changed}
+        form={(props) => <DiscordForm {...props} />}
       />
     </>
   )

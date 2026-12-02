@@ -8,8 +8,10 @@ import { db } from '../db'
 import { fail } from '../errors'
 import { body, clientIp, idParam, now, siteUrl, text, type Api, type Row } from '../http'
 import { imagePath } from '../images'
-import { artistEmail, looksLikeEmail, mailEnabled, sendMail } from '../mail'
-import { allWorks, mapCommission, mapType } from '../model'
+import { looksLikeEmail, mailEnabled } from '../mail'
+import { allWorks, mapCommission } from '../model'
+import { tellArtist } from '../notify'
+import { activeAddons, availability } from '../slots'
 import { paypalClientId } from '../paypal'
 import { overLimit } from '../security'
 import { firstName, getSettings, sendTemplate } from '../settings'
@@ -19,7 +21,7 @@ import { needsSetup } from '../users'
 export function siteRoutes(api: Api) {
   api.get('/public/site', (c) => {
     const settings = getSettings()
-    const types = db.prepare('SELECT * FROM commission_types WHERE active = 1 ORDER BY sort, id').all().map((r) => mapType(r as Row))
+    const { types, slotsLeft, full } = availability(settings)
     let queue: QueueItem[] = []
     if (settings.showQueue) {
       const placeholders = ACTIVE.map(() => '?').join(',')
@@ -44,6 +46,10 @@ export function siteRoutes(api: Api) {
       queue,
       works: allWorks(),
       reviews,
+      addons: activeAddons(),
+      full,
+      slotsLeft,
+      waitlist: mailEnabled(),
       paypalClientId: paypalClientId(),
       confirmEmail: mailEnabled() && settings.confirmRequests,
       turnstileSiteKey: captchaSiteKey(),
@@ -132,9 +138,7 @@ export function siteRoutes(api: Api) {
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) fail(400, 'Please pick a rating from 1 to 5.')
 
     db.prepare('INSERT INTO reviews (commission_id, author, body, rating, approved, created_at) VALUES (?, ?, ?, ?, 0, ?)').run(cm!.id, author, message, rating, now())
-    if (artistEmail()) {
-      sendMail(artistEmail(), `New review from ${author}`, `${author} left a ${rating}/5 review for "${cm!.title}":\n\n${message}\n\nApprove it to show it on your page: ${siteUrl(c)}/admin/showcase`)
-    }
+    tellArtist(`New review from ${author}`, `${author} left a ${rating}/5 review for "${cm!.title}":\n\n${message}\n\nApprove it to show it on your page.`, `${siteUrl(c)}/admin/showcase`)
     return c.json({ ok: true }, 201)
   })
 }

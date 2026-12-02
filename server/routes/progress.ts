@@ -40,6 +40,8 @@ export function progressRoutes(api: Api) {
       const message = text(field('message'), 1000, true)
       if (!message && !files.length) fail(400, 'Write a message or add an image.')
       const settings = getSettings()
+      /** The client is asked to approve this update before the artist carries on. */
+      const approval = field('approval') === '1'
       const watermark = field('watermark') === '1' ? settings.watermarkText || settings.artistName : null
 
       const stored: Awaited<ReturnType<typeof storeUpdateImage>>[] = []
@@ -50,13 +52,13 @@ export function progressRoutes(api: Api) {
         throw err
       }
       db.transaction(() => {
-        const update = db.prepare("INSERT INTO updates (commission_id, message, author, created_at) VALUES (?, ?, 'artist', ?)").run(id, message, now())
+        const update = db.prepare("INSERT INTO updates (commission_id, message, author, created_at, approval) VALUES (?, ?, 'artist', ?, ?)").run(id, message, now(), approval ? 'pending' : null)
         const insert = db.prepare('INSERT INTO update_images (update_id, file_key, width, height, size, created_at) VALUES (?, ?, ?, ?, ?, ?)')
         for (const image of stored) insert.run(update.lastInsertRowid, image.key, image.width, image.height, image.size, now())
       })()
       touch(id)
       const detail = getDetail(id)
-      notifyClient(c, detail, 'update', { message: message || 'There are new preview images on your tracking page.' })
+      notifyClient(c, detail, approval ? 'approval' : 'update', { message: message || 'There are new preview images on your tracking page.' })
       return c.json(detail, 201)
     })
   })

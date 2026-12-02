@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Update } from '../shared/types'
 import { Lightbox } from './lightbox'
 import { timeAgo } from './lib'
@@ -17,6 +17,7 @@ export function Thread({
   me,
   onDelete,
   downloadUrl,
+  footer,
 }: {
   /** Newest first, as the server sends them. */
   updates: Update[]
@@ -28,6 +29,8 @@ export function Thread({
   onDelete?: (update: Update) => void
   /** When given, the viewer offers each image as a download. */
   downloadUrl?: (imageId: number) => string
+  /** Something to show under a message: whether it was approved, or the buttons to answer it. */
+  footer?: (update: Update) => ReactNode
 }) {
   const [viewing, setViewing] = useState<{ update: Update; index: number } | null>(null)
   const list = useRef<HTMLUListElement>(null)
@@ -64,6 +67,7 @@ export function Thread({
                 ))}
               </div>
             )}
+            {footer?.(u)}
           </li>
         ))}
       </ul>

@@ -25,6 +25,8 @@ export const EMAIL_PLACEHOLDERS: Record<string, string> = {
 
 export const EXTRA_PLACEHOLDERS: Record<string, string> = {
   message: 'the text of your update',
+  amount: 'the deposit that is due',
+  unsubscribe: 'the link to leave the waitlist',
 }
 
 const FOLLOW = 'Follow "{title}" here:\n{link}\n\n{artist}'
@@ -52,6 +54,14 @@ export const EMAIL_TEMPLATES = [
     body: 'Hi {name},\n\nYour request "{title}" has reached me. I will look it over and get back to you soon.\n\nYou can follow it here at any time:\n{link}\n\nKeep this link private - anyone who has it can see your commission.\n\n{artist}',
   },
   status('queued', 'In queue', 'Good news - your commission has been accepted and is now in the queue.'),
+  {
+    key: 'deposit',
+    label: 'Accepted, deposit due',
+    when: 'Instead of "Status: In queue", when you accept a request and a deposit is due before you start.',
+    subject: 'Your commission is accepted - {artist}',
+    body: `Hi {name},\n\nGood news - your commission has been accepted. A deposit of {amount} is due before I start; you can pay it from your tracking page.\n\n${FOLLOW}`,
+    extra: ['amount'],
+  },
   status('sketch', 'Sketch', 'Work has started on your commission: the sketch is underway.'),
   status('in_progress', 'In progress', 'Your commission is in progress - lines and colours are happening.'),
   status('finishing', 'Final touches', 'Your commission is nearly there - just the final touches left.'),
@@ -64,6 +74,14 @@ export const EMAIL_TEMPLATES = [
     when: 'When you post an update or preview images on a commission.',
     subject: 'An update on your commission - {artist}',
     body: `Hi {name},\n\n{message}\n\n${FOLLOW}`,
+    extra: ['message'],
+  },
+  {
+    key: 'approval',
+    label: 'Asking for approval',
+    when: 'When you post an update and ask the client to approve it before you continue.',
+    subject: 'Please take a look at your commission - {artist}',
+    body: `Hi {name},\n\n{message}\n\nPlease have a look and tell me whether I can continue, or what you would like changed. You can answer on your tracking page.\n\n${FOLLOW}`,
     extra: ['message'],
   },
   {
@@ -86,6 +104,14 @@ export const EMAIL_TEMPLATES = [
     when: 'When a client asks for their link on the "Find my commissions" page.',
     subject: 'Your commissions - {artist}',
     body: 'Hi {name},\n\nHere is your personal page with all your commissions:\n{link}\n\nKeep this link private - anyone who has it can see your commissions.\n\n{artist}',
+  },
+  {
+    key: 'waitlist',
+    label: 'Waitlist: commissions are open',
+    when: 'To everyone on the waitlist, when you open commissions again or press "Email the waitlist".',
+    subject: 'Commissions are open - {artist}',
+    body: 'Hi,\n\nYou asked to hear when my commissions open again: they are open now.\n\n{link}\n\nSlots can fill up quickly.\n\n{artist}\n\nYou are getting this because you joined the waitlist. To leave it: {unsubscribe}',
+    extra: ['unsubscribe'],
   },
 ] as const satisfies readonly EmailTemplate[]
 

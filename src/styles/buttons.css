@@ -6,7 +6,7 @@
   height: 42px;
   padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--pill, 999px);
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;

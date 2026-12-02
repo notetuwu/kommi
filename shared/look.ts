@@ -1,18 +1,38 @@
-/** How the site looks: colours, shapes, lettering and the picture behind the pages. */
-export interface Look {
-  /**
-   * auto: light or dark after the visitor's device, with a switch in the header.
-   * light / dark: always that one. custom: the three colours below, for everyone.
-   */
-  scheme: 'auto' | 'light' | 'dark' | 'custom'
-  /** Page, panel and text colour. Only used with the custom scheme. */
+/** Page, panel and text colour of one mode. The shades in between are worked out from these. */
+export interface Palette {
   background: string
   surface: string
   ink: string
-  headings: 'serif' | 'sans'
+}
+
+export type Mode = 'light' | 'dark'
+
+/** How the site looks: colours, shapes, lettering and the picture behind the pages. */
+export interface Look {
+  /** auto: light or dark after the visitor's device, with a switch in the header. light / dark: always that one. */
+  scheme: 'auto' | Mode
+  /** standard: the built-in light and dark colours. custom: the two palettes below. */
+  colours: 'standard' | 'custom'
+  light: Palette
+  dark: Palette
+  /** Accent colour in dark mode with custom colours. '' uses the same accent as in light mode. */
+  accentDark: string
+  headings: 'serif' | 'sans' | 'rounded'
   corners: 'sharp' | 'soft' | 'round'
-  /** Key of the uploaded background picture, '' when there is none. Set by uploading, not by saving settings. */
+  /** pill: fully rounded buttons. match: buttons follow the corners. */
+  buttons: 'pill' | 'match'
+  /** How much panels lift off the page. */
+  panels: 'flat' | 'soft' | 'raised'
+  /** The soft glow of colour at the top of the home page. */
+  heroGlow: boolean
+  /**
+   * Keys of the uploaded background pictures, '' when there is none. Set by uploading, not by saving settings.
+   * Where only one of the two exists, it is used in both modes.
+   */
   backgroundImage: string
+  backgroundImageDark: string
+  /** Key of the uploaded app icon (the small picture in the browser tab and on a phone's home screen), '' for the built-in one. Set by uploading. */
+  icon: string
   backgroundFit: 'cover' | 'tile'
   /** The picture stays in place while the page scrolls over it. */
   backgroundFixed: boolean
@@ -24,14 +44,24 @@ export interface Look {
   panelBlur: boolean
 }
 
+/** The built-in colours (the same values as in src/styles/tokens.css), where custom colours start from. */
+export const STANDARD_LIGHT: Palette = { background: '#faf7f3', surface: '#ffffff', ink: '#1f1a24' }
+export const STANDARD_DARK: Palette = { background: '#151218', surface: '#1e1a23', ink: '#f2edf5' }
+
 export const DEFAULT_LOOK: Look = {
   scheme: 'auto',
-  background: '#faf7f3',
-  surface: '#ffffff',
-  ink: '#1f1a24',
+  colours: 'standard',
+  light: STANDARD_LIGHT,
+  dark: STANDARD_DARK,
+  accentDark: '',
   headings: 'serif',
   corners: 'soft',
+  buttons: 'pill',
+  panels: 'soft',
+  heroGlow: true,
   backgroundImage: '',
+  backgroundImageDark: '',
+  icon: '',
   backgroundFit: 'cover',
   backgroundFixed: true,
   veil: 40,
@@ -40,26 +70,61 @@ export const DEFAULT_LOOK: Look = {
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/
+const KEY = /^[a-f0-9]{16}$/
 const oneOf = <T extends string>(value: unknown, options: readonly T[], fallback: T): T => (options.includes(value as T) ? (value as T) : fallback)
 const hex = (value: unknown, fallback: string) => (typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : fallback)
+const flag = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback)
 const percent = (value: unknown, min: number, max: number, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value))) : fallback
+const record = (value: unknown) => (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
 
-/** Whatever was sent, turned into a valid look. The background picture is kept as it is. */
+function palette(input: unknown, current: Palette): Palette {
+  const data = record(input)
+  return { background: hex(data.background, current.background), surface: hex(data.surface, current.surface), ink: hex(data.ink, current.ink) }
+}
+
+/** Whatever was sent, turned into a valid look. The background pictures and the app icon are kept as they are. */
 export function cleanLook(input: unknown, current: Look): Look {
-  const data = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
+  const data = record(input)
   return {
-    scheme: oneOf(data.scheme, ['auto', 'light', 'dark', 'custom'] as const, current.scheme),
-    background: hex(data.background, current.background),
-    surface: hex(data.surface, current.surface),
-    ink: hex(data.ink, current.ink),
-    headings: oneOf(data.headings, ['serif', 'sans'] as const, current.headings),
+    scheme: oneOf(data.scheme, ['auto', 'light', 'dark'] as const, current.scheme),
+    colours: oneOf(data.colours, ['standard', 'custom'] as const, current.colours),
+    light: palette(data.light, current.light),
+    dark: palette(data.dark, current.dark),
+    accentDark: data.accentDark === '' ? '' : hex(data.accentDark, current.accentDark),
+    headings: oneOf(data.headings, ['serif', 'sans', 'rounded'] as const, current.headings),
     corners: oneOf(data.corners, ['sharp', 'soft', 'round'] as const, current.corners),
+    buttons: oneOf(data.buttons, ['pill', 'match'] as const, current.buttons),
+    panels: oneOf(data.panels, ['flat', 'soft', 'raised'] as const, current.panels),
+    heroGlow: flag(data.heroGlow, current.heroGlow),
     backgroundImage: current.backgroundImage,
+    backgroundImageDark: current.backgroundImageDark,
+    icon: current.icon,
     backgroundFit: oneOf(data.backgroundFit, ['cover', 'tile'] as const, current.backgroundFit),
-    backgroundFixed: typeof data.backgroundFixed === 'boolean' ? data.backgroundFixed : current.backgroundFixed,
+    backgroundFixed: flag(data.backgroundFixed, current.backgroundFixed),
     veil: percent(data.veil, 0, 95, current.veil),
     panelOpacity: percent(data.panelOpacity, 40, 100, current.panelOpacity),
-    panelBlur: typeof data.panelBlur === 'boolean' ? data.panelBlur : current.panelBlur,
+    panelBlur: flag(data.panelBlur, current.panelBlur),
   }
+}
+
+/** True for a colour dark enough that light text belongs on it. */
+function isDark(colour: string): boolean {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16))
+  return (r * 299 + g * 587 + b * 114) / 1000 < 128
+}
+
+/**
+ * The look as it was stored, which may come from an older version. Earlier, custom colours were one
+ * set for everyone (scheme 'custom'); that set becomes the palette of the mode it belongs to.
+ */
+export function storedLook(stored: unknown): Look {
+  let data = record(stored)
+  if (data.scheme === 'custom') {
+    const old = palette(data, STANDARD_LIGHT)
+    const mode: Mode = isDark(old.background) ? 'dark' : 'light'
+    data = { ...data, scheme: mode, colours: 'custom', [mode]: old }
+  }
+  const key = (value: unknown) => (typeof value === 'string' && KEY.test(value) ? value : '')
+  return { ...cleanLook(data, DEFAULT_LOOK), backgroundImage: key(data.backgroundImage), backgroundImageDark: key(data.backgroundImageDark), icon: key(data.icon) }
 }

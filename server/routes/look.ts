@@ -4,13 +4,13 @@ import fs from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { Readable } from 'node:stream'
-import { backdropPath, removeBackdrop, storeBackdrop } from '../backdrop'
+import { backdropMode, backdropPath, iconPath, removeBackdrop, removeIcon, storeBackdrop, storeIcon } from '../backdrop'
 import { DATA_DIR, db } from '../db'
 import { fail } from '../errors'
 import { readUpload, type Api } from '../http'
 import { withUploadSlot } from '../images'
 
-const RESTORE_NOTE = `This is a full copy of a commissions site.
+const RESTORE_NOTE = `This is a full copy of a Kommi site.
 
   commissions.db   the database: commissions, clients, payments, messages, settings, accounts
   uploads/         every image and finished file
@@ -22,17 +22,27 @@ the spam check are not part of this copy: connect those again in Settings.
 Keep this file private. It contains your clients' contact details.
 `
 
-/** The background picture, and the download of everything the site stores. */
+/** The background picture, the app icon, and the download of everything the site stores. */
 export function lookRoutes(api: Api) {
   api.post('/admin/background', async (c) =>
     withUploadSlot(async () => {
       const { files } = await readUpload(c)
       if (!files.length) fail(400, 'Choose an image.')
-      return c.json(await storeBackdrop(files[0]), 201)
+      return c.json(await storeBackdrop(files[0], backdropMode(c.req.query('mode'))), 201)
     }),
   )
 
-  api.delete('/admin/background', (c) => c.json(removeBackdrop()))
+  api.delete('/admin/background', (c) => c.json(removeBackdrop(backdropMode(c.req.query('mode')))))
+
+  api.post('/admin/icon', async (c) =>
+    withUploadSlot(async () => {
+      const { files } = await readUpload(c)
+      if (!files.length) fail(400, 'Choose an image.')
+      return c.json(await storeIcon(files[0]), 201)
+    }),
+  )
+
+  api.delete('/admin/icon', (c) => c.json(removeIcon()))
 
   /** Everything in one zip, for moving to another server or simply keeping a copy. Owner only: it holds all client data. */
   api.get('/admin/export', async (c) => {
@@ -57,11 +67,17 @@ export function lookRoutes(api: Api) {
   })
 }
 
-/** Public: the picture is part of the page everyone sees. Its name changes with every upload, so it can be cached for good. */
+/** Public: the pictures are part of the page everyone sees. Their name changes with every upload, so it can be cached for good. */
 export function backdropRoute(api: Api) {
   api.get('/public/background/:key', async (c) => {
     const key = c.req.param('key')
     if (!/^[a-f0-9]{16}$/.test(key) || !fs.existsSync(backdropPath(key))) return fail(404, 'Not found.')
     return c.body(await readFile(backdropPath(key)), 200, { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable' })
+  })
+
+  api.get('/public/icon/:key', async (c) => {
+    const key = c.req.param('key')
+    if (!/^[a-f0-9]{16}$/.test(key) || !fs.existsSync(iconPath(key))) return fail(404, 'Not found.')
+    return c.body(await readFile(iconPath(key)), 200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' })
   })
 }

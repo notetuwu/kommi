@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { STATUS_LABEL, type CommissionDetail, type Status } from '../../../shared/types'
 import { api } from '../../api'
 import { formatDate, timeAgo } from '../../lib'
+import { useLive } from '../../live'
 import { useSite } from '../../site'
 import { Loader, PayBadge, StatusBadge, useToast } from '../../ui'
 import { ClientCard } from './detail/ClientCard'
@@ -12,7 +13,7 @@ import { FinishedFiles } from './detail/FinishedFiles'
 import { Payments } from './detail/Payments'
 import { References } from './detail/References'
 import type { Run } from './detail/shared'
-import { BlockCard, DeleteCard, TrackingLink } from './detail/SideCards'
+import { AgreedCard, BlockCard, DeleteCard, TrackingLink } from './detail/SideCards'
 import { StatusCard } from './detail/StatusCard'
 import { Updates } from './detail/Updates'
 
@@ -36,6 +37,13 @@ export default function Detail() {
         navigate('/admin/commissions', { replace: true })
       })
   }, [id, apply, navigate, toast])
+
+  // A client's message, approval or payment shows up by itself while this page is open.
+  useLive(
+    () => api.commissionPulse(id),
+    () => void api.commission(id).then(apply, () => {}),
+    data?.id === id,
+  )
 
   if (!data || data.id !== id) return <Loader />
 
@@ -104,6 +112,7 @@ export default function Detail() {
         </div>
 
         <div className="stack">
+          <AgreedCard data={data} currency={currency} />
           <References data={data} run={run} />
           <FinishedFiles data={data} run={run} apply={apply} />
           <Payments data={data} currency={currency} run={run} />

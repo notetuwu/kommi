@@ -1,7 +1,8 @@
 import { t } from '../../i18n'
-import { CircleCheck, ExternalLink, Wallet } from 'lucide-react'
+import { CircleCheck, ExternalLink, HandCoins, Receipt, Wallet } from 'lucide-react'
+import { Link } from 'react-router'
 import type { PublicTrack } from '../../../shared/types'
-import { money } from '../../lib'
+import { formatDate, money } from '../../lib'
 import { PayPalCheckout } from '../../paypal'
 import { useSite } from '../../site'
 import { PayBar } from '../../ui'
@@ -20,6 +21,9 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
   const { site } = useSite()
   const { currency, paypalMe } = site.settings
   const stopped = data.status === 'declined' || data.status === 'cancelled'
+  /** What is still missing from the deposit. While that is open, it is the amount offered to pay first. */
+  const depositOwing = Math.max(0, data.deposit - data.paid)
+  const toPay = depositOwing || remaining || 0
   return (
     <div className="card pad">
       <div className="card-head">
@@ -37,6 +41,15 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
               <span>{t('track.payment.price')}</span>
               <span className="tnum">{money(data.price, currency)}</span>
             </div>
+            {data.deposit > 0 && (
+              <div className="kv">
+                <span>{t('track.payment.deposit')}</span>
+                <span className="tnum">
+                  {money(data.deposit, currency)}
+                  {depositOwing === 0 && <span className="chip" style={{ marginLeft: 8 }}>{t('track.payment.depositPaid')}</span>}
+                </span>
+              </div>
+            )}
             <div className="kv">
               <span>{t('track.payment.paid')}</span>
               <span className="tnum">{money(data.paid, currency)}</span>
@@ -46,6 +59,12 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
               <span className="tnum">{remaining === 0 ? t('common.paidInFull') : money(remaining!, currency)}</span>
             </div>
           </div>
+          {depositOwing > 0 && !stopped && (
+            <div className="track-status" style={{ margin: '14px 0 0' }}>
+              <HandCoins style={{ width: 18, height: 18, flex: 'none', color: 'var(--accent-ink)' }} />
+              <span>{t('track.payment.depositDue', { amount: money(depositOwing, currency) })}</span>
+            </div>
+          )}
           {justPaid !== null && (
             <div className="track-status" style={{ margin: '14px 0 0' }} role="status">
               <CircleCheck style={{ width: 18, height: 18, flex: 'none', color: 'var(--accent-ink)' }} />
@@ -55,24 +74,12 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
             </div>
           )}
           {site.paypalClientId && remaining! > 0 && !stopped && (
-            <PayPalCheckout
-              code={data.code}
-              clientId={site.paypalClientId}
-              currency={currency}
-              remaining={remaining!}
-              onPaid={onPaid}
-            />
+            <PayPalCheckout code={data.code} clientId={site.paypalClientId} currency={currency} remaining={remaining!} suggested={toPay} onPaid={onPaid} />
           )}
           {!site.paypalClientId && paypalMe && remaining! > 0 && !stopped && (
             <>
-              <a
-                className="btn block"
-                style={{ marginTop: 16 }}
-                href={`https://paypal.me/${paypalMe}/${(remaining! / 100).toFixed(2)}${currency}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('track.payment.payWith', { amount: money(remaining!, currency) })}
+              <a className="btn block" style={{ marginTop: 16 }} href={`https://paypal.me/${paypalMe}/${(toPay / 100).toFixed(2)}${currency}`} target="_blank" rel="noopener noreferrer">
+                {t('track.payment.payWith', { amount: money(toPay, currency) })}
                 <ExternalLink />
               </a>
               <p className="muted small" style={{ marginTop: 8 }}>
@@ -81,6 +88,22 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
             </>
           )}
         </>
+      )}
+      {data.payments.length > 0 && (
+        <div style={{ marginTop: 16 }}>
+          <span className="label">{t('track.payment.history')}</span>
+          {data.payments.map((payment) => (
+            <div key={payment.id} className="kv">
+              <span>
+                {formatDate(payment.paidAt)} · <span className="tnum">{money(payment.amount, currency)}</span>
+              </span>
+              <Link to={`/track/${data.code}/receipt/${payment.id}`} className="receipt-link">
+                <Receipt />
+                {t('track.payment.receipt')}
+              </Link>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   )

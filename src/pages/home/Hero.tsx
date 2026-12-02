@@ -4,18 +4,22 @@ import { Link } from 'react-router'
 import { workUrl } from '../../api'
 import { useSite } from '../../site'
 import { StatusBadge, Stepper } from '../../ui'
+import { WaitlistBox } from './Waitlist'
 
 /** The top of the home page: who this is, whether commissions are open, and a few pieces. */
 export function Hero() {
-  const { settings, works } = useSite().site
+  const { settings, works, full, slotsLeft } = useSite().site
   const featured = works.slice(0, 3)
+  /** Open, and there is a slot to take. */
+  const taking = settings.open && !full
   return (
     <section className="hero">
       <div className="container hero-grid">
         <div>
           <span className="availability">
-            <span className={`pulse ${settings.open ? '' : 'closed'}`} />
-            {t(settings.open ? 'home.hero.open' : 'home.hero.closed')}
+            <span className={`pulse ${taking ? '' : 'closed'}`} />
+            {t(taking ? 'home.hero.open' : settings.open ? 'home.hero.full' : 'home.hero.closed')}
+            {taking && slotsLeft !== null && <span className="muted">· {t('home.hero.slots', { count: slotsLeft })}</span>}
           </span>
           <h1>
             {settings.heroTitle || (
@@ -26,20 +30,21 @@ export function Hero() {
           </h1>
           <p className="lede">{settings.tagline}</p>
           <div className="hero-actions">
-            {settings.open ? (
+            {taking ? (
               <Link to="/request" className="btn lg">
                 {t('home.hero.request')}
               <ArrowRight />
               </Link>
             ) : (
               <span className="btn lg secondary" aria-disabled="true" style={{ cursor: 'default' }}>
-                {t('home.hero.closedButton')}
+                {t(settings.open ? 'home.hero.fullButton' : 'home.hero.closedButton')}
               </span>
             )}
             <a href="#track" className="btn lg secondary">
               {t('home.hero.track')}
             </a>
           </div>
+          <WaitlistBox />
         </div>
 
         {featured.length > 0 ? (

@@ -1,12 +1,12 @@
 import type { Context } from 'hono'
-import type { Block } from '../shared/types'
+import type { Block, ChosenAddon } from '../shared/types'
 import { normContact } from './clients'
 import type { StoredReference } from './commissions'
 import { MIN } from './config'
 import { db } from './db'
 import { now, siteUrl, type Row } from './http'
 import { removeImage } from './images'
-import { artistEmail, sendMail } from './mail'
+import { tellArtist } from './notify'
 
 export const mapBlock = (r: Row): Block => ({ id: r.id, kind: r.kind === 'ip' ? 'ip' : 'contact', value: r.value, createdAt: r.created_at })
 export const allBlocks = () => db.prepare('SELECT * FROM blocks ORDER BY id DESC').all().map((r) => mapBlock(r as Row))
@@ -40,6 +40,9 @@ export interface PendingPayload {
   description: string
   refs: string
   images: StoredReference[]
+  /** Missing on requests that were waiting when these were introduced. */
+  addons?: ChosenAddon[]
+  terms?: { text: string; acceptedAt: string } | null
 }
 
 function cleanUpSpamData() {
@@ -70,11 +73,11 @@ export function startSpamCleanup() {
 }
 
 /** Tells the artist about a request that has (been confirmed and) arrived. */
-export function announceRequest(c: Context, id: number, p: Pick<PendingPayload, 'clientName' | 'clientContact' | 'title' | 'description' | 'images'>) {
-  if (!artistEmail()) return
-  sendMail(
-    artistEmail(),
+export function announceRequest(c: Context, id: number, p: Pick<PendingPayload, 'clientName' | 'clientContact' | 'title' | 'description' | 'images' | 'addons'>) {
+  const extras = p.addons?.length ? `\n\nExtras: ${p.addons.map((a) => (a.qty > 1 ? `${a.qty} x ${a.name}` : a.name)).join(', ')}` : ''
+  tellArtist(
     `New commission request from ${p.clientName}`,
-    `${p.clientName} (${p.clientContact}) asked for: ${p.title}\n\n${p.description}\n\n${p.images.length} reference image(s) attached.\n\nOpen it: ${siteUrl(c)}/admin/c/${id}`,
+    `${p.clientName} (${p.clientContact}) asked for: ${p.title}\n\n${p.description}${extras}\n\n${p.images.length} reference image(s) attached.`,
+    `${siteUrl(c)}/admin/c/${id}`,
   )
 }

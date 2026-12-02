@@ -33,10 +33,16 @@ export interface CaptchaConfig {
   secret: string
 }
 
+export interface DiscordConfig {
+  /** The webhook address of the channel. Anyone who has it can post there, so it is kept like a password. */
+  url: string
+}
+
 interface Stored {
   email?: EmailConfig
   paypal?: PaypalConfig
   captcha?: CaptchaConfig
+  discord?: DiscordConfig
   /** The one-time code that lets the first visitor create the owner account. */
   setupCode?: string
 }
@@ -82,6 +88,7 @@ const captchaFromEnv = (): CaptchaConfig | null =>
 export const emailConfig = () => withLock(emailFromEnv(), stored.email)
 export const paypalConfig = () => withLock(paypalFromEnv(), stored.paypal)
 export const captchaConfig = () => withLock(captchaFromEnv(), stored.captcha)
+export const discordConfig = () => withLock(env.DISCORD_WEBHOOK_URL ? { url: env.DISCORD_WEBHOOK_URL } : null, stored.discord)
 
 function withLock<T>(fromEnv: T | null, fromFile: T | undefined): (T & { locked: boolean }) | null {
   if (fromEnv) return { ...fromEnv, locked: true }
@@ -89,7 +96,7 @@ function withLock<T>(fromEnv: T | null, fromFile: T | undefined): (T & { locked:
 }
 
 /** Saves a connection, or removes it when `value` is null. */
-export function saveConnection<K extends 'email' | 'paypal' | 'captcha'>(key: K, value: Stored[K] | null) {
+export function saveConnection<K extends 'email' | 'paypal' | 'captcha' | 'discord'>(key: K, value: Stored[K] | null) {
   const next = { ...stored }
   if (value) next[key] = value
   else delete next[key]

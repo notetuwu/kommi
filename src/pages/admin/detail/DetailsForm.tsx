@@ -16,6 +16,9 @@ interface FormState {
   price: string
   dueDate: string
   privateNotes: string
+  /** Empty follows the site's standard. */
+  deposit: string
+  revisions: string
 }
 
 const toForm = (c: CommissionDetail): FormState => ({
@@ -28,6 +31,8 @@ const toForm = (c: CommissionDetail): FormState => ({
   price: fromCents(c.price),
   dueDate: c.dueDate ?? '',
   privateNotes: c.privateNotes,
+  deposit: fromCents(c.depositOwn),
+  revisions: c.revisionsOwn === null ? '' : String(c.revisionsOwn),
 })
 
 /** Only http(s) links are ever made clickable. */
@@ -57,11 +62,15 @@ export function DetailsForm({ data, onSaved }: { data: CommissionDetail; onSaved
     e.preventDefault()
     const price = form.price.trim() ? toCents(form.price) : null
     if (form.price.trim() && price === null) return setError('Enter the price as a number, like 45 or 45.50.')
+    const deposit = form.deposit.trim() ? toCents(form.deposit) : null
+    if (form.deposit.trim() && deposit === null) return setError('Enter the deposit as a number, like 20 or 22.50.')
+    const revisions = form.revisions.trim() ? Number(form.revisions) : null
+    if (revisions !== null && !(Number.isInteger(revisions) && revisions >= 0 && revisions <= 20)) return setError('Enter the rounds of changes as a whole number.')
     setSaving(true)
     setError(null)
     try {
-      const { price: _price, dueDate, ...rest } = form
-      const next = await api.updateCommission(data.id, { ...rest, price, dueDate: dueDate || null })
+      const { price: _price, dueDate, deposit: _deposit, revisions: _revisions, ...rest } = form
+      const next = await api.updateCommission(data.id, { ...rest, price, dueDate: dueDate || null, deposit, revisions })
       setForm(toForm(next))
       onSaved(next)
       toast('Saved')
@@ -108,6 +117,24 @@ export function DetailsForm({ data, onSaved }: { data: CommissionDetail; onSaved
           <input className="input" type="date" value={form.dueDate} onChange={set('dueDate')} />
         </Field>
         <div />
+        <Field label={`Deposit (${currency})`} hint="Due before you start. Empty uses your standard share from Settings; 0 means none.">
+          <input
+            className="input"
+            value={form.deposit}
+            onChange={set('deposit')}
+            inputMode="decimal"
+            placeholder={site.settings.depositPercent ? `${site.settings.depositPercent}% of the price` : 'None'}
+          />
+        </Field>
+        <Field label="Rounds of changes" hint="Included in the price. Empty uses your standard from Settings; 0 means not counted.">
+          <input
+            className="input"
+            value={form.revisions}
+            onChange={set('revisions')}
+            inputMode="numeric"
+            placeholder={site.settings.revisionRounds ? String(site.settings.revisionRounds) : 'Not counted'}
+          />
+        </Field>
         <Field label="What they asked for" className="full">
           <textarea className="input" value={form.description} onChange={set('description')} maxLength={4000} rows={5} />
         </Field>

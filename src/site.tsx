@@ -66,7 +66,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 export function PublicShell({ children, home }: { children: ReactNode; home?: boolean }) {
   const { site } = useSite()
   const { settings } = site
-  const backdrop = !!settings.look.backgroundImage
+  const backdrop = !!(settings.look.backgroundImage || settings.look.backgroundImageDark)
   useEffect(() => {
     showBackdrop(backdrop)
     return () => showBackdrop(false)
@@ -93,7 +93,7 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
           <div className="row" style={{ gap: 6 }}>
           <LanguagePicker />
           <ThemeToggle />
-          {settings.open && (
+          {settings.open && !site.full && (
             <Link to="/request" className="btn sm">
               <span className="show-sm">{t('common.nav.request')}</span>
               <span className="hide-sm">{t('common.nav.requestFull')}</span>

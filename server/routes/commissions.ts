@@ -1,12 +1,12 @@
 import { EMAIL_TEMPLATES } from '../../shared/emails'
 import { STATUSES, type AdminOverview, type Status } from '../../shared/types'
 import { clientLink, createClient, normContact } from '../clients'
-import { COMMISSION_SELECT, deleteCommission, getDetail, insertCommission } from '../commissions'
+import { COMMISSION_SELECT, deleteCommission, getDetail, insertCommission, pulseOf } from '../commissions'
 import { db } from '../db'
 import { fail } from '../errors'
 import { body, cents, idParam, isoDate, now, text, type Api, type Row } from '../http'
 import { mapCommission } from '../model'
-import { notifyClient } from '../settings'
+import { getSettings, notifyClient } from '../settings'
 import { blockSender } from '../spam'
 
 /** The dashboard: listing, creating, editing and deleting commissions. */
@@ -74,6 +74,9 @@ export function commissionRoutes(api: Api) {
     return c.json(detail)
   })
 
+  /** Asked every few seconds by an open commission page. Unlike opening the commission, it marks nothing as read. */
+  api.get('/admin/commissions/:id/pulse', (c) => c.json({ pulse: pulseOf(idParam(c)) }))
+
   api.patch('/admin/commissions/:id', async (c) => {
     const id = idParam(c)
     const data = await body(c)
@@ -96,6 +99,13 @@ export function commissionRoutes(api: Api) {
     if (typeof data.holdFiles === 'boolean') set.hold_files = data.holdFiles ? 1 : 0
     if ('price' in data) set.price = cents(data.price, 'Price', true)
     if ('dueDate' in data) set.due_date = isoDate(data.dueDate, 'Due date', true)
+    // Empty goes back to the site's standard; 0 means none for this commission.
+    if ('deposit' in data) set.deposit = cents(data.deposit, 'Deposit', true)
+    if ('revisions' in data) {
+      const rounds = data.revisions
+      if (rounds !== null && rounds !== '' && !(typeof rounds === 'number' && Number.isInteger(rounds) && rounds >= 0 && rounds <= 20)) fail(400, 'Rounds of changes must be a whole number.')
+      set.revisions = typeof rounds === 'number' ? rounds : null
+    }
     if ('status' in data) {
       if (!STATUSES.includes(data.status as Status)) fail(400, 'Unknown status.')
       set.status = data.status
@@ -111,7 +121,10 @@ export function commissionRoutes(api: Api) {
     }
     const after = getDetail(id)
     const news = after.status !== before.status ? EMAIL_TEMPLATES.find((t) => t.key === `status_${after.status}`) : undefined
-    if (news) notifyClient(c, after, news.key)
+    // A request that is accepted with a deposit still to pay gets the email that says so.
+    const depositDue = after.status === 'queued' && before.status === 'requested' ? Math.max(0, after.deposit - after.paid) : 0
+    if (news && depositDue) notifyClient(c, after, 'deposit', { amount: `${(depositDue / 100).toFixed(2)} ${getSettings().currency}` })
+    else if (news) notifyClient(c, after, news.key)
     return c.json(after)
   })
 

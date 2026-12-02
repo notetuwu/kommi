@@ -11,6 +11,9 @@ export const clientUpdateImageUrl = (code: string, id: number, size: 'thumb' | '
 export const adminFileUrl = (id: number) => `/api/admin/files/${id}`
 export const clientFileUrl = (code: string, id: number) => `/api/public/track/${encodeURIComponent(code)}/files/${id}`
 
+export const incomeExportUrl = (year: number) => `/api/admin/income/export?year=${year}`
+export const BADGE_PATH = '/api/public/badge.svg'
+
 export const MAX_FILE_BYTES = 500 * 1024 * 1024
 
 /**

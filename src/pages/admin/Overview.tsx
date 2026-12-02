@@ -8,6 +8,7 @@ import { money, owed } from '../../lib'
 import { useSite } from '../../site'
 import { DueTag, Loader, StatusBadge, useToast } from '../../ui'
 import { GettingStarted } from './GettingStarted'
+import { IncomeCard } from './Income'
 
 const MAX_TYPES = 6
 
@@ -129,6 +130,8 @@ export default function Overview() {
             }
             table={<DataTable head={['Type', 'Commissions', 'Received']} rows={types.map((t) => [t.name, t.count, money(t.earned, currency)])} />}
           />
+
+          <IncomeCard currency={currency} />
         </div>
 
         <div className="dash-col">

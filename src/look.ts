@@ -1,47 +1,111 @@
-import type { SiteSettings } from '../shared/types'
+import type { Mode, SiteSettings } from '../shared/types'
 import { readableOn } from './lib'
 
 export const backdropUrl = (key: string) => `/api/public/background/${key}`
+/** The uploaded app icon, or the built-in one where there is none. */
+export const iconUrl = (key: string) => (key ? `/api/public/icon/${key}` : '/favicon.svg')
+
+/** Points the browser tab and "add to home screen" at the site's icon. */
+function showIcon(key: string) {
+  const link = (rel: string) => {
+    let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)
+    if (!el) {
+      el = document.createElement('link')
+      el.rel = rel
+      document.head.append(el)
+    }
+    return el
+  }
+  const icon = link('icon')
+  if (icon.getAttribute('href') !== iconUrl(key)) {
+    icon.type = key ? 'image/png' : 'image/svg+xml'
+    icon.href = iconUrl(key)
+  }
+  // Phones want a PNG for the home screen; without an upload they make their own from the page.
+  if (key) link('apple-touch-icon').href = iconUrl(key)
+  else document.head.querySelector('link[rel="apple-touch-icon"]')?.remove()
+}
 
 const CORNERS = { sharp: ['4px', '3px'], soft: ['14px', '10px'], round: ['22px', '15px'] }
+const HEADINGS = { serif: null, sans: 'var(--font)', rounded: "'Fredoka Variable', var(--font)" }
+const PANELS = { flat: 'none', soft: null, raised: 'var(--shadow)' }
 
-/** True when a colour is dark enough that light text belongs on it. */
-const isDark = (hex: string) => readableOn(hex) === '#ffffff'
+/** Sent on the window whenever the page changes between light and dark. */
+export const THEME_EVENT = 'themechange'
 
-/** Puts the site's look onto the page: colours, shapes, lettering and the background picture. */
+/** The mode the page is drawn in right now. */
+export const currentTheme = (): Mode => {
+  const chosen = document.documentElement.dataset.theme
+  return chosen === 'dark' || (chosen !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
+}
+
+/** Switches this device to light or dark and remembers it. */
+export function chooseTheme(mode: Mode) {
+  document.documentElement.dataset.theme = mode
+  try {
+    localStorage.setItem('theme', mode)
+  } catch {
+    // Private browsing may refuse storage; the switch still works for this visit.
+  }
+  window.dispatchEvent(new Event(THEME_EVENT))
+}
+
+/**
+ * Puts the site's look onto the page: colours, shapes, lettering and the background picture.
+ * Colours and pictures are handed over for both modes at once (--l-... and --d-...); the style
+ * sheet (look.css) picks the pair that fits the mode, so switching needs nothing from here.
+ */
 export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'>) {
   const root = document.documentElement
   const set = (name: string, value: string | null) => (value === null ? root.style.removeProperty(name) : root.style.setProperty(name, value))
+  const custom = look.colours === 'custom'
 
-  set('--accent', accent)
-  set('--on-accent', readableOn(accent))
+  const accentDark = (custom && look.accentDark) || accent
+  set('--l-accent', accent)
+  set('--l-on-accent', readableOn(accent))
+  set('--d-accent', accentDark)
+  set('--d-on-accent', readableOn(accentDark))
+
+  root.dataset.colours = look.colours
+  for (const [prefix, palette] of [['--l', look.light], ['--d', look.dark]] as const) {
+    set(`${prefix}-bg`, custom ? palette.background : null)
+    set(`${prefix}-surface`, custom ? palette.surface : null)
+    set(`${prefix}-ink`, custom ? palette.ink : null)
+  }
+
   set('--radius', CORNERS[look.corners][0])
   set('--radius-sm', CORNERS[look.corners][1])
-  set('--display', look.headings === 'sans' ? 'var(--font)' : null)
+  set('--pill', look.buttons === 'match' ? 'var(--radius-sm)' : null)
+  set('--display', HEADINGS[look.headings])
+  set('--card-shadow', PANELS[look.panels])
+  root.dataset.glow = look.heroGlow ? 'on' : 'off'
 
   // Remembered so other parts (the light/dark switch) know whether the visitor has a choice.
   root.dataset.look = look.scheme
-  const custom = look.scheme === 'custom'
-  set('--bg', custom ? look.background : null)
-  set('--surface', custom ? look.surface : null)
-  set('--ink', custom ? look.ink : null)
-  if (custom) root.dataset.theme = isDark(look.background) ? 'dark' : 'light'
-  else if (look.scheme !== 'auto') root.dataset.theme = look.scheme
+  if (look.scheme !== 'auto') root.dataset.theme = look.scheme
   else {
     const saved = localStorage.getItem('theme')
     if (saved === 'light' || saved === 'dark') root.dataset.theme = saved
     else delete root.dataset.theme
   }
+  // Afterwards, not now: this can run while the page is being drawn.
+  queueMicrotask(() => window.dispatchEvent(new Event(THEME_EVENT)))
 
-  set('--backdrop', look.backgroundImage ? `url("${backdropUrl(look.backgroundImage)}")` : null)
+  showIcon(look.icon)
+
+  // One picture alone is used in both modes.
+  const picture = (key: string) => (key ? `url("${backdropUrl(key)}")` : null)
+  const any = !!(look.backgroundImage || look.backgroundImageDark)
+  set('--l-backdrop', picture(look.backgroundImage || look.backgroundImageDark))
+  set('--d-backdrop', picture(look.backgroundImageDark || look.backgroundImage))
   set('--backdrop-size', look.backgroundFit === 'tile' ? 'auto' : 'cover')
   set('--backdrop-repeat', look.backgroundFit === 'tile' ? 'repeat' : 'no-repeat')
   set('--backdrop-attachment', look.backgroundFixed ? 'fixed' : 'absolute')
   set('--veil', String(look.veil / 100))
-  set('--panel', look.backgroundImage ? `color-mix(in srgb, var(--surface) ${look.panelOpacity}%, transparent)` : null)
+  set('--panel', any ? `color-mix(in srgb, var(--surface) ${look.panelOpacity}%, transparent)` : null)
   // The middle of the page, where the text is, always gets enough of the page colour to stay readable.
-  set('--column', look.backgroundImage ? `color-mix(in srgb, var(--bg) ${Math.max(look.veil, Math.min(90, look.panelOpacity - 6))}%, transparent)` : null)
-  set('--panel-blur', look.backgroundImage && look.panelBlur && look.panelOpacity < 100 ? 'blur(14px)' : null)
+  set('--column', any ? `color-mix(in srgb, var(--bg) ${Math.max(look.veil, Math.min(90, look.panelOpacity - 6))}%, transparent)` : null)
+  set('--panel-blur', any && look.panelBlur && look.panelOpacity < 100 ? 'blur(14px)' : null)
 }
 
 /** Shows the background picture while a public page is open. The dashboard stays plain. */

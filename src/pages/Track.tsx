@@ -5,6 +5,7 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import type { PublicTrack } from '../../shared/types'
 import { api, ApiError } from '../api'
 import { formatDate } from '../lib'
+import { useLive } from '../live'
 import { PublicShell, useSite } from '../site'
 import { Empty, Loader, STATUS_ICON, StatusBadge, Stepper } from '../ui'
 import { Conversation } from './track/Conversation'
@@ -37,6 +38,13 @@ export default function Track() {
       cancelled = true
     }
   }, [code])
+
+  // New messages, status changes and payments show up by themselves, without reloading the page.
+  useLive(
+    () => api.trackPulse(code),
+    () => void api.track(code).then(setData, () => {}),
+    !!data,
+  )
 
   // Tracking pages are private: keep them out of search engines.
   useEffect(() => {
@@ -105,6 +113,11 @@ export default function Track() {
             {data.typeName ? `${data.typeName} · ` : ''}
             {t('track.for', { name: data.clientName })}
           </p>
+          {data.addons.length > 0 && (
+            <p className="muted small" style={{ marginTop: 4 }}>
+              {t('track.extras')}: {data.addons.map((addon) => (addon.qty > 1 ? `${addon.qty} × ${addon.name}` : addon.name)).join(', ')}
+            </p>
+          )}
 
           {!stopped && (
             <div style={{ marginTop: 28 }}>
@@ -123,7 +136,7 @@ export default function Track() {
         {data.files.length > 0 && <FilesCard data={data} remaining={remaining} currency={currency} />}
         <div className="track-grid">
           <div className="stack">
-            <Conversation data={data} artist={site.settings.artistName} onUpdates={(updates) => setData({ ...data, updates })} />
+            <Conversation data={data} artist={site.settings.artistName} onUpdates={(updates) => setData({ ...data, updates })} onTrack={setData} />
             {data.canReview && <ReviewForm code={data.code} name={data.clientName} />}
           </div>
 
@@ -156,6 +169,14 @@ export default function Track() {
           <p className="muted small" style={{ marginTop: 20, textAlign: 'center' }}>
             {t('track.questions', { contact })}
           </p>
+        )}
+        {data.termsAcceptedAt && data.termsText && (
+          <details className="terms-record">
+            <summary className="muted small">
+              {t('track.terms.accepted', { date: formatDate(data.termsAcceptedAt) })} <u>{t('track.terms.show')}</u>
+            </summary>
+            <p className="card pad prewrap muted small">{data.termsText}</p>
+          </details>
         )}
       </div>
     </PublicShell>

@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
 import { emailTemplate, fillEmail, type EmailKey, type EmailOverrides, type EmailText } from '../shared/emails'
-import { DEFAULT_SETTINGS, type Commission, type SiteSettings } from '../shared/types'
+import { DEFAULT_SETTINGS, storedLook, type Commission, type SiteSettings } from '../shared/types'
 import { db } from './db'
 import { siteUrl, type Row } from './http'
 import { looksLikeEmail, sendMail } from './mail'
@@ -11,7 +11,7 @@ export function getSettings(): SiteSettings {
   try {
     const stored = JSON.parse(row.value) as Partial<SiteSettings>
     // Settings added in a newer version get their standard value on sites set up before it.
-    return { ...DEFAULT_SETTINGS, ...stored, look: { ...DEFAULT_SETTINGS.look, ...stored.look } }
+    return { ...DEFAULT_SETTINGS, ...stored, look: storedLook(stored.look) }
   } catch {
     return DEFAULT_SETTINGS
   }

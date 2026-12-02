@@ -22,8 +22,16 @@ export interface SiteSettings {
   heroTitle: string
   /** Show the "How it works" steps on the home page. */
   showSteps: boolean
-  /** Show "Made with ♥ using Commissions" in the footer. */
+  /** Show "Made with ♥ using Kommi" in the footer. */
   showCredit: boolean
+  /** How many commissions can be open at once over the whole site. 0 means no limit. */
+  slots: number
+  /** Email the waitlist by itself whenever commissions are switched from closed to open. */
+  waitlistAuto: boolean
+  /** Share of the price due as a deposit before work starts, in percent. 0 means no deposit. */
+  depositPercent: number
+  /** Rounds of changes included in a commission. 0 means they are not counted. */
+  revisionRounds: number
   look: Look
 }
 
@@ -44,5 +52,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   heroTitle: '',
   showSteps: true,
   showCredit: true,
+  slots: 0,
+  waitlistAuto: true,
+  depositPercent: 0,
+  revisionRounds: 0,
   look: DEFAULT_LOOK,
 }

@@ -1,4 +1,4 @@
-import { Plus, Trash2, Wallet } from 'lucide-react'
+import { Plus, ReceiptText, Trash2, Wallet } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import type { CommissionDetail } from '../../../../shared/types'
 import { api } from '../../../api'
@@ -69,6 +69,17 @@ export function Payments({ data, currency, run }: { data: CommissionDetail; curr
         </div>
       </div>
       {data.price !== null && <PayBar paid={data.paid} price={data.price} />}
+      {data.deposit > 0 && data.status !== 'declined' && data.status !== 'cancelled' && (
+        <p className="small" style={{ marginTop: 10 }}>
+          <span className={`chip ${data.paid >= data.deposit ? '' : 'warn'}`} style={{ marginRight: 8 }}>
+            {data.paid >= data.deposit ? 'Deposit paid' : 'Deposit not paid yet'}
+          </span>
+          <span className="muted">
+            {money(data.deposit, currency)} due before you start
+            {data.paid > 0 && data.paid < data.deposit && `, ${money(data.deposit - data.paid, currency)} still missing`}
+          </span>
+        </p>
+      )}
 
       {adding && (
         <form className="stack" onSubmit={submit} style={{ marginTop: 16 }}>
@@ -114,6 +125,9 @@ export function Payments({ data, currency, run }: { data: CommissionDetail; curr
                 {p.note && ` · ${p.note}`}
               </div>
             </div>
+            <a className="btn ghost sm icon" style={{ opacity: 1 }} href={`/track/${data.code}/receipt/${p.id}`} target="_blank" rel="noreferrer" aria-label="Open the receipt" title="Open the receipt the client sees">
+              <ReceiptText />
+            </a>
             <Button
               variant="ghost"
               size="icon"

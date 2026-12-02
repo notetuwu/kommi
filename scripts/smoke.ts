@@ -156,19 +156,126 @@ async function run() {
   assert.equal((await call(200, '/public/site')).reviews.length, 1)
 
   // Appearance: colours are validated, the background picture is stored, and everything can be downloaded.
-  const looked = await call(200, '/admin/settings', { method: 'PUT', json: { ...settings, heroTitle: 'Hello', look: { ...settings.look, scheme: 'custom', background: '#101010', surface: 'nonsense', veil: 500 } } })
-  assert.deepEqual([looked.look.scheme, looked.look.background, looked.look.surface, looked.look.veil, looked.heroTitle], ['custom', '#101010', '#ffffff', 95, 'Hello'])
-  const backdrop = new FormData()
-  backdrop.append('images', image())
-  const withBackdrop = await call(201, '/admin/background', { form: backdrop })
+  const looked = await call(200, '/admin/settings', { method: 'PUT', json: { ...settings, heroTitle: 'Hello', look: { ...settings.look, scheme: 'nonsense', colours: 'custom', dark: { background: '#101010', surface: 'nonsense' }, accentDark: '#ABCDEF', buttons: 'match', veil: 500 } } })
+  assert.deepEqual(
+    [looked.look.scheme, looked.look.colours, looked.look.dark, looked.look.light.surface, looked.look.accentDark, looked.look.buttons, looked.look.veil, looked.heroTitle],
+    ['auto', 'custom', { background: '#101010', surface: '#1e1a23', ink: '#f2edf5' }, '#ffffff', '#abcdef', 'match', 95, 'Hello'],
+  )
+  // One background picture per mode; removing one leaves the other alone.
+  const upload = () => {
+    const form = new FormData()
+    form.append('images', image())
+    return form
+  }
+  const withBackdrop = await call(201, '/admin/background', { form: upload() })
   assert.match(withBackdrop.look.backgroundImage, /^[a-f0-9]{16}$/)
-  assert.equal(withBackdrop.look.scheme, 'custom')
+  assert.equal(withBackdrop.look.colours, 'custom')
+  const withBoth = await call(201, '/admin/background?mode=dark', { form: upload() })
+  assert.match(withBoth.look.backgroundImageDark, /^[a-f0-9]{16}$/)
+  assert.equal(withBoth.look.backgroundImage, withBackdrop.look.backgroundImage)
   await call(200, `/public/background/${withBackdrop.look.backgroundImage}`)
-  assert.equal((await call(200, '/admin/background', { method: 'DELETE' })).look.backgroundImage, '')
+  await call(200, `/public/background/${withBoth.look.backgroundImageDark}`)
+  const withoutLight = await call(200, '/admin/background', { method: 'DELETE' })
+  assert.deepEqual([withoutLight.look.backgroundImage, withoutLight.look.backgroundImageDark], ['', withBoth.look.backgroundImageDark])
   await call(404, `/public/background/${withBackdrop.look.backgroundImage}`)
+  await call(200, `/public/background/${withBoth.look.backgroundImageDark}`)
+  assert.equal((await call(200, '/admin/background?mode=dark', { method: 'DELETE' })).look.backgroundImageDark, '')
+  // The app icon: stored as a PNG, kept when a background or the settings change, gone when removed.
+  const withIcon = await call(201, '/admin/icon', { form: upload() })
+  assert.match(withIcon.look.icon, /^[a-f0-9]{16}$/)
+  await call(201, '/admin/background', { form: upload() })
+  await call(200, `/public/icon/${withIcon.look.icon}`)
+  assert.equal((await call(200, '/admin/settings', { method: 'PUT', json: { ...withIcon, look: { ...withIcon.look, icon: '' } } })).look.icon, withIcon.look.icon)
+  assert.equal((await call(200, '/admin/background', { method: 'DELETE' })).look.icon, withIcon.look.icon)
+  assert.equal((await call(200, '/admin/icon', { method: 'DELETE' })).look.icon, '')
+  await call(404, `/public/icon/${withIcon.look.icon}`)
   const zip = new Uint8Array(await call(200, '/admin/export'))
   assert.equal(String.fromCharCode(zip[0], zip[1]), 'PK')
   assert.ok(zip.length > 10_000)
+
+  // Slots, extras and terms on the request form.
+  const deal = await call(200, '/admin/settings', { method: 'PUT', json: { ...looked, terms: 'No refunds after the sketch.', depositPercent: 50, revisionRounds: 1 } })
+  assert.deepEqual([deal.depositPercent, deal.revisionRounds, deal.slots], [50, 1, 0])
+  const limited = await call(201, '/admin/types', { json: { name: 'Portrait', description: '', price: 4000, slots: 1 } })
+  const portrait = limited.find((t: any) => t.name === 'Portrait')
+  assert.deepEqual([portrait.slots, portrait.slotsLeft], [1, 1])
+  const extras = await call(201, '/admin/addons', { json: { name: 'Extra character', price: 1000, multiple: true } })
+  const commercial = await call(201, '/admin/addons', { json: { name: 'Commercial use', percent: 50 } })
+  assert.equal(commercial.length, 2)
+  const order = () => {
+    const form = new FormData()
+    form.set('name', 'Robin Example')
+    form.set('contact', 'robin@example.com')
+    form.set('description', 'Two characters, for my shop.')
+    form.set('typeId', String(portrait.id))
+    form.set('addons', JSON.stringify({ [extras[0].id]: 2, [commercial[1].id]: 7, 999: 1 }))
+    return form
+  }
+  await call(400, '/public/requests', { form: order() })
+  const accepting = order()
+  accepting.set('terms', '1')
+  const second = (await call(201, '/public/requests', { form: accepting })).code as string
+  await call(403, '/public/requests', { form: accepting })
+  const nowFull = await call(200, '/public/site')
+  assert.deepEqual([nowFull.full, nowFull.types.find((t: any) => t.name === 'Portrait').slotsLeft, nowFull.addons.length], [false, 0, 2])
+  const badge = Buffer.from(await call(200, '/public/badge.svg')).toString()
+  // The other types have no limit, so the site as a whole is still open.
+  assert.match(badge, /commissions: open</)
+
+  // The estimate is worked out by the server; the accepted terms are kept; the deposit follows the price.
+  const secondId = (await call(200, '/admin/commissions')).commissions[0].id as number
+  const ordered = await call(200, `/admin/commissions/${secondId}`)
+  assert.deepEqual(ordered.addons, [
+    { name: 'Extra character', qty: 2, amount: 2000 },
+    { name: 'Commercial use', qty: 1, amount: 2000 },
+  ])
+  assert.deepEqual([ordered.price, ordered.deposit, ordered.revisions, ordered.termsText], [8000, 4000, 1, 'No refunds after the sketch.'])
+  assert.equal((await call(200, `/public/track/${second}`)).deposit, 0)
+  await call(200, `/admin/commissions/${secondId}`, { method: 'PATCH', json: { status: 'queued', deposit: 1500 } })
+  const waiting = await call(200, `/public/track/${second}`)
+  assert.deepEqual([waiting.deposit, waiting.termsText, waiting.payments.length], [1500, 'No refunds after the sketch.', 0])
+
+  // Asking for approval: the client answers once, and asking for changes uses up a round.
+  const sketch = new FormData()
+  sketch.set('message', 'Here is the sketch.')
+  sketch.set('approval', '1')
+  const asked = await call(201, `/admin/commissions/${secondId}/updates`, { form: sketch })
+  assert.equal(asked.updates[0].approval, 'pending')
+  const askedId = asked.updates[0].id as number
+  await call(400, `/public/track/${second}/updates/${askedId}/approval`, { json: { decision: 'changes', message: '' } })
+  const answered = await call(200, `/public/track/${second}/updates/${askedId}/approval`, { json: { decision: 'changes', message: 'Please make the ears bigger.' } })
+  assert.deepEqual([answered.revisionsUsed, answered.updates.length, answered.updates[1].approval], [1, 2, 'changes'])
+  await call(400, `/public/track/${second}/updates/${askedId}/approval`, { json: { decision: 'approved' } })
+
+  // Live updates: the pulse stays the same until something happens, on both sides.
+  const quiet = (await call(200, `/public/track/${second}/pulse`)).pulse as string
+  assert.equal((await call(200, `/public/track/${second}/pulse`)).pulse, quiet)
+  assert.equal((await call(200, `/admin/commissions/${secondId}/pulse`)).pulse, quiet)
+  const ping = new FormData()
+  ping.set('message', 'Thank you!')
+  await call(201, `/public/track/${second}/messages`, { form: ping })
+  assert.notEqual((await call(200, `/admin/commissions/${secondId}/pulse`)).pulse, quiet)
+  assert.equal((await call(200, '/admin/commissions')).commissions[0].clientUnread, 2)
+
+  // Income records and receipts.
+  await call(201, `/admin/commissions/${secondId}/payments`, { json: { amount: 1500, method: 'Cash', note: '=1+1', paidAt: '2026-03-02' } })
+  const income = await call(200, '/admin/income?year=2026')
+  assert.deepEqual([income.total, income.count, income.months[2].total, income.clients[0].name], [1500, 1, 1500, 'Robin Example'])
+  const sheet = Buffer.from(await call(200, '/admin/income/export?year=2026')).toString()
+  assert.match(sheet, /"2026-03-02","Robin Example"/)
+  assert.match(sheet, /"'=1\+1"/)
+  assert.equal((await call(200, '/admin/receipt-note', { method: 'PUT', json: { note: 'Tax no. 12/345' } })).note, 'Tax no. 12/345')
+  const receipt = await call(200, `/public/track/${second}`)
+  assert.deepEqual([receipt.payments[0].amount, receipt.receiptNote], [1500, 'Tax no. 12/345'])
+  assert.equal((await call(200, '/public/site')).settings.receiptNote, undefined)
+
+  // The waitlist needs email, which is not set up here; a Discord address that is not one is refused.
+  await call(404, '/public/waitlist', { json: { email: 'fan@example.com' } })
+  assert.deepEqual(await call(200, '/admin/waitlist'), [])
+  await call(400, '/admin/waitlist/notify', { method: 'POST' })
+  await call(400, '/admin/connections/discord', { method: 'PUT', json: { url: 'https://example.com/api/webhooks/1/abc' } })
+  await call(200, `/admin/commissions/${secondId}`, { method: 'DELETE' })
+  assert.equal((await call(200, '/public/site')).types.find((t: any) => t.name === 'Portrait').slotsLeft, 1)
 
   // Spam tools and email texts.
   const blocks = await call(201, '/admin/blocks', { json: { value: 'spam@example.com' } })

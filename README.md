@@ -1,4 +1,4 @@
-# Commissions
+# Kommi
 
 Your own commission website: a public page where people request a commission and follow its progress, and a private dashboard where you manage requests, updates, files and payments.
 
@@ -52,8 +52,8 @@ You type a few commands into the server through a terminal window.
 Paste these three lines into the terminal, one after the other. Replace the address in the first line with the address of your copy of this project.
 
 ```
-git clone https://github.com/YOUR-NAME/commissions.git /opt/commissions
-cd /opt/commissions
+git clone https://github.com/notetuwu/kommi.git /opt/kommi
+cd /opt/kommi
 bash setup.sh
 ```
 
@@ -73,7 +73,19 @@ You land on your dashboard, at `https://your-domain/admin`. A **Getting started*
 
 ## Making it yours
 
-**Settings → Appearance** changes how the site looks: ready-made looks, your own colours, corner shapes, heading style and the main heading of the home page. You can also put a picture behind your public pages. The page covers the middle of the screen, so download the template offered there and paint over it: it marks which parts stay visible.
+**Settings → Appearance** changes how the site looks: ready-made looks, your own colours for light and for dark mode, the shape of corners, buttons and panels, heading style and the main heading of the home page. You can also put a picture behind your public pages, with a separate one for dark mode if you like. The page covers the middle of the screen, so download the template offered there and paint over it: it marks which parts stay visible. The app icon, the small picture in the browser tab and on a phone's home screen, can be replaced with your own there as well.
+
+## How you take commissions
+
+**Settings → General** holds the rules of your shop:
+
+- **Slots and waitlist.** Set how many commissions you take at once, over the whole site or per type. When the slots are taken the site says so and stops taking requests, and opens again by itself as you finish or decline. While you are closed or full, visitors can leave their email address and are told when you open again (this needs the email connection).
+- **Extras.** Things clients can add for a set price or a share of the price: an extra character, a background, commercial use. The request form adds them up into an estimate.
+- **Terms.** Write them under **Settings → Your page**. Clients must accept them to send a request, and each commission keeps a copy exactly as they read at that moment.
+- **Deposit and rounds of changes.** A share of the price that is due before you start, shown on the client's tracking page. When you post an update you can ask the client to approve it; each "ask for changes" counts as one of the included rounds.
+- **Receipts and income.** Clients can open a receipt for every payment. The dashboard shows what you received per year and offers every payment as a spreadsheet for your own records.
+
+**Settings → Your page** also has a small status badge ("commissions: open · 2 slots left") to paste into other websites and profiles.
 
 ## Step 6: Connections
 
@@ -84,21 +96,22 @@ Open **Settings → Connections** in the dashboard. Each connection shows its ow
 | Email | You hear about new requests, clients hear about progress, and requests must be confirmed from the sender's inbox (this stops most spam) | A free Brevo account, or a Gmail address, or any other mail service |
 | PayPal payments | Clients pay on their tracking page and the payment records itself | A PayPal Business account (free to switch to) |
 | Spam check | An invisible check before a request can be sent | A free Cloudflare account |
+| Discord notifications | New requests, client messages, approvals, payments and reviews show up in a channel of yours | A Discord server where you can add a webhook |
 
-All three are optional. Without PayPal payments you can still put your PayPal.me name in Settings and record payments by hand.
+All four are optional. Without PayPal payments you can still put your PayPal.me name in Settings and record payments by hand.
 
 ## Looking after your site
 
 **Updating.** Connect to the server (step 3) and run:
 
 ```
-cd /opt/commissions && git pull && bash setup.sh
+cd /opt/kommi && git pull && bash setup.sh
 ```
 
 **Backups.** In the dashboard, **Settings → Your data** downloads everything as one zip file; do that now and then and keep the file somewhere safe. Everything you and your clients upload lives on the server. The site keeps a daily copy of its database for 14 days, but on the same server. For a real backup, switch on your provider's server backups (at Hetzner: the **Backups** tab of the server, 20% of the server price). To download a copy by hand, run this on the server:
 
 ```
-cd /opt/commissions && docker compose cp app:/data ./data-backup
+cd /opt/kommi && docker compose cp app:/data ./data-backup
 ```
 
 Your connection keys are stored apart from this data and are not part of the copy. After restoring on a new server, connect email, PayPal and the spam check again.
@@ -106,7 +119,7 @@ Your connection keys are stored apart from this data and are not part of the cop
 **Forgot your password, or lost the phone for two-step login?** Connect to the server and run:
 
 ```
-cd /opt/commissions && docker compose exec app node dist-server/reset-owner.js
+cd /opt/kommi && docker compose exec app node dist-server/reset-owner.js
 ```
 
 It prints a one-time link for choosing a new password, and switches two-step login off for your account. Other accounts can be helped from the dashboard under Settings → Accounts.
@@ -116,10 +129,10 @@ It prints a one-time link for choosing a new password, and switches two-step log
 | Problem | What to do |
 | --- | --- |
 | The browser says the site is not secure or cannot be reached | The domain does not point at the server yet. Check the record from step 2, wait, and reload. |
-| The setup link says the code is not right | Run `grep SETUP_CODE /opt/commissions/.env` on the server and use that code at `https://your-domain/setup`. |
+| The setup link says the code is not right | Run `grep SETUP_CODE /opt/kommi/.env` on the server and use that code at `https://your-domain/setup`. |
 | The test email does not arrive | Check your spam folder. With Gmail or "Other" on a hosting service that blocks mail ports, use Brevo instead. |
 | The installer stops | Read its last lines: it says what is missing. Running it again is always safe. |
-| Anything else | `cd /opt/commissions && docker compose logs --tail 50 app` shows what the site last reported. |
+| Anything else | `cd /opt/kommi && docker compose logs --tail 50 app` shows what the site last reported. |
 
 ## Other kinds of hosting
 
@@ -159,3 +172,7 @@ The app opens on port 5173 or the next free one. A fresh database starts with th
 - The app runs as an unprivileged user with a read-only filesystem; only Caddy is reachable from the internet.
 
 Keep the server itself up to date: run `apt update && apt upgrade` now and then.
+
+## License
+
+Kommi is free software under the [GNU Affero General Public License v3.0](LICENSE). You can use, change and host it freely; if you run a changed version as a site, you have to make your changes available under the same license.
