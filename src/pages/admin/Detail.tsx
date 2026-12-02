@@ -11,6 +11,7 @@ import { useSite } from '../../site'
 import { Loader, PayBadge, StatusBadge } from '../../ui'
 import { ClientCard } from './detail/ClientCard'
 import { DetailsForm } from './detail/DetailsForm'
+import { ExtrasCard } from './detail/ExtrasCard'
 import { FinishedFiles } from './detail/FinishedFiles'
 import { Payments } from './detail/Payments'
 import { References } from './detail/References'
@@ -87,7 +88,8 @@ export default function Detail() {
         </div>
 
         <div className="stack">
-          <AgreedCard data={data} currency={currency} />
+          <ExtrasCard data={data} currency={currency} />
+          <AgreedCard data={data} />
           <References data={data} />
           <FinishedFiles data={data} />
           <Payments data={data} currency={currency} />

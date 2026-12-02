@@ -4,6 +4,7 @@
 @import './buttons.css';
 @import './forms.css';
 @import './dropdown.css';
+@import './checkbox.css';
 @import './cards.css';
 @import './badges.css';
 @import './feedback.css';
@@ -30,6 +31,7 @@
 @import './responsive.css';
 @import './bulk.css';
 @import './emails.css';
+@import './editor.css';
 @import './connections.css';
 @import './extras.css';
 @import './agreements.css';

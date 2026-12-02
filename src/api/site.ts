@@ -1,4 +1,4 @@
-import type { EmailOverrides } from '../../shared/emails'
+import type { EmailOverrides, EmailText } from '../../shared/emails'
 import type { TestEmailInput } from '../../shared/schemas/emails'
 import type { AddonInput, TypeInput } from '../../shared/schemas/settings'
 import type { NewReviewInput } from '../../shared/schemas/showcase'
@@ -42,7 +42,8 @@ export const siteApi = {
     send(admin.reviews[':id'].$patch({ param: id(reviewId), json: { approved } })),
   deleteReview: (reviewId: number) => send(admin.reviews[':id'].$delete({ param: id(reviewId) })),
 
+  uploadEmailImage: (image: File) => send(admin['email-images'].$post({ form: { images: [image] } })),
   emails: () => send(admin.emails.$get()),
-  saveEmails: (emails: EmailOverrides) => send(admin.emails.$put({ json: emails })),
+  saveEmails: (emails: EmailOverrides) => send(admin.emails.$put({ json: emails as Record<string, EmailText> })),
   testEmail: (input: TestEmailInput) => send(admin.emails.test.$post({ json: input })),
 }

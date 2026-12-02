@@ -1,5 +1,12 @@
 // Slots: how many commissions can be open at once, per type and over the whole site.
-import { ACTIVE, type Addon, type ChosenAddon, type CommissionType, type SiteSettings } from '../shared/types'
+import {
+  ACTIVE,
+  type Addon,
+  addonFits,
+  type ChosenAddon,
+  type CommissionType,
+  type SiteSettings,
+} from '../shared/types'
 import { db } from './db'
 import type { Row } from './http'
 import { mapAddon, mapType } from './model'
@@ -38,11 +45,14 @@ export function availability(
 export const activeAddons = (): Addon[] =>
   (db.prepare('SELECT * FROM addons WHERE active = 1 ORDER BY sort, id').all() as Row[]).map(mapAddon)
 
+/** What one of an extra costs on top of a type's starting price `base`, in cents. */
+export const addonAmount = (addon: Addon, base: number) => addon.price + Math.round((base * addon.percent) / 100)
+
 /**
  * Prices the extras picked on the request form. `picked` is what the form sent: { "<id>": quantity }.
- * Anything unknown, switched off or malformed is left out.
+ * Anything unknown, switched off, malformed or not for this type is left out.
  */
-export function priceAddons(picked: string, base: number): ChosenAddon[] {
+export function priceAddons(picked: string, base: number, typeId: number | null): ChosenAddon[] {
   let wanted: Record<string, unknown> = {}
   try {
     const parsed: unknown = JSON.parse(picked || '{}')
@@ -53,9 +63,9 @@ export function priceAddons(picked: string, base: number): ChosenAddon[] {
   const chosen: ChosenAddon[] = []
   for (const addon of activeAddons()) {
     const asked = Number(wanted[String(addon.id)])
-    if (!Number.isInteger(asked) || asked < 1) continue
+    if (!Number.isInteger(asked) || asked < 1 || !addonFits(addon, typeId)) continue
     const qty = addon.multiple ? Math.min(asked, 10) : 1
-    chosen.push({ name: addon.name, qty, amount: (addon.price + Math.round((base * addon.percent) / 100)) * qty })
+    chosen.push({ name: addon.name, qty, amount: addonAmount(addon, base) * qty })
   }
   return chosen
 }

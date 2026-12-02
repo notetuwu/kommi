@@ -12,7 +12,7 @@ import { firstError } from '../forms'
 import { t } from '../i18n'
 import { ImagePicker } from '../images'
 import { PublicShell, useSite } from '../site'
-import { Button, Field, FormError } from '../ui'
+import { Button, Checkbox, Field, FormError } from '../ui'
 import { Choices } from './request/Choices'
 import { AwaitingConfirm, Closed, Sent } from './request/Outcomes'
 
@@ -167,7 +167,7 @@ export default function Request() {
                 <p className="prewrap muted small">{settings.terms}</p>
               </details>
               <label className="row" style={{ alignItems: 'flex-start' }}>
-                <input type="checkbox" {...form.register('accepted')} required />
+                <Checkbox {...form.register('accepted')} required />
                 <span>{t('request.terms')}</span>
               </label>
             </div>

@@ -89,12 +89,10 @@ export const connectionApi = new Hono<AdminEnv>()
     if (!looksLikeEmail(next.notify)) return fail(400, 'Enter the address where you want to get your notifications.')
 
     try {
-      await sendWith(
-        next,
-        next.notify,
-        'Email is connected',
-        `This is a test from your commissions site (${getSettings().artistName}).\n\nIt arrived, so email is set up. You will now get a message here for every new request and review.`,
-      )
+      await sendWith(next, next.notify, {
+        subject: 'Email is connected',
+        text: `This is a test from your commissions site (${getSettings().artistName}).\n\nIt arrived, so email is set up. You will now get a message here for every new request and review.`,
+      })
     } catch (err) {
       console.error('[mail] connection test failed:', (err as Error).message)
       return fail(

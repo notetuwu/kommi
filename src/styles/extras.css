@@ -127,13 +127,8 @@ label.addon-option {
 .addon-option.picked {
   background: var(--accent-soft);
 }
-.addon-option input[type='checkbox'],
-.terms-accept input[type='checkbox'] {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 2px 0 0;
-  accent-color: var(--accent);
+.terms-accept .checkbox {
+  margin-top: 2px;
 }
 .addon-option .dropdown {
   flex: none;
@@ -160,4 +155,43 @@ label.addon-option {
 .estimate > strong {
   flex: none;
   font-size: 1.2rem;
+}
+
+/* Extras on the tracking page: a narrow card, so the buttons go under the name when there is no room beside it. */
+.extra-offer {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.extra-offer .about {
+  flex: 1 1 130px;
+}
+.extra-offer .qty {
+  flex: none;
+  width: 72px;
+}
+.extra-offer .dropdown-field {
+  min-height: 34px;
+  padding: 3px 10px;
+}
+
+/* Which types an extra is for, in its dialog. */
+.type-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.type-choice legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.type-choice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
 }

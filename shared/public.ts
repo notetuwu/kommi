@@ -1,6 +1,6 @@
 import type { SiteSettings } from './settings'
 import type { Status } from './status'
-import type { Addon, ChosenAddon, CommissionType, FinishedFile, Payment, Update } from './types'
+import type { Addon, ChosenAddon, CommissionType, ExtraRequest, FinishedFile, Payment, Update } from './types'
 
 /* What the public pages are sent: the home page, a client's own page and the tracking page. */
 
@@ -90,6 +90,10 @@ export interface PublicTrack {
   /** There are finished files, but they unlock only once the commission is paid in full. */
   filesLocked: boolean
   addons: ChosenAddon[]
+  /** Extras that can still be asked for. Empty while the artist has that switched off. */
+  extrasOffered: Addon[]
+  /** Extras asked for later that are waiting for an answer or were declined. */
+  extraRequests: ExtraRequest[]
   /** Deposit due before work starts, in cents. 0 when there is none. */
   deposit: number
   /** Rounds of changes included (0 when not counted), and how many are used. */

@@ -31,6 +31,23 @@ export interface Addon {
   /** Can be chosen more than once (an extra character, say). */
   multiple: boolean
   active: boolean
+  /** Ids of the types it is for. None means all of them. */
+  types: number[]
+}
+
+/** Whether an extra can be had with a type. `typeId` is null for a commission without one. */
+export const addonFits = (addon: Pick<Addon, 'types'>, typeId: number | null): boolean =>
+  addon.types.length === 0 || (typeId !== null && addon.types.includes(typeId))
+
+/** An extra a client asked for while the commission was running. */
+export interface ExtraRequest {
+  id: number
+  name: string
+  qty: number
+  /** For all of them together, in cents. */
+  amount: number
+  status: 'pending' | 'accepted' | 'declined'
+  createdAt: string
 }
 
 /** An extra as it was chosen and priced on a request. */
@@ -128,6 +145,8 @@ export interface CommissionDetail extends Commission {
   updates: Update[]
   attachments: Attachment[]
   files: FinishedFile[]
+  /** Extras the client asked for later, without the accepted ones. */
+  extraRequests: ExtraRequest[]
   /** The terms exactly as the client accepted them. */
   termsText: string | null
   /** The client page this commission is grouped under, if any. */

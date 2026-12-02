@@ -37,6 +37,7 @@ export const mapAddon = (r: Row): Addon => ({
   percent: r.percent,
   multiple: !!r.multiple,
   active: !!r.active,
+  types: JSON.parse(r.types) as number[],
 })
 
 function chosenAddons(raw: unknown): ChosenAddon[] {

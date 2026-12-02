@@ -46,7 +46,7 @@ export async function postToDiscord(url: string, title: string, text: string, li
  * and never breaks the request that caused it.
  */
 export function tellArtist(title: string, text: string, link: string) {
-  if (artistEmail()) sendMail(artistEmail(), title, `${text}\n\nOpen it: ${link}`)
+  if (artistEmail()) sendMail(artistEmail(), { subject: title, text: `${text}\n\nOpen it: ${link}` })
   const discord = discordConfig()
   if (discord)
     postToDiscord(discord.url, title, text, link).catch((err: Error) =>

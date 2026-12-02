@@ -46,6 +46,13 @@ export const track: Locale['track'] = {
       'Du zahlst eine Anzahlung? Den Betrag kannst du bei PayPal ändern. Zahlungen werden von Hand bestätigt, es kann also etwas dauern, bis sie hier erscheinen.',
   },
   extras: 'Extras',
+  more: {
+    title: 'Extra hinzufügen',
+    ask: 'Anfragen',
+    hint: 'Ich sehe mir jedes Extra erst an. Der Preis ändert sich nur, wenn ich es annehme.',
+    pending: 'Wartet auf Antwort',
+    declined: 'Nicht möglich',
+  },
   approval: {
     ask: 'Kann ich so weitermachen?',
     approve: 'Sieht gut aus, weiter so',

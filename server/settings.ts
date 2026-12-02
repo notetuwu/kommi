@@ -1,7 +1,9 @@
 import type { Context } from 'hono'
-import { type EmailKey, type EmailOverrides, type EmailText, emailTemplate, fillEmail } from '../shared/emails'
+import { asHtml } from '../shared/email-html'
+import { type EmailKey, type EmailOverrides, type EmailText, emailTemplate } from '../shared/emails'
 import { type Commission, DEFAULT_SETTINGS, type SiteSettings, storedLook } from '../shared/types'
 import { db } from './db'
+import { renderEmail } from './email-html'
 import { type Row, siteUrl } from './http'
 import { looksLikeEmail, sendMail } from './mail'
 
@@ -17,13 +19,17 @@ export function getSettings(): SiteSettings {
   }
 }
 
+export const getAccent = () => getSettings().accent
+
 // ---- Emails to clients -------------------------------------------------------------
 
 /** The email texts the artist has changed in Settings. */
 export function emailOverrides(): EmailOverrides {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'emails'").get() as Row | undefined
   try {
-    return row ? (JSON.parse(row.value) as EmailOverrides) : {}
+    const stored = row ? (JSON.parse(row.value) as EmailOverrides) : {}
+    for (const own of Object.values(stored)) if (own) own.body = asHtml(own.body)
+    return stored
   } catch {
     return {}
   }
@@ -33,12 +39,11 @@ export function emailOverrides(): EmailOverrides {
 export function emailText(key: EmailKey): EmailText {
   const own = emailOverrides()[key]
   const standard = emailTemplate(key)
-  return { subject: own?.subject || standard.subject, body: own?.body || standard.body }
+  return { subject: own?.subject || standard.subject, body: own?.body || asHtml(standard.body) }
 }
 
 export function sendTemplate(to: string, key: EmailKey, values: Record<string, string>) {
-  const { subject, body } = emailText(key)
-  sendMail(to, fillEmail(subject, values), fillEmail(body, values))
+  sendMail(to, renderEmail(emailText(key), values))
 }
 
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? ''

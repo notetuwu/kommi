@@ -1,12 +1,18 @@
 import { ChevronDown, RotateCcw, Send } from 'lucide-react'
+import { lazy, Suspense } from 'react'
+import { asHtml } from '../../../shared/email-html'
 import {
   EMAIL_BODY_MAX,
+  EMAIL_PLACEHOLDERS,
   EMAIL_SUBJECT_MAX,
   type EmailTemplate,
   type EmailText,
   EXTRA_PLACEHOLDERS,
 } from '../../../shared/emails'
-import { Button, Field } from '../../ui'
+import { Button, Field, Loader } from '../../ui'
+
+// Only the dashboard needs the editor, so visitors never load it.
+const RichText = lazy(() => import('../../editor/RichText'))
 
 interface Props {
   template: EmailTemplate
@@ -22,10 +28,12 @@ interface Props {
 
 /** One email in the list of texts: its name, and when opened, its subject and text to edit. */
 export function EmailItem({ template, text, isOpen, onToggle, onChange, onReset, test }: Props) {
-  const changed = text.subject !== template.subject || text.body !== template.body
-  const placeholders = template.extra?.length
-    ? `${template.extra.map((name) => `{${name}} is ${EXTRA_PLACEHOLDERS[name]}`).join(', ')}.`
-    : undefined
+  const changed = text.subject !== template.subject || text.body !== asHtml(template.body)
+  const tooLong = text.body.length > EMAIL_BODY_MAX
+  const placeholders = {
+    ...EMAIL_PLACEHOLDERS,
+    ...Object.fromEntries((template.extra ?? []).map((name) => [name, EXTRA_PLACEHOLDERS[name]])),
+  }
   return (
     <div className="email-item">
       <button type="button" className="email-toggle" aria-expanded={isOpen} onClick={onToggle}>
@@ -49,15 +57,18 @@ export function EmailItem({ template, text, isOpen, onToggle, onChange, onReset,
               maxLength={EMAIL_SUBJECT_MAX}
             />
           </Field>
-          <Field label="Text" hint={placeholders}>
-            <textarea
-              className="input"
-              value={text.body}
-              onChange={(e) => onChange('body', e.target.value)}
-              maxLength={EMAIL_BODY_MAX}
-              rows={9}
-            />
-          </Field>
+          <div className="field">
+            <span className="label">Text</span>
+            <Suspense fallback={<Loader />}>
+              <RichText
+                value={text.body}
+                onChange={(body) => onChange('body', body)}
+                label={`Text of "${template.label}"`}
+                placeholders={placeholders}
+              />
+            </Suspense>
+            {tooLong && <span className="form-error">This email is too long. Please shorten it.</span>}
+          </div>
           {!text.body.includes('{link}') && (
             <p className="form-error" role="alert">
               <span>This text has no {'{link}'}, so the client would not get the link this email is for.</span>

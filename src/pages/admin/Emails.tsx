@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { MailOpen, Save } from 'lucide-react'
 import { useState } from 'react'
+import { asHtml } from '../../../shared/email-html'
 import {
-  EMAIL_PLACEHOLDERS,
   EMAIL_TEMPLATES,
   type EmailKey,
   type EmailOverrides,
@@ -22,7 +22,7 @@ const TEMPLATES: readonly EmailTemplate[] = EMAIL_TEMPLATES
 
 const withDefaults = (own: EmailOverrides): Texts =>
   Object.fromEntries(
-    TEMPLATES.map((t) => [t.key, own[t.key as EmailKey] ?? { subject: t.subject, body: t.body }]),
+    TEMPLATES.map((t) => [t.key, own[t.key as EmailKey] ?? { subject: t.subject, body: asHtml(t.body) }]),
   ) as Texts
 
 /** Settings card: the wording of every email clients receive. */
@@ -69,14 +69,8 @@ export default function EmailsCard({ session }: { session: AdminSession | null }
         </Button>
       </div>
       <p className="muted small" style={{ marginBottom: 6 }}>
-        The wording of the emails your clients get. Words in curly brackets are filled in for each client:{' '}
-        {Object.entries(EMAIL_PLACEHOLDERS).map(([name, meaning], i) => (
-          <span key={name}>
-            {i > 0 && ', '}
-            <code>{`{${name}}`}</code> is {meaning}
-          </span>
-        ))}
-        .
+        The emails your clients get. Words in curly brackets are filled in for each client, like {'{name}'} with their
+        first name.
       </p>
 
       {TEMPLATES.map((template) => {
@@ -89,7 +83,7 @@ export default function EmailsCard({ session }: { session: AdminSession | null }
             isOpen={open === key}
             onToggle={() => setOpen(open === key ? null : key)}
             onChange={(part, value) => change(key, part, value)}
-            onReset={() => setTexts({ ...texts, [key]: { subject: template.subject, body: template.body } })}
+            onReset={() => setTexts({ ...texts, [key]: { subject: template.subject, body: asHtml(template.body) } })}
             test={
               session?.emailEnabled
                 ? {

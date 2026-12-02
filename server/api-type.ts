@@ -6,7 +6,8 @@ import { blockApi } from './routes/blocks'
 import { commissionApi } from './routes/commissions'
 import { confirmApi } from './routes/confirm'
 import { connectionApi } from './routes/connections'
-import { emailApi } from './routes/emails'
+import { emailApi, emailImageApi } from './routes/emails'
+import { extraApi, extraPublicApi } from './routes/extras'
 import { incomeApi } from './routes/income'
 import { backdropApi, lookApi } from './routes/look'
 import { paypalApi } from './routes/paypal'
@@ -25,10 +26,12 @@ export const publicRoutes = [
   siteApi,
   backdropApi,
   badgeApi,
+  emailImageApi,
   setupApi,
   requestApi,
   confirmApi,
   trackApi,
+  extraPublicApi,
   paypalApi,
   waitlistPublicApi,
   authPublicApi,
@@ -43,6 +46,7 @@ export const adminRoutes = [
   emailApi,
   uploadApi,
   progressApi,
+  extraApi,
   settingsApi,
   connectionApi,
   lookApi,

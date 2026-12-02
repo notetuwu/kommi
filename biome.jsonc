@@ -38,7 +38,9 @@
       },
       "a11y": {
         // Dialogs put the cursor in their first field on purpose.
-        "noAutofocus": "off"
+        "noAutofocus": "off",
+        // Our own boxes count as something a label can be for.
+        "noLabelWithoutControl": { "level": "error", "options": { "inputComponents": ["Checkbox"] } }
       }
     }
   }

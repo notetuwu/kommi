@@ -1,14 +1,21 @@
+import { existsSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { Hono } from 'hono'
-import { EMAIL_TEMPLATES, type EmailOverrides, fillEmail } from '../../shared/emails'
+import { asHtml } from '../../shared/email-html'
+import { EMAIL_TEMPLATES, type EmailOverrides } from '../../shared/emails'
 import { emailTextsSchema, testEmailSchema } from '../../shared/schemas/emails'
+import { imagesSchema } from '../../shared/schemas/request'
 import { MIN } from '../config'
 import { db } from '../db'
+import { cleanHtml, renderEmail } from '../email-html'
+import { emailImagePath, storeEmailImage } from '../email-images'
 import { fail } from '../errors'
-import { type AdminEnv, siteUrl } from '../http'
+import { type AdminEnv, readUpload, siteUrl } from '../http'
+import { withUploadSlot } from '../images'
 import { looksLikeEmail, mailEnabled, sendMailNow } from '../mail'
 import { overLimit } from '../security'
 import { emailOverrides, getSettings } from '../settings'
-import { validate } from '../validate'
+import { takesUpload, validate } from '../validate'
 
 /** The wording of the emails clients get. */
 export const emailApi = new Hono<AdminEnv>()
@@ -21,10 +28,11 @@ export const emailApi = new Hono<AdminEnv>()
       const own = data[template.key]
       if (!own) continue
       const subject = own.subject
-      const mailBody = own.body.replace(/\r\n?/g, '\n')
+      const standard = asHtml(template.body)
+      const mailBody = cleanHtml(own.body)
       // Only real changes are kept, so improved defaults still reach emails the artist never touched.
-      if ((subject || mailBody) && (subject !== template.subject || mailBody !== template.body)) {
-        next[template.key] = { subject: subject || template.subject, body: mailBody || template.body }
+      if ((subject || mailBody) && (subject !== template.subject || mailBody !== standard)) {
+        next[template.key] = { subject: subject || template.subject, body: mailBody || standard }
       }
     }
     db.prepare(
@@ -32,6 +40,15 @@ export const emailApi = new Hono<AdminEnv>()
     ).run(JSON.stringify(next))
     return c.json(next)
   })
+
+  /** A picture to put into an email. */
+  .post('/admin/email-images', takesUpload(imagesSchema), async (c) =>
+    withUploadSlot(async () => {
+      const { files } = await readUpload(c)
+      if (!files.length) return fail(400, 'Choose an image.')
+      return c.json(await storeEmailImage(files[0]), 201)
+    }),
+  )
 
   /** Sends one email text, filled with example values, so the artist can see what clients will get. */
   .post('/admin/emails/test', validate('json', testEmailSchema), async (c) => {
@@ -49,15 +66,31 @@ export const emailApi = new Hono<AdminEnv>()
       artist: getSettings().artistName,
       message: 'The sketch is done - have a look and tell me what you think!',
       amount: '25.00 EUR',
-      unsubscribe: `${siteUrl(c)}/waitlist/leave/example`,
+      extra: 'Extra character',
+      ...(data.key === 'waitlist' ? { unsubscribe: `${siteUrl(c)}/waitlist/leave/example` } : {}),
     }
-    const subject = data.subject || template.subject
-    const mailBody = data.body || template.body
+    const mail = renderEmail(
+      { subject: data.subject || template.subject, body: data.body || asHtml(template.body) },
+      example,
+    )
     try {
-      await sendMailNow(data.to, `[Test] ${fillEmail(subject, example)}`, fillEmail(mailBody, example))
+      await sendMailNow(data.to, { ...mail, subject: `[Test] ${mail.subject}` })
     } catch (err) {
       console.error('[mail] test failed:', (err as Error).message)
       return fail(400, `The test email could not be sent: ${(err as Error).message}`)
     }
     return c.json({ ok: true })
   })
+
+/** Public: mail programs load the pictures from here, some of them from a page of their own. */
+export const emailImageApi = new Hono().get('/public/email-images/:name', async (c) => {
+  const name = c.req.param('name')
+  if (!/^[a-f0-9]{32}\.(?:png|jpg)$/.test(name) || !existsSync(emailImagePath(name))) return fail(404, 'Not found.')
+  return c.body(await readFile(emailImagePath(name)), 200, {
+    'Content-Type': name.endsWith('png') ? 'image/png' : 'image/jpeg',
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; sandbox",
+  })
+})

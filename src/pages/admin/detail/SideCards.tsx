@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { CommissionDetail } from '../../../../shared/types'
 import { api } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
-import { formatDate, money, trackUrl } from '../../../lib'
+import { formatDate, trackUrl } from '../../../lib'
 import { Button, CopyButton, Modal } from '../../../ui'
 
 /** The link the client follows their commission with. */
@@ -37,10 +37,10 @@ export function TrackingLink({ data }: { data: CommissionDetail }) {
   )
 }
 
-/** What was agreed on the request form: the extras picked, and the terms as the client accepted them. */
-export function AgreedCard({ data, currency }: { data: CommissionDetail; currency: string }) {
+/** The terms as the client accepted them on the request form. */
+export function AgreedCard({ data }: { data: CommissionDetail }) {
   const [showTerms, setShowTerms] = useState(false)
-  if (!data.addons.length && !data.termsAcceptedAt) return null
+  if (!data.termsAcceptedAt) return null
   return (
     <div className="card pad">
       <div className="card-head">
@@ -48,23 +48,8 @@ export function AgreedCard({ data, currency }: { data: CommissionDetail; currenc
           <ClipboardCheck /> From the request form
         </h3>
       </div>
-      {data.addons.map((addon, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list without ids, and two extras may share a name
-        <div key={i} className="line-item">
-          <span className="grow">
-            <strong style={{ fontWeight: 600 }}>{addon.qty > 1 ? `${addon.qty} × ${addon.name}` : addon.name}</strong>
-          </span>
-          <span className="tnum small">+{money(addon.amount, currency)}</span>
-        </div>
-      ))}
-      {data.addons.length > 0 && (
-        <p className="muted small" style={{ marginTop: 6 }}>
-          Extras as they were priced when the request was sent. They are already part of the estimate in the price
-          field.
-        </p>
-      )}
       {data.termsAcceptedAt && (
-        <p className="small" style={{ marginTop: data.addons.length ? 12 : 0 }}>
+        <p className="small">
           {data.clientName.split(' ')[0]} accepted your terms on <strong>{formatDate(data.termsAcceptedAt)}</strong>.{' '}
           {data.termsText && (
             <button type="button" className="link-button" onClick={() => setShowTerms(true)}>

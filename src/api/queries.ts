@@ -51,6 +51,9 @@ export const queries = {
       queryFn: () => api.commissionPulse(id),
       meta: showsOwnError,
     }),
+  /** The extras that can be added to a commission. */
+  fittingExtras: (id: number) =>
+    queryOptions({ queryKey: ['admin', 'commission-extras', id], queryFn: () => api.fittingExtras(id) }),
   income: (year?: number) =>
     queryOptions({
       queryKey: ['admin', 'income', year ?? 'current'],

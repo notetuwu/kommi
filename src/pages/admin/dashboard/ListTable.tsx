@@ -3,7 +3,7 @@ import type { MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ACTIVE, type Commission } from '../../../../shared/types'
 import { formatShortDate, money } from '../../../lib'
-import { DueTag, Empty, PayBadge, StatusBadge } from '../../../ui'
+import { Checkbox, DueTag, Empty, PayBadge, StatusBadge } from '../../../ui'
 import type { Select } from './filters'
 
 interface Props {
@@ -35,10 +35,9 @@ export function ListTable({ listed, needle, selected, select, currency }: Props)
             <thead>
               <tr>
                 <th style={{ width: 1, paddingRight: 0 }}>
-                  <input
-                    type="checkbox"
-                    className="check"
+                  <Checkbox
                     checked={listed.every((c) => selected.has(c.id))}
+                    partial={listed.some((c) => selected.has(c.id)) && !listed.every((c) => selected.has(c.id))}
                     onChange={(e) =>
                       select(
                         listed.map((c) => c.id),
@@ -60,9 +59,7 @@ export function ListTable({ listed, needle, selected, select, currency }: Props)
               {listed.map((c) => (
                 <tr key={c.id} onClick={(e) => openRow(e, c.id)}>
                   <td data-own-click style={{ paddingRight: 0, cursor: 'default' }}>
-                    <input
-                      type="checkbox"
-                      className="check"
+                    <Checkbox
                       checked={selected.has(c.id)}
                       onChange={(e) => select([c.id], e.target.checked)}
                       aria-label={`Select ${c.title}`}

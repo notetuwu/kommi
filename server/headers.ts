@@ -36,8 +36,8 @@ let current: { key: string; run: MiddlewareHandler } | null = null
 
 /** The security headers. Rebuilt when PayPal or the spam check is switched on or off in Settings. */
 export const securityHeaders: MiddlewareHandler = (c, next) => {
-  // The status badge is made to be shown on other sites, and sets its own headers for that.
-  if (c.req.path === '/api/public/badge.svg') return next()
+  // The status badge and the pictures in emails are made to be shown elsewhere, and set their own headers for that.
+  if (c.req.path === '/api/public/badge.svg' || c.req.path.startsWith('/api/public/email-images/')) return next()
   const paypal = !!paypalClientId()
   const captcha = !!captchaSiteKey()
   const key = `${paypal}:${captcha}`

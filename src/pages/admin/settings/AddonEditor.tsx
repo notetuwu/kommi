@@ -8,6 +8,7 @@ import { useSave } from '../../../api/save'
 import { firstError, moneyText, wholeText } from '../../../forms'
 import { fromCents } from '../../../lib'
 import { Button, Field, FormError, Modal, Switch } from '../../../ui'
+import { TypeChoice } from './TypeChoice'
 
 /** What is typed into the dialog, and what it becomes for the server. */
 const schema = z.object({
@@ -17,6 +18,7 @@ const schema = z.object({
   percent: wholeText(500, 'Enter the share as a whole number of percent, like 50.').transform((value) => value ?? 0),
   multiple: z.boolean(),
   active: z.boolean(),
+  types: z.array(z.number()),
 })
 
 interface Props {
@@ -47,6 +49,7 @@ export function AddonEditor({ addon, currency, onClose, onSaved }: Props) {
       percent: addon?.percent ? String(addon.percent) : '',
       multiple: addon?.multiple ?? false,
       active: addon?.active ?? true,
+      types: addon?.types ?? [],
     },
   })
 
@@ -73,6 +76,11 @@ export function AddonEditor({ addon, currency, onClose, onSaved }: Props) {
             <input className="input" {...form.register('description')} maxLength={200} />
           </Field>
         </div>
+        <Controller
+          control={form.control}
+          name="types"
+          render={({ field }) => <TypeChoice value={field.value} onChange={field.onChange} />}
+        />
         <Controller
           control={form.control}
           name="multiple"

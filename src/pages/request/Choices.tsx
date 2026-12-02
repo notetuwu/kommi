@@ -1,7 +1,8 @@
+import { addonFits } from '../../../shared/types'
 import { t } from '../../i18n'
 import { addonAmount, addonLabel, money } from '../../lib'
 import { useSite } from '../../site'
-import { Dropdown } from '../../ui'
+import { Checkbox, Dropdown } from '../../ui'
 
 const QUANTITIES = Array.from({ length: 11 }, (_, n) => ({ value: n, name: String(n) }))
 
@@ -16,7 +17,8 @@ interface Props {
 
 /** The part of the request form where a client picks a type and extras, with the estimate they add up to. */
 export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Props) {
-  const { settings, types, addons } = useSite().site
+  const { settings, types, addons: all } = useSite().site
+  const addons = all.filter((addon) => addonFits(addon, typeId ? Number(typeId) : null))
   // The same sum the server makes when the request arrives; this one is only for showing.
   const base = types.find((type) => String(type.id) === typeId)?.price ?? null
   const extras = addons.reduce((sum, addon) => sum + addonAmount(addon, base ?? 0) * (picked[addon.id] ?? 0), 0)
@@ -89,11 +91,7 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
                 </div>
               ) : (
                 <label key={addon.id} className="addon-option">
-                  <input
-                    type="checkbox"
-                    checked={!!picked[addon.id]}
-                    onChange={(e) => pick(addon.id, e.target.checked ? 1 : 0)}
-                  />
+                  <Checkbox checked={!!picked[addon.id]} onChange={(e) => pick(addon.id, e.target.checked ? 1 : 0)} />
                   {about}
                 </label>
               )

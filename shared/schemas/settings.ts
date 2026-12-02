@@ -31,6 +31,7 @@ export const settingsSchema = z.object({
   waitlistAuto: keep,
   depositPercent: keepNumber(0, 100),
   revisionRounds: keepNumber(0, 20),
+  lateExtras: keep,
   /** Checked value by value by `cleanLook` in shared/look.ts. */
   look: z.unknown().optional(),
 })
@@ -54,6 +55,8 @@ export const addonSchema = z.object({
   percent: whole(0, 500, 0).optional(),
   multiple: z.boolean().optional(),
   active: z.boolean().optional(),
+  /** Ids of the types it is for; none means all of them. */
+  types: z.array(z.number().int().positive()).max(100).optional(),
 })
 export type AddonInput = z.input<typeof addonSchema>
 

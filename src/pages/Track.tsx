@@ -10,6 +10,7 @@ import { useLive } from '../live'
 import { PublicShell, useSite } from '../site'
 import { Empty, Loader, STATUS_ICON, StatusBadge, Stepper } from '../ui'
 import { Conversation } from './track/Conversation'
+import { ExtrasCard } from './track/ExtrasCard'
 import { FilesCard } from './track/FilesCard'
 import { PaymentCard } from './track/PaymentCard'
 import { ReviewForm } from './track/ReviewForm'
@@ -139,6 +140,8 @@ export default function Track() {
                 setJustPaid(amount)
               }}
             />
+
+            <ExtrasCard data={data} currency={currency} />
 
             {data.dueDate && !stopped && (
               <div className="card pad row">

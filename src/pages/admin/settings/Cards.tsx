@@ -7,7 +7,7 @@ import { useSave } from '../../../api/save'
 import { Button, Switch } from '../../../ui'
 
 export interface Flip {
-  key: 'open' | 'showQueue' | 'notifyClients' | 'confirmRequests'
+  key: 'open' | 'showQueue' | 'notifyClients' | 'confirmRequests' | 'lateExtras'
   value: boolean
   /** The note shown once it is saved. */
   message: string

@@ -1,4 +1,5 @@
 import type { SetupInput } from '../../shared/schemas/account'
+import type { AskExtraInput } from '../../shared/schemas/extras'
 import type { RequestInput, WithImages } from '../../shared/schemas/request'
 import type { ClientReviewInput } from '../../shared/schemas/showcase'
 import type { ApprovalInput } from '../../shared/schemas/track'
@@ -29,6 +30,7 @@ export const publicApi = {
     send(track.messages.$post({ param: { code }, form: { message, images } })),
   answerApproval: (code: string, updateId: number, input: ApprovalInput) =>
     send(track.updates[':updateId'].approval.$post({ param: { code, updateId: String(updateId) }, json: input })),
+  askExtra: (code: string, input: AskExtraInput) => send(track.extras.$post({ param: { code }, json: input })),
   submitReview: (code: string, input: ClientReviewInput) => send(track.review.$post({ param: { code }, json: input })),
   paypalCreate: (code: string, amount: number) =>
     send(track.paypal.orders.$post({ param: { code }, json: { amount } })),

@@ -1,4 +1,5 @@
 // The shared building blocks of the interface.
+export * from './checkbox'
 export * from './controls'
 export * from './dropdown'
 export * from './language'

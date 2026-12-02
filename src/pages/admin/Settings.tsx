@@ -88,7 +88,7 @@ export default function Settings() {
               <AvailabilityCard form={form} toggle={toggle} />
               <SlotsCard form={form} setForm={setForm} />
               <TypesCard />
-              <AddonsCard />
+              <AddonsCard lateExtras={form.lateExtras} toggle={toggle} />
               <WorkflowCard form={form} setForm={setForm} />
             </>
           )}

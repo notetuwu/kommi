@@ -25,7 +25,8 @@ export const EMAIL_PLACEHOLDERS: Record<string, string> = {
 
 export const EXTRA_PLACEHOLDERS: Record<string, string> = {
   message: 'the text of your update',
-  amount: 'the deposit that is due',
+  amount: 'the amount this email is about',
+  extra: 'the extra this email is about',
   unsubscribe: 'the link to leave the waitlist',
 }
 
@@ -85,6 +86,22 @@ export const EMAIL_TEMPLATES = [
     extra: ['message'],
   },
   {
+    key: 'extra_added',
+    label: 'Extra added',
+    when: 'When you accept an extra the client asked for, or add one yourself.',
+    subject: 'An extra for your commission - {artist}',
+    body: `Hi {name},\n\n{extra} is now part of your commission, for {amount}.\n\n${FOLLOW}`,
+    extra: ['extra', 'amount'],
+  },
+  {
+    key: 'extra_declined',
+    label: 'Extra declined',
+    when: 'When you decline an extra the client asked for.',
+    subject: 'About the extra you asked for - {artist}',
+    body: `Hi {name},\n\nI am sorry, but I cannot add this to your commission: {extra}. Nothing changes about the rest.\n\n${FOLLOW}`,
+    extra: ['extra', 'amount'],
+  },
+  {
     key: 'files_ready',
     label: 'Finished files ready',
     when: 'When you upload finished files the client can download straight away.',
@@ -121,7 +138,8 @@ export type EmailKey = (typeof EMAIL_TEMPLATES)[number]['key']
 export type EmailOverrides = Partial<Record<EmailKey, EmailText>>
 
 export const EMAIL_SUBJECT_MAX = 150
-export const EMAIL_BODY_MAX = 4000
+/** Of the HTML, which is a good deal longer than the text in it. */
+export const EMAIL_BODY_MAX = 20_000
 
 export const emailTemplate = (key: EmailKey): EmailTemplate =>
   EMAIL_TEMPLATES.find((t) => t.key === key) ?? EMAIL_TEMPLATES[0]

@@ -43,6 +43,13 @@ export const track = {
       'Paying a deposit? You can change the amount on PayPal. Payments are confirmed by hand, so it can take a little while to show up here.',
   },
   extras: 'Extras',
+  more: {
+    title: 'Add an extra',
+    ask: 'Ask for it',
+    hint: 'I look at each one first. The price only changes once I have accepted it.',
+    pending: 'Waiting for an answer',
+    declined: 'Not possible',
+  },
   approval: {
     ask: 'Can I continue like this?',
     approve: 'Looks good, continue',

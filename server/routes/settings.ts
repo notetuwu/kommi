@@ -35,6 +35,7 @@ const addonRow = (data: z.infer<typeof addonSchema>) =>
     data.percent ?? 0,
     Number(data.multiple === true),
     Number(data.active !== false),
+    JSON.stringify(data.types ?? []),
   ] as const
 
 const typeRow = (data: z.infer<typeof typeSchema>) =>
@@ -97,7 +98,7 @@ export const settingsApi = new Hono<AdminEnv>()
     if (allAddons().length >= 30) return fail(400, 'There can be up to 30 extras.')
     const sort = ((db.prepare('SELECT COALESCE(MAX(sort), 0) AS s FROM addons').get() as Row).s as number) + 1
     db.prepare(
-      'INSERT INTO addons (name, description, price, percent, multiple, active, sort) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO addons (name, description, price, percent, multiple, active, types, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     ).run(...input, sort)
     return c.json(allAddons(), 201)
   })
@@ -105,7 +106,7 @@ export const settingsApi = new Hono<AdminEnv>()
   .patch('/admin/addons/:id', validate('json', addonSchema), (c) => {
     const result = db
       .prepare(
-        'UPDATE addons SET name = ?, description = ?, price = ?, percent = ?, multiple = ?, active = ? WHERE id = ?',
+        'UPDATE addons SET name = ?, description = ?, price = ?, percent = ?, multiple = ?, active = ?, types = ? WHERE id = ?',
       )
       .run(...addonRow(c.req.valid('json')), idParam(c))
     if (!result.changes) return fail(404, 'Extra not found.')

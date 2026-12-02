@@ -2,7 +2,7 @@ import { Check, Inbox, X } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Commission, Status } from '../../../../shared/types'
 import { timeAgo } from '../../../lib'
-import { Button } from '../../../ui'
+import { Button, Checkbox } from '../../../ui'
 import type { Select } from './filters'
 
 interface Props {
@@ -23,10 +23,9 @@ export function Requests({ requests, selected, select, setStatus }: Props) {
         </span>
         <label className="row small muted" style={{ gap: 8, fontWeight: 500, cursor: 'pointer' }}>
           Select all
-          <input
-            type="checkbox"
-            className="check"
+          <Checkbox
             checked={requests.every((c) => selected.has(c.id))}
+            partial={requests.some((c) => selected.has(c.id)) && !requests.every((c) => selected.has(c.id))}
             onChange={(e) =>
               select(
                 requests.map((c) => c.id),
@@ -38,9 +37,7 @@ export function Requests({ requests, selected, select, setStatus }: Props) {
       </div>
       {requests.map((c) => (
         <div key={c.id} className="request-row">
-          <input
-            type="checkbox"
-            className="check"
+          <Checkbox
             checked={selected.has(c.id)}
             onChange={(e) => select([c.id], e.target.checked)}
             aria-label={`Select the request from ${c.clientName}`}

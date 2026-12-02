@@ -3,6 +3,7 @@ import type { ChosenAddon, Commission, CommissionDetail, PublicTrack, Status } f
 import { clientByContact, clientLink, normContact } from './clients'
 import { db } from './db'
 import { fail } from './errors'
+import { extraRequests, offeredExtras } from './extras'
 import { removeFile } from './files'
 import { now, type Row } from './http'
 import { removeImage, type storeReference } from './images'
@@ -31,6 +32,7 @@ export function getDetail(id: number): CommissionDetail {
       .all(id)
       .map((r) => mapAttachment(r as Row)),
     files: filesOf(id),
+    extraRequests: extraRequests(id),
     termsText: row.terms_text ?? null,
     senderBlocked: isBlocked(row.client_contact, row.request_ip ?? ''),
     canBlock: !!(normContact(row.client_contact) || row.request_ip),
@@ -165,6 +167,8 @@ export function publicTrack(cm: Commission): PublicTrack {
     files: filesOf(cm.id),
     filesLocked: false,
     addons: cm.addons,
+    extrasOffered: offeredExtras(cm),
+    extraRequests: extraRequests(cm.id),
     // Like the price, the deposit only counts once the request has been accepted.
     deposit: cm.status === 'requested' ? 0 : cm.deposit,
     revisions: cm.revisions,

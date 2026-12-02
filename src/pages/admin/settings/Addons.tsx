@@ -7,11 +7,12 @@ import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
 import { addonLabel } from '../../../lib'
 import { useSite } from '../../../site'
-import { Button, Loader } from '../../../ui'
+import { Button, Loader, Switch } from '../../../ui'
 import { AddonEditor } from './AddonEditor'
+import type { Toggle } from './Cards'
 
 /** Priced extras for the request form: an extra character, a background, commercial use. */
-export function AddonsCard() {
+export function AddonsCard({ lateExtras, toggle }: { lateExtras: boolean; toggle: Toggle }) {
   const { site } = useSite()
   const { data: addons } = useQuery(queries.addons())
   const removeAddon = useSave({
@@ -20,6 +21,15 @@ export function AddonsCard() {
     refreshes: [queries.site()],
     done: 'Extra deleted',
   })
+  const { data: types = [] } = useQuery(queries.types())
+  /** "Bust, Full body", or nothing when it is for every type. */
+  const onlyFor = (addon: Addon) =>
+    addon.types.length
+      ? types
+          .filter((type) => addon.types.includes(type.id))
+          .map((type) => type.name)
+          .join(', ') || 'a deleted type'
+      : ''
   const [editing, setEditing] = useState<Addon | 'new' | null>(null)
 
   const remove = (addon: Addon) => {
@@ -43,8 +53,8 @@ export function AddonsCard() {
           <Loader />
         ) : addons.length === 0 ? (
           <p className="muted small">
-            Things clients can add to any commission for a set price, such as an extra character, a background or
-            commercial use. The request form adds them up and shows an estimate.
+            Things clients can add for a set price, such as an extra character, a background or commercial use. The
+            request form adds them up and shows an estimate.
           </p>
         ) : (
           addons.map((addon) => (
@@ -57,6 +67,7 @@ export function AddonsCard() {
                   </span>
                 )}
                 <div className="muted small clamp1">
+                  {onlyFor(addon) && `Only for ${onlyFor(addon)} · `}
                   {addon.description || (addon.multiple ? 'Can be added more than once' : 'No description')}
                 </div>
               </div>
@@ -78,6 +89,15 @@ export function AddonsCard() {
             </div>
           ))
         )}
+        <hr className="divider" />
+        <Switch
+          checked={lateExtras}
+          onChange={(v) =>
+            toggle('lateExtras', v, v ? 'Clients can ask for extras later' : 'Extras only with the request')
+          }
+          title="Clients can ask for extras later"
+          description="On their tracking page, while you are working. You accept or decline each one, and the price only changes when you accept. You can always add extras yourself."
+        />
       </div>
       {editing && (
         <AddonEditor

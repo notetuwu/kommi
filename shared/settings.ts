@@ -32,6 +32,8 @@ export interface SiteSettings {
   depositPercent: number
   /** Rounds of changes included in a commission. 0 means they are not counted. */
   revisionRounds: number
+  /** Clients can ask for extras while their commission is running. */
+  lateExtras: boolean
   look: Look
 }
 
@@ -56,5 +58,6 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   waitlistAuto: true,
   depositPercent: 0,
   revisionRounds: 0,
+  lateExtras: true,
   look: DEFAULT_LOOK,
 }

@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
+import type { Addon } from '../../../shared/types'
 import { t } from '../../i18n'
 import { addonLabel, money } from '../../lib'
 import { useSite } from '../../site'
@@ -7,6 +8,13 @@ import { useSite } from '../../site'
 /** The commission types on offer, with their starting prices and free slots, and the extras below them. */
 export function Offers() {
   const { settings, types, addons, full } = useSite().site
+  /** The names of the types an extra is for, of those on offer. */
+  const typeNames = (addon: Addon) =>
+    types
+      .filter((type) => addon.types.includes(type.id))
+      .map((type) => type.name)
+      .join(', ')
+  const extras = addons.filter((addon) => !addon.types.length || typeNames(addon))
   if (!types.length) return null
   const taking = settings.open && !full
   return (
@@ -57,17 +65,20 @@ export function Offers() {
             )
           })}
         </div>
-        {addons.length > 0 && (
+        {extras.length > 0 && (
           <div className="extras card">
             <div className="extras-head">
               <h3>{t('home.offers.extras')}</h3>
               <span className="muted small">{t('home.offers.extrasHint')}</span>
             </div>
-            {addons.map((addon) => (
+            {extras.map((addon) => (
               <div key={addon.id} className="extras-row">
                 <span className="grow">
                   <strong>{addon.name}</strong>
                   {addon.description && <span className="muted small"> · {addon.description}</span>}
+                  {addon.types.length > 0 && (
+                    <span className="muted small"> · {t('home.offers.onlyFor', { types: typeNames(addon) })}</span>
+                  )}
                 </span>
                 <span className="tnum">{addonLabel(addon, settings.currency)}</span>
               </div>

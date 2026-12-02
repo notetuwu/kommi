@@ -1,4 +1,5 @@
 import type { EditCommissionInput, NewCommissionInput, PaymentInput } from '../../shared/schemas/commission'
+import type { AddExtraInput } from '../../shared/schemas/extras'
 import type { UpdateInput, WithImages } from '../../shared/schemas/request'
 import { client, send } from './client'
 
@@ -24,6 +25,18 @@ export const commissionApi = {
     send(one.payments.$post({ param: id(commissionId), json: input })),
   deletePayment: (commissionId: number, paymentId: number) =>
     send(one.payments[':paymentId'].$delete({ param: { ...id(commissionId), paymentId: String(paymentId) } })),
+  fittingExtras: (commissionId: number) => send(one.extras.$get({ param: id(commissionId) })),
+  addExtra: (commissionId: number, input: AddExtraInput) =>
+    send(one.extras.$post({ param: id(commissionId), json: input })),
+  removeExtra: (commissionId: number, index: number, name: string) =>
+    send(one.extras[':index'].$delete({ param: { ...id(commissionId), index: String(index) }, json: { name } })),
+  answerExtra: (commissionId: number, requestId: number, accept: boolean) =>
+    send(
+      one['extra-requests'][':requestId'].$post({
+        param: { ...id(commissionId), requestId: String(requestId) },
+        json: { accept },
+      }),
+    ),
   addUpdate: (commissionId: number, form: WithImages<UpdateInput>) =>
     send(one.updates.$post({ param: id(commissionId), form })),
   deleteUpdate: (commissionId: number, updateId: number) =>

@@ -44,6 +44,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     const open = availability(settings)
     if (open.full) return fail(403, 'All slots are taken right now. Please check back soon.')
     let typeName = ''
+    let typeId: number | null = null
     let price: number | null = null
     if (data.typeId) {
       const type = open.types.find((t) => t.id === Number(data.typeId))
@@ -54,11 +55,12 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
           `All slots for "${type.name}" are taken right now. Please pick something else or check back soon.`,
         )
       typeName = type.name
+      typeId = type.id
       price = type.price
     }
 
     // Extras are priced here, from what is on offer right now: an amount sent by the form is never trusted.
-    const addons = priceAddons(data.addons, price ?? 0)
+    const addons = priceAddons(data.addons, price ?? 0, typeId)
     const extras = addons.reduce((sum, addon) => sum + addon.amount, 0)
     if (extras > 0 || price !== null) price = (price ?? 0) + extras
 

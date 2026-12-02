@@ -1,12 +1,4 @@
 /* Ticking several commissions, and the bar that acts on them */
-input[type='checkbox'].check {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  margin: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
 .bulk-bar {
   position: sticky;
   bottom: 16px;

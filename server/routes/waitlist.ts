@@ -1,9 +1,9 @@
 import { type Context, Hono } from 'hono'
-import { fillEmail } from '../../shared/emails'
 import { joinWaitlistSchema } from '../../shared/schemas/waitlist'
 import type { WaitlistEntry } from '../../shared/types'
 import { MIN } from '../config'
 import { db } from '../db'
+import { renderEmail } from '../email-html'
 import { fail } from '../errors'
 import { clientIp, idParam, now, type Row, siteUrl } from '../http'
 import { mailEnabled, sendWith } from '../mail'
@@ -32,7 +32,7 @@ export function notifyWaitlist(c: Context): number {
   if (!config) return 0
   const rows = db.prepare('SELECT * FROM waitlist ORDER BY id').all() as Row[]
   if (!rows.length) return 0
-  const { subject, body: template } = emailText('waitlist')
+  const wording = emailText('waitlist')
   const base = siteUrl(c)
   const artist = getSettings().artistName
   db.prepare('UPDATE waitlist SET notified_at = ?').run(now())
@@ -41,10 +41,7 @@ export function notifyWaitlist(c: Context): number {
     for (const row of rows) {
       const unsubscribe = `${base}/waitlist/leave/${row.token}`
       const values = { name: '', title: '', link: base, artist, unsubscribe }
-      let mail = fillEmail(template, values)
-      // The way out is in every one of these emails, even if the artist's own text left it out.
-      if (!mail.includes(unsubscribe)) mail += `\n\nTo leave the waitlist: ${unsubscribe}`
-      await sendWith(config, row.email, fillEmail(subject, values), mail).catch((err: Error) =>
+      await sendWith(config, row.email, renderEmail(wording, values)).catch((err: Error) =>
         console.error(`[mail] waitlist email failed: ${err.message}`),
       )
     }

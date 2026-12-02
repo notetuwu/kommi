@@ -29,7 +29,7 @@ api.notFound((c) => c.json({ error: 'Not found.' }, 404))
 // Only the image upload routes accept large multipart bodies; everything else is small JSON.
 const isUploadRoute = (c: Context) =>
   c.req.method === 'POST' &&
-  /^\/api\/(public\/requests|public\/track\/[a-z0-9]+\/messages|admin\/works|admin\/background|admin\/icon|admin\/commissions\/\d+\/(attachments|updates))$/.test(
+  /^\/api\/(public\/requests|public\/track\/[a-z0-9]+\/messages|admin\/works|admin\/background|admin\/icon|admin\/email-images|admin\/commissions\/\d+\/(attachments|updates))$/.test(
     c.req.path,
   )
 // Finished files arrive as the raw request body and are streamed to disk with their own size limit.
@@ -37,8 +37,19 @@ const isFileRoute = (c: Context) =>
   c.req.method === 'POST' && /^\/api\/admin\/commissions\/\d+\/files$/.test(c.req.path)
 const tooLarge = (c: Context) => c.json({ error: 'That upload is too large.' }, 413)
 const smallBody = bodyLimit({ maxSize: 64 * 1024, onError: tooLarge })
+// All the email texts with their formatting are saved at once.
+const isEmailRoute = (c: Context) => c.req.method === 'PUT' && c.req.path === '/api/admin/emails'
+const emailBody = bodyLimit({ maxSize: 512 * 1024, onError: tooLarge })
 const uploadBody = bodyLimit({ maxSize: MAX_IMAGES_PER_UPLOAD * MAX_IMAGE_BYTES + 1024 * 1024, onError: tooLarge })
-api.use((c, next) => (isFileRoute(c) ? next() : isUploadRoute(c) ? uploadBody(c, next) : smallBody(c, next)))
+api.use((c, next) =>
+  isFileRoute(c)
+    ? next()
+    : isUploadRoute(c)
+      ? uploadBody(c, next)
+      : isEmailRoute(c)
+        ? emailBody(c, next)
+        : smallBody(c, next),
+)
 
 api.use(async (c, next) => {
   c.header('Cache-Control', 'no-store')
