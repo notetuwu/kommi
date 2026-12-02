@@ -5,8 +5,9 @@ import '@fontsource-variable/fredoka'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { queryClient } from './api/query'
+import { useLanguage } from './i18n'
 import AdminLayout from './pages/admin/AdminLayout'
 import Dashboard from './pages/admin/Dashboard'
 import Detail from './pages/admin/Detail'
@@ -30,6 +31,8 @@ import { ToastProvider } from './ui'
 
 /** A site nobody has set up yet shows only the setup page. */
 function Pages() {
+  // Texts are read with a plain t(), so the pages are drawn again when the language changes.
+  useLanguage(useLocation().pathname)
   const { site } = useSite()
   if (site.needsSetup) {
     return (

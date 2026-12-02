@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { incomeExportUrl } from '../../api'
 import { queries } from '../../api/queries'
 import { money } from '../../lib'
+import { Dropdown } from '../../ui'
 
 /** Payments received in one calendar year: the total, who paid, and the whole list as a spreadsheet. */
 export function IncomeCard({ currency }: { currency: string }) {
@@ -20,17 +21,13 @@ export function IncomeCard({ currency }: { currency: string }) {
           <ReceiptText /> Income records
         </h3>
         <div className="row">
-          <select
-            className="input"
-            style={{ minHeight: 34, width: 'auto', paddingTop: 4, paddingBottom: 4 }}
+          <Dropdown
+            label="Year"
+            variant="secondary"
             value={data.year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            aria-label="Year"
-          >
-            {data.years.map((y) => (
-              <option key={y}>{y}</option>
-            ))}
-          </select>
+            options={data.years.map((y) => ({ value: y, name: String(y) }))}
+            onPick={setYear}
+          />
           <a className="btn secondary sm" href={incomeExportUrl(data.year)} download>
             <Download />
             Spreadsheet
