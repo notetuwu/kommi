@@ -84,6 +84,7 @@ export function Queue() {
         <div className="queue card">
           {queue.length === 0 && <div className="queue-row muted">{t('home.queue.empty')}</div>}
           {queue.map((item, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the public queue has no ids, on purpose
             <div key={i} className="queue-row">
               <span className="queue-pos">{i + 1}</span>
               <span className="avatar">{item.label[0]}</span>

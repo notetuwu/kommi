@@ -7,19 +7,20 @@ export interface SettingsTab {
   icon: LucideIcon
 }
 
+const fromAddress = (tabs: SettingsTab[]) => {
+  const key = window.location.hash.slice(1)
+  return tabs.some((tab) => tab.key === key) ? key : tabs[0].key
+}
+
 /** The open tab, kept in the address (#emails) so a reload or a shared link lands on the same one. */
 export function useSettingsTab(tabs: SettingsTab[]): [string, (key: string) => void] {
-  const fromAddress = () => {
-    const key = window.location.hash.slice(1)
-    return tabs.some((tab) => tab.key === key) ? key : tabs[0].key
-  }
-  const [tab, setTab] = useState(fromAddress)
+  const [tab, setTab] = useState(() => fromAddress(tabs))
 
   useEffect(() => {
-    const onChange = () => setTab(fromAddress())
+    const onChange = () => setTab(fromAddress(tabs))
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tabs])
 
   const open = (key: string) => {
     window.history.replaceState(null, '', `#${key}`)

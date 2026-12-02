@@ -49,6 +49,7 @@ export function AgreedCard({ data, currency }: { data: CommissionDetail; currenc
         </h3>
       </div>
       {data.addons.map((addon, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list without ids, and two extras may share a name
         <div key={i} className="line-item">
           <span className="grow">
             <strong style={{ fontWeight: 600 }}>{addon.qty > 1 ? `${addon.qty} × ${addon.name}` : addon.name}</strong>

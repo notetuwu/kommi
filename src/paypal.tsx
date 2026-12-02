@@ -126,7 +126,7 @@ export function PayPalCheckout({
       cancelled = true
       void buttons?.close().catch(() => {})
     }
-  }, [clientId, currency, code])
+  }, [clientId, currency])
 
   return (
     <div className="stack tight" style={{ marginTop: 16 }}>

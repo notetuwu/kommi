@@ -21,7 +21,7 @@ export function ChartCard({
           <h3>{title}</h3>
           {subtitle && <p className="muted small">{subtitle}</p>}
         </div>
-        <div className="segmented" role="group" aria-label={`${title}: view`}>
+        <fieldset className="segmented" aria-label={`${title}: view`}>
           <button
             type="button"
             aria-pressed={view === 'chart'}
@@ -40,7 +40,7 @@ export function ChartCard({
           >
             <Table2 />
           </button>
-        </div>
+        </fieldset>
       </div>
       {view === 'chart' ? chart : table}
     </div>
@@ -107,31 +107,32 @@ export function TrendChart({
         </svg>
         <ul className="trend-bands">
           {data.map((d, i) => (
-            <li
-              key={d.name}
-              className={active === i ? 'active' : ''}
-              tabIndex={0}
-              aria-label={`${d.name}: ${format(d.value)}`}
-              onPointerEnter={() => setActive(i)}
-              onFocus={() => setActive(i)}
-              onBlur={() => setActive(null)}
-            >
-              <span className="trend-band-plot">
-                <span className="trend-point" style={{ bottom: `${100 - y(d.value)}%` }}>
-                  {(active === i || (i === last && active === null)) && <i className="trend-dot" />}
-                  {/* Only the latest period carries a printed value; the rest are on the axis, tooltip and table. */}
-                  {i === last && active === null && <b className="trend-value">{format(d.value)}</b>}
-                  {active === i && (
-                    <span className={`chart-tip ${i > last / 2 ? 'left' : 'right'}`} role="tooltip">
-                      <strong>{format(d.value)}</strong>
-                      <span>{d.name}</span>
-                    </span>
-                  )}
+            <li key={d.name}>
+              <button
+                type="button"
+                className={`trend-band ${active === i ? 'active' : ''}`}
+                aria-label={`${d.name}: ${format(d.value)}`}
+                onPointerEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                onBlur={() => setActive(null)}
+              >
+                <span className="trend-band-plot">
+                  <span className="trend-point" style={{ bottom: `${100 - y(d.value)}%` }}>
+                    {(active === i || (i === last && active === null)) && <i className="trend-dot" />}
+                    {/* Only the latest period carries a printed value; the rest are on the axis, tooltip and table. */}
+                    {i === last && active === null && <b className="trend-value">{format(d.value)}</b>}
+                    {active === i && (
+                      <span className={`chart-tip ${i > last / 2 ? 'left' : 'right'}`} role="tooltip">
+                        <strong>{format(d.value)}</strong>
+                        <span>{d.name}</span>
+                      </span>
+                    )}
+                  </span>
                 </span>
-              </span>
-              <span className="trend-label" aria-hidden="true">
-                {d.label}
-              </span>
+                <span className="trend-label" aria-hidden="true">
+                  {d.label}
+                </span>
+              </button>{' '}
             </li>
           ))}
         </ul>
@@ -186,7 +187,7 @@ export function DataTable({ head, rows }: { head: string[]; rows: (string | numb
           {rows.map((row) => (
             <tr key={String(row[0])}>
               {row.map((cell, i) => (
-                <td key={i} className={i > 0 ? 'num' : ''}>
+                <td key={head[i]} className={i > 0 ? 'num' : ''}>
                   {cell}
                 </td>
               ))}

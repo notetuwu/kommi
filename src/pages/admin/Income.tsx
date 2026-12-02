@@ -77,8 +77,8 @@ export function IncomeCard({ currency }: { currency: string }) {
               </tr>
             </thead>
             <tbody>
-              {data.clients.slice(0, 8).map((client, i) => (
-                <tr key={i}>
+              {data.clients.slice(0, 8).map((client) => (
+                <tr key={client.name}>
                   <td>{client.name}</td>
                   <td>{client.count}</td>
                   <td>{money(client.total, currency)}</td>

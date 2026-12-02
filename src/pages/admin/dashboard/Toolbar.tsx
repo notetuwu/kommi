@@ -28,16 +28,16 @@ export function Toolbar({ query, setQuery, view, changeView, filter, setFilter, 
         />
       </div>
       {view === 'list' && (
-        <div className="segmented" role="group" aria-label="Filter">
+        <fieldset className="segmented" aria-label="Filter">
           {FILTERS.map((f) => (
             <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
               {f.label}
               <span className="count">{searched.filter(f.match).length}</span>
             </button>
           ))}
-        </div>
+        </fieldset>
       )}
-      <div className="segmented" role="group" aria-label="View" style={{ marginLeft: 'auto' }}>
+      <fieldset className="segmented" aria-label="View" style={{ marginLeft: 'auto' }}>
         <button type="button" aria-pressed={view === 'board'} onClick={() => changeView('board')}>
           <Columns3 />
           Board
@@ -46,7 +46,7 @@ export function Toolbar({ query, setQuery, view, changeView, filter, setFilter, 
           <List />
           List
         </button>
-      </div>
+      </fieldset>
     </div>
   )
 }

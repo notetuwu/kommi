@@ -37,7 +37,7 @@ export const toForm = (c: CommissionDetail) => ({
 })
 
 /** Only http(s) links are ever made clickable. */
-export const linksIn = (value: string): string[] => value.match(/https?:\/\/[^\s<>"']+/g) ?? []
+export const linksIn = (value: string): string[] => [...new Set(value.match(/https?:\/\/[^\s<>"']+/g))]
 
 export function hostOf(link: string): string {
   try {

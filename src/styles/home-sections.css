@@ -101,13 +101,18 @@
 }
 .stars.pick {
   gap: 4px;
-}
-.stars button {
-  padding: 2px;
+  margin: 0;
+  padding: 0;
   border: 0;
-  background: none;
-  color: inherit;
+}
+.stars label {
+  position: relative;
+  padding: 2px;
+  border-radius: 6px;
   cursor: pointer;
+}
+.stars label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
 }
 .stars.pick svg {
   width: 26px;

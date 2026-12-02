@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import type { Update } from '../shared/types'
 import { timeAgo } from './lib'
 import { Lightbox } from './lightbox'
@@ -35,12 +35,14 @@ export function Thread({
   const [viewing, setViewing] = useState<{ update: Update; index: number } | null>(null)
   const list = useRef<HTMLUListElement>(null)
   const newest = updates[0]?.id
-  const toBottom = () => {
+  const toBottom = useCallback(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight
-  }
+  }, [])
 
   // Keep the latest message in view, on opening and whenever a new one arrives.
-  useEffect(toBottom, [newest])
+  useEffect(() => {
+    if (newest !== undefined) toBottom()
+  }, [newest, toBottom])
 
   return (
     <>
@@ -67,11 +69,7 @@ export function Thread({
                     aria-label="View image"
                   >
                     {/* The panel scrolls down before pictures have loaded; follow the newest ones down. */}
-                    <img
-                      src={imageUrl(image.id, 'thumb')}
-                      alt="Attached image"
-                      onLoad={() => u.id === newest && toBottom()}
-                    />
+                    <img src={imageUrl(image.id, 'thumb')} alt="" onLoad={() => u.id === newest && toBottom()} />
                   </button>
                 ))}
               </div>

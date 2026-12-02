@@ -54,6 +54,7 @@ export function Composer({
   }
 
   // The text area is as tall as its text, up to a limit; after that it scrolls.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the height depends on the text, which is read from the page
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
@@ -62,6 +63,7 @@ export function Composer({
   }, [value])
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: a shortcut for the mouse; the keyboard reaches the text area directly
     <form
       className={`composer ${over ? 'over' : ''}`}
       onSubmit={(e) => {
@@ -92,9 +94,18 @@ export function Composer({
         <div className="composer-attach">
           {files.map((file, i) => (
             <span key={previews[i]} className="composer-thumb">
-              <img src={previews[i]} alt={file.name} title="Click to see it big" onClick={() => setViewing(i)} />
               <button
                 type="button"
+                className="view"
+                title="See it big"
+                aria-label={`View ${file.name}`}
+                onClick={() => setViewing(i)}
+              >
+                <img src={previews[i]} alt="" />
+              </button>
+              <button
+                type="button"
+                className="remove"
                 title="Remove"
                 aria-label={`Remove ${file.name}`}
                 onClick={() => onFiles(files.filter((_, n) => n !== i))}

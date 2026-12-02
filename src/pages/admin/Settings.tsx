@@ -47,7 +47,8 @@ export default function Settings() {
   // Appearance changes show at once while editing; leaving without saving puts the saved look back.
   const saved = useRef(site.settings)
   saved.current = site.settings
-  useEffect(() => applyLook(form), [form.accent, form.look]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { accent, look } = form
+  useEffect(() => applyLook({ accent, look }), [accent, look])
   useEffect(() => () => applyLook(saved.current), [])
 
   const { mutate, isPending: saving } = useSave({

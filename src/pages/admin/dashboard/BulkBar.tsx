@@ -11,7 +11,7 @@ interface Props {
 /** Acts on the ticked commissions: clearing up after a wave of spam. */
 export function BulkBar({ count, deleting, onClear, onDelete }: Props) {
   return (
-    <div className="card bulk-bar" role="region" aria-label="Selected commissions">
+    <section className="card bulk-bar" aria-label="Selected commissions">
       <strong className="grow">{count} selected</strong>
       <Button variant="ghost" size="sm" onClick={onClear} disabled={deleting}>
         Clear
@@ -24,6 +24,6 @@ export function BulkBar({ count, deleting, onClear, onDelete }: Props) {
         <Ban />
         Delete and block senders
       </Button>
-    </div>
+    </section>
   )
 }

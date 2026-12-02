@@ -1,6 +1,6 @@
 import { type DragEvent, useState } from 'react'
 import { Link } from 'react-router'
-import type { Commission, Status } from '../../../../shared/types'
+import { type Commission, STATUS_LABEL, type Status } from '../../../../shared/types'
 import { money } from '../../../lib'
 import { DueTag, PayBar, StatusBadge } from '../../../ui'
 
@@ -41,8 +41,9 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
           cards = [...cards].reverse() // oldest first: the next one to work on sits on top
         }
         return (
-          <div
+          <section
             key={status}
+            aria-label={STATUS_LABEL[status]}
             className={`col ${overColumn === status ? 'over' : ''}`}
             onDragOver={(e) => {
               e.preventDefault()
@@ -98,7 +99,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
                 +{hidden} more
               </button>
             )}
-          </div>
+          </section>
         )
       })}
     </div>

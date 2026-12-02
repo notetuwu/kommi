@@ -3,9 +3,7 @@ import { z } from 'zod'
 /** The same loose check the server uses before sending mail: something@something.tld, no spaces. */
 export const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/
 
-// eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001F\u007F]/g
-// eslint-disable-next-line no-control-regex
 const CONTROL_BUT_NEWLINES = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g
 
 /** One line of text: trimmed and cut at `max`. Left out counts as empty. */

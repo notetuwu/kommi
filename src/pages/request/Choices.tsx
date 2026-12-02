@@ -66,9 +66,18 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
             {t('request.extrasHint')}
           </p>
           <div className="addon-list">
-            {addons.map((addon) => (
-              <label key={addon.id} className={`addon-option ${addon.multiple && picked[addon.id] ? 'picked' : ''}`}>
-                {addon.multiple ? (
+            {addons.map((addon) => {
+              const about = (
+                <>
+                  <span className="grow">
+                    <strong>{addon.name}</strong>
+                    {addon.description && <span className="muted small"> · {addon.description}</span>}
+                  </span>
+                  <span className="tnum small">{addonLabel(addon, settings.currency)}</span>
+                </>
+              )
+              return addon.multiple ? (
+                <div key={addon.id} className={`addon-option ${picked[addon.id] ? 'picked' : ''}`}>
                   <Dropdown
                     variant="field"
                     label={t('request.quantity', { name: addon.name })}
@@ -76,20 +85,19 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
                     options={QUANTITIES}
                     onPick={(n) => pick(addon.id, n)}
                   />
-                ) : (
+                  {about}
+                </div>
+              ) : (
+                <label key={addon.id} className="addon-option">
                   <input
                     type="checkbox"
                     checked={!!picked[addon.id]}
                     onChange={(e) => pick(addon.id, e.target.checked ? 1 : 0)}
                   />
-                )}
-                <span className="grow">
-                  <strong>{addon.name}</strong>
-                  {addon.description && <span className="muted small"> · {addon.description}</span>}
-                </span>
-                <span className="tnum small">{addonLabel(addon, settings.currency)}</span>
-              </label>
-            ))}
+                  {about}
+                </label>
+              )
+            })}
           </div>
         </fieldset>
       )}

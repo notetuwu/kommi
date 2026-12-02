@@ -3,7 +3,7 @@
 // the keys, with a strip of them all along the bottom; each shows at once in a small version, and the full one replaces
 // it as soon as that has loaded. Fingers pinch to zoom, drag a zoomed picture, and swipe sideways to the next one.
 import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { attachGestures } from './lightbox-gestures'
 
@@ -47,25 +47,26 @@ export function Lightbox({
   live.current = { index, count: items.length, onIndex, onClose }
   const view = useRef({ scale: 1, x: 0, y: 0, dragged: false })
 
-  const apply = () => {
+  const apply = useCallback(() => {
     const img = imgRef.current
     if (!img) return
     const { scale, x, y } = view.current
     img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
     img.classList.toggle('zoomed', scale > 1)
-  }
+  }, [])
 
   // Which picture is shown. Its full version loads in the background and replaces it when ready (unless they've moved on).
+  const small = item?.src
+  const full = item?.full
   useEffect(() => {
-    if (!item) return
+    if (small === undefined) return
     Object.assign(view.current, { scale: 1, x: 0, y: 0 })
     apply()
-    setSrc(item.src)
+    setSrc(small)
     stripRef.current
       ?.querySelector<HTMLElement>(`button[data-i="${index}"]`)
       ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
-    const full = item.full
-    if (!full || full === item.src) {
+    if (!full || full === small) {
       setHint(mouseHint('Scroll to zoom · drag to move'))
       return
     }
@@ -82,13 +83,13 @@ export function Lightbox({
     return () => {
       moved = true
     }
-  }, [index, item?.src, item?.full]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [index, small, full, apply])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the gestures are attached once, when the viewer opens
+  // Attached once, when the viewer opens.
   useEffect(() => {
     if (boxRef.current && imgRef.current)
       return attachGestures(boxRef.current, imgRef.current, view.current, live, apply, setShown)
-  }, [])
+  }, [apply])
 
   if (!item) return null
   const count = [many ? `${index + 1} / ${items.length}` : '', item.title].filter(Boolean).join(' · ')
@@ -146,7 +147,7 @@ export function Lightbox({
         <div ref={stripRef} className="lightbox-strip">
           {items.map((it, i) => (
             <button
-              key={i}
+              key={it.src}
               type="button"
               data-i={i}
               className={i === index ? 'on' : ''}

@@ -116,6 +116,8 @@
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
+}
+label.addon-option {
   cursor: pointer;
 }
 .addon-option + .addon-option {

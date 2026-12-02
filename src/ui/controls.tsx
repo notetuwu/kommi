@@ -34,6 +34,7 @@ export function Field({
   children: ReactNode
 }) {
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the box it labels is passed in as `children`
     <label className={`field ${className}`}>
       <span className="label">
         {label}

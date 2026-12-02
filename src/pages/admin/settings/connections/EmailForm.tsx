@@ -56,13 +56,13 @@ export function EmailForm({ email, onSaved }: FormProps & { email: Connections['
 
   return (
     <form className="stack" onSubmit={submit}>
-      <div className="segmented" role="group" aria-label="Email service">
+      <fieldset className="segmented" aria-label="Email service">
         {(Object.keys(SERVICES) as ServiceKey[]).map((key) => (
           <button key={key} type="button" aria-pressed={service === key} onClick={() => setService(key)}>
             {SERVICES[key].label}
           </button>
         ))}
-      </div>
+      </fieldset>
       <p className="muted small">{chosen.about}</p>
       {chosen.steps}
       <div className="form-grid">

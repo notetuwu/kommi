@@ -1,5 +1,5 @@
 import { ImagePlus, Star, X } from 'lucide-react'
-import { type DragEvent, useEffect, useMemo, useState } from 'react'
+import { type DragEvent, useEffect, useId, useMemo, useState } from 'react'
 import { t } from './i18n'
 import { useToast } from './ui'
 
@@ -148,20 +148,22 @@ export function Stars({ rating }: { rating: number }) {
 }
 
 export function StarInput({ value, onChange }: { value: number; onChange: (value: number) => void }) {
+  const name = useId()
   return (
-    <span className="stars pick" role="radiogroup" aria-label={t('common.images.rating')}>
+    <fieldset className="stars pick" aria-label={t('common.images.rating')}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <button
-          key={n}
-          type="button"
-          role="radio"
-          aria-checked={value === n}
-          aria-label={`${n} star${n === 1 ? '' : 's'}`}
-          onClick={() => onChange(n)}
-        >
+        <label key={n}>
+          <input
+            type="radio"
+            className="sr-only"
+            name={name}
+            checked={value === n}
+            onChange={() => onChange(n)}
+            aria-label={t('common.images.stars', { count: n })}
+          />
           <Star className={n <= value ? '' : 'off'} fill="currentColor" />
-        </button>
+        </label>
       ))}
-    </span>
+    </fieldset>
   )
 }

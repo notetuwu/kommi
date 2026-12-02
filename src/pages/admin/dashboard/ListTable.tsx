@@ -1,4 +1,5 @@
 import { Palette } from 'lucide-react'
+import type { MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ACTIVE, type Commission } from '../../../../shared/types'
 import { formatShortDate, money } from '../../../lib'
@@ -17,6 +18,11 @@ interface Props {
 /** Every commission that matches the filter, as a table. */
 export function ListTable({ listed, needle, selected, select, currency }: Props) {
   const navigate = useNavigate()
+  /** A click anywhere in a row opens it, except on its tick box or link. */
+  const openRow = (e: MouseEvent, id: number) => {
+    if (!(e.target as Element).closest('a, [data-own-click]')) navigate(`/admin/c/${id}`)
+  }
+
   return (
     <div className="card">
       {listed.length === 0 ? (
@@ -52,8 +58,8 @@ export function ListTable({ listed, needle, selected, select, currency }: Props)
             </thead>
             <tbody>
               {listed.map((c) => (
-                <tr key={c.id} onClick={() => navigate(`/admin/c/${c.id}`)}>
-                  <td style={{ paddingRight: 0, cursor: 'default' }} onClick={(e) => e.stopPropagation()}>
+                <tr key={c.id} onClick={(e) => openRow(e, c.id)}>
+                  <td data-own-click style={{ paddingRight: 0, cursor: 'default' }}>
                     <input
                       type="checkbox"
                       className="check"
@@ -63,9 +69,7 @@ export function ListTable({ listed, needle, selected, select, currency }: Props)
                     />
                   </td>
                   <td>
-                    <Link to={`/admin/c/${c.id}`} onClick={(e) => e.stopPropagation()}>
-                      {c.title}
-                    </Link>
+                    <Link to={`/admin/c/${c.id}`}>{c.title}</Link>
                     {c.clientUnread > 0 && (
                       <span className="badge p-partial" style={{ marginLeft: 8 }}>
                         New message

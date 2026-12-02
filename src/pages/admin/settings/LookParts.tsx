@@ -24,13 +24,13 @@ export function Choice<T extends string>({
   label: string
 }) {
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <fieldset className="segmented" aria-label={label}>
       {options.map(([key, name]) => (
         <button key={key} type="button" aria-pressed={value === key} onClick={() => onPick(key)}>
           {name}
         </button>
       ))}
-    </div>
+    </fieldset>
   )
 }
 

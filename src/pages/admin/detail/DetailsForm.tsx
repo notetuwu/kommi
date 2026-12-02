@@ -104,9 +104,9 @@ export function DetailsForm({ data }: { data: CommissionDetail }) {
           <textarea className="input" {...form.register('refs')} maxLength={2000} rows={2} style={{ minHeight: 64 }} />
           {refLinks.length > 0 && (
             <span className="row wrap" style={{ gap: 6 }}>
-              {refLinks.map((link, i) => (
+              {refLinks.map((link) => (
                 <a
-                  key={i}
+                  key={link}
                   className="chip"
                   href={link}
                   target="_blank"

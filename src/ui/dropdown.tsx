@@ -92,11 +92,12 @@ export function Dropdown<Value extends string | number>(props: Props<Value>) {
   }
 
   return (
-    <div className={`dropdown ${field ? 'wide' : ''}`} ref={root} onKeyDown={onKeyDown}>
+    <div className={`dropdown ${field ? 'wide' : ''}`} ref={root}>
       <button
         type="button"
         className={field ? 'input dropdown-field' : `btn ${variant} sm`}
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={onKeyDown}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${label}: ${current}`}
@@ -116,6 +117,7 @@ export function Dropdown<Value extends string | number>(props: Props<Value>) {
           aria-label={label}
           // Inside a field's label, a click next to the choices would otherwise press the button again.
           onClick={(e) => e.preventDefault()}
+          onKeyDown={onKeyDown}
         >
           {options.map((option) => (
             <button
