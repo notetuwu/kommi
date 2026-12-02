@@ -113,11 +113,11 @@ a.offer:hover .go svg {
   font-weight: 700;
 }
 
+/* The words sit above the field, so the field is always wide enough to show its hint. */
 .track-box {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  flex-direction: column;
+  gap: 16px;
   padding: 26px 28px;
   background: var(--accent-soft);
   border-color: var(--accent-line);
@@ -125,6 +125,11 @@ a.offer:hover .go svg {
 .track-form {
   display: flex;
   gap: 8px;
+}
+.track-form .input {
   flex: 1;
-  max-width: 420px;
+  min-width: 0;
+}
+.track-form .btn {
+  flex: none;
 }

@@ -29,13 +29,6 @@
   .dash-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .track-box {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .track-form {
-    max-width: none;
-  }
   .board {
     grid-template-columns: repeat(5, minmax(250px, 78vw));
   }
