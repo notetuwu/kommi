@@ -1,0 +1,116 @@
+/* The settings of a stream layout and its blocks, and the tiles to start from. */
+.stage-section {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.stage-section > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.stage-section > summary::-webkit-details-marker {
+  display: none;
+}
+.stage-section > summary svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transition: rotate 0.15s;
+}
+.stage-section[open] > summary svg {
+  rotate: 180deg;
+}
+.stage-section > .stack {
+  margin-top: 12px;
+}
+.stage-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.stage-slider {
+  display: block;
+  font-size: 0.88rem;
+}
+.stage-slider > span {
+  display: flex;
+  justify-content: space-between;
+}
+.stage-slider input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.stage-colour {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.stage-colour input {
+  width: 38px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.stage-values {
+  margin-top: 4px;
+}
+.stage-values summary {
+  cursor: pointer;
+}
+.stage-values button {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.stage-values button:hover {
+  background: var(--surface-2);
+}
+.stage-css {
+  font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
+  font-size: 0.85rem;
+}
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.template-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.template-tile:hover {
+  border-color: var(--accent);
+}
+.template-tile .picture {
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+}
+.template-tile .stream-canvas {
+  display: block;
+}

@@ -1,5 +1,5 @@
-import { Moon, Plus, Save, Sun, Trash2, Undo2 } from 'lucide-react'
-import { useState } from 'react'
+import { Cast, Moon, Save, Sun, Undo2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import type { StreamLayoutInput } from '../../../../shared/schemas/stream'
 import { BLOCK_KINDS, type StreamData, type StreamLayoutEntry } from '../../../../shared/types'
 import { api } from '../../../api'
@@ -7,10 +7,13 @@ import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
 import { useSite } from '../../../site'
 import { withSample } from '../../../stream/values'
-import { Button, Field } from '../../../ui'
+import { Button } from '../../../ui'
 import { Inspector } from './Inspector'
+import { LayerList } from './LayerList'
 import { LayoutLink } from './LayoutLink'
-import { KIND_LABEL, makeBlock } from './presets'
+import { LayoutSettings } from './LayoutSettings'
+import { KIND_ICON, KIND_LABEL, makeBlock } from './presets'
+import { SelectionTools } from './SelectionTools'
 import { Stage } from './Stage'
 import { useEditor } from './useEditor'
 
@@ -25,128 +28,104 @@ interface Props {
 export function LayoutEditor({ layout, data, onDeleted, onDirty }: Props) {
   const { accent } = useSite().site.settings
   const editor = useEditor(layout)
-  const { draft, block, dirty } = editor
+  const { draft, dirty, blocks } = editor
   const [dark, setDark] = useState(true)
-  onDirty(dirty)
+  const [linking, setLinking] = useState(false)
+  useEffect(() => onDirty(dirty), [dirty, onDirty])
   const save = useSave({
     save: (input: StreamLayoutInput) => api.saveStream(layout.id, input),
     stores: queries.streamAdmin(),
     done: 'Layout saved',
     onSaved: ({ layouts }, sent) => editor.saved(sent, layouts),
   })
-  const remove = useSave({
-    save: () => api.deleteStream(layout.id),
-    stores: queries.streamAdmin(),
-    done: 'Layout deleted',
-    onSaved: onDeleted,
-  })
+  const title = blocks.length === 1 ? KIND_LABEL[blocks[0].kind] : `${blocks.length} selected`
 
   return (
     <div className="stream-editor">
-      <div className="stack">
-        <div className="card pad stack">
-          <div className="row wrap between">
-            <div className="row wrap" style={{ gap: 4 }}>
-              {BLOCK_KINDS.map((kind) => (
-                <Button key={kind} variant="ghost" size="sm" onClick={() => editor.add(makeBlock(kind, accent))}>
-                  <Plus />
-                  {KIND_LABEL[kind]}
-                </Button>
-              ))}
-            </div>
-            <div className="row">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Undo"
-                title="Undo"
-                disabled={!editor.canUndo}
-                onClick={editor.undo}
-              >
-                <Undo2 />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Change the backdrop"
-                title="Change the backdrop (only here, not on stream)"
-                onClick={() => setDark(!dark)}
-              >
-                {dark ? <Sun /> : <Moon />}
-              </Button>
-              <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate(draft)}>
-                {!save.isPending && <Save />}
-                {dirty ? 'Save' : 'Saved'}
-              </Button>
-            </div>
-          </div>
-          <Stage
-            blocks={draft.blocks}
-            css={draft.css}
-            data={withSample(data)}
-            selected={editor.selected}
-            onSelect={editor.setSelected}
-            onChange={editor.change}
-            onStart={editor.keep}
-            onRemove={editor.remove}
-            dark={dark}
-          />
-          <p className="muted small">
-            Drag a block to move it, and its corner to resize it. Hold Alt to place it freely. The squares in the
-            background are see-through on stream.
-          </p>
-        </div>
-        <LayoutLink layout={layout} />
-      </div>
-
-      <div className="stack">
-        {block ? (
-          <Inspector
-            key={block.id}
-            block={block}
-            onChange={(part) => editor.change(block.id, part)}
-            onCopy={() => editor.copy(block)}
-            onRemove={() => editor.remove(block.id)}
-            onLayer={(front) => editor.layer(block, front)}
-          />
-        ) : (
-          <div className="card pad muted small">Press a block to change how it looks.</div>
-        )}
-        <div className="card pad stack">
-          <Field label="Name of this layout">
-            <input
-              className="input"
-              maxLength={60}
-              value={draft.name}
-              onChange={(e) => editor.set({ name: e.target.value })}
-            />
-          </Field>
-          <Field label="Custom CSS" optional hint="For anything the settings do not cover.">
-            <textarea
-              className="input stage-css"
-              rows={5}
-              maxLength={8000}
-              spellCheck={false}
-              value={draft.css}
-              onChange={(e) => editor.set({ css: e.target.value })}
-              placeholder=".stream-block { letter-spacing: 2px }"
-            />
-          </Field>
-          <div>
+      <div className="card pad stack">
+        <div className="row wrap between">
+          <div className="row" style={{ gap: 4 }}>
             <Button
-              variant="danger"
-              size="sm"
-              loading={remove.isPending}
-              onClick={() => {
-                if (window.confirm(`Delete the layout "${layout.name}"? Its link stops working.`)) remove.mutate()
-              }}
+              variant="ghost"
+              size="icon"
+              aria-label="Undo"
+              title="Undo (Ctrl+Z)"
+              disabled={!editor.canUndo}
+              onClick={editor.undo}
             >
-              <Trash2 />
-              Delete layout
+              <Undo2 />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Change the backdrop"
+              title="Light or dark squares (only here, not on stream)"
+              onClick={() => setDark(!dark)}
+            >
+              {dark ? <Sun /> : <Moon />}
+            </Button>
+            {blocks.length > 0 && <SelectionTools editor={editor} />}
+          </div>
+          <div className="row">
+            <Button variant="secondary" size="sm" onClick={() => setLinking(true)}>
+              <Cast />
+              Put it on stream
+            </Button>
+            <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate(draft)}>
+              {!save.isPending && <Save />}
+              {dirty ? 'Save' : 'Saved'}
             </Button>
           </div>
         </div>
+        <Stage editor={editor} data={withSample(data)} dark={dark} />
+        <p className="muted small">
+          Drag to move. Shift-click, or draw a frame on an empty spot, to select several. The squares are see-through on
+          stream.
+        </p>
       </div>
+
+      <div className="card pad stack">
+        {blocks.length > 0 ? (
+          <div className="row between">
+            <h3>{title}</h3>
+            <Button variant="ghost" size="sm" onClick={() => editor.pick([])}>
+              Done
+            </Button>
+          </div>
+        ) : (
+          <div>
+            <h3>Add</h3>
+            <div className="stage-add">
+              {BLOCK_KINDS.map((kind) => {
+                const Icon = KIND_ICON[kind]
+                return (
+                  <button key={kind} type="button" onClick={() => editor.add([makeBlock(kind, accent, draft)])}>
+                    <Icon />
+                    {KIND_LABEL[kind]}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+        {blocks.length === 1 ? (
+          <Inspector key={blocks[0].id} block={blocks[0]} onChange={(part) => editor.edit(() => part)} />
+        ) : blocks.length > 1 ? (
+          <p className="muted small">
+            They move together now. Press the group button above the canvas to keep them together; double-click to pick
+            a single one.
+          </p>
+        ) : (
+          <>
+            <div>
+              <h3 style={{ marginBottom: 8 }}>On this layout</h3>
+              <LayerList editor={editor} />
+            </div>
+            <LayoutSettings editor={editor} layout={layout} onDeleted={onDeleted} />
+          </>
+        )}
+      </div>
+      {linking && <LayoutLink layout={layout} dirty={dirty} onClose={() => setLinking(false)} />}
     </div>
   )
 }

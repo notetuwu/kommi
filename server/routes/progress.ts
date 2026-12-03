@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { paymentSchema } from '../../shared/schemas/commission'
 import { updateSchema } from '../../shared/schemas/request'
-import { getDetail, touch } from '../commissions'
+import { getDetail, touch, worked } from '../commissions'
 import { db } from '../db'
 import { fail } from '../errors'
 import { type AdminEnv, idParam, now, type Row, readUpload } from '../http'
@@ -66,6 +66,7 @@ export const progressApi = new Hono<AdminEnv>()
           insert.run(update.lastInsertRowid, image.key, image.width, image.height, image.size, now())
       })()
       touch(id)
+      worked(id)
       const detail = getDetail(id)
       notifyClient(c, detail, approval ? 'approval' : 'update', {
         message: message || 'There are new preview images on your tracking page.',

@@ -33,7 +33,8 @@ export const streamPublicApi = new Hono()
     if (overLimit(`stream:${clientIp(c)}`, 300, MIN)) return fail(429, 'Too many requests.')
     const layout = layoutByToken(c.req.param('token'))
     if (!layout) return fail(404, 'Not found.')
-    return c.json({ blocks: layout.blocks, css: layout.css, data: streamData(siteUrl(c)) })
+    const { blocks, css, width, height } = layout
+    return c.json({ blocks, css, width, height, data: streamData(siteUrl(c)) })
   })
 
   .get('/public/stream/:token/preview/:imageId', async (c) => {

@@ -18,10 +18,15 @@ const flag = z.boolean().catch(false)
 const blockSchema = z.object({
   id: z.string().regex(/^[a-z0-9]{1,20}$/),
   kind: z.enum(BLOCK_KINDS),
-  x: range(-1920, 1920, 0),
-  y: range(-1080, 1080, 0),
+  group: z
+    .string()
+    .regex(/^[a-z0-9]{0,20}$/)
+    .catch(''),
+  locked: flag,
+  x: range(-3840, 3840, 0),
+  y: range(-3840, 3840, 0),
   w: range(10, 3840, 400),
-  h: range(10, 2160, 100),
+  h: range(10, 3840, 100),
   text: paragraphs(500),
   // Only what a font name is made of, as it ends up in a style.
   font: z
@@ -56,6 +61,8 @@ const blockSchema = z.object({
 
 export const streamLayoutSchema = z.object({
   name: requiredLine(60, 'Give the layout a name.'),
+  width: range(200, 3840, 1920),
+  height: range(200, 3840, 1080),
   blocks: z.array(blockSchema).max(40, 'There can be up to 40 blocks.'),
   css: paragraphs(8000),
 })

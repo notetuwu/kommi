@@ -67,6 +67,9 @@ export function pulseOf(id: number): string {
   return row ? [row.updated_at, row.status, row.updates, row.paid, row.files].join('|') : ''
 }
 
+/** Notes that the artist has just worked on it. */
+export const worked = (id: number) => db.prepare('UPDATE commissions SET worked_at = ? WHERE id = ?').run(now(), id)
+
 export const touch = (id: number) => db.prepare('UPDATE commissions SET updated_at = ? WHERE id = ?').run(now(), id)
 
 export function insertCommission(input: {

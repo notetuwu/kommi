@@ -1,8 +1,11 @@
-import { type BlockKind, STREAM_HEIGHT, STREAM_WIDTH, type StreamBlock } from '../../../../shared/types'
+import { BarChart3, Image, ImagePlus, ListOrdered, type LucideIcon, QrCode, Square, Type } from 'lucide-react'
+import type { BlockKind, StreamBlock } from '../../../../shared/types'
 
 export const newId = () => Math.random().toString(36).slice(2, 10) || 'a'
 
 const base = (accent: string): Omit<StreamBlock, 'id' | 'kind'> => ({
+  group: '',
+  locked: false,
   x: 100,
   y: 100,
   w: 600,
@@ -36,9 +39,19 @@ export const KIND_LABEL: Record<BlockKind, string> = {
   progress: 'Progress',
   queue: 'Queue',
   preview: 'Current picture',
-  picture: 'Your own picture',
+  picture: 'Own picture',
   qr: 'QR code',
   box: 'Box',
+}
+
+export const KIND_ICON: Record<BlockKind, LucideIcon> = {
+  text: Type,
+  progress: BarChart3,
+  queue: ListOrdered,
+  preview: Image,
+  picture: ImagePlus,
+  qr: QrCode,
+  box: Square,
 }
 
 const START: Record<BlockKind, Partial<StreamBlock>> = {
@@ -52,59 +65,18 @@ const START: Record<BlockKind, Partial<StreamBlock>> = {
 }
 
 /** A new block in the middle of the canvas. */
-export function makeBlock(kind: BlockKind, accent: string): StreamBlock {
+export function makeBlock(kind: BlockKind, accent: string, canvas: { width: number; height: number }): StreamBlock {
   const block = { ...base(accent), ...START[kind], id: newId(), kind }
+  block.w = Math.min(block.w, canvas.width - 80)
   return {
     ...block,
-    x: Math.round((STREAM_WIDTH - block.w) / 2),
-    y: Math.round((STREAM_HEIGHT - block.h) / 2),
+    x: Math.round((canvas.width - block.w) / 2),
+    y: Math.round((canvas.height - block.h) / 2),
   }
 }
 
-type Part = Partial<StreamBlock> & { kind: BlockKind }
-const PANEL: Part = { kind: 'box', x: 60, y: 840, w: 820, h: 180, backgroundAlpha: 80, radius: 24 }
+export type Part = Partial<StreamBlock> & { kind: BlockKind }
 
-/** Ready-made layouts to start from. */
-export const TEMPLATES: { name: string; parts: Part[] }[] = [
-  {
-    name: 'Now drawing',
-    parts: [
-      PANEL,
-      { kind: 'text', x: 100, y: 865, w: 740, h: 36, size: 26, weight: 600, text: 'Now drawing · {status}' },
-      { kind: 'text', x: 100, y: 902, w: 740, h: 64, size: 48, text: '{title}' },
-      { kind: 'progress', x: 100, y: 978, w: 740, h: 18, radius: 9 },
-    ],
-  },
-  {
-    name: 'Queue and QR code',
-    parts: [
-      { kind: 'text', x: 1300, y: 60, w: 560, h: 60, size: 40, text: 'Queue', shadow: true },
-      { ...START.queue, kind: 'queue', x: 1300, y: 130, w: 560, h: 340 },
-      { ...START.qr, kind: 'qr', x: 1620, y: 780 },
-      {
-        kind: 'text',
-        x: 1120,
-        y: 780,
-        w: 470,
-        h: 240,
-        size: 38,
-        align: 'right',
-        text: 'Commissions {open}',
-        shadow: true,
-      },
-    ],
-  },
-  {
-    name: 'Break screen',
-    parts: [
-      { kind: 'box', x: 0, y: 0, w: 1920, h: 1080, backgroundAlpha: 100, radius: 0 },
-      { kind: 'text', x: 260, y: 360, w: 1400, h: 160, size: 120, align: 'center', text: 'Back soon' },
-      { kind: 'text', x: 260, y: 540, w: 1400, h: 70, size: 44, weight: 500, align: 'center', text: '{site}' },
-      { kind: 'progress', x: 610, y: 680, w: 700, h: 20, radius: 10 },
-    ],
-  },
-  { name: 'Empty', parts: [] },
-]
-
-export const fromTemplate = (parts: Part[], accent: string): StreamBlock[] =>
-  parts.map((part) => ({ ...base(accent), ...part, id: newId() }))
+/** Blocks from a template, with ids of their own. */
+export const fromParts = (parts: Part[], accent: string): StreamBlock[] =>
+  parts.map((part) => ({ ...base(accent), ...START[part.kind], ...part, id: newId() }))

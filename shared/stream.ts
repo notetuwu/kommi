@@ -1,8 +1,11 @@
 import type { Status } from './status'
 
-/** Every layout is drawn on a canvas of this size, the usual one for streams. */
-export const STREAM_WIDTH = 1920
-export const STREAM_HEIGHT = 1080
+/** The shapes a layout usually has. */
+export const STREAM_FORMATS = [
+  { name: 'Widescreen (Twitch, YouTube)', width: 1920, height: 1080 },
+  { name: 'Phone (TikTok, Shorts)', width: 1080, height: 1920 },
+  { name: 'Square', width: 1080, height: 1080 },
+] as const
 
 export const BLOCK_KINDS = ['text', 'progress', 'queue', 'preview', 'picture', 'qr', 'box'] as const
 export type BlockKind = (typeof BLOCK_KINDS)[number]
@@ -12,6 +15,10 @@ export const ANIMATIONS = ['none', 'fade', 'slide', 'pulse', 'float'] as const
 export interface StreamBlock {
   id: string
   kind: BlockKind
+  /** Blocks with the same one are selected and moved together; empty for none. */
+  group: string
+  /** Cannot be taken hold of on the canvas, such as a background. */
+  locked: boolean
   x: number
   y: number
   w: number
@@ -50,6 +57,8 @@ export interface StreamBlock {
 }
 
 export interface StreamLayout {
+  width: number
+  height: number
   blocks: StreamBlock[]
   /** The artist's own style rules, for anything the settings do not cover. */
   css: string
@@ -82,6 +91,8 @@ export interface StreamAdmin {
   layouts: StreamLayoutEntry[]
   /** The commission picked as the current piece; null picks the one worked on last. */
   currentId: number | null
+  /** The one on stream right now, with its real title. */
+  showing: { id: number; title: string } | null
   data: StreamData
 }
 

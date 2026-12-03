@@ -8,7 +8,7 @@ const { admin } = artist.api
 const open = client.api.public
 const one = admin.commissions[':id']
 const block = { id: 'a1', kind: 'text', text: '{title}', x: 99999, size: 1, color: 'red;}', font: 'x;}' } as never
-const layout = (name = 'Drawing'): StreamLayoutInput => ({ name, blocks: [block], css: '' })
+const layout = (name = 'Drawing'): StreamLayoutInput => ({ name, blocks: [block], css: '', width: 1920, height: 1080 })
 const list = async () => (await ok(admin.stream.$get())).layouts
 const view = (token: string) => open.stream[':token'].$get({ param: { token } })
 const preview = (token: string, imageId: number) =>
@@ -18,7 +18,7 @@ describe('the stream view', () => {
   it('keeps layouts and tidies odd values', async () => {
     const [saved] = (await ok(admin.stream.$post({ json: layout() }))).layouts
     expect([saved.blocks[0].x, saved.blocks[0].size, saved.blocks[0].color, saved.blocks[0].font]).toEqual([
-      1920,
+      3840,
       8,
       '#ffffff',
       '',
@@ -53,6 +53,26 @@ describe('the stream view', () => {
     await ok(admin['stream-current'].$put({ json: { commissionId: other } }))
     const { current, queue } = (await ok(view(token))).data
     expect([current?.title, queue.map((entry) => entry.label)]).toEqual(['Full render', ['Alex', 'Full render']])
+  })
+
+  it('follows the artist, not messages from clients', async () => {
+    await ok(admin['stream-current'].$put({ json: { commissionId: null } }))
+    const json = { clientName: 'Kim', status: 'queued', typeName: 'Icon' } as const
+    const kim = await ok(admin.commissions.$post({ json }))
+    const showing = async () => (await ok(admin.stream.$get())).showing?.id
+    expect(await showing()).toBe(Number(id))
+    await ok(one.$patch({ param: { id: String(kim.id) }, json: { status: 'sketch' } }))
+    expect(await showing()).toBe(kim.id)
+    const { code } = await ok(one.$get({ param: { id } }))
+    await ok(open.track[':code'].messages.$post({ param: { code }, form: { message: 'How is it going?' } }))
+    expect(await showing()).toBe(kim.id)
+  })
+
+  it('keeps the shape of a layout', async () => {
+    const phone = { ...layout('Phone'), width: 1080, height: 1920 }
+    const made = (await ok(admin.stream.$post({ json: phone }))).layouts.at(-1)
+    const seen = await ok(view(made?.token ?? ''))
+    expect([seen.width, seen.height]).toEqual([1080, 1920])
   })
 
   it('stops an old address', async () => {

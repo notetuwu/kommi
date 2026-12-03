@@ -1,16 +1,22 @@
 /* Arranging a stream layout in the dashboard. */
 .stream-editor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 310px;
   align-items: start;
   gap: 16px;
 }
+.stage-room {
+  display: flex;
+  justify-content: center;
+}
 .stage {
   position: relative;
+  width: 100%;
   border-radius: var(--radius-sm);
   background: repeating-conic-gradient(#d8d8d8 0 25%, #f2f2f2 0 50%) 0 0 / 24px 24px;
   overflow: hidden;
   touch-action: none;
+  user-select: none;
 }
 .stage.dark {
   background-image: repeating-conic-gradient(#26262b 0 25%, #323238 0 50%);
@@ -28,10 +34,17 @@
 .stage-grip.on {
   outline: 2px solid var(--accent);
 }
+.stage-group,
+.stage-frame {
+  position: absolute;
+  border: 1px dashed var(--accent);
+  pointer-events: none;
+}
+.stage-frame {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
 .stage-corner {
   position: absolute;
-  right: -8px;
-  bottom: -8px;
   width: 16px;
   height: 16px;
   border: 2px solid #fff;
@@ -39,26 +52,66 @@
   background: var(--accent);
   cursor: nwse-resize;
 }
-.stage-fields {
+.stage-add {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 6px;
+  margin-top: 8px;
 }
-.stage-colour {
-  height: 44px;
-  padding: 4px;
-}
-.stage-value {
-  border: 0;
+.stage-add button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
   cursor: pointer;
 }
-.stage-css {
-  font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
-  font-size: 0.85rem;
+.stage-add button:hover {
+  border-color: var(--accent);
 }
-.stream-pieces {
-  max-height: 200px;
-  overflow-y: auto;
+.stage-add svg,
+.stage-layers button svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.stage-layers > div {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+}
+.stage-layers > div.on,
+.stage-layers > div:hover {
+  background: var(--surface-2);
+}
+.stage-layers > div > button:first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+.stage-howto {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding-left: 20px;
 }
 @media (max-width: 1000px) {
   .stream-editor {

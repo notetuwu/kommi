@@ -45,8 +45,15 @@ function sweepImages() {
 
 // ---- Layouts ---------------------------------------------------------------------------
 
+function storedLayout(json: string): StreamLayout {
+  const layout = JSON.parse(json) as StreamLayout
+  return { ...layout, blocks: layout.blocks.map((block) => ({ ...{ group: '', locked: false }, ...block })) }
+}
+
 const entry = (r: Row): StreamLayoutEntry => ({
-  ...(JSON.parse(r.layout) as StreamLayout),
+  // Layouts saved before there were other shapes are widescreen.
+  ...{ width: 1920, height: 1080 },
+  ...storedLayout(r.layout),
   id: r.id,
   name: r.name,
   token: r.token,
@@ -121,7 +128,7 @@ export function shownPreview(imageId: number): string | null {
 const running = (): Row[] =>
   db
     .prepare(
-      `SELECT id, client_name, type_name, title, status, stream_show, updated_at FROM commissions
+      `SELECT id, client_name, type_name, title, status, stream_show, COALESCE(worked_at, created_at) AS worked_at FROM commissions
        WHERE status IN (${ACTIVE.map(() => '?').join(',')}) ORDER BY id`,
     )
     .all(...ACTIVE) as Row[]
@@ -130,7 +137,7 @@ function pickCurrent(rows: Row[] = running()): Row | null {
   const picked = rows.find((r) => r.id === currentId())
   if (picked) return picked
   const started = rows.filter((r) => r.status !== 'queued')
-  return started.sort((a, b) => String(b.updated_at).localeCompare(a.updated_at))[0] ?? null
+  return started.sort((a, b) => String(b.worked_at).localeCompare(a.worked_at))[0] ?? null
 }
 
 export function streamData(site: string): StreamData {
@@ -160,8 +167,12 @@ export function streamData(site: string): StreamData {
   }
 }
 
-export const streamAdmin = (site: string): StreamAdmin => ({
-  layouts: allLayouts(),
-  currentId: currentId(),
-  data: streamData(site),
-})
+export function streamAdmin(site: string): StreamAdmin {
+  const current = pickCurrent()
+  return {
+    layouts: allLayouts(),
+    currentId: currentId(),
+    showing: current && { id: current.id, title: current.title },
+    data: streamData(site),
+  }
+}

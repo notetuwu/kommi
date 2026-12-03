@@ -2,32 +2,39 @@ import { useEffect, useRef, useState } from 'react'
 import type { StreamBlock, StreamLayoutEntry } from '../../../../shared/types'
 import { newId } from './presets'
 
-interface Draft {
+export interface Draft {
   name: string
   css: string
+  width: number
+  height: number
   blocks: StreamBlock[]
 }
 
 const STEPS_KEPT = 50
-const draftOf = ({ name, css, blocks }: StreamLayoutEntry): Draft => ({ name, css, blocks })
+const QUICK = 600
+const draftOf = ({ name, css, width, height, blocks }: StreamLayoutEntry): Draft => ({
+  name,
+  css,
+  width,
+  height,
+  blocks,
+})
 
-/** The layout being edited: changes, undo, and whether there is something to save. */
+/** Adds the other members of every group that has one block picked. */
+const withGroups = (blocks: StreamBlock[], ids: string[]): string[] => {
+  const groups = new Set(blocks.filter((b) => b.group && ids.includes(b.id)).map((b) => b.group))
+  return blocks.filter((b) => ids.includes(b.id) || groups.has(b.group)).map((b) => b.id)
+}
+
+/** The layout being edited: changes, what is selected, undo, and whether there is something to save. */
 export function useEditor(layout: StreamLayoutEntry) {
   const [draft, setDraft] = useState(() => draftOf(layout))
   const [past, setPast] = useState<Draft[]>([])
-  const [selected, setSelected] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string[]>([])
   const dirty = JSON.stringify(draft) !== JSON.stringify(draftOf(layout))
   const latest = useRef(draft)
   latest.current = draft
-
-  /** Remembers how things are now, for undo. */
-  const keep = () => setPast((list) => [...list, latest.current].slice(-STEPS_KEPT))
-  const undo = () => {
-    const last = past.at(-1)
-    if (!last) return
-    setDraft(last)
-    setPast(past.slice(0, -1))
-  }
+  const lastEdit = useRef(0)
 
   // Closing the tab would lose the work.
   useEffect(() => {
@@ -37,51 +44,87 @@ export function useEditor(layout: StreamLayoutEntry) {
     return () => window.removeEventListener('beforeunload', ask)
   }, [dirty])
 
-  /** Takes over what the server made of the saved draft, unless it was changed again meanwhile. */
-  const saved = (sent: object, layouts: StreamLayoutEntry[]) => {
-    const now = layouts.find((one) => one.id === layout.id)
-    if (now && sent === latest.current) setDraft(draftOf(now))
-  }
-
+  /** Remembers how things are now, for undo. */
+  const keep = () => setPast((list) => [...list, latest.current].slice(-STEPS_KEPT))
   const setBlocks = (change: (blocks: StreamBlock[]) => StreamBlock[]) =>
     setDraft((d) => ({ ...d, blocks: change(d.blocks) }))
-  const change = (id: string, part: Partial<StreamBlock>) =>
-    setBlocks((blocks) => blocks.map((b) => (b.id === id ? { ...b, ...part } : b)))
+  const isOn = (b: StreamBlock) => selected.includes(b.id)
+  /** Changes every selected block. Changes in quick succession, such as dragging a slider, are undone as one. */
+  const edit = (change: (block: StreamBlock) => Partial<StreamBlock>) => {
+    if (Date.now() - lastEdit.current > QUICK) keep()
+    lastEdit.current = Date.now()
+    setBlocks((blocks) => blocks.map((b) => (isOn(b) ? { ...b, ...change(b) } : b)))
+  }
+  const add = (blocks: StreamBlock[]) => {
+    keep()
+    setBlocks((all) => [...all, ...blocks])
+    setSelected(blocks.map((b) => b.id))
+  }
 
   return {
     draft,
     dirty,
     selected,
-    block: draft.blocks.find((b) => b.id === selected) ?? null,
+    blocks: draft.blocks.filter(isOn),
     canUndo: past.length > 0,
-    setSelected,
     keep,
-    saved,
-    undo,
-    change,
+    edit,
+    add,
+    /** Selects blocks and the rest of their groups. `more` adds to what is selected, or takes away again. */
+    pick: (ids: string[], more = false) => {
+      const wanted = withGroups(draft.blocks, ids)
+      if (!more) setSelected(wanted)
+      else if (wanted.every((id) => selected.includes(id))) setSelected(selected.filter((id) => !wanted.includes(id)))
+      else setSelected([...new Set([...selected, ...wanted])])
+    },
+    /** Selects one block, even inside a group. */
+    pickOne: (id: string) => setSelected([id]),
+    undo: () => {
+      const last = past.at(-1)
+      if (!last) return
+      setDraft(last)
+      setPast(past.slice(0, -1))
+    },
+    /** Takes over what the server made of the saved draft, unless it was changed again meanwhile. */
+    saved: (sent: object, layouts: StreamLayoutEntry[]) => {
+      const now = layouts.find((one) => one.id === layout.id)
+      if (now && sent === latest.current) setDraft(draftOf(now))
+    },
+    /** New positions and sizes while dragging; undo goes back to the start of the drag. */
+    drag: (changes: Map<string, Partial<StreamBlock>>) =>
+      setBlocks((blocks) => blocks.map((b) => ({ ...b, ...changes.get(b.id) }))),
     set: (part: Partial<Draft>) => setDraft((d) => ({ ...d, ...part })),
-    add: (block: StreamBlock) => {
-      keep()
-      setBlocks((blocks) => [...blocks, block])
-      setSelected(block.id)
+    copy: () => {
+      const groups = new Map<string, string>()
+      const groupOf = (group: string) => {
+        if (group && !groups.has(group)) groups.set(group, newId())
+        return groups.get(group) ?? ''
+      }
+      const twins = draft.blocks.filter(isOn)
+      add(twins.map((b) => ({ ...b, id: newId(), group: groupOf(b.group), x: b.x + 30, y: b.y + 30 })))
     },
-    copy: (block: StreamBlock) => {
-      const twin = { ...block, id: newId(), x: block.x + 30, y: block.y + 30 }
+    remove: () => {
       keep()
-      setBlocks((blocks) => [...blocks, twin])
-      setSelected(twin.id)
+      setBlocks((blocks) => blocks.filter((b) => !isOn(b)))
+      setSelected([])
     },
-    remove: (id: string) => {
-      keep()
-      setBlocks((blocks) => blocks.filter((b) => b.id !== id))
-      setSelected(null)
-    },
-    layer: (block: StreamBlock, front: boolean) => {
+    layer: (front: boolean) => {
       keep()
       setBlocks((blocks) => {
-        const others = blocks.filter((b) => b.id !== block.id)
-        return front ? [...others, block] : [block, ...others]
+        const [on, off] = [blocks.filter(isOn), blocks.filter((b) => !isOn(b))]
+        return front ? [...off, ...on] : [...on, ...off]
       })
+    },
+    group: () => {
+      const group = newId()
+      edit(() => ({ group }))
+    },
+    ungroup: () => edit(() => ({ group: '' })),
+    lock: (id: string, locked: boolean) => {
+      keep()
+      setBlocks((blocks) => blocks.map((b) => (b.id === id ? { ...b, locked } : b)))
     },
   }
 }
+
+export type Editor = ReturnType<typeof useEditor>

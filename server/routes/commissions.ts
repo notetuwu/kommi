@@ -8,7 +8,7 @@ import {
 } from '../../shared/schemas/commission'
 import type { AdminOverview } from '../../shared/types'
 import { clientLink, createClient, normContact } from '../clients'
-import { COMMISSION_SELECT, deleteCommission, getDetail, insertCommission, pulseOf } from '../commissions'
+import { COMMISSION_SELECT, deleteCommission, getDetail, insertCommission, pulseOf, worked } from '../commissions'
 import { db } from '../db'
 import { fail } from '../errors'
 import { type AdminEnv, idParam, now, type Row } from '../http'
@@ -115,6 +115,7 @@ export const commissionApi = new Hono<AdminEnv>()
       if (!result.changes) return fail(404, 'Commission not found.')
     }
     const after = getDetail(id)
+    if (after.status !== before.status) worked(id)
     const news =
       after.status !== before.status ? EMAIL_TEMPLATES.find((t) => t.key === `status_${after.status}`) : undefined
     // A request that is accepted with a deposit still to pay gets the email that says so.

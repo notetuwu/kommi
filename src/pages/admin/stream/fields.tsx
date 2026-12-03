@@ -27,6 +27,22 @@ export function NumberField({ label, value, min, max, onChange }: NumberProps) {
   )
 }
 
+/** A slider, with its value beside the name. */
+export function SliderField({ label, value, min, max, unit = '', onChange }: NumberProps & { unit?: string }) {
+  return (
+    <label className="stage-slider">
+      <span>
+        {label}
+        <span className="muted tnum">
+          {value}
+          {unit}
+        </span>
+      </span>
+      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  )
+}
+
 interface ColourProps {
   label: string
   value: string
@@ -35,9 +51,10 @@ interface ColourProps {
 
 export function ColourField({ label, value, onChange }: ColourProps) {
   return (
-    <Field label={label}>
-      <input className="input stage-colour" type="color" value={value} onChange={(e) => onChange(e.target.value)} />
-    </Field>
+    <label className="stage-colour">
+      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} />
+      {label}
+    </label>
   )
 }
 
