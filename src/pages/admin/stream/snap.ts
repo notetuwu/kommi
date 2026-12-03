@@ -42,16 +42,6 @@ export function moved(
   return new Map(blocks.map((b) => [b.id, { x: b.x + dx, y: b.y + dy }]))
 }
 
-/** The size of a block whose corner is dragged by this much. */
-export function resized(block: StreamBlock, right: number, down: number, free: boolean) {
-  const w = block.w + right
-  const h = block.h + down
-  const size = free
-    ? { w: Math.round(w), h: Math.round(h) }
-    : { w: grid(block.x + w) - block.x, h: grid(block.y + h) - block.y }
-  return new Map([[block.id, { w: Math.max(GRID, size.w), h: Math.max(GRID, size.h) }]])
-}
-
 export const touches = (a: Rect, b: Rect): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 

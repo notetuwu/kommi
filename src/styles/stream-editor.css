@@ -51,15 +51,6 @@
 .stage-frame {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
 }
-.stage-corner {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border: 2px solid #fff;
-  border-radius: 4px;
-  background: var(--accent);
-  cursor: nwse-resize;
-}
 .stage-add {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

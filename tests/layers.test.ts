@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { StreamBlock } from '../shared/types'
 import { dropped, frontFirst } from '../src/pages/admin/stream/layers'
+import { resizedBlocks, stretched } from '../src/pages/admin/stream/resize'
 import { fitted } from '../src/pages/admin/stream/snap'
 
 /** "a b:g c:g" from front to back; b and c are in group g. */
@@ -58,5 +59,35 @@ describe('the size of a group', () => {
 
   it('stretches everything in proportion', () => {
     expect(fitted(blocks, { x: 100, y: 100, w: 800, h: 200 }).get('b')).toEqual({ x: 200, y: 150, w: 200, h: 50 })
+  })
+})
+
+describe('dragging sides and corners', () => {
+  const canvas = { width: 1920, height: 1080 }
+  const options = { canvas, free: true, even: false }
+  const at = (id: string, x: number, y: number, w: number, h: number) =>
+    ({ id, x, y, w, h, size: 40, padding: 10, radius: 20, border: 0 }) as StreamBlock
+  const box = { x: 100, y: 100, w: 400, h: 200 }
+
+  it('keeps the opposite side in place', () => {
+    expect(stretched(box, 'w', 50, 99, options)).toEqual({ x: 150, y: 100, w: 350, h: 200 })
+    expect(stretched(box, 'n', 99, -40, options)).toEqual({ x: 100, y: 60, w: 400, h: 240 })
+    expect(stretched(box, 'se', 10, 20, options)).toEqual({ x: 100, y: 100, w: 410, h: 220 })
+    // It cannot be turned inside out.
+    expect(stretched(box, 'w', 5000, 0, options)).toEqual({ x: 480, y: 100, w: 20, h: 200 })
+  })
+
+  it('lines up with the canvas', () => {
+    expect(stretched(box, 'w', -91, 0, { ...options, free: false }).x).toBe(0)
+    expect(stretched(box, 'e', 453, 0, { ...options, free: false }).w).toBe(860)
+  })
+
+  it('scales a group with its text by the corner, and only stretches it by the side', () => {
+    const blocks = [at('a', 100, 100, 400, 200), at('b', 200, 150, 100, 50)]
+    const corner = resizedBlocks(blocks, 'se', 400, 30, options)
+    expect(corner.get('b')).toEqual({ x: 300, y: 200, w: 200, h: 100, size: 80, padding: 20, radius: 40, border: 0 })
+    expect(resizedBlocks(blocks, 'e', 400, 30, options).get('b')).toEqual({ x: 300, y: 150, w: 200, h: 50 })
+    // From the other corner, the lower right one stays.
+    expect(resizedBlocks(blocks, 'nw', 200, 0, options).get('a')).toMatchObject({ x: 300, y: 200, w: 200, h: 100 })
   })
 })

@@ -108,8 +108,8 @@ export function LayoutEditor({ layout, stream, onDeleted, onDirty }: Props) {
             playing={playing}
           />
           <p className="muted small">
-            Drag to move. Shift-click, or draw a frame on an empty spot, to select several. Ctrl+C, Ctrl+V and Delete
-            work too. The squares are see-through on stream.
+            Drag to move, and the sides or corners to resize. Shift-click, or draw a frame on an empty spot, to select
+            several. Ctrl+C, Ctrl+V and Delete work too. The squares are see-through on stream.
           </p>
         </div>
         <div className="card pad">

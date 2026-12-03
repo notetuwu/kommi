@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { StreamData } from '../../../../shared/types'
 import { adminUpdateImageUrl } from '../../../api'
 import { BlockView } from '../../../stream/BlockView'
+import { Handles } from './Handles'
 import { around, type Rect } from './snap'
 import { useDrag } from './useDrag'
 import type { Editor } from './useEditor'
@@ -21,7 +22,7 @@ export function Stage({ editor, data, dark, backdrop, playing }: Props) {
   const { draft, selected, blocks: on } = editor
   const frameRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.4)
-  const { frame, onBlock, onCorner, onEmpty, handlers } = useDrag(editor, scale)
+  const { frame, onBlock, onEdge, onEmpty, handlers } = useDrag(editor, scale)
 
   useEffect(() => {
     if (!frameRef.current) return
@@ -76,13 +77,8 @@ export function Stage({ editor, data, dark, backdrop, playing }: Props) {
             />
           ))}
         {on.length > 1 && <span className="stage-group" style={at(around(on))} />}
-        {on.length === 1 && !on[0].locked && (
-          <span
-            className="stage-corner"
-            style={{ left: (on[0].x + on[0].w) * scale - 8, top: (on[0].y + on[0].h) * scale - 8 }}
-            onPointerDown={onCorner(on[0])}
-            {...handlers}
-          />
+        {on.some((block) => !block.locked) && (
+          <Handles box={around(on)} scale={scale} onGrab={onEdge} handlers={handlers} />
         )}
         {frame && <span className="stage-frame" style={at(frame)} />}
       </div>

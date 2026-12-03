@@ -1,0 +1,71 @@
+/* The sides and corners of selected blocks, to resize them. */
+.stage-handles {
+  position: absolute;
+  pointer-events: none;
+}
+.stage-handles > span {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+}
+/* Sides lie just outside the block, so that a thin one can still be taken hold of. */
+.stage-handles > .n,
+.stage-handles > .s {
+  right: 0;
+  left: 0;
+  height: 10px;
+  cursor: ns-resize;
+}
+.stage-handles > .e,
+.stage-handles > .w {
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: ew-resize;
+}
+.stage-handles > .n {
+  top: -8px;
+}
+.stage-handles > .s {
+  bottom: -8px;
+}
+.stage-handles > .e {
+  right: -8px;
+}
+.stage-handles > .w {
+  left: -8px;
+}
+.stage-handles > .corner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.stage-handles > .side:hover {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.stage-handles > .nw,
+.stage-handles > .ne {
+  top: -7px;
+}
+.stage-handles > .sw,
+.stage-handles > .se {
+  bottom: -7px;
+}
+.stage-handles > .nw,
+.stage-handles > .sw {
+  left: -7px;
+}
+.stage-handles > .ne,
+.stage-handles > .se {
+  right: -7px;
+}
+.stage-handles > .nw,
+.stage-handles > .se {
+  cursor: nwse-resize;
+}
+.stage-handles > .ne,
+.stage-handles > .sw {
+  cursor: nesw-resize;
+}

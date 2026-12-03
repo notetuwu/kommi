@@ -1,6 +1,7 @@
 import { type PointerEvent, useRef, useState } from 'react'
 import type { StreamBlock } from '../../../../shared/types'
-import { moved, type Rect, resized, touches } from './snap'
+import { type Edge, resizedBlocks } from './resize'
+import { moved, type Rect, touches } from './snap'
 import type { Editor } from './useEditor'
 
 interface Grip {
@@ -9,6 +10,8 @@ interface Grip {
   y: number
   blocks: StreamBlock[]
   started: boolean
+  /** For resizing: which side or corner is held. */
+  edge?: Edge
 }
 
 /** Less movement than this many pixels is a click. */
@@ -20,12 +23,12 @@ export function useDrag(editor: Editor, scale: number) {
   const grip = useRef<Grip | null>(null)
   const [frame, setFrame] = useState<Rect | null>(null)
 
-  const begin = (e: PointerEvent<HTMLElement>, kind: Grip['kind'], blocks: StreamBlock[]) => {
+  const begin = (e: PointerEvent<HTMLElement>, kind: Grip['kind'], blocks: StreamBlock[], edge?: Edge) => {
     e.stopPropagation()
     // Text marked elsewhere on the page would be what Ctrl+C copies.
     window.getSelection()?.removeAllRanges()
     e.currentTarget.setPointerCapture(e.pointerId)
-    grip.current = { kind, x: e.clientX, y: e.clientY, blocks, started: false }
+    grip.current = { kind, x: e.clientX, y: e.clientY, blocks, started: false, edge }
   }
   const onBlock = (block: StreamBlock) => (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return
@@ -45,8 +48,8 @@ export function useDrag(editor: Editor, scale: number) {
       draft.blocks.filter((b) => ids.includes(b.id)),
     )
   }
-  const onCorner = (block: StreamBlock) => (e: PointerEvent<HTMLElement>) => {
-    if (e.button === 0) begin(e, 'size', [block])
+  const onEdge = (edge: Edge) => (e: PointerEvent<HTMLElement>) => {
+    if (e.button === 0) begin(e, 'size', editor.blocks, edge)
   }
   const onEmpty = (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return
@@ -69,8 +72,10 @@ export function useDrag(editor: Editor, scale: number) {
         w: Math.abs(right) / scale,
         h: Math.abs(down) / scale,
       })
-    } else if (from.kind === 'size') editor.drag(resized(from.blocks[0], right / scale, down / scale, e.altKey))
-    else editor.drag(moved(from.blocks, right / scale, down / scale, draft, e.altKey))
+    } else if (from.edge) {
+      const options = { canvas: draft, free: e.altKey, even: e.shiftKey }
+      editor.drag(resizedBlocks(from.blocks, from.edge, right / scale, down / scale, options))
+    } else editor.drag(moved(from.blocks, right / scale, down / scale, draft, e.altKey))
   }
   const end = (e: PointerEvent<HTMLElement>) => {
     if (!grip.current) return
@@ -82,5 +87,5 @@ export function useDrag(editor: Editor, scale: number) {
     grip.current = null
     setFrame(null)
   }
-  return { frame, onBlock, onCorner, onEmpty, handlers: { onPointerMove, onPointerUp: end, onPointerCancel: end } }
+  return { frame, onBlock, onEdge, onEmpty, handlers: { onPointerMove, onPointerUp: end, onPointerCancel: end } }
 }
