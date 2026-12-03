@@ -13,6 +13,16 @@ The app opens on port 5173 or the next free one. A fresh database starts with th
 - `npm run build` typechecks and builds the front end and the server.
 - **Stack:** React and Vite in `src/`, a Hono server with SQLite in `server/`, and what both share in `shared/`. One Node process, with Caddy in front for HTTPS.
 
+## Making a release
+
+Work happens on `main`. People install and update from the `release` branch, which only moves when a version is published. Never push to `release` by hand.
+
+1. Add a `## 1.2.0` section to the top of `CHANGELOG.md`.
+2. Run `npm version 1.2.0 --no-git-tag-version` and commit both.
+3. Run `git tag v1.2.0` and `git push origin main v1.2.0`.
+
+GitHub then tests the tag (`.github/workflows/release.yml`). If that passes, it moves `release` to it and publishes the version with the notes from the changelog. If not, nothing changes for anyone: fix it and release the next number.
+
 ## How a feature is put together
 
 The waitlist is the smallest complete example; follow it when adding something new.

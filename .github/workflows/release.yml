@@ -1,0 +1,59 @@
+name: Release
+
+# Pushing a tag such as v1.2.0 tests that version. Only if that passes does the release branch move to it,
+# which is what people install and update from, and the version is published with its notes from CHANGELOG.md.
+on:
+  push:
+    tags: ['v*']
+
+# One release at a time.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check
+    # Copies of the project do not publish releases of their own.
+    if: github.repository == 'notetuwu/kommi'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: The tag, package.json and CHANGELOG.md name the same version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test "$(node -p "require('./package.json').version")" = "$version"
+          grep -qxF "## $version" CHANGELOG.md
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  publish:
+    name: Publish
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Without force, so the branch can only move forward.
+      - name: Move the release branch
+        run: git push origin "HEAD:refs/heads/release"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## $version" '$0 == heading {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Kommi $version" --notes-file notes.md

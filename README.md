@@ -67,10 +67,10 @@ You type a few commands into the server through a terminal window.
 
 ## Step 4: Install
 
-Paste these three lines into the terminal, one after the other. Replace the address in the first line with the address of your copy of this project.
+Paste these three lines into the terminal, one after the other. They install the latest release.
 
 ```
-git clone https://github.com/notetuwu/kommi.git /opt/kommi
+git clone -b release https://github.com/notetuwu/kommi.git /opt/kommi
 cd /opt/kommi
 bash setup.sh
 ```
@@ -108,6 +108,12 @@ Without PayPal connected, you can still show your PayPal.me name and record paym
 
 ```
 cd /opt/kommi && git pull && bash setup.sh
+```
+
+This brings the latest [release](https://github.com/notetuwu/kommi/releases); what changed is in the [changelog](CHANGELOG.md). If you installed Kommi before version 1.1.0, run this once instead:
+
+```
+cd /opt/kommi && git fetch && git switch release && bash setup.sh
 ```
 
 **Backups.** In the dashboard, **Settings → Your data** downloads everything as one zip file; do that now and then and keep the file somewhere safe. Everything you and your clients upload lives on the server. The site keeps a daily copy of its database for 14 days, but on the same server. For a real backup, switch on your provider's server backups (at Hetzner: the **Backups** tab of the server, 20% of the server price). To download a copy by hand, run this on the server:
