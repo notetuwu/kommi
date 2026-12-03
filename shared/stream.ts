@@ -1,0 +1,100 @@
+import type { Status } from './status'
+
+/** Every layout is drawn on a canvas of this size, the usual one for streams. */
+export const STREAM_WIDTH = 1920
+export const STREAM_HEIGHT = 1080
+
+export const BLOCK_KINDS = ['text', 'progress', 'queue', 'preview', 'picture', 'qr', 'box'] as const
+export type BlockKind = (typeof BLOCK_KINDS)[number]
+export const ANIMATIONS = ['none', 'fade', 'slide', 'pulse', 'float'] as const
+
+/** One thing on the canvas. Every kind has all the fields, and uses the ones that make sense for it. */
+export interface StreamBlock {
+  id: string
+  kind: BlockKind
+  x: number
+  y: number
+  w: number
+  h: number
+  /** For text; may hold live values such as {title}. */
+  text: string
+  font: string
+  size: number
+  weight: number
+  align: 'left' | 'center' | 'right'
+  valign: 'top' | 'middle' | 'bottom'
+  color: string
+  /** The filled part of progress, and the highlight in the queue. */
+  accent: string
+  background: string
+  /** How solid the background is, in percent. */
+  backgroundAlpha: number
+  border: number
+  borderColor: string
+  radius: number
+  padding: number
+  shadow: boolean
+  /** How solid the whole block is, in percent. */
+  opacity: number
+  animation: (typeof ANIMATIONS)[number]
+  /** Progress as a bar or as steps. */
+  steps: boolean
+  /** How many entries the queue shows. */
+  count: number
+  /** Pictures fill the block (and are cut off), or fit inside it. */
+  cover: boolean
+  /** The stored name of an uploaded picture. */
+  picture: string
+  /** Where a QR code leads; empty for the request form. */
+  link: string
+}
+
+export interface StreamLayout {
+  blocks: StreamBlock[]
+  /** The artist's own style rules, for anything the settings do not cover. */
+  css: string
+}
+
+export interface StreamLayoutEntry extends StreamLayout {
+  id: number
+  name: string
+  token: string
+}
+
+/** What the live values are filled from. Names, titles and pictures only of commissions the artist allowed. */
+export interface StreamData {
+  artist: string
+  open: boolean
+  slotsLeft: number | null
+  site: string
+  current: {
+    title: string
+    client: string
+    typeName: string
+    status: Status
+    /** The newest preview picture. */
+    previewId: number | null
+  } | null
+  queue: { label: string; status: Status; current: boolean }[]
+}
+
+export interface StreamAdmin {
+  layouts: StreamLayoutEntry[]
+  /** The commission picked as the current piece; null picks the one worked on last. */
+  currentId: number | null
+  data: StreamData
+}
+
+/** The live values, for the list in the editor. */
+export const STREAM_VALUES: Record<string, string> = {
+  title: 'title of the current piece',
+  client: "the client's first name",
+  type: 'commission type',
+  status: 'stage it is at',
+  percent: 'how far it is, in percent',
+  artist: 'your artist name',
+  open: 'open or closed',
+  slots: 'free slots',
+  queue: 'how many are in the queue',
+  site: 'address of your site',
+}

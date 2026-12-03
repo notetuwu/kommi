@@ -12,6 +12,7 @@ export const clientUpdateImageUrl = (code: string, id: number, size: 'thumb' | '
 export const adminFileUrl = (id: number) => `/api/admin/files/${id}`
 export const clientFileUrl = (code: string, id: number) => `/api/public/track/${encodeURIComponent(code)}/files/${id}`
 
+export const streamPreviewUrl = (token: string, id: number) => `/api/public/stream/${token}/preview/${id}`
 export const incomeExportUrl = (year: number) => `/api/admin/income/export?year=${year}`
 export const BADGE_PATH = '/api/public/badge.svg'
 

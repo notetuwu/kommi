@@ -47,6 +47,8 @@ export const commissionApi = {
   tickPin: (commissionId: number, pinId: number, done: boolean) =>
     send(one.pins[':pinId'].$patch({ param: { ...id(commissionId), pinId: String(pinId) }, json: { done } })),
 
+  showOnStream: (commissionId: number, show: boolean) =>
+    send(one.stream.$put({ param: id(commissionId), json: { show } })),
   pickLicence: (commissionId: number, licenceId: number | null) =>
     send(one.licence.$put({ param: id(commissionId), json: { licenceId } })),
 

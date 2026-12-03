@@ -64,6 +64,7 @@ export const mapCommission = (r: Row, settings: SiteSettings = getSettings()): C
   revisionsOwn: r.revisions ?? null,
   revisionsUsed: r.revisions_used ?? 0,
   termsAcceptedAt: r.terms_accepted_at ?? null,
+  streamShow: !!r.stream_show,
   id: r.id,
   code: r.code,
   clientName: r.client_name,

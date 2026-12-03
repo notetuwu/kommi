@@ -29,7 +29,7 @@ api.notFound((c) => c.json({ error: 'Not found.' }, 404))
 // Only the image upload routes accept large multipart bodies; everything else is small JSON.
 const isUploadRoute = (c: Context) =>
   c.req.method === 'POST' &&
-  /^\/api\/(public\/requests|public\/track\/[a-z0-9]+\/messages|admin\/works|admin\/background|admin\/icon|admin\/email-images|admin\/commissions\/\d+\/(attachments|updates))$/.test(
+  /^\/api\/(public\/requests|public\/track\/[a-z0-9]+\/messages|admin\/works|admin\/background|admin\/icon|admin\/email-images|admin\/stream-images|admin\/commissions\/\d+\/(attachments|updates))$/.test(
     c.req.path,
   )
 // Finished files arrive as the raw request body and are streamed to disk with their own size limit.

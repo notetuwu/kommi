@@ -15,6 +15,7 @@
 - **Deposit and rounds of changes.** A share of the price that is due before you start, shown on the client's tracking page. When you post an update you can ask the client to approve it; each "ask for changes" counts as one of the included rounds. If the update has pictures, the client can mark spots on them and write what should change at each; you tick them off one by one.
 - **Receipts and income.** Clients can open a receipt for every payment. The dashboard shows what you received per year and offers every payment as a spreadsheet for your own records.
 - **Import.** Under **Settings → Your data** you can bring in commissions from a spreadsheet saved as CSV. You see everything before it is saved, and no client is emailed.
+- **Stream.** On the **Stream** page you arrange layouts for OBS: the piece you are drawing, its progress, your queue, a QR code, your own texts and pictures. Clients are not named unless you allow it for their commission.
 - **Calendar link.** A private link that shows your due dates in your phone or Google calendar.
 - **Usage rights.** Write what clients may do with your art under **Settings → Your page**, then pick one on each commission. Once it is completed and paid, the client gets a page they can show to others. Their name is only on it if they agree.
 

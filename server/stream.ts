@@ -1,0 +1,167 @@
+// The stream view: layouts for OBS, and the live values shown in them.
+import { randomBytes } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import sharp from 'sharp'
+import { ACTIVE, type StreamAdmin, type StreamData, type StreamLayout, type StreamLayoutEntry } from '../shared/types'
+import { takesRequests } from './away'
+import { DATA_DIR, db } from './db'
+import { fail } from './errors'
+import type { Row } from './http'
+import { checkQuota, decode } from './images'
+import { newToken } from './security'
+import { firstName, getSettings } from './settings'
+import { availability } from './slots'
+
+const DIR = path.join(DATA_DIR, 'uploads', 'stream')
+fs.mkdirSync(DIR, { recursive: true })
+export const streamImagePath = (name: string) => path.join(DIR, `${name}.webp`)
+const MAX_IMAGES = 100
+
+/** Stores a picture for a layout and returns its name. */
+export async function storeStreamImage(file: File): Promise<string> {
+  if (fs.readdirSync(DIR).length >= MAX_IMAGES) return fail(400, `There can be up to ${MAX_IMAGES} stream pictures.`)
+  const { input } = await decode(file)
+  const data = await sharp(input, { limitInputPixels: 60_000_000 })
+    .rotate()
+    .resize(1920, 1920, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 88 })
+    .toBuffer()
+  checkQuota(data.length)
+  const name = randomBytes(16).toString('hex')
+  fs.writeFileSync(streamImagePath(name), data)
+  return name
+}
+
+const DAY = 86_400_000
+/** Removes pictures no layout uses any more. New ones are left alone: their layout may not be saved yet. */
+function sweepImages() {
+  const all = (db.prepare('SELECT layout FROM stream_layouts').all() as Row[]).map((r) => r.layout as string).join()
+  for (const file of fs.readdirSync(DIR)) {
+    const full = path.join(DIR, file)
+    if (!all.includes(file.replace('.webp', '')) && Date.now() - fs.statSync(full).mtimeMs > DAY) fs.rmSync(full)
+  }
+}
+
+// ---- Layouts ---------------------------------------------------------------------------
+
+const entry = (r: Row): StreamLayoutEntry => ({
+  ...(JSON.parse(r.layout) as StreamLayout),
+  id: r.id,
+  name: r.name,
+  token: r.token,
+})
+
+export const allLayouts = (): StreamLayoutEntry[] =>
+  (db.prepare('SELECT * FROM stream_layouts ORDER BY id').all() as Row[]).map(entry)
+
+export function layoutByToken(token: string): StreamLayoutEntry | null {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null
+  const row = db.prepare('SELECT * FROM stream_layouts WHERE token = ?').get(token) as Row | undefined
+  return row ? entry(row) : null
+}
+
+export function addLayout(name: string, layout: StreamLayout): number {
+  const result = db
+    .prepare('INSERT INTO stream_layouts (name, token, layout) VALUES (?, ?, ?)')
+    .run(name, newToken(), JSON.stringify(layout))
+  return Number(result.lastInsertRowid)
+}
+
+export function saveLayout(id: number, name: string, layout: StreamLayout): boolean {
+  const { changes } = db
+    .prepare('UPDATE stream_layouts SET name = ?, layout = ? WHERE id = ?')
+    .run(name, JSON.stringify(layout), id)
+  sweepImages()
+  return changes > 0
+}
+
+export function removeLayout(id: number) {
+  db.prepare('DELETE FROM stream_layouts WHERE id = ?').run(id)
+  sweepImages()
+}
+
+/** A new address; the old one stops working. */
+export const renewLayout = (id: number) =>
+  db.prepare('UPDATE stream_layouts SET token = ? WHERE id = ?').run(newToken(), id)
+
+// ---- Live values -----------------------------------------------------------------------
+
+function currentId(): number | null {
+  const row = db.prepare("SELECT value FROM settings WHERE key = 'stream-current'").get() as Row | undefined
+  return row ? Number(row.value) : null
+}
+
+export function setCurrent(id: number | null) {
+  if (id === null) db.prepare("DELETE FROM settings WHERE key = 'stream-current'").run()
+  else
+    db.prepare(
+      "INSERT INTO settings (key, value) VALUES ('stream-current', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+    ).run(String(id))
+}
+
+/** The newest preview picture of a commission, if the artist allowed showing it. */
+const previewOf = (id: number): number | null =>
+  (
+    db
+      .prepare(
+        `SELECT ui.id FROM update_images ui JOIN updates u ON u.id = ui.update_id JOIN commissions c ON c.id = u.commission_id
+         WHERE c.id = ? AND c.stream_show = 1 AND u.author = 'artist' ORDER BY ui.id DESC LIMIT 1`,
+      )
+      .get(id) as Row | undefined
+  )?.id ?? null
+
+/** The picture shown right now, and no other: the address of a layout opens nothing else. */
+export function shownPreview(imageId: number): string | null {
+  const picked = pickCurrent()
+  if (!picked || previewOf(picked.id) !== imageId) return null
+  return (db.prepare('SELECT file_key FROM update_images WHERE id = ?').get(imageId) as Row).file_key
+}
+
+const running = (): Row[] =>
+  db
+    .prepare(
+      `SELECT id, client_name, type_name, title, status, stream_show, updated_at FROM commissions
+       WHERE status IN (${ACTIVE.map(() => '?').join(',')}) ORDER BY id`,
+    )
+    .all(...ACTIVE) as Row[]
+
+function pickCurrent(rows: Row[] = running()): Row | null {
+  const picked = rows.find((r) => r.id === currentId())
+  if (picked) return picked
+  const started = rows.filter((r) => r.status !== 'queued')
+  return started.sort((a, b) => String(b.updated_at).localeCompare(a.updated_at))[0] ?? null
+}
+
+export function streamData(site: string): StreamData {
+  const settings = getSettings()
+  const { slotsLeft, full } = availability(settings)
+  const rows = running()
+  const current = pickCurrent(rows)
+  /** Without permission, only the type is shown. */
+  const named = (r: Row) => (r.stream_show ? (r.title as string) : r.type_name || 'Commission')
+  return {
+    artist: settings.artistName,
+    open: takesRequests(settings) && !full,
+    slotsLeft,
+    site,
+    current: current && {
+      title: named(current),
+      client: current.stream_show ? firstName(current.client_name) : '',
+      typeName: current.type_name,
+      status: current.status,
+      previewId: previewOf(current.id),
+    },
+    queue: rows.slice(0, 20).map((r) => ({
+      label: r.stream_show ? firstName(r.client_name) : r.type_name || 'Commission',
+      status: r.status,
+      current: r.id === current?.id,
+    })),
+  }
+}
+
+export const streamAdmin = (site: string): StreamAdmin => ({
+  layouts: allLayouts(),
+  currentId: currentId(),
+  data: streamData(site),
+})

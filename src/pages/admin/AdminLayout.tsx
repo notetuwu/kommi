@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ExternalLink, Images, LayoutDashboard, LogOut, Palette, Settings } from 'lucide-react'
+import { ExternalLink, Images, LayoutDashboard, LogOut, Palette, Radio, Settings } from 'lucide-react'
 import { useEffect } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { ApiError, api } from '../../api'
@@ -47,6 +47,10 @@ export default function AdminLayout() {
             <NavLink to="/admin/showcase">
               <Images />
               <span>Showcase</span>
+            </NavLink>
+            <NavLink to="/admin/stream">
+              <Radio />
+              <span>Stream</span>
             </NavLink>
             <NavLink to="/admin/settings">
               <Settings />

@@ -22,6 +22,7 @@ import { settingsApi } from './routes/settings'
 import { setupApi } from './routes/setup'
 import { showcaseApi } from './routes/showcase'
 import { siteApi } from './routes/site'
+import { streamApi, streamPublicApi } from './routes/stream'
 import { trackApi } from './routes/track'
 import { uploadApi } from './routes/uploads'
 import { waitlistAdminApi, waitlistPublicApi } from './routes/waitlist'
@@ -39,6 +40,7 @@ export const publicRoutes = [
   trackApi,
   approvalPublicApi,
   licencePublicApi,
+  streamPublicApi,
   extraPublicApi,
   paypalApi,
   waitlistPublicApi,
@@ -66,6 +68,7 @@ export const adminRoutes = [
   licenceApi,
   awayApi,
   importApi,
+  streamApi,
 ] as const
 
 // biome-ignore lint/suspicious/noExplicitAny: only the routes are read out of each group; its other two parts do not matter here

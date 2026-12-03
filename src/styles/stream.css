@@ -1,0 +1,112 @@
+/* The stream view: what OBS shows. The page itself is see-through. */
+html.streaming,
+html.streaming body {
+  color-scheme: normal;
+  background: transparent !important;
+  overflow: hidden;
+}
+html.streaming body::before,
+html.streaming body::after {
+  display: none;
+}
+.stream-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+}
+.stream-block {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  line-height: 1.2;
+  overflow: hidden;
+}
+.stream-block img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.stream-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.stream-bar {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.stream-bar > div {
+  height: 100%;
+  transition: width 1s ease;
+}
+.stream-steps {
+  display: flex;
+  gap: 0.6em;
+  width: 100%;
+}
+.stream-steps > div {
+  flex: 1;
+  text-align: center;
+  font-size: 0.6em;
+}
+.stream-steps span {
+  display: block;
+  height: 0.4em;
+  margin-bottom: 0.4em;
+  border-radius: 1em;
+}
+.stream-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  width: 100%;
+}
+.stream-queue > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+}
+.stream-missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 3px dashed currentColor;
+  opacity: 0.6;
+  font-size: 28px;
+}
+.anim-fade {
+  animation: stream-fade 1s ease both;
+}
+.anim-slide {
+  animation: stream-slide 0.8s ease both;
+}
+.anim-pulse {
+  animation: stream-pulse 2.4s ease-in-out infinite;
+}
+.anim-float {
+  animation: stream-float 4s ease-in-out infinite;
+}
+@keyframes stream-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes stream-slide {
+  from {
+    opacity: 0;
+    translate: 0 60px;
+  }
+}
+@keyframes stream-pulse {
+  50% {
+    scale: 1.04;
+  }
+}
+@keyframes stream-float {
+  50% {
+    translate: 0 -12px;
+  }
+}

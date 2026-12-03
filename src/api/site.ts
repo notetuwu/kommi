@@ -4,6 +4,7 @@ import type { TestEmailInput } from '../../shared/schemas/emails'
 import type { LicenceInput } from '../../shared/schemas/licences'
 import type { AddonInput, TypeInput } from '../../shared/schemas/settings'
 import type { NewReviewInput } from '../../shared/schemas/showcase'
+import type { StreamLayoutInput } from '../../shared/schemas/stream'
 import type { Mode, SiteSettings } from '../../shared/types'
 import { client, send } from './client'
 
@@ -21,6 +22,15 @@ export const siteApi = {
 
   startAway: (input: AwayInput) => send(admin.away.$post({ json: input })),
   endAway: () => send(admin.away.$delete()),
+  streamAdmin: () => send(admin.stream.$get()),
+  createStream: (input: StreamLayoutInput) => send(admin.stream.$post({ json: input })),
+  saveStream: (layoutId: number, input: StreamLayoutInput) =>
+    send(admin.stream[':id'].$put({ param: id(layoutId), json: input })),
+  deleteStream: (layoutId: number) => send(admin.stream[':id'].$delete({ param: id(layoutId) })),
+  renewStream: (layoutId: number) => send(admin.stream[':id'].renew.$post({ param: id(layoutId) })),
+  setStreamCurrent: (commissionId: number | null) => send(admin['stream-current'].$put({ json: { commissionId } })),
+  uploadStreamImage: (image: File) => send(admin['stream-images'].$post({ form: { images: [image] } })),
+
   licences: () => send(admin.licences.$get()),
   createLicence: (input: LicenceInput) => send(admin.licences.$post({ json: input })),
   updateLicence: (licenceId: number, input: LicenceInput) =>

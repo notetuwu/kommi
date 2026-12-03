@@ -16,6 +16,7 @@ import Login from './pages/admin/Login'
 import Overview from './pages/admin/Overview'
 import Settings from './pages/admin/Settings'
 import Showcase from './pages/admin/Showcase'
+import StreamEditor from './pages/admin/Stream'
 import Client from './pages/Client'
 import Confirm from './pages/Confirm'
 import Find from './pages/Find'
@@ -25,6 +26,7 @@ import ReceiptPage from './pages/Receipt'
 import Request from './pages/Request'
 import Rights from './pages/Rights'
 import Setup from './pages/Setup'
+import Stream from './pages/Stream'
 import Track from './pages/Track'
 import { SiteProvider, useSite } from './site'
 import './styles/index.css'
@@ -51,6 +53,7 @@ function Pages() {
       <Route path="/track/:code" element={<Track />} />
       <Route path="/track/:code/receipt/:paymentId" element={<ReceiptPage />} />
       <Route path="/rights/:code" element={<Rights />} />
+      <Route path="/stream/:token" element={<Stream />} />
       <Route path="/waitlist/leave/:token" element={<Leave />} />
       <Route path="/client/:token" element={<Client />} />
       <Route path="/find" element={<Find />} />
@@ -61,6 +64,7 @@ function Pages() {
         <Route path="commissions" element={<Dashboard />} />
         <Route path="c/:id" element={<Detail />} />
         <Route path="showcase" element={<Showcase />} />
+        <Route path="stream" element={<StreamEditor />} />
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

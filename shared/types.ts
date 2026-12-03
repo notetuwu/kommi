@@ -8,6 +8,7 @@ export * from './look'
 export * from './public'
 export * from './settings'
 export * from './status'
+export * from './stream'
 
 export interface CommissionType {
   id: number
@@ -138,6 +139,8 @@ export interface Commission {
   revisionsUsed: number
   /** When the client accepted the terms on the request form. */
   termsAcceptedAt: string | null
+  /** Name, title and previews may be shown on stream. */
+  streamShow: boolean
   createdAt: string
   updatedAt: string
 }

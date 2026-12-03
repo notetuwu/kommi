@@ -25,6 +25,8 @@ export const queries = {
     queryOptions({ queryKey: ['track', code], queryFn: () => api.track(code), meta: showsOwnError }),
   trackPulse: (code: string) =>
     queryOptions({ queryKey: ['track-pulse', code], queryFn: () => api.trackPulse(code), meta: showsOwnError }),
+  stream: (token: string) =>
+    queryOptions({ queryKey: ['stream', token], queryFn: () => api.stream(token), meta: showsOwnError }),
   rights: (code: string) =>
     queryOptions({ queryKey: ['rights', code], queryFn: () => api.rights(code), meta: showsOwnError, retry: false }),
   clientPage: (token: string) =>
@@ -64,6 +66,7 @@ export const queries = {
       placeholderData: keepPreviousData,
     }),
   receiptNote: () => queryOptions({ queryKey: ['admin', 'receipt-note'], queryFn: api.receiptNote }),
+  streamAdmin: () => queryOptions({ queryKey: ['admin', 'stream'], queryFn: api.streamAdmin }),
   licences: () => queryOptions({ queryKey: ['admin', 'licences'], queryFn: api.licences }),
   calendar: () => queryOptions({ queryKey: ['admin', 'calendar'], queryFn: api.calendar }),
   types: () => queryOptions({ queryKey: ['admin', 'types'], queryFn: api.types }),
