@@ -40,6 +40,14 @@ export function Inspector({ block: b, onChange, onPlay, stream }: Props) {
           </div>
         </div>
       )}
+      <Section title="Position and size" open>
+        <div className="stage-fields">
+          <NumberField label="From the left" min={-3840} max={3840} value={b.x} onChange={(x) => onChange({ x })} />
+          <NumberField label="From the top" min={-3840} max={3840} value={b.y} onChange={(y) => onChange({ y })} />
+          <NumberField label="Width" min={10} max={3840} value={b.w} onChange={(w) => onChange({ w })} />
+          <NumberField label="Height" min={10} max={3840} value={b.h} onChange={(h) => onChange({ h })} />
+        </div>
+      </Section>
       {lettered && (
         <Section title="Text style" open>
           <SliderField label="Size" min={8} max={200} value={b.size} onChange={(size) => onChange({ size })} />
@@ -139,14 +147,6 @@ export function Inspector({ block: b, onChange, onPlay, stream }: Props) {
           }}
           onPlay={onPlay}
         />
-      </Section>
-      <Section title="Exact position">
-        <div className="stage-fields">
-          <NumberField label="From the left" min={-3840} max={3840} value={b.x} onChange={(x) => onChange({ x })} />
-          <NumberField label="From the top" min={-3840} max={3840} value={b.y} onChange={(y) => onChange({ y })} />
-          <NumberField label="Width" min={10} max={3840} value={b.w} onChange={(w) => onChange({ w })} />
-          <NumberField label="Height" min={10} max={3840} value={b.h} onChange={(h) => onChange({ h })} />
-        </div>
       </Section>
     </>
   )

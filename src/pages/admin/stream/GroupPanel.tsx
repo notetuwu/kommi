@@ -73,7 +73,7 @@ export function GroupPanel({ editor }: { editor: Editor }) {
           </Button>
         )}
       </div>
-      <Section title="Exact position" open>
+      <Section title="Position and size" open>
         <div className="stage-fields">
           <NumberField
             label="From the left"
