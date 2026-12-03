@@ -20,6 +20,7 @@ import { AvailabilityCard, EmailCard, type Flip, SessionsCard, type Toggle } fro
 import { ConnectionCards } from './settings/Connections'
 import { DataCard } from './settings/DataCard'
 import { IconCard } from './settings/Icon'
+import { LicencesCard } from './settings/Licences'
 import { PageForm } from './settings/PageForm'
 import { SlotsCard } from './settings/Slots'
 import { TypesCard } from './settings/Types'
@@ -97,6 +98,7 @@ export default function Settings() {
           {tab === 'page' && (
             <>
               <PageForm form={rhf} saving={saving} dirty={dirty} onSave={save} />
+              <LicencesCard />
               <BadgeCard />
             </>
           )}

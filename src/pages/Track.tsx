@@ -14,6 +14,7 @@ import { Extras, extraTitle } from './track/Extras'
 import { FilesCard } from './track/FilesCard'
 import { PaymentCard } from './track/PaymentCard'
 import { ReviewForm } from './track/ReviewForm'
+import { RightsCard } from './track/RightsCard'
 
 export default function Track() {
   const { code = '' } = useParams()
@@ -140,6 +141,8 @@ export default function Track() {
                 setJustPaid(amount)
               }}
             />
+
+            <RightsCard data={data} />
 
             {data.dueDate && !stopped && (
               <div className="card pad row">

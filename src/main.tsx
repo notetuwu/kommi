@@ -23,6 +23,7 @@ import Home from './pages/Home'
 import Leave from './pages/Leave'
 import ReceiptPage from './pages/Receipt'
 import Request from './pages/Request'
+import Rights from './pages/Rights'
 import Setup from './pages/Setup'
 import Track from './pages/Track'
 import { SiteProvider, useSite } from './site'
@@ -49,6 +50,7 @@ function Pages() {
       <Route path="/confirm/:token" element={<Confirm />} />
       <Route path="/track/:code" element={<Track />} />
       <Route path="/track/:code/receipt/:paymentId" element={<ReceiptPage />} />
+      <Route path="/rights/:code" element={<Rights />} />
       <Route path="/waitlist/leave/:token" element={<Leave />} />
       <Route path="/client/:token" element={<Client />} />
       <Route path="/find" element={<Find />} />

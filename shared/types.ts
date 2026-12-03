@@ -1,6 +1,8 @@
+import type { LicenceOnCommission } from './licences'
 import type { Status } from './status'
 
 export * from './admin'
+export * from './licences'
 export * from './look'
 export * from './public'
 export * from './settings'
@@ -165,6 +167,7 @@ export interface WorkEntry {
 }
 
 export interface CommissionDetail extends Commission {
+  licence: LicenceOnCommission | null
   work: WorkEntry[]
   payments: Payment[]
   updates: Update[]

@@ -1,5 +1,6 @@
 import type { EmailOverrides, EmailText } from '../../shared/emails'
 import type { TestEmailInput } from '../../shared/schemas/emails'
+import type { LicenceInput } from '../../shared/schemas/licences'
 import type { AddonInput, TypeInput } from '../../shared/schemas/settings'
 import type { NewReviewInput } from '../../shared/schemas/showcase'
 import type { Mode, SiteSettings } from '../../shared/types'
@@ -16,6 +17,12 @@ export const siteApi = {
   removeBackground: (mode: Mode) => send(admin.background.$delete({ query: { mode } })),
   uploadIcon: (image: File) => send(admin.icon.$post({ form: { images: [image] } })),
   removeIcon: () => send(admin.icon.$delete()),
+
+  licences: () => send(admin.licences.$get()),
+  createLicence: (input: LicenceInput) => send(admin.licences.$post({ json: input })),
+  updateLicence: (licenceId: number, input: LicenceInput) =>
+    send(admin.licences[':id'].$patch({ param: id(licenceId), json: input })),
+  deleteLicence: (licenceId: number) => send(admin.licences[':id'].$delete({ param: id(licenceId) })),
 
   calendar: () => send(admin.calendar.$get()),
   renewCalendar: () => send(admin.calendar.$post()),

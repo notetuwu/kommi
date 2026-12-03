@@ -7,6 +7,7 @@ import { extraRequests, offeredExtras } from './extras'
 import { removeFile } from './files'
 import { now, type Row } from './http'
 import { removeImage, type storeReference } from './images'
+import { licenceOn, rightsGranted } from './licences'
 import { filesOf, filesReleased, mapAttachment, mapCommission, mapPayment, updatesOf } from './model'
 import { receiptNote } from './routes/income'
 import { newTrackingCode } from './security'
@@ -34,6 +35,7 @@ export function getDetail(id: number): CommissionDetail {
       .map((r) => mapAttachment(r as Row)),
     files: filesOf(id),
     work: workOf(id),
+    licence: licenceOn(id),
     extraRequests: extraRequests(id),
     termsText: row.terms_text ?? null,
     senderBlocked: isBlocked(row.client_contact, row.request_ip ?? ''),
@@ -188,6 +190,7 @@ export function publicTrack(cm: Commission): PublicTrack {
     termsAcceptedAt: cm.termsAcceptedAt,
     termsText:
       (db.prepare('SELECT terms_text FROM commissions WHERE id = ?').get(cm.id) as Row | undefined)?.terms_text ?? null,
+    rights: rightsGranted(cm) ? licenceOn(cm.id) : null,
     receiptNote: receiptNote(),
   }
   track.filesLocked = track.files.length > 0 && !filesReleased(cm)

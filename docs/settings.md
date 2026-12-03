@@ -15,5 +15,6 @@
 - **Receipts and income.** Clients can open a receipt for every payment. The dashboard shows what you received per year and offers every payment as a spreadsheet for your own records.
 - **Work time.** A timer on each commission, only for you. The dashboard then shows what each type earns you per hour.
 - **Calendar link.** A private link that shows your due dates in your phone or Google calendar.
+- **Usage rights.** Write what clients may do with your art under **Settings → Your page**, then pick one on each commission. Once it is completed and paid, the client gets a page they can show to others. Their name is only on it if they agree.
 
 **Settings → Your page** also has a small status badge ("commissions: open · 2 slots left") to paste into other websites and profiles.

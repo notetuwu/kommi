@@ -11,6 +11,7 @@ import { connectionApi } from './routes/connections'
 import { emailApi, emailImageApi } from './routes/emails'
 import { extraApi, extraPublicApi } from './routes/extras'
 import { incomeApi } from './routes/income'
+import { licenceApi, licencePublicApi } from './routes/licences'
 import { backdropApi, lookApi } from './routes/look'
 import { paypalApi } from './routes/paypal'
 import { progressApi } from './routes/progress'
@@ -36,6 +37,7 @@ export const publicRoutes = [
   confirmApi,
   trackApi,
   approvalPublicApi,
+  licencePublicApi,
   extraPublicApi,
   paypalApi,
   waitlistPublicApi,
@@ -61,6 +63,7 @@ export const adminRoutes = [
   incomeApi,
   calendarApi,
   workApi,
+  licenceApi,
 ] as const
 
 // biome-ignore lint/suspicious/noExplicitAny: only the routes are read out of each group; its other two parts do not matter here

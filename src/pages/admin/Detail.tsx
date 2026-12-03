@@ -13,6 +13,7 @@ import { ClientCard } from './detail/ClientCard'
 import { DetailsForm } from './detail/DetailsForm'
 import { ExtrasCard } from './detail/ExtrasCard'
 import { FinishedFiles } from './detail/FinishedFiles'
+import { LicenceCard } from './detail/LicenceCard'
 import { Payments } from './detail/Payments'
 import { References } from './detail/References'
 import { AgreedCard, BlockCard, DeleteCard, TrackingLink } from './detail/SideCards'
@@ -95,6 +96,7 @@ export default function Detail() {
           <References data={data} />
           <FinishedFiles data={data} />
           <Payments data={data} currency={currency} />
+          <LicenceCard data={data} />
           <TrackingLink data={data} />
           <ClientCard data={data} />
           {data.canBlock && (data.senderBlocked || data.status === 'requested' || stopped) && <BlockCard data={data} />}

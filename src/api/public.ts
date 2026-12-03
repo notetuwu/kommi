@@ -31,6 +31,8 @@ export const publicApi = {
   answerApproval: (code: string, updateId: number, input: ApprovalInput) =>
     send(track.updates[':updateId'].approval.$post({ param: { code, updateId: String(updateId) }, json: input })),
   askExtra: (code: string, input: AskExtraInput) => send(track.extras.$post({ param: { code }, json: input })),
+  rights: (code: string) => send(open.rights[':code'].$get({ param: { code } })),
+  showNames: (code: string, show: boolean) => send(track.rights.$post({ param: { code }, json: { show } })),
   submitReview: (code: string, input: ClientReviewInput) => send(track.review.$post({ param: { code }, json: input })),
   paypalCreate: (code: string, amount: number) =>
     send(track.paypal.orders.$post({ param: { code }, json: { amount } })),

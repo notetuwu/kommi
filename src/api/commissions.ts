@@ -46,6 +46,8 @@ export const commissionApi = {
   tickPin: (commissionId: number, pinId: number, done: boolean) =>
     send(one.pins[':pinId'].$patch({ param: { ...id(commissionId), pinId: String(pinId) }, json: { done } })),
 
+  pickLicence: (commissionId: number, licenceId: number | null) =>
+    send(one.licence.$put({ param: id(commissionId), json: { licenceId } })),
   timer: () => send(admin.timer.$get()),
   startTimer: (commissionId: number) => send(one.timer.$post({ param: id(commissionId) })),
   stopTimer: () => send(admin.timer.stop.$post()),

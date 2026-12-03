@@ -1,3 +1,4 @@
+import type { LicenceOnCommission } from './licences'
 import type { SiteSettings } from './settings'
 import type { Status } from './status'
 import type { Addon, ChosenAddon, CommissionType, ExtraRequest, FinishedFile, Payment, Update } from './types'
@@ -103,6 +104,8 @@ export interface PublicTrack {
   payments: Pick<Payment, 'id' | 'amount' | 'method' | 'paidAt'>[]
   termsAcceptedAt: string | null
   termsText: string | null
+  /** Usage rights, once the piece is finished and paid. */
+  rights: LicenceOnCommission | null
   /** The artist's own lines for receipts (an address or a tax note). */
   receiptNote: string
 }

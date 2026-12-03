@@ -25,6 +25,8 @@ export const queries = {
     queryOptions({ queryKey: ['track', code], queryFn: () => api.track(code), meta: showsOwnError }),
   trackPulse: (code: string) =>
     queryOptions({ queryKey: ['track-pulse', code], queryFn: () => api.trackPulse(code), meta: showsOwnError }),
+  rights: (code: string) =>
+    queryOptions({ queryKey: ['rights', code], queryFn: () => api.rights(code), meta: showsOwnError, retry: false }),
   clientPage: (token: string) =>
     queryOptions({ queryKey: ['client', token], queryFn: () => api.clientPage(token), meta: showsOwnError }),
   invite: (token: string) =>
@@ -64,6 +66,7 @@ export const queries = {
       placeholderData: keepPreviousData,
     }),
   receiptNote: () => queryOptions({ queryKey: ['admin', 'receipt-note'], queryFn: api.receiptNote }),
+  licences: () => queryOptions({ queryKey: ['admin', 'licences'], queryFn: api.licences }),
   calendar: () => queryOptions({ queryKey: ['admin', 'calendar'], queryFn: api.calendar }),
   types: () => queryOptions({ queryKey: ['admin', 'types'], queryFn: api.types }),
   addons: () => queryOptions({ queryKey: ['admin', 'addons'], queryFn: api.addons }),
