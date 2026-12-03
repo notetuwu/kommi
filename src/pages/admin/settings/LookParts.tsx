@@ -3,6 +3,7 @@ import type { CSSProperties, Dispatch, SetStateAction } from 'react'
 import type { Palette as PaletteColours } from '../../../../shared/look'
 import type { SiteSettings } from '../../../../shared/types'
 import type { Preset } from '../../../options'
+import { ColourPicker } from '../../../ui'
 
 /* The small pieces the Appearance settings are built from. */
 
@@ -44,15 +45,15 @@ export function ColourPick({
   onChange: (value: string) => void
 }) {
   return (
-    <label className="colour-pick">
-      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} />
+    <div className="colour-pick">
+      <ColourPicker label={label} value={value} onChange={onChange} />
       <span>
         <strong style={{ fontWeight: 600 }}>{label}</strong>
         <span className="muted small" style={{ display: 'block' }}>
           {value}
         </span>
       </span>
-    </label>
+    </div>
   )
 }
 

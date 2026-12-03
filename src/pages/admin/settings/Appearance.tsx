@@ -2,7 +2,7 @@ import { Eye, Moon, Palette, Sun } from 'lucide-react'
 import type { Look, Mode, Palette as PaletteColours } from '../../../../shared/look'
 import { chooseTheme } from '../../../look'
 import { ACCENTS, PRESETS, type Preset } from '../../../options'
-import { Button, useTheme } from '../../../ui'
+import { Button, ColourPicker, useTheme } from '../../../ui'
 import { Choice, ColourPick, type LookProps, LookTile } from './LookParts'
 import { ShapeCards } from './ShapeCards'
 
@@ -132,12 +132,7 @@ export function AppearanceCards({ form, setForm }: LookProps) {
           <div className="field">
             <span className="label">Accent colour</span>
             <div className="color-field">
-              <input
-                type="color"
-                value={form.accent}
-                onChange={(e) => setAccent(e.target.value)}
-                aria-label="Custom accent colour"
-              />
+              <ColourPicker label="Accent colour" value={form.accent} onChange={setAccent} />
               <div className="swatches">
                 {ACCENTS.map((color) => (
                   <button

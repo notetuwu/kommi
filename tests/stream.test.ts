@@ -36,12 +36,14 @@ describe('the stream view', () => {
     const hidden = await ok(view(token))
     expect(hidden.data.current?.title).toBe('Commission')
     expect(JSON.stringify(hidden)).not.toMatch(/Mochi|Alex/)
+    expect((await ok(admin.stream.$get())).preview).toBe('hidden')
     await refused(preview(token, imageId), 404)
 
     await ok(one.stream.$put({ param: { id }, json: { show: true } }))
     const { current } = (await ok(view(token))).data
     expect([current?.title, current?.client, current?.previewId]).toEqual(['Mochi the cat', 'Alex', imageId])
     expect((await preview(token, imageId)).status).toBe(200)
+    expect((await ok(admin.stream.$get())).preview).toBe('ok')
     await refused(preview('x'.repeat(43), imageId), 404)
   })
 

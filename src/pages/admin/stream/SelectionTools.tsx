@@ -14,10 +14,10 @@ export function SelectionTools({ editor }: { editor: Editor }) {
   return (
     <span className="row" style={{ gap: 2 }}>
       {blocks.length > 1 &&
-        (together ? tool('Ungroup', Ungroup, editor.ungroup) : tool('Group: move as one', Group, editor.group))}
+        (together ? tool('Ungroup', Ungroup, editor.ungroup) : tool('Group: move as one', Group, () => editor.group()))}
       {tool('To the front', BringToFront, () => editor.layer(true))}
       {tool('To the back', SendToBack, () => editor.layer(false))}
-      {tool('Duplicate', Copy, editor.copy)}
+      {tool('Duplicate', Copy, editor.duplicate)}
       {tool('Delete', Trash2, editor.remove)}
     </span>
   )

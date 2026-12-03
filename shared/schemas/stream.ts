@@ -18,6 +18,7 @@ const flag = z.boolean().catch(false)
 const blockSchema = z.object({
   id: z.string().regex(/^[a-z0-9]{1,20}$/),
   kind: z.enum(BLOCK_KINDS),
+  name: line(40),
   group: z
     .string()
     .regex(/^[a-z0-9]{0,20}$/)
@@ -63,6 +64,10 @@ export const streamLayoutSchema = z.object({
   name: requiredLine(60, 'Give the layout a name.'),
   width: range(200, 3840, 1920),
   height: range(200, 3840, 1080),
+  groups: z
+    .array(z.object({ id: z.string().regex(/^[a-z0-9]{1,20}$/), name: line(40) }))
+    .max(40)
+    .default([]),
   blocks: z.array(blockSchema).max(40, 'There can be up to 40 blocks.'),
   css: paragraphs(8000),
 })

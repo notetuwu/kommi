@@ -91,10 +91,12 @@ interface Props {
   previewUrl: (imageId: number) => string
   /** The editor stands still, so blocks can be taken hold of. */
   still?: boolean
+  /** Moves even in the editor, to show what it does. */
+  play?: boolean
 }
 
 /** One block of a layout, as it appears on stream. */
-export function BlockView({ block, data, previewUrl, still }: Props) {
+export function BlockView({ block, data, previewUrl, still, play }: Props) {
   const fit: CSSProperties = { objectFit: block.cover ? 'cover' : 'contain', borderRadius: block.radius }
   const previewId = data.current?.previewId ?? null
   const inside = () => {
@@ -111,13 +113,13 @@ export function BlockView({ block, data, previewUrl, still }: Props) {
   if (!still && block.kind === 'preview' && previewId === null) return null
   return (
     <div
-      className={`stream-block ${block.kind} ${still ? '' : `anim-${block.animation}`}`}
+      className={`stream-block ${block.kind} ${still && !play ? '' : `anim-${block.animation}`}`}
       id={`block-${block.id}`}
       style={styleOf(block)}
     >
       {inside()}
       {still && ((block.kind === 'preview' && previewId === null) || (block.kind === 'picture' && !block.picture)) && (
-        <span className="stream-missing">{block.kind === 'preview' ? 'Newest preview picture' : 'No picture yet'}</span>
+        <span className="stream-missing">{block.kind === 'preview' ? 'No preview picture' : 'No picture yet'}</span>
       )}
     </div>
   )

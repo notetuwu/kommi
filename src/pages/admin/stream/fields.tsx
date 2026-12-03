@@ -1,4 +1,4 @@
-import { Dropdown, Field } from '../../../ui'
+import { ColourPicker, Dropdown, Field } from '../../../ui'
 
 interface NumberProps {
   label: string
@@ -51,10 +51,10 @@ interface ColourProps {
 
 export function ColourField({ label, value, onChange }: ColourProps) {
   return (
-    <label className="stage-colour">
-      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} />
+    <div className="stage-colour">
+      <ColourPicker label={label} value={value} onChange={onChange} />
       {label}
-    </label>
+    </div>
   )
 }
 

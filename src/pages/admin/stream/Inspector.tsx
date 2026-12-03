@@ -1,19 +1,23 @@
-import type { StreamBlock } from '../../../../shared/types'
+import type { StreamAdmin, StreamBlock } from '../../../../shared/types'
 import { useSite } from '../../../site'
 import { Button, Switch } from '../../../ui'
 import { ContentFields } from './ContentFields'
 import { FontField } from './FontField'
 import { ColourField, NumberField, PickField, SliderField } from './fields'
 import { looks } from './looks'
+import { MovementField } from './MovementField'
 import { Section } from './Section'
 
 interface Props {
   block: StreamBlock
   onChange: (change: Partial<StreamBlock>) => void
+  /** Shows the movement on the canvas. */
+  onPlay: () => void
+  preview: StreamAdmin['preview']
 }
 
 /** The settings of one block: what it shows first, finer points folded away. */
-export function Inspector({ block: b, onChange }: Props) {
+export function Inspector({ block: b, onChange, onPlay, preview }: Props) {
   const { accent } = useSite().site.settings
   const lettered = b.kind === 'text' || b.kind === 'queue' || (b.kind === 'progress' && b.steps)
   const image = b.kind === 'preview' || b.kind === 'picture'
@@ -21,7 +25,7 @@ export function Inspector({ block: b, onChange }: Props) {
     <>
       {b.kind !== 'box' && (
         <div className="stack tight">
-          <ContentFields block={b} onChange={onChange} />
+          <ContentFields block={b} onChange={onChange} preview={preview} />
         </div>
       )}
       {b.kind !== 'qr' && (
@@ -86,12 +90,12 @@ export function Inspector({ block: b, onChange }: Props) {
         )}
         <ColourField label="Background" value={b.background} onChange={(background) => onChange({ background })} />
         <SliderField
-          label="Background strength"
+          label="Background see-through"
           unit="%"
           min={0}
           max={100}
-          value={b.backgroundAlpha}
-          onChange={(backgroundAlpha) => onChange({ backgroundAlpha })}
+          value={100 - b.backgroundAlpha}
+          onChange={(value) => onChange({ backgroundAlpha: 100 - value })}
         />
         <SliderField
           label="Round corners"
@@ -115,27 +119,25 @@ export function Inspector({ block: b, onChange }: Props) {
             onChange={(borderColor) => onChange({ borderColor })}
           />
         )}
-        <SliderField
-          label="See-through"
-          unit="%"
-          min={0}
-          max={100}
-          value={100 - b.opacity}
-          onChange={(v) => onChange({ opacity: 100 - v })}
-        />
+        {b.kind !== 'box' && (
+          <SliderField
+            label="Whole block see-through"
+            unit="%"
+            min={0}
+            max={100}
+            value={100 - b.opacity}
+            onChange={(v) => onChange({ opacity: 100 - v })}
+          />
+        )}
       </Section>
       <Section title="Movement">
-        <PickField
-          label="How it moves"
+        <MovementField
           value={b.animation}
-          options={[
-            ['none', 'Stays still'],
-            ['fade', 'Fades in'],
-            ['slide', 'Slides in'],
-            ['pulse', 'Pulses'],
-            ['float', 'Floats'],
-          ]}
-          onChange={(animation) => onChange({ animation })}
+          onPick={(animation) => {
+            onChange({ animation })
+            onPlay()
+          }}
+          onPlay={onPlay}
         />
       </Section>
       <Section title="Exact position">

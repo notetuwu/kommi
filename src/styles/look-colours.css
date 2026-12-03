@@ -44,16 +44,6 @@
   align-items: center;
   gap: 10px;
 }
-.colour-pick input[type='color'] {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  cursor: pointer;
-}
 .range {
   display: flex;
   align-items: center;

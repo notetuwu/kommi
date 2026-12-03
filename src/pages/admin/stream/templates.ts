@@ -24,6 +24,13 @@ const nowDrawing = (x: number, y: number, w: number): Part[] =>
     { kind: 'progress', x: x + 40, y: y + 138, w: w - 80, h: 18, radius: 9 },
   ])
 
+/** What the groups above are called. */
+export const GROUP_NAMES = [
+  { id: 'now', name: 'Now drawing' },
+  { id: 'queue', name: 'Queue' },
+  { id: 'order', name: 'Order' },
+]
+
 const queue = (x: number, y: number, w: number): Part[] =>
   grouped('queue', [
     { kind: 'text', x, y, w, h: 60, size: 40, text: 'Queue' },

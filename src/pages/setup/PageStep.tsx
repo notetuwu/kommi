@@ -4,7 +4,7 @@ import type { z } from 'zod'
 import { setupSchema } from '../../../shared/schemas/account'
 import { firstError } from '../../forms'
 import { ACCENTS, CURRENCIES } from '../../options'
-import { Dropdown, Field } from '../../ui'
+import { ColourPicker, Dropdown, Field } from '../../ui'
 import { StepCard } from './StepCard'
 
 const schema = setupSchema.pick({ artistName: true, tagline: true, currency: true, accent: true })
@@ -62,7 +62,7 @@ export function PageStep({ values, saving, error, onBack, onDone }: Props) {
       <div className="field">
         <span className="label">Accent colour</span>
         <div className="color-field">
-          <input type="color" {...form.register('accent')} aria-label="Custom accent colour" />
+          <ColourPicker label="Accent colour" value={accent} onChange={(colour) => form.setValue('accent', colour)} />
           <div className="swatches">
             {ACCENTS.map((color) => (
               <button

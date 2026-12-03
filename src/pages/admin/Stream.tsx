@@ -11,7 +11,7 @@ import { LayoutEditor } from './stream/LayoutEditor'
 import { PieceCard } from './stream/PieceCard'
 import { fromParts } from './stream/presets'
 import { TemplateTile } from './stream/TemplateTile'
-import { TEMPLATES } from './stream/templates'
+import { GROUP_NAMES, TEMPLATES } from './stream/templates'
 
 /** Layouts for a stream: pick one, arrange it, and put its link into OBS. */
 export default function Stream() {
@@ -68,7 +68,7 @@ export default function Stream() {
           <LayoutEditor
             key={layout.id}
             layout={layout}
-            data={data.data}
+            stream={data}
             onDeleted={() => {
               dirty.current = false
               setOpenId(null)
@@ -94,6 +94,7 @@ export default function Stream() {
                     css: '',
                     width: template.width,
                     height: template.height,
+                    groups: GROUP_NAMES.filter((g) => template.parts.some((part) => part.group === g.id)),
                     blocks: fromParts(template.parts, accent),
                   })
                 }

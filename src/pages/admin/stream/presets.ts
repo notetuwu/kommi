@@ -4,6 +4,7 @@ import type { BlockKind, StreamBlock } from '../../../../shared/types'
 export const newId = () => Math.random().toString(36).slice(2, 10) || 'a'
 
 const base = (accent: string): Omit<StreamBlock, 'id' | 'kind'> => ({
+  name: '',
   group: '',
   locked: false,
   x: 100,
@@ -80,3 +81,16 @@ export type Part = Partial<StreamBlock> & { kind: BlockKind }
 /** Blocks from a template, with ids of their own. */
 export const fromParts = (parts: Part[], accent: string): StreamBlock[] =>
   parts.map((part) => ({ ...base(accent), ...START[part.kind], ...part, id: newId() }))
+
+/** What a block is called in the list: its own name, its text, or what kind it is. */
+export const blockName = (block: StreamBlock): string =>
+  block.name || (block.kind === 'text' && block.text) || KIND_LABEL[block.kind]
+
+/** What a group is called: its own name, or else that of the first block in it that has one. */
+export function groupName(
+  draft: { groups: { id: string; name: string }[]; blocks: StreamBlock[] },
+  id: string,
+): string {
+  const named = draft.blocks.find((b) => b.group === id && b.name)
+  return draft.groups.find((g) => g.id === id)?.name || named?.name || 'Group'
+}

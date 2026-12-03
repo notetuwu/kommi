@@ -1,4 +1,4 @@
-import { STREAM_VALUES, type StreamBlock } from '../../../../shared/types'
+import { STREAM_VALUES, type StreamAdmin, type StreamBlock } from '../../../../shared/types'
 import { Field, Switch } from '../../../ui'
 import { SliderField } from './fields'
 import { PictureField } from './PictureField'
@@ -6,10 +6,19 @@ import { PictureField } from './PictureField'
 interface Props {
   block: StreamBlock
   onChange: (change: Partial<StreamBlock>) => void
+  preview: StreamAdmin['preview']
+}
+
+/** Why there is no picture right now. */
+const PREVIEW_NOTE: Record<StreamAdmin['preview'], string> = {
+  ok: '',
+  nothing: 'Nothing has been started yet, so there is none.',
+  hidden: 'It is hidden: tick the commission under "What viewers see" to show it.',
+  empty: 'You have not posted one on this piece yet.',
 }
 
 /** What a block shows. */
-export function ContentFields({ block: b, onChange }: Props) {
+export function ContentFields({ block: b, onChange, preview }: Props) {
   return (
     <>
       {b.kind === 'text' && (
@@ -44,7 +53,7 @@ export function ContentFields({ block: b, onChange }: Props) {
       )}
       {b.kind === 'picture' && <PictureField onPicture={(picture) => onChange({ picture })} />}
       {b.kind === 'preview' && (
-        <p className="muted small">The newest picture you posted on the piece, if its details may be shown.</p>
+        <p className="muted small">The last picture you posted in an update on the piece. {PREVIEW_NOTE[preview]}</p>
       )}
       {(b.kind === 'picture' || b.kind === 'preview') && (
         <Switch checked={b.cover} onChange={(cover) => onChange({ cover })} title="Fill the whole block" />

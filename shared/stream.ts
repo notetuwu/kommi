@@ -15,6 +15,8 @@ export const ANIMATIONS = ['none', 'fade', 'slide', 'pulse', 'float'] as const
 export interface StreamBlock {
   id: string
   kind: BlockKind
+  /** The artist's own name for it, in the list of blocks. */
+  name: string
   /** Blocks with the same one are selected and moved together; empty for none. */
   group: string
   /** Cannot be taken hold of on the canvas, such as a background. */
@@ -59,6 +61,8 @@ export interface StreamBlock {
 export interface StreamLayout {
   width: number
   height: number
+  /** The names of groups. */
+  groups: { id: string; name: string }[]
   blocks: StreamBlock[]
   /** The artist's own style rules, for anything the settings do not cover. */
   css: string
@@ -91,6 +95,8 @@ export interface StreamAdmin {
   layouts: StreamLayoutEntry[]
   /** The commission picked as the current piece; null picks the one worked on last. */
   currentId: number | null
+  /** Why there is a preview picture, or none: nothing started, details hidden, or no picture posted. */
+  preview: 'ok' | 'nothing' | 'hidden' | 'empty'
   /** The one on stream right now, with its real title. */
   showing: { id: number; title: string } | null
   data: StreamData

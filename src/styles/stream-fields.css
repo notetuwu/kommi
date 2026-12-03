@@ -48,16 +48,10 @@
   align-items: center;
   gap: 10px;
   font-size: 0.88rem;
-  cursor: pointer;
 }
-.stage-colour input {
-  width: 38px;
-  height: 28px;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  cursor: pointer;
+.stage-colour .colour-button {
+  width: 34px;
+  height: 34px;
 }
 .stage-values {
   margin-top: 4px;
@@ -113,4 +107,39 @@
 }
 .template-tile .stream-canvas {
   display: block;
+}
+.stage-moves {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.stage-moves button {
+  padding: 10px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  overflow: hidden;
+}
+.stage-moves button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.stage-moves .demo {
+  display: block;
+  width: 26px;
+  height: 16px;
+  margin: 0 auto 8px;
+  border-radius: 5px;
+  background: var(--accent);
+}
+/* Each one moves while it is pointed at, and again and again, so it can be compared. */
+.stage-moves button:not(:hover, :focus-visible) .demo {
+  animation: none;
+}
+.stage-moves .demo.anim-fade,
+.stage-moves .demo.anim-slide {
+  animation-iteration-count: infinite;
 }

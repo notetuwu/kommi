@@ -1,36 +1,50 @@
 import { Cast, Moon, Save, Sun, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { StreamLayoutInput } from '../../../../shared/schemas/stream'
-import { BLOCK_KINDS, type StreamData, type StreamLayoutEntry } from '../../../../shared/types'
+import { BLOCK_KINDS, type StreamAdmin, type StreamLayoutEntry } from '../../../../shared/types'
 import { api } from '../../../api'
 import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
 import { useSite } from '../../../site'
 import { withSample } from '../../../stream/values'
 import { Button } from '../../../ui'
+import { BackdropButton } from './BackdropButton'
+import { BoxContents } from './BoxContents'
 import { Inspector } from './Inspector'
 import { LayerList } from './LayerList'
 import { LayoutLink } from './LayoutLink'
 import { LayoutSettings } from './LayoutSettings'
-import { KIND_ICON, KIND_LABEL, makeBlock } from './presets'
+import { blockName, groupName, KIND_ICON, KIND_LABEL, makeBlock } from './presets'
 import { SelectionTools } from './SelectionTools'
 import { Stage } from './Stage'
+import { useBackdrop } from './useBackdrop'
 import { useEditor } from './useEditor'
+import { useKeys } from './useKeys'
 
 interface Props {
   layout: StreamLayoutEntry
-  data: StreamData
+  stream: StreamAdmin
   onDeleted: () => void
   onDirty: (dirty: boolean) => void
 }
 
 /** Arranging one layout. What is saved shows up on stream within a few seconds. */
-export function LayoutEditor({ layout, data, onDeleted, onDirty }: Props) {
+export function LayoutEditor({ layout, stream, onDeleted, onDirty }: Props) {
   const { accent } = useSite().site.settings
   const editor = useEditor(layout)
   const { draft, dirty, blocks } = editor
   const [dark, setDark] = useState(true)
+  const { backdrop, choose, clear } = useBackdrop(layout.id)
+  const [playing, setPlaying] = useState<{ id: string; round: number } | null>(null)
   const [linking, setLinking] = useState(false)
+  useKeys(editor)
+  // The movement is shown for a moment; after that the block stands still again.
+  useEffect(() => {
+    const stop = playing && setTimeout(() => setPlaying(null), 4500)
+    return () => {
+      if (stop) clearTimeout(stop)
+    }
+  }, [playing])
   useEffect(() => onDirty(dirty), [dirty, onDirty])
   const save = useSave({
     save: (input: StreamLayoutInput) => api.saveStream(layout.id, input),
@@ -38,56 +52,72 @@ export function LayoutEditor({ layout, data, onDeleted, onDirty }: Props) {
     done: 'Layout saved',
     onSaved: ({ layouts }, sent) => editor.saved(sent, layouts),
   })
-  const title = blocks.length === 1 ? KIND_LABEL[blocks[0].kind] : `${blocks.length} selected`
+  const group = blocks.length > 1 && blocks[0].group
+  const title =
+    blocks.length === 1
+      ? blockName(blocks[0])
+      : group && blocks.every((b) => b.group === group)
+        ? groupName(draft, group)
+        : `${blocks.length} selected`
 
   return (
     <div className="stream-editor">
-      <div className="card pad stack">
-        <div className="row wrap between">
-          <div className="row" style={{ gap: 4 }}>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Undo"
-              title="Undo (Ctrl+Z)"
-              disabled={!editor.canUndo}
-              onClick={editor.undo}
-            >
-              <Undo2 />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Change the backdrop"
-              title="Light or dark squares (only here, not on stream)"
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </Button>
-            {blocks.length > 0 && <SelectionTools editor={editor} />}
+      <div className="stack">
+        <div className="card pad stack">
+          <div className="row wrap between">
+            <div className="row" style={{ gap: 4 }}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Undo"
+                title="Undo (Ctrl+Z)"
+                disabled={!editor.canUndo}
+                onClick={editor.undo}
+              >
+                <Undo2 />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Change the backdrop"
+                title="Light or dark squares (only here, not on stream)"
+                onClick={() => setDark(!dark)}
+              >
+                {dark ? <Sun /> : <Moon />}
+              </Button>
+              <BackdropButton on={!!backdrop} onChoose={(file) => void choose(file)} onClear={clear} />
+              {blocks.length > 0 && <SelectionTools editor={editor} />}
+            </div>
+            <div className="row">
+              <Button variant="secondary" size="sm" onClick={() => setLinking(true)}>
+                <Cast />
+                Put it on stream
+              </Button>
+              <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate(draft)}>
+                {!save.isPending && <Save />}
+                {dirty ? 'Save' : 'Saved'}
+              </Button>
+            </div>
           </div>
-          <div className="row">
-            <Button variant="secondary" size="sm" onClick={() => setLinking(true)}>
-              <Cast />
-              Put it on stream
-            </Button>
-            <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate(draft)}>
-              {!save.isPending && <Save />}
-              {dirty ? 'Save' : 'Saved'}
-            </Button>
-          </div>
+          <Stage editor={editor} data={withSample(stream.data)} dark={dark} backdrop={backdrop} playing={playing} />
+          <p className="muted small">
+            Drag to move. Shift-click, or draw a frame on an empty spot, to select several. Ctrl+C, Ctrl+V and Delete
+            work too. The squares are see-through on stream.
+          </p>
         </div>
-        <Stage editor={editor} data={withSample(data)} dark={dark} />
-        <p className="muted small">
-          Drag to move. Shift-click, or draw a frame on an empty spot, to select several. The squares are see-through on
-          stream.
-        </p>
+        <div className="card pad">
+          <h3>On this layout</h3>
+          <p className="muted small" style={{ margin: '2px 0 8px' }}>
+            Double-click a name to change it.
+          </p>
+          <LayerList editor={editor} />
+        </div>
       </div>
 
       <div className="card pad stack">
         {blocks.length > 0 ? (
           <div className="row between">
-            <h3>{title}</h3>
+            <h3 className="clamp1">{title}</h3>
             <Button variant="ghost" size="sm" onClick={() => editor.pick([])}>
               Done
             </Button>
@@ -109,20 +139,23 @@ export function LayoutEditor({ layout, data, onDeleted, onDirty }: Props) {
           </div>
         )}
         {blocks.length === 1 ? (
-          <Inspector key={blocks[0].id} block={blocks[0]} onChange={(part) => editor.edit(() => part)} />
+          <>
+            <BoxContents editor={editor} box={blocks[0]} />
+            <Inspector
+              key={blocks[0].id}
+              block={blocks[0]}
+              preview={stream.preview}
+              onChange={(part) => editor.edit(() => part)}
+              onPlay={() => setPlaying((was) => ({ id: blocks[0].id, round: (was?.round ?? 0) + 1 }))}
+            />
+          </>
         ) : blocks.length > 1 ? (
           <p className="muted small">
             They move together now. Press the group button above the canvas to keep them together; double-click to pick
             a single one.
           </p>
         ) : (
-          <>
-            <div>
-              <h3 style={{ marginBottom: 8 }}>On this layout</h3>
-              <LayerList editor={editor} />
-            </div>
-            <LayoutSettings editor={editor} layout={layout} onDeleted={onDeleted} />
-          </>
+          <LayoutSettings editor={editor} layout={layout} onDeleted={onDeleted} />
         )}
       </div>
       {linking && <LayoutLink layout={layout} dirty={dirty} onClose={() => setLinking(false)} />}

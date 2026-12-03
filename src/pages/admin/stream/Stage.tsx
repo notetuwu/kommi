@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { StreamData } from '../../../../shared/types'
 import { adminUpdateImageUrl } from '../../../api'
 import { BlockView } from '../../../stream/BlockView'
@@ -10,17 +10,14 @@ interface Props {
   editor: Editor
   data: StreamData
   dark: boolean
-}
-
-const STEPS: Record<string, [number, number]> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1],
+  /** A screenshot behind the canvas, only to line things up with. */
+  backdrop: string
+  /** The block whose movement is being shown. `round` starts it again. */
+  playing: { id: string; round: number } | null
 }
 
 /** The canvas of the editor. */
-export function Stage({ editor, data, dark }: Props) {
+export function Stage({ editor, data, dark, backdrop, playing }: Props) {
   const { draft, selected, blocks: on } = editor
   const frameRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.4)
@@ -34,23 +31,8 @@ export function Stage({ editor, data, dark }: Props) {
   }, [draft.width])
 
   const at = ({ x, y, w, h }: Rect) => ({ left: x * scale, top: y * scale, width: w * scale, height: h * scale })
-  const onKeyDown = (e: KeyboardEvent) => {
-    const step = STEPS[e.key]
-    const by = e.shiftKey ? 10 : 1
-    const ctrl = e.ctrlKey || e.metaKey
-    if (ctrl && e.key === 'z') editor.undo()
-    else if (ctrl && e.key === 'a') editor.pick(draft.blocks.filter((b) => !b.locked).map((b) => b.id))
-    else if (!on.length) return
-    else if (ctrl && e.key === 'd') editor.copy()
-    else if (e.key === 'Delete' || e.key === 'Backspace') editor.remove()
-    else if (step) editor.edit((b) => ({ x: b.x + step[0] * by, y: b.y + step[1] * by }))
-    else return
-    e.preventDefault()
-  }
-
   return (
     <div className="stage-room">
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: a canvas; every block on it is a button, and the list beside it selects them too */}
       <div
         ref={frameRef}
         className={`stage ${dark ? 'dark' : ''}`}
@@ -59,16 +41,17 @@ export function Stage({ editor, data, dark }: Props) {
           maxWidth: `calc(68vh * ${draft.width / draft.height})`,
         }}
         onPointerDown={onEmpty}
-        onKeyDown={onKeyDown}
         {...handlers}
       >
+        {backdrop && <img className="stage-backdrop" src={backdrop} alt="" draggable={false} />}
         <div className="stream-canvas" style={{ width: draft.width, height: draft.height, scale: String(scale) }}>
           {/* Kept to the canvas, so the artist's own rules cannot change the dashboard. */}
           <style>{draft.css && `@scope (.stage .stream-canvas) { ${draft.css} }`}</style>
           {draft.blocks.map((block) => (
             <BlockView
-              key={block.id}
+              key={playing?.id === block.id ? `${block.id}-${playing.round}` : block.id}
               block={block}
+              play={playing?.id === block.id}
               data={data}
               previewUrl={(id) => adminUpdateImageUrl(id, 'full')}
               still

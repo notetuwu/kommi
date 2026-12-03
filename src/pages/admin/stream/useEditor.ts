@@ -7,16 +7,21 @@ export interface Draft {
   css: string
   width: number
   height: number
+  groups: { id: string; name: string }[]
   blocks: StreamBlock[]
 }
 
+/** What Ctrl+C copied. Kept outside, so it can be pasted into another layout. */
+let clipboard: { blocks: StreamBlock[]; groups: Draft['groups'] } = { blocks: [], groups: [] }
+
 const STEPS_KEPT = 50
 const QUICK = 600
-const draftOf = ({ name, css, width, height, blocks }: StreamLayoutEntry): Draft => ({
+const draftOf = ({ name, css, width, height, groups, blocks }: StreamLayoutEntry): Draft => ({
   name,
   css,
   width,
   height,
+  groups,
   blocks,
 })
 
@@ -61,6 +66,29 @@ export function useEditor(layout: StreamLayoutEntry) {
     setSelected(blocks.map((b) => b.id))
   }
 
+  const copy = () => {
+    if (!selected.length) return
+    const blocks = draft.blocks.filter(isOn)
+    clipboard = { blocks, groups: draft.groups.filter((g) => blocks.some((b) => b.group === g.id)) }
+  }
+  const paste = () => {
+    if (!clipboard.blocks.length) return
+    const fresh = new Map(clipboard.blocks.filter((b) => b.group).map((b) => [b.group, newId()]))
+    const twins = clipboard.blocks.map((b) => ({
+      ...b,
+      id: newId(),
+      group: fresh.get(b.group) ?? '',
+      locked: false,
+      x: b.x + 30,
+      y: b.y + 30,
+    }))
+    const names = clipboard.groups.map((g) => ({ id: fresh.get(g.id) ?? newId(), name: `${g.name} copy`.slice(0, 40) }))
+    // Pasting again lands a little further on.
+    clipboard = { ...clipboard, blocks: clipboard.blocks.map((b) => ({ ...b, x: b.x + 30, y: b.y + 30 })) }
+    add(twins)
+    setDraft((d) => ({ ...d, groups: [...d.groups, ...names] }))
+  }
+
   return {
     draft,
     dirty,
@@ -94,14 +122,11 @@ export function useEditor(layout: StreamLayoutEntry) {
     drag: (changes: Map<string, Partial<StreamBlock>>) =>
       setBlocks((blocks) => blocks.map((b) => ({ ...b, ...changes.get(b.id) }))),
     set: (part: Partial<Draft>) => setDraft((d) => ({ ...d, ...part })),
-    copy: () => {
-      const groups = new Map<string, string>()
-      const groupOf = (group: string) => {
-        if (group && !groups.has(group)) groups.set(group, newId())
-        return groups.get(group) ?? ''
-      }
-      const twins = draft.blocks.filter(isOn)
-      add(twins.map((b) => ({ ...b, id: newId(), group: groupOf(b.group), x: b.x + 30, y: b.y + 30 })))
+    copy,
+    paste,
+    duplicate: () => {
+      copy()
+      paste()
     },
     remove: () => {
       keep()
@@ -115,9 +140,20 @@ export function useEditor(layout: StreamLayoutEntry) {
         return front ? [...off, ...on] : [...on, ...off]
       })
     },
-    group: () => {
+    /** Puts the selected blocks, or those given, into one group. */
+    group: (ids: string[] = selected) => {
       const group = newId()
-      edit(() => ({ group }))
+      keep()
+      setBlocks((blocks) => blocks.map((b) => (ids.includes(b.id) ? { ...b, group } : b)))
+      setSelected(ids)
+    },
+    nameGroup: (id: string, name: string) => {
+      keep()
+      setDraft((d) => ({ ...d, groups: [...d.groups.filter((g) => g.id !== id), ...(name ? [{ id, name }] : [])] }))
+    },
+    nameBlock: (id: string, name: string) => {
+      keep()
+      setBlocks((blocks) => blocks.map((b) => (b.id === id ? { ...b, name } : b)))
     },
     ungroup: () => edit(() => ({ group: '' })),
     lock: (id: string, locked: boolean) => {

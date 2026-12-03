@@ -11,15 +11,6 @@
   align-items: center;
   gap: 10px;
 }
-.color-field input[type='color'] {
-  width: 42px;
-  height: 42px;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  cursor: pointer;
-}
 .swatches {
   display: flex;
   gap: 6px;

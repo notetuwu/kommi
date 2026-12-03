@@ -22,7 +22,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { IMAGE_ACCEPT } from '../images'
-import { Dropdown } from '../ui'
+import { ColourPicker, Dropdown } from '../ui'
 
 interface Props {
   editor: Editor
@@ -98,16 +98,14 @@ export function Toolbar({ editor, source, onSource, onLink, onPictures, uploadin
           {tool(Italic, 'Italic', () => run().toggleItalic().run(), is.italic)}
           {tool(Underline, 'Underline', () => run().toggleUnderline().run(), is.underline)}
           {tool(Strikethrough, 'Crossed out', () => run().toggleStrike().run(), is.strike)}
-          <label className={`rich-tool ${is.colour ? 'on' : ''}`} title="Text colour">
+          <ColourPicker
+            label="Text colour"
+            className={`rich-tool ${is.colour ? 'on' : ''}`}
+            value={/^#[0-9a-f]{6}$/i.test(is.colour) ? is.colour : '#000000'}
+            onChange={(colour) => run().setColor(colour).run()}
+          >
             <Palette style={{ color: is.colour || undefined }} />
-            <input
-              type="color"
-              className="sr-only"
-              value={/^#[0-9a-f]{6}$/i.test(is.colour) ? is.colour : '#000000'}
-              onChange={(e) => run().setColor(e.target.value).run()}
-              aria-label="Text colour"
-            />
-          </label>
+          </ColourPicker>
           <i />
           {tool(AlignLeft, 'Left', () => run().setTextAlign('left').run(), !is.center && !is.right)}
           {tool(AlignCenter, 'Centred', () => run().setTextAlign('center').run(), is.center)}

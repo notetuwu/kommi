@@ -1,5 +1,6 @@
 // The shared building blocks of the interface.
 export * from './checkbox'
+export { ColourPicker } from './colour'
 export * from './controls'
 export * from './dropdown'
 export * from './language'

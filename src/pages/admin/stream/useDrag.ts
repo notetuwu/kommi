@@ -22,6 +22,8 @@ export function useDrag(editor: Editor, scale: number) {
 
   const begin = (e: PointerEvent<HTMLElement>, kind: Grip['kind'], blocks: StreamBlock[]) => {
     e.stopPropagation()
+    // Text marked elsewhere on the page would be what Ctrl+C copies.
+    window.getSelection()?.removeAllRanges()
     e.currentTarget.setPointerCapture(e.pointerId)
     grip.current = { kind, x: e.clientX, y: e.clientY, blocks, started: false }
   }

@@ -47,7 +47,11 @@ function sweepImages() {
 
 function storedLayout(json: string): StreamLayout {
   const layout = JSON.parse(json) as StreamLayout
-  return { ...layout, blocks: layout.blocks.map((block) => ({ ...{ group: '', locked: false }, ...block })) }
+  return {
+    ...{ groups: [] },
+    ...layout,
+    blocks: layout.blocks.map((block) => ({ ...{ name: '', group: '', locked: false }, ...block })),
+  }
 }
 
 const entry = (r: Row): StreamLayoutEntry => ({
@@ -172,6 +176,7 @@ export function streamAdmin(site: string): StreamAdmin {
   return {
     layouts: allLayouts(),
     currentId: currentId(),
+    preview: !current ? 'nothing' : !current.stream_show ? 'hidden' : previewOf(current.id) ? 'ok' : 'empty',
     showing: current && { id: current.id, title: current.title },
     data: streamData(site),
   }
