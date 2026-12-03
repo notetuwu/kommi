@@ -35,6 +35,23 @@ export interface AdminOverview {
   monthly: { month: string; total: number }[]
   /** Accepted commissions and payments received, per commission type, biggest earner first. */
   byType: { name: string; count: number; earned: number }[]
+  /** Per type, what an hour of work brought in; best first. */
+  byHour: TypeHours[]
+}
+
+/** What the timer is counting right now. */
+export interface RunningTimer {
+  commissionId: number
+  title: string
+  startedAt: string
+}
+
+/** Finished commissions of one type with tracked time: how long they took and what was paid for them. */
+export interface TypeHours {
+  name: string
+  count: number
+  seconds: number
+  earned: number
 }
 
 /** A sender whose requests are dropped: a contact (email, handle) or a network address. */

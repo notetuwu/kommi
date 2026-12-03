@@ -16,6 +16,7 @@ import { mapCommission } from '../model'
 import { getSettings, notifyClient } from '../settings'
 import { blockSender } from '../spam'
 import { validate } from '../validate'
+import { hoursByType } from '../work'
 
 /** The dashboard: listing, creating, editing and deleting commissions. */
 export const commissionApi = new Hono<AdminEnv>()
@@ -59,6 +60,7 @@ export const commissionApi = new Hono<AdminEnv>()
       earnedTotal: sum('SELECT COALESCE(SUM(amount), 0) AS total FROM payments'),
       monthly,
       byType,
+      byHour: hoursByType(),
     } satisfies AdminOverview)
   })
 
