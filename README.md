@@ -10,9 +10,16 @@ A commission website for artists that you host yourself. Clients send requests a
 
 - Request form with commission types, priced extras and your terms
 - Private tracking page for each client: progress, previews, messages, finished files
+- Change requests pinned on the picture: clients mark the spot and write what should change
+- Extras that clients can ask for even after you have started
 - Board of all commissions, with due dates and what has been paid
+- Calendar link that shows your due dates in your own calendar
 - Slots, with a waitlist for when you are full
+- Time off: tells visitors, closes requests and moves due dates back
 - Deposits, rounds of changes, receipts and a yearly income export
+- Usage rights page that shows what a client may do with the finished art
+- Stream layouts for OBS that you design yourself: current piece, progress, queue and more
+- Import of commissions you kept in a spreadsheet
 - Gallery and reviews
 - Your own colours, fonts, background and icon
 - Optional: email, PayPal, spam check, Discord notifications
