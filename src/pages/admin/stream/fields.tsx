@@ -9,15 +9,18 @@ interface NumberProps {
   onChange: (value: number) => void
 }
 
-/** A number box. It takes effect on Enter or on leaving it, as half a number would be a wrong one. */
-export function NumberField({ label, value, min, max, onChange }: NumberProps) {
+interface Focus {
+  onFocus?: () => void
+  onBlur?: () => void
+}
+
+/** A number box. It takes effect while typing, as soon as the number fits the range. */
+export function NumberField({ label, value, min, max, onChange, onFocus, onBlur }: NumberProps & Focus) {
+  /** What is in the box while it is being used; it may be half a number. */
   const [typed, setTyped] = useState<string | null>(null)
   const take = (text: string) => {
-    setTyped(null)
-    const next = Number(text)
-    if (text.trim() === '' || Number.isNaN(next)) return
-    const fitting = Math.min(max, Math.max(min, Math.round(next)))
-    if (fitting !== value) onChange(fitting)
+    const next = Math.round(Number(text))
+    if (text.trim() !== '' && next >= min && next <= max && next !== value) onChange(next)
   }
   return (
     <Field label={label}>
@@ -27,15 +30,14 @@ export function NumberField({ label, value, min, max, onChange }: NumberProps) {
         min={min}
         max={max}
         value={typed ?? value}
+        onFocus={onFocus}
         onChange={(e) => {
-          // The little arrows of the box change it without typing, and take effect at once.
-          if ((e.nativeEvent as InputEvent).inputType) setTyped(e.target.value)
-          else take(e.target.value)
+          setTyped(e.target.value)
+          take(e.target.value)
         }}
-        onBlur={() => typed !== null && take(typed)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && typed !== null) take(typed)
-          if (e.key === 'Escape') setTyped(null)
+        onBlur={() => {
+          setTyped(null)
+          onBlur?.()
         }}
       />
     </Field>

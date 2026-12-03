@@ -1,4 +1,5 @@
 import { Group, Unlink } from 'lucide-react'
+import { useRef } from 'react'
 import type { StreamBlock } from '../../../../shared/types'
 import { Button } from '../../../ui'
 import { NumberField } from './fields'
@@ -14,9 +15,21 @@ export function GroupPanel({ editor }: { editor: Editor }) {
   const group = blocks[0].group
   const together = !!group && blocks.every((b) => b.group === group)
   const box = around(blocks)
+  // How the blocks were when a box was entered. Every number typed starts from there, so that the "8" of "800"
+  // does not squash the group for good.
+  const before = useRef<StreamBlock[] | null>(null)
   const reshape = (part: Partial<Rect>) => {
-    const places = fitted(blocks, { ...box, ...part })
+    const start = before.current ?? blocks
+    const places = fitted(start, { ...around(start), ...part })
     editor.edit((b) => places.get(b.id) ?? {})
+  }
+  const entering = {
+    onFocus: () => {
+      before.current = blocks
+    },
+    onBlur: () => {
+      before.current = null
+    },
   }
   return (
     <div className="stack">
@@ -62,10 +75,31 @@ export function GroupPanel({ editor }: { editor: Editor }) {
       </div>
       <Section title="Exact position" open>
         <div className="stage-fields">
-          <NumberField label="From the left" min={-3840} max={3840} value={box.x} onChange={(x) => reshape({ x })} />
-          <NumberField label="From the top" min={-3840} max={3840} value={box.y} onChange={(y) => reshape({ y })} />
-          <NumberField label="Width" min={20} max={3840} value={box.w} onChange={(w) => reshape({ w })} />
-          <NumberField label="Height" min={20} max={3840} value={box.h} onChange={(h) => reshape({ h })} />
+          <NumberField
+            label="From the left"
+            min={-3840}
+            max={3840}
+            value={box.x}
+            onChange={(x) => reshape({ x })}
+            {...entering}
+          />
+          <NumberField
+            label="From the top"
+            min={-3840}
+            max={3840}
+            value={box.y}
+            onChange={(y) => reshape({ y })}
+            {...entering}
+          />
+          <NumberField label="Width" min={20} max={3840} value={box.w} onChange={(w) => reshape({ w })} {...entering} />
+          <NumberField
+            label="Height"
+            min={20}
+            max={3840}
+            value={box.h}
+            onChange={(h) => reshape({ h })}
+            {...entering}
+          />
         </div>
         <p className="muted small">Width and height stretch the blocks. The text size stays the same.</p>
       </Section>
