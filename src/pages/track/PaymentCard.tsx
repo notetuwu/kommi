@@ -1,11 +1,12 @@
 import { CircleCheck, ExternalLink, HandCoins, Receipt, Wallet } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import type { PublicTrack } from '../../../shared/types'
 import { t } from '../../i18n'
 import { formatDate, money } from '../../lib'
 import { PayPalCheckout } from '../../paypal'
 import { useSite } from '../../site'
-import { PayBar } from '../../ui'
+import { Button, PayBar } from '../../ui'
 
 interface Props {
   data: PublicTrack
@@ -19,6 +20,8 @@ interface Props {
 /** Price, what has been paid, and a way to pay the rest. */
 export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
   const { site } = useSite()
+  /** PayPal's buttons take up a lot of room, so they only appear once the client wants to pay. */
+  const [paying, setPaying] = useState(false)
   const { currency, paypalMe } = site.settings
   const stopped = data.status === 'declined' || data.status === 'cancelled'
   /** What is still missing from the deposit. While that is open, it is the amount offered to pay first. */
@@ -82,14 +85,22 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
               </span>
             </div>
           )}
-          {site.paypalClientId && owed > 0 && !stopped && (
+          {site.paypalClientId && owed > 0 && !stopped && !paying && (
+            <Button block style={{ marginTop: 16 }} onClick={() => setPaying(true)}>
+              {t('track.payment.pay', { amount: money(toPay, currency) })}
+            </Button>
+          )}
+          {site.paypalClientId && owed > 0 && !stopped && paying && (
             <PayPalCheckout
               code={data.code}
               clientId={site.paypalClientId}
               currency={currency}
               remaining={owed}
               suggested={toPay}
-              onPaid={onPaid}
+              onPaid={(track, amount) => {
+                setPaying(false)
+                onPaid(track, amount)
+              }}
             />
           )}
           {!site.paypalClientId && paypalMe && owed > 0 && !stopped && (

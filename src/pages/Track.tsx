@@ -10,7 +10,7 @@ import { useLive } from '../live'
 import { PublicShell, useSite } from '../site'
 import { Empty, Loader, STATUS_ICON, StatusBadge, Stepper } from '../ui'
 import { Conversation } from './track/Conversation'
-import { ExtrasCard } from './track/ExtrasCard'
+import { Extras, extraTitle } from './track/Extras'
 import { FilesCard } from './track/FilesCard'
 import { PaymentCard } from './track/PaymentCard'
 import { ReviewForm } from './track/ReviewForm'
@@ -104,8 +104,7 @@ export default function Track() {
           </p>
           {data.addons.length > 0 && (
             <p className="muted small" style={{ marginTop: 4 }}>
-              {t('track.extras')}:{' '}
-              {data.addons.map((addon) => (addon.qty > 1 ? `${addon.qty} × ${addon.name}` : addon.name)).join(', ')}
+              {t('track.extras')}: {data.addons.map(extraTitle).join(', ')}
             </p>
           )}
 
@@ -121,6 +120,7 @@ export default function Track() {
               <strong>{t(`common.status.${data.status}`)}.</strong> {t(`track.blurb.${data.status}`)}
             </span>
           </div>
+          <Extras data={data} currency={currency} />
         </div>
 
         {data.files.length > 0 && <FilesCard data={data} remaining={remaining} currency={currency} />}
@@ -140,8 +140,6 @@ export default function Track() {
                 setJustPaid(amount)
               }}
             />
-
-            <ExtrasCard data={data} currency={currency} />
 
             {data.dueDate && !stopped && (
               <div className="card pad row">

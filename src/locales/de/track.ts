@@ -41,12 +41,14 @@ export const track: Locale['track'] = {
     depositPaid: 'Bezahlt',
     history: 'Zahlungen',
     receipt: 'Beleg',
+    pay: '{{amount}} bezahlen',
     payWith: '{{amount}} mit PayPal bezahlen',
     depositHint:
       'Du zahlst eine Anzahlung? Den Betrag kannst du bei PayPal ändern. Zahlungen werden von Hand bestätigt, es kann also etwas dauern, bis sie hier erscheinen.',
   },
   extras: 'Extras',
   more: {
+    invite: 'Möchtest du etwas ergänzen?',
     title: 'Extra hinzufügen',
     ask: 'Anfragen',
     hint: 'Ich sehe mir jedes Extra erst an. Der Preis ändert sich nur, wenn ich es annehme.',

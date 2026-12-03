@@ -157,7 +157,7 @@ label.addon-option {
   font-size: 1.2rem;
 }
 
-/* Extras on the tracking page: a narrow card, so the buttons go under the name when there is no room beside it. */
+/* Extras a client can ask for: on a narrow screen the button goes under the name. */
 .extra-offer {
   flex-wrap: wrap;
   gap: 8px;

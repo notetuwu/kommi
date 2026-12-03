@@ -38,12 +38,14 @@ export const track = {
     depositPaid: 'Paid',
     history: 'Payments',
     receipt: 'Receipt',
+    pay: 'Pay {{amount}}',
     payWith: 'Pay {{amount}} with PayPal',
     depositHint:
       'Paying a deposit? You can change the amount on PayPal. Payments are confirmed by hand, so it can take a little while to show up here.',
   },
   extras: 'Extras',
   more: {
+    invite: 'Want to add something?',
     title: 'Add an extra',
     ask: 'Ask for it',
     hint: 'I look at each one first. The price only changes once I have accepted it.',
