@@ -17,6 +17,10 @@ export const siteApi = {
   uploadIcon: (image: File) => send(admin.icon.$post({ form: { images: [image] } })),
   removeIcon: () => send(admin.icon.$delete()),
 
+  calendar: () => send(admin.calendar.$get()),
+  renewCalendar: () => send(admin.calendar.$post()),
+  stopCalendar: () => send(admin.calendar.$delete()),
+
   types: () => send(admin.types.$get()),
   createType: (input: TypeInput) => send(admin.types.$post({ json: input })),
   updateType: (typeId: number, input: TypeInput) => send(admin.types[':id'].$patch({ param: id(typeId), json: input })),

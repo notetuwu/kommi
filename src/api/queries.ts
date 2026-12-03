@@ -62,6 +62,7 @@ export const queries = {
       placeholderData: keepPreviousData,
     }),
   receiptNote: () => queryOptions({ queryKey: ['admin', 'receipt-note'], queryFn: api.receiptNote }),
+  calendar: () => queryOptions({ queryKey: ['admin', 'calendar'], queryFn: api.calendar }),
   types: () => queryOptions({ queryKey: ['admin', 'types'], queryFn: api.types }),
   addons: () => queryOptions({ queryKey: ['admin', 'addons'], queryFn: api.addons }),
   waitlist: () => queryOptions({ queryKey: ['admin', 'waitlist'], queryFn: api.waitlist }),

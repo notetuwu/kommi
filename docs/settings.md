@@ -13,5 +13,6 @@
 - **Terms.** Write them under **Settings → Your page**. Clients must accept them to send a request, and each commission keeps a copy exactly as they read at that moment.
 - **Deposit and rounds of changes.** A share of the price that is due before you start, shown on the client's tracking page. When you post an update you can ask the client to approve it; each "ask for changes" counts as one of the included rounds. If the update has pictures, the client can mark spots on them and write what should change at each; you tick them off one by one.
 - **Receipts and income.** Clients can open a receipt for every payment. The dashboard shows what you received per year and offers every payment as a spreadsheet for your own records.
+- **Calendar link.** A private link that shows your due dates in your phone or Google calendar.
 
 **Settings → Your page** also has a small status badge ("commissions: open · 2 slots left") to paste into other websites and profiles.

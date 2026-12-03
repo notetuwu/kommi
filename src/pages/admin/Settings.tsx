@@ -15,6 +15,7 @@ import { AddonsCard } from './settings/Addons'
 import { AppearanceCards } from './settings/Appearance'
 import { BackdropCard } from './settings/Backdrop'
 import { BadgeCard } from './settings/Badge'
+import { CalendarCard } from './settings/Calendar'
 import { AvailabilityCard, EmailCard, type Flip, SessionsCard, type Toggle } from './settings/Cards'
 import { ConnectionCards } from './settings/Connections'
 import { DataCard } from './settings/DataCard'
@@ -90,6 +91,7 @@ export default function Settings() {
               <TypesCard />
               <AddonsCard lateExtras={form.lateExtras} toggle={toggle} />
               <WorkflowCard form={form} setForm={setForm} />
+              <CalendarCard />
             </>
           )}
           {tab === 'page' && (
