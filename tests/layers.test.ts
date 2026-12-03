@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { StreamBlock } from '../shared/types'
 import { dropped, frontFirst } from '../src/pages/admin/stream/layers'
+import { fitted } from '../src/pages/admin/stream/snap'
 
 /** "a b:g c:g" from front to back; b and c are in group g. */
 const make = (text: string) =>
@@ -41,5 +42,21 @@ describe('the list of blocks', () => {
 
   it('keeps members of a group together', () => {
     expect(frontFirst(make('a:g b c:g')).map((b) => b.id)).toEqual(['a', 'c', 'b'])
+  })
+})
+
+describe('the size of a group', () => {
+  const at = (id: string, x: number, y: number, w: number, h: number) => ({ id, x, y, w, h }) as StreamBlock
+  const blocks = [at('a', 100, 100, 400, 200), at('b', 150, 150, 100, 50)]
+
+  it('moves everything along', () => {
+    expect([...fitted(blocks, { x: 0, y: 50, w: 400, h: 200 }).values()]).toEqual([
+      { x: 0, y: 50, w: 400, h: 200 },
+      { x: 50, y: 100, w: 100, h: 50 },
+    ])
+  })
+
+  it('stretches everything in proportion', () => {
+    expect(fitted(blocks, { x: 100, y: 100, w: 800, h: 200 }).get('b')).toEqual({ x: 200, y: 150, w: 200, h: 50 })
   })
 })

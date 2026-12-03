@@ -54,3 +54,17 @@ export function resized(block: StreamBlock, right: number, down: number, free: b
 
 export const touches = (a: Rect, b: Rect): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+
+/** Blocks moved and stretched so that the rectangle around them becomes another one. Lettering keeps its size. */
+export function fitted(blocks: StreamBlock[], to: Rect): Map<string, Rect> {
+  const from = around(blocks)
+  const across = to.w / from.w
+  const down = to.h / from.h
+  return new Map(
+    blocks.map((b) => {
+      const x = Math.round(to.x + (b.x - from.x) * across)
+      const y = Math.round(to.y + (b.y - from.y) * down)
+      return [b.id, { x, y, w: Math.max(GRID, Math.round(b.w * across)), h: Math.max(GRID, Math.round(b.h * down)) }]
+    }),
+  )
+}

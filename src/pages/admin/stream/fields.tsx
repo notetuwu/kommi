@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ColourPicker, Dropdown, Field } from '../../../ui'
 
 interface NumberProps {
@@ -8,8 +9,16 @@ interface NumberProps {
   onChange: (value: number) => void
 }
 
-/** A number box. Anything outside the range is pulled into it. */
+/** A number box. It takes effect on Enter or on leaving it, as half a number would be a wrong one. */
 export function NumberField({ label, value, min, max, onChange }: NumberProps) {
+  const [typed, setTyped] = useState<string | null>(null)
+  const take = (text: string) => {
+    setTyped(null)
+    const next = Number(text)
+    if (text.trim() === '' || Number.isNaN(next)) return
+    const fitting = Math.min(max, Math.max(min, Math.round(next)))
+    if (fitting !== value) onChange(fitting)
+  }
   return (
     <Field label={label}>
       <input
@@ -17,10 +26,16 @@ export function NumberField({ label, value, min, max, onChange }: NumberProps) {
         type="number"
         min={min}
         max={max}
-        value={value}
+        value={typed ?? value}
         onChange={(e) => {
-          const next = e.target.valueAsNumber
-          if (!Number.isNaN(next)) onChange(Math.min(max, Math.max(min, Math.round(next))))
+          // The little arrows of the box change it without typing, and take effect at once.
+          if ((e.nativeEvent as InputEvent).inputType) setTyped(e.target.value)
+          else take(e.target.value)
+        }}
+        onBlur={() => typed !== null && take(typed)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && typed !== null) take(typed)
+          if (e.key === 'Escape') setTyped(null)
         }}
       />
     </Field>

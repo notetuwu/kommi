@@ -1,8 +1,11 @@
 import { Group, Unlink } from 'lucide-react'
 import type { StreamBlock } from '../../../../shared/types'
 import { Button } from '../../../ui'
+import { NumberField } from './fields'
 import { frontFirst } from './layers'
 import { blockName, groupName, KIND_ICON } from './presets'
+import { Section } from './Section'
+import { around, fitted, type Rect } from './snap'
 import type { Editor } from './useEditor'
 
 /** Several selected blocks: each can be opened from here, or taken out of its group. */
@@ -10,6 +13,11 @@ export function GroupPanel({ editor }: { editor: Editor }) {
   const { blocks } = editor
   const group = blocks[0].group
   const together = !!group && blocks.every((b) => b.group === group)
+  const box = around(blocks)
+  const reshape = (part: Partial<Rect>) => {
+    const places = fitted(blocks, { ...box, ...part })
+    editor.edit((b) => places.get(b.id) ?? {})
+  }
   return (
     <div className="stack">
       <p className="muted small">
@@ -52,6 +60,15 @@ export function GroupPanel({ editor }: { editor: Editor }) {
           </Button>
         )}
       </div>
+      <Section title="Exact position" open>
+        <div className="stage-fields">
+          <NumberField label="From the left" min={-3840} max={3840} value={box.x} onChange={(x) => reshape({ x })} />
+          <NumberField label="From the top" min={-3840} max={3840} value={box.y} onChange={(y) => reshape({ y })} />
+          <NumberField label="Width" min={20} max={3840} value={box.w} onChange={(w) => reshape({ w })} />
+          <NumberField label="Height" min={20} max={3840} value={box.h} onChange={(h) => reshape({ h })} />
+        </div>
+        <p className="muted small">Width and height stretch the blocks. The text size stays the same.</p>
+      </Section>
     </div>
   )
 }
