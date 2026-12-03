@@ -1,5 +1,6 @@
 import type { EditCommissionInput, NewCommissionInput, PaymentInput } from '../../shared/schemas/commission'
 import type { AddExtraInput } from '../../shared/schemas/extras'
+import type { ImportInput } from '../../shared/schemas/import'
 import type { UpdateInput, WithImages } from '../../shared/schemas/request'
 import { client, send } from './client'
 
@@ -16,6 +17,7 @@ export const commissionApi = {
   createCommission: (input: NewCommissionInput) => send(admin.commissions.$post({ json: input })),
   updateCommission: (commissionId: number, input: EditCommissionInput) =>
     send(one.$patch({ param: id(commissionId), json: input })),
+  importCommissions: (input: ImportInput) => send(admin.import.$post({ json: input })),
   deleteCommission: (commissionId: number) => send(one.$delete({ param: id(commissionId) })),
   deleteCommissions: (ids: number[], block: boolean) =>
     send(admin.commissions['bulk-delete'].$post({ json: { ids, block } })),

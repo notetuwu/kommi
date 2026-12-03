@@ -1,0 +1,26 @@
+/* Importing commissions from a spreadsheet. */
+.import-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+.import-preview {
+  max-height: 280px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: auto;
+}
+.import-preview table {
+  min-width: 620px;
+}
+.import-preview td {
+  vertical-align: top;
+}
+.import-preview th + th,
+.import-preview td + td {
+  padding-left: 12px;
+}
+.import-preview .skipped {
+  opacity: 0.5;
+}

@@ -21,6 +21,7 @@ import { AvailabilityCard, EmailCard, type Flip, SessionsCard, type Toggle } fro
 import { ConnectionCards } from './settings/Connections'
 import { DataCard } from './settings/DataCard'
 import { IconCard } from './settings/Icon'
+import { ImportCard } from './settings/Import'
 import { LicencesCard } from './settings/Licences'
 import { PageForm } from './settings/PageForm'
 import { SlotsCard } from './settings/Slots'
@@ -146,7 +147,12 @@ export default function Settings() {
               <SessionsCard />
             </>
           )}
-          {tab === 'data' && session && <DataCard isOwner={session.isOwner} />}
+          {tab === 'data' && session && (
+            <>
+              <DataCard isOwner={session.isOwner} />
+              <ImportCard />
+            </>
+          )}
 
           {dirty && (
             <div className="card save-bar" role="status">

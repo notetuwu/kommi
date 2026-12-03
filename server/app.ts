@@ -40,6 +40,9 @@ const smallBody = bodyLimit({ maxSize: 64 * 1024, onError: tooLarge })
 // All the email texts with their formatting are saved at once.
 const isEmailRoute = (c: Context) => c.req.method === 'PUT' && c.req.path === '/api/admin/emails'
 const emailBody = bodyLimit({ maxSize: 512 * 1024, onError: tooLarge })
+// A spreadsheet with hundreds of commissions.
+const isImportRoute = (c: Context) => c.req.method === 'POST' && c.req.path === '/api/admin/import'
+const importBody = bodyLimit({ maxSize: 5 * 1024 * 1024, onError: tooLarge })
 const uploadBody = bodyLimit({ maxSize: MAX_IMAGES_PER_UPLOAD * MAX_IMAGE_BYTES + 1024 * 1024, onError: tooLarge })
 api.use((c, next) =>
   isFileRoute(c)
@@ -48,7 +51,9 @@ api.use((c, next) =>
       ? uploadBody(c, next)
       : isEmailRoute(c)
         ? emailBody(c, next)
-        : smallBody(c, next),
+        : isImportRoute(c)
+          ? importBody(c, next)
+          : smallBody(c, next),
 )
 
 api.use(async (c, next) => {
