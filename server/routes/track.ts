@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises'
 import { Hono } from 'hono'
 import { pictureQuerySchema } from '../../shared/schemas/common'
 import { messageSchema } from '../../shared/schemas/request'
-import { approvalSchema } from '../../shared/schemas/track'
 import { COMMISSION_SELECT, commissionByCode, publicTrack, pulseOf } from '../commissions'
 import { MIN } from '../config'
 import { db } from '../db'
@@ -104,52 +103,6 @@ export const trackApi = new Hono()
       }
       return c.json({ updates: updatesOf(cm.id) }, 201)
     })
-  })
-
-  /**
-   * The client answers an update that asked for their approval: go ahead, or change something.
-   * Asking for changes needs a few words on what to change, and uses up one of the included rounds.
-   */
-  .post('/public/track/:code/updates/:updateId/approval', validate('json', approvalSchema), (c) => {
-    if (overLimit(`approval:${clientIp(c)}`, 20, 10 * MIN))
-      return fail(429, 'Too many attempts. Please wait a few minutes.')
-    const cm = commissionByCode(c)
-    if (cm.status === 'declined' || cm.status === 'cancelled') return fail(400, 'This commission is closed.')
-    const updateId = idParam(c, 'updateId')
-    const { decision, message } = c.req.valid('json')
-
-    const answered = db.transaction(() => {
-      // Answered once: a second click, or a second tab, finds nothing left to answer.
-      const claimed = db
-        .prepare(
-          "UPDATE updates SET approval = ?, answered_at = ? WHERE id = ? AND commission_id = ? AND author = 'artist' AND approval = 'pending'",
-        )
-        .run(decision, now(), updateId, cm.id)
-      if (!claimed.changes) return false
-      if (message)
-        db.prepare("INSERT INTO updates (commission_id, message, author, created_at) VALUES (?, ?, 'client', ?)").run(
-          cm.id,
-          message,
-          now(),
-        )
-      db.prepare('UPDATE commissions SET client_unread = client_unread + 1, updated_at = ? WHERE id = ?').run(
-        now(),
-        cm.id,
-      )
-      return true
-    })()
-    if (!answered) return fail(400, 'This has already been answered.')
-
-    tellArtist(
-      decision === 'approved'
-        ? `${cm.clientName} approved "${cm.title}"`
-        : `${cm.clientName} asked for changes on "${cm.title}"`,
-      decision === 'approved'
-        ? `${cm.clientName} is happy for you to continue.${message ? `\n\n${message}` : ''}`
-        : `${cm.clientName} wrote:\n\n${message}`,
-      `${siteUrl(c)}/admin/c/${cm.id}`,
-    )
-    return c.json(publicTrack(commissionByCode(c)))
   })
 
   .get('/public/track/:code/files/:fileId', (c) => {

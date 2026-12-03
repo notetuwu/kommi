@@ -1,0 +1,168 @@
+/* Pins: spots marked on a preview picture, and the list of notes beside it. */
+dialog.modal.wide {
+  width: min(960px, calc(100vw - 32px));
+}
+.pin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.pin-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.pin-frame {
+  display: flex;
+  padding: 14px;
+  overflow: auto;
+  /* One finger moves the zoomed picture; two are handled by the page. */
+  touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+}
+.pin-picture {
+  position: relative;
+  flex: none;
+  max-width: 100%;
+  margin: auto;
+  line-height: 0;
+}
+.pin-picture > img {
+  max-width: 100%;
+  max-height: 56vh;
+  border-radius: 6px;
+}
+.pin-picture.zoomed {
+  max-width: none;
+}
+.pin-picture.zoomed > img {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  cursor: grab;
+}
+.pin-picture.placing > img {
+  cursor: crosshair;
+}
+.pin {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.45);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.pin-picture > .pin {
+  position: absolute;
+  translate: -50% -50%;
+  cursor: pointer;
+}
+.pin-picture > .pin.movable {
+  cursor: grab;
+  /* A finger on a pin moves it and does not scroll the window. */
+  touch-action: none;
+  user-select: none;
+}
+.pin-picture > .pin.movable:active {
+  cursor: grabbing;
+}
+.pin.on {
+  outline: 3px solid var(--accent-line);
+  scale: 1.15;
+}
+.pin.done {
+  background: var(--ok);
+  color: #fff;
+}
+.pin-zoom {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+  gap: 4px;
+}
+.pin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pin-tabs button {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.pin-tabs button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.pin-tabs img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pin-list li,
+.pin-draft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pin-list li {
+  /* The list can sit inside a message, whose own list items are narrow. */
+  align-self: stretch;
+  max-width: none;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.pin-list li.on {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.pin-note {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pin-note .text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pin-list li.done .text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+@media (max-width: 700px) {
+  .pin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

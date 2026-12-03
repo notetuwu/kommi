@@ -42,6 +42,9 @@ export const commissionApi = {
   deleteUpdate: (commissionId: number, updateId: number) =>
     send(one.updates[':updateId'].$delete({ param: { ...id(commissionId), updateId: String(updateId) } })),
 
+  tickPin: (commissionId: number, pinId: number, done: boolean) =>
+    send(one.pins[':pinId'].$patch({ param: { ...id(commissionId), pinId: String(pinId) }, json: { done } })),
+
   addAttachments: (commissionId: number, images: File[]) =>
     send(one.attachments.$post({ param: id(commissionId), form: { images } })),
   deleteAttachment: (attachmentId: number) => send(admin.attachments[':id'].$delete({ param: id(attachmentId) })),

@@ -7,73 +7,10 @@ import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
 import { Composer } from '../../composer'
 import { t } from '../../i18n'
+import { PinsButton } from '../../pins'
 import { Thread } from '../../thread'
-import { Button, FormError } from '../../ui'
-
-/** Under an update that asks for approval: the two answers, and a box for saying what to change. */
-function ApprovalBox({ data, update }: { data: PublicTrack; update: Update }) {
-  const [changing, setChanging] = useState(false)
-  const [message, setMessage] = useState('')
-  const reply = useSave({
-    save: (decision: 'approved' | 'changes') =>
-      api.answerApproval(data.code, update.id, { decision, message: decision === 'changes' ? message : '' }),
-    stores: queries.track(data.code),
-    showsOwnError: true,
-  })
-  const busy = reply.isPending
-
-  return (
-    <div className="approval">
-      <strong>{t('track.approval.ask')}</strong>
-      {data.revisions > 0 && (
-        <span className="muted small">
-          {data.revisionsUsed >= data.revisions
-            ? t('track.approval.roundsOver', { total: data.revisions })
-            : t('track.approval.rounds', { used: data.revisionsUsed, total: data.revisions })}
-        </span>
-      )}
-      {changing ? (
-        <>
-          <textarea
-            className="input"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            rows={3}
-            maxLength={1500}
-            autoFocus
-            aria-label={t('track.approval.changesLabel')}
-            placeholder={t('track.approval.changesLabel')}
-          />
-          <div className="row wrap">
-            <Button
-              size="sm"
-              loading={busy}
-              disabled={message.trim().length < 5}
-              onClick={() => reply.mutate('changes')}
-            >
-              {t('track.approval.send')}
-            </Button>
-            <Button variant="ghost" size="sm" disabled={busy} onClick={() => setChanging(false)}>
-              {t('track.approval.cancel')}
-            </Button>
-          </div>
-        </>
-      ) : (
-        <div className="row wrap">
-          <Button size="sm" loading={busy} onClick={() => reply.mutate('approved')}>
-            {!busy && <Check />}
-            {t('track.approval.approve')}
-          </Button>
-          <Button variant="secondary" size="sm" disabled={busy} onClick={() => setChanging(true)}>
-            <PencilLine />
-            {t('track.approval.changes')}
-          </Button>
-        </div>
-      )}
-      <FormError message={reply.error?.message ?? null} />
-    </div>
-  )
-}
+import { FormError } from '../../ui'
+import { ApprovalBox } from './ApprovalBox'
 
 /** Updates from the artist and the client's replies, with a box to write back. */
 export function Conversation({ data, artist }: { data: PublicTrack; artist: string }) {
@@ -95,14 +32,18 @@ export function Conversation({ data, artist }: { data: PublicTrack; artist: stri
     if (message.trim() || images.length) send.mutate()
   }
 
+  const imageUrl = (id: number, size: 'thumb' | 'full') => clientUpdateImageUrl(data.code, id, size)
   const footer = (update: Update) => {
     if (update.approval === 'pending') return closed ? null : <ApprovalBox data={data} update={update} />
     if (!update.approval) return null
     return (
-      <span className={`approval-state ${update.approval}`}>
-        {update.approval === 'approved' ? <Check /> : <PencilLine />}
-        {t(update.approval === 'approved' ? 'track.approval.approved' : 'track.approval.changed')}
-      </span>
+      <>
+        <span className={`approval-state ${update.approval}`}>
+          {update.approval === 'approved' ? <Check /> : <PencilLine />}
+          {t(update.approval === 'approved' ? 'track.approval.approved' : 'track.approval.changed')}
+        </span>
+        <PinsButton update={update} imageUrl={imageUrl} />
+      </>
     )
   }
 
@@ -118,7 +59,7 @@ export function Conversation({ data, artist }: { data: PublicTrack; artist: stri
       ) : (
         <Thread
           updates={data.updates}
-          imageUrl={(id, size) => clientUpdateImageUrl(data.code, id, size)}
+          imageUrl={imageUrl}
           names={{ artist, client: t('track.conversation.you') }}
           me="client"
           footer={footer}

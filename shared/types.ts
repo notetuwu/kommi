@@ -77,6 +77,19 @@ export interface Payment {
   paidAt: string
 }
 
+/** A spot a client marked on a preview picture, with what to change there. */
+export interface Pin {
+  id: number
+  imageId: number
+  number: number
+  /** Where it is: shares of the picture's width and height, from 0 to 1. */
+  x: number
+  y: number
+  note: string
+  /** Ticked off by the artist. */
+  done: boolean
+}
+
 export interface Update {
   id: number
   message: string
@@ -86,6 +99,8 @@ export interface Update {
   images: { id: number; width: number; height: number }[]
   /** Set when the update asks the client to approve what it shows. */
   approval: Approval | null
+  /** What the client marked on the pictures when asking for changes. */
+  pins: Pin[]
 }
 
 export interface Commission {

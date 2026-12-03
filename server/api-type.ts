@@ -1,5 +1,6 @@
 import type { Hono } from 'hono'
 import { accountApi } from './routes/accounts'
+import { approvalPublicApi, pinApi } from './routes/approval'
 import { authApi, authPublicApi } from './routes/auth'
 import { badgeApi } from './routes/badge'
 import { blockApi } from './routes/blocks'
@@ -31,6 +32,7 @@ export const publicRoutes = [
   requestApi,
   confirmApi,
   trackApi,
+  approvalPublicApi,
   extraPublicApi,
   paypalApi,
   waitlistPublicApi,
@@ -46,6 +48,7 @@ export const adminRoutes = [
   emailApi,
   uploadApi,
   progressApi,
+  pinApi,
   extraApi,
   settingsApi,
   connectionApi,

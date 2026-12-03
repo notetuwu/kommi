@@ -15,6 +15,7 @@ import type {
 } from '../shared/types'
 import { db } from './db'
 import type { Row } from './http'
+import { pinsOf } from './pins'
 import { getSettings } from './settings'
 
 export const mapType = (r: Row): CommissionType => ({
@@ -96,6 +97,7 @@ export function updatesOf(commissionId: number): Update[] {
       'SELECT ui.id, ui.update_id, ui.width, ui.height FROM update_images ui JOIN updates u ON u.id = ui.update_id WHERE u.commission_id = ? ORDER BY ui.id',
     )
     .all(commissionId) as Row[]
+  const pins = pinsOf(commissionId)
   return (db.prepare('SELECT * FROM updates WHERE commission_id = ? ORDER BY id DESC').all(commissionId) as Row[]).map(
     (r) => ({
       id: r.id,
@@ -104,6 +106,7 @@ export function updatesOf(commissionId: number): Update[] {
       author: r.author === 'client' ? 'client' : 'artist',
       approval: r.approval === 'pending' || r.approval === 'approved' || r.approval === 'changes' ? r.approval : null,
       images: images.filter((i) => i.update_id === r.id).map((i) => ({ id: i.id, width: i.width, height: i.height })),
+      pins: pins.get(r.id) ?? [],
     }),
   )
 }

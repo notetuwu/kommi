@@ -5,6 +5,7 @@ import type { CommissionDetail } from '../../../../shared/types'
 import { adminUpdateImageDownloadUrl, adminUpdateImageUrl, api } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
 import { Composer } from '../../../composer'
+import { PinsButton } from '../../../pins'
 import { useSite } from '../../../site'
 import { Thread } from '../../../thread'
 
@@ -27,6 +28,9 @@ export function Updates({ data }: { data: CommissionDetail }) {
       setImages([])
       setApproval(false)
     },
+  })
+  const tick = useSaveCommission(data.id, {
+    save: ({ id, done }: { id: number; done: boolean }) => api.tickPin(data.id, id, done),
   })
   const remove = useSaveCommission(data.id, { save: (updateId: number) => api.deleteUpdate(data.id, updateId) })
 
@@ -60,14 +64,21 @@ export function Updates({ data }: { data: CommissionDetail }) {
             me="artist"
             footer={(u) =>
               u.approval && (
-                <span className={`approval-state ${u.approval}`}>
-                  {u.approval === 'pending' ? <Hourglass /> : u.approval === 'approved' ? <Check /> : <PencilLine />}
-                  {u.approval === 'pending'
-                    ? `Waiting for ${first} to approve`
-                    : u.approval === 'approved'
-                      ? `${first} approved this`
-                      : `${first} asked for changes`}
-                </span>
+                <>
+                  <span className={`approval-state ${u.approval}`}>
+                    {u.approval === 'pending' ? <Hourglass /> : u.approval === 'approved' ? <Check /> : <PencilLine />}
+                    {u.approval === 'pending'
+                      ? `Waiting for ${first} to approve`
+                      : u.approval === 'approved'
+                        ? `${first} approved this`
+                        : `${first} asked for changes`}
+                  </span>
+                  <PinsButton
+                    update={u}
+                    imageUrl={adminUpdateImageUrl}
+                    onTick={(id, done) => tick.mutate({ id, done })}
+                  />
+                </>
               )
             }
             onDelete={(u) => {
