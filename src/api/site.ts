@@ -5,7 +5,7 @@ import type { LicenceInput } from '../../shared/schemas/licences'
 import type { AddonInput, TypeInput } from '../../shared/schemas/settings'
 import type { NewReviewInput } from '../../shared/schemas/showcase'
 import type { StreamLayoutInput } from '../../shared/schemas/stream'
-import type { Mode, SiteSettings } from '../../shared/types'
+import type { Mode, SiteSettings, StreamQueue } from '../../shared/types'
 import { client, send } from './client'
 
 const { admin } = client
@@ -29,6 +29,7 @@ export const siteApi = {
   deleteStream: (layoutId: number) => send(admin.stream[':id'].$delete({ param: id(layoutId) })),
   renewStream: (layoutId: number) => send(admin.stream[':id'].renew.$post({ param: id(layoutId) })),
   setStreamCurrent: (commissionId: number | null) => send(admin['stream-current'].$put({ json: { commissionId } })),
+  setStreamQueue: (queue: StreamQueue) => send(admin['stream-queue'].$put({ json: queue })),
   uploadStreamImage: (image: File) => send(admin['stream-images'].$post({ form: { images: [image] } })),
 
   licences: () => send(admin.licences.$get()),

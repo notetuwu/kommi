@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { ANIMATIONS, BLOCK_KINDS } from '../stream'
+import { STATUSES } from '../status'
+import { ANIMATIONS, BLOCK_KINDS, QUEUE_SOURCES } from '../stream'
 import { line, paragraphs, requiredLine } from './common'
 
 /** A number that is pulled into its range; anything that is not a number becomes the standard. */
@@ -28,7 +29,7 @@ const blockSchema = z.object({
   y: range(-3840, 3840, 0),
   w: range(10, 3840, 400),
   h: range(10, 3840, 100),
-  text: paragraphs(500),
+  text: paragraphs(1000),
   // Only what a font name is made of, as it ends up in a style.
   font: z
     .string()
@@ -51,6 +52,9 @@ const blockSchema = z.object({
   opacity: range(0, 100, 100),
   animation: z.enum(ANIMATIONS).catch('none'),
   steps: flag,
+  source: z.enum(QUEUE_SOURCES).catch('all'),
+  left: line(80),
+  right: line(80),
   count: range(1, 20, 5),
   cover: flag,
   picture: z
@@ -70,8 +74,11 @@ export const streamLayoutSchema = z.object({
     .default([]),
   blocks: z.array(blockSchema).max(40, 'There can be up to 40 blocks.'),
   css: paragraphs(8000),
+  words: z.partialRecord(z.enum(STATUSES), line(40)).default({}),
 })
 export type StreamLayoutInput = z.input<typeof streamLayoutSchema>
 
+const ids = z.array(z.number().int().positive()).max(500)
+export const streamQueueSchema = z.object({ order: ids, hidden: ids })
 export const streamCurrentSchema = z.object({ commissionId: z.number().int().positive().nullable() })
 export const streamShowSchema = z.object({ show: z.boolean() })

@@ -2,7 +2,12 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { Hono } from 'hono'
 import { imagesSchema } from '../../shared/schemas/request'
-import { streamCurrentSchema, streamLayoutSchema, streamShowSchema } from '../../shared/schemas/stream'
+import {
+  streamCurrentSchema,
+  streamLayoutSchema,
+  streamQueueSchema,
+  streamShowSchema,
+} from '../../shared/schemas/stream'
 import { getDetail } from '../commissions'
 import { MIN } from '../config'
 import { db } from '../db'
@@ -18,13 +23,13 @@ import {
   removeLayout,
   renewLayout,
   saveLayout,
-  setCurrent,
   shownPreview,
   storeStreamImage,
   streamAdmin,
   streamData,
   streamImagePath,
 } from '../stream'
+import { setCurrent, setQueue } from '../stream-queue'
 import { takesUpload, validate } from '../validate'
 
 /** Read by the streaming program, which cannot log in: the secret address is the key. */
@@ -33,8 +38,8 @@ export const streamPublicApi = new Hono()
     if (overLimit(`stream:${clientIp(c)}`, 300, MIN)) return fail(429, 'Too many requests.')
     const layout = layoutByToken(c.req.param('token'))
     if (!layout) return fail(404, 'Not found.')
-    const { blocks, css, width, height } = layout
-    return c.json({ blocks, css, width, height, data: streamData(siteUrl(c)) })
+    const { blocks, css, width, height, words } = layout
+    return c.json({ blocks, css, width, height, data: { ...streamData(siteUrl(c)), words } })
   })
 
   .get('/public/stream/:token/preview/:imageId', async (c) => {
@@ -81,6 +86,11 @@ export const streamApi = new Hono<AdminEnv>()
 
   .put('/admin/stream-current', validate('json', streamCurrentSchema), (c) => {
     setCurrent(c.req.valid('json').commissionId)
+    return c.json(streamAdmin(siteUrl(c)))
+  })
+
+  .put('/admin/stream-queue', validate('json', streamQueueSchema), (c) => {
+    setQueue(c.req.valid('json'))
     return c.json(streamAdmin(siteUrl(c)))
   })
 

@@ -10,6 +10,7 @@ import { withSample } from '../../../stream/values'
 import { Button } from '../../../ui'
 import { BackdropButton } from './BackdropButton'
 import { BoxContents } from './BoxContents'
+import { GroupPanel, InGroup } from './GroupPanel'
 import { Inspector } from './Inspector'
 import { LayerList } from './LayerList'
 import { LayoutLink } from './LayoutLink'
@@ -99,7 +100,13 @@ export function LayoutEditor({ layout, stream, onDeleted, onDirty }: Props) {
               </Button>
             </div>
           </div>
-          <Stage editor={editor} data={withSample(stream.data)} dark={dark} backdrop={backdrop} playing={playing} />
+          <Stage
+            editor={editor}
+            data={withSample({ ...stream.data, words: draft.words })}
+            dark={dark}
+            backdrop={backdrop}
+            playing={playing}
+          />
           <p className="muted small">
             Drag to move. Shift-click, or draw a frame on an empty spot, to select several. Ctrl+C, Ctrl+V and Delete
             work too. The squares are see-through on stream.
@@ -108,7 +115,7 @@ export function LayoutEditor({ layout, stream, onDeleted, onDirty }: Props) {
         <div className="card pad">
           <h3>On this layout</h3>
           <p className="muted small" style={{ margin: '2px 0 8px' }}>
-            Double-click a name to change it.
+            Drag to change the order, or into and out of folders. Double-click a name to change it.
           </p>
           <LayerList editor={editor} />
         </div>
@@ -140,20 +147,18 @@ export function LayoutEditor({ layout, stream, onDeleted, onDirty }: Props) {
         )}
         {blocks.length === 1 ? (
           <>
+            <InGroup editor={editor} block={blocks[0]} />
             <BoxContents editor={editor} box={blocks[0]} />
             <Inspector
               key={blocks[0].id}
               block={blocks[0]}
-              preview={stream.preview}
+              stream={stream}
               onChange={(part) => editor.edit(() => part)}
               onPlay={() => setPlaying((was) => ({ id: blocks[0].id, round: (was?.round ?? 0) + 1 }))}
             />
           </>
         ) : blocks.length > 1 ? (
-          <p className="muted small">
-            They move together now. Press the group button above the canvas to keep them together; double-click to pick
-            a single one.
-          </p>
+          <GroupPanel editor={editor} />
         ) : (
           <LayoutSettings editor={editor} layout={layout} onDeleted={onDeleted} />
         )}

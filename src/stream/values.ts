@@ -1,8 +1,46 @@
-import { PIPELINE, STATUS_LABEL, type StreamData } from '../../shared/types'
+import { PIPELINE, STATUS_LABEL, type Status, type StreamBlock, type StreamData } from '../../shared/types'
 
 /** How far a piece is, from 0 to 1. */
 export const progressOf = (data: StreamData): number =>
   data.current ? Math.max(0, PIPELINE.indexOf(data.current.status)) / (PIPELINE.length - 1) : 0
+
+/** What a stage is called: the artist's own word for it, or the standard one. */
+export const stageName = (data: StreamData, status: Status): string => data.words?.[status] || STATUS_LABEL[status]
+
+const put = (text: string, values: Record<string, string>) =>
+  text.replace(/[{](\w+)[}]/g, (whole, name: string) => (Object.hasOwn(values, name) ? values[name] : whole))
+
+export interface QueueLine {
+  left: string
+  right: string
+  current: boolean
+}
+
+/** The lines of a queue block. */
+export function queueLines(block: StreamBlock, data: StreamData): QueueLine[] {
+  if (block.source === 'own')
+    return block.text
+      .split('\n')
+      .filter((line) => line.trim())
+      .slice(0, block.count)
+      .map((line) => {
+        const [left, ...right] = line.split('|')
+        return { left: left.trim(), right: right.join('|').trim(), current: false }
+      })
+  return data.queue
+    .filter((entry) => block.source === 'all' || (entry.status === 'queued') === (block.source === 'waiting'))
+    .slice(0, block.count)
+    .map((entry, i) => {
+      const values = {
+        place: String(i + 1),
+        title: entry.title,
+        client: entry.client,
+        type: entry.typeName,
+        status: stageName(data, entry.status),
+      }
+      return { left: put(block.left, values), right: put(block.right, values), current: entry.current }
+    })
+}
 
 /** Puts the live values into a text. Anything unknown is left as typed, so a typo is easy to spot. */
 export function fillValues(text: string, data: StreamData): string {
@@ -11,7 +49,7 @@ export function fillValues(text: string, data: StreamData): string {
     title: current?.title ?? '',
     client: current?.client ?? '',
     type: current?.typeName ?? '',
-    status: current ? STATUS_LABEL[current.status] : '',
+    status: current ? stageName(data, current.status) : '',
     percent: `${Math.round(progressOf(data) * 100)}%`,
     artist: data.artist,
     open: data.open ? 'open' : 'closed',
@@ -19,7 +57,7 @@ export function fillValues(text: string, data: StreamData): string {
     queue: String(data.queue.length),
     site: data.site.replace(/^https?:[/][/]/, ''),
   }
-  return text.replace(/[{](\w+)[}]/g, (whole, name: string) => (Object.hasOwn(values, name) ? values[name] : whole))
+  return put(text, values)
 }
 
 /** Stands in for a current piece while there is none, so the editor is never empty. */
@@ -35,7 +73,7 @@ export const withSample = (data: StreamData): StreamData => ({
   queue: data.queue.length
     ? data.queue
     : [
-        { label: 'Sample piece', status: 'in_progress', current: true },
-        { label: 'Another one', status: 'queued', current: false },
+        { title: 'Sample piece', client: 'Alex', typeName: 'Sketch', status: 'in_progress', current: true },
+        { title: 'Another one', client: 'Robin', typeName: 'Full render', status: 'queued', current: false },
       ],
 })

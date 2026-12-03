@@ -13,11 +13,11 @@ interface Props {
   onChange: (change: Partial<StreamBlock>) => void
   /** Shows the movement on the canvas. */
   onPlay: () => void
-  preview: StreamAdmin['preview']
+  stream: StreamAdmin
 }
 
 /** The settings of one block: what it shows first, finer points folded away. */
-export function Inspector({ block: b, onChange, onPlay, preview }: Props) {
+export function Inspector({ block: b, onChange, onPlay, stream }: Props) {
   const { accent } = useSite().site.settings
   const lettered = b.kind === 'text' || b.kind === 'queue' || (b.kind === 'progress' && b.steps)
   const image = b.kind === 'preview' || b.kind === 'picture'
@@ -25,7 +25,7 @@ export function Inspector({ block: b, onChange, onPlay, preview }: Props) {
     <>
       {b.kind !== 'box' && (
         <div className="stack tight">
-          <ContentFields block={b} onChange={onChange} preview={preview} />
+          <ContentFields block={b} onChange={onChange} stream={stream} />
         </div>
       )}
       {b.kind !== 'qr' && (

@@ -1,12 +1,12 @@
 import { STREAM_VALUES, type StreamAdmin, type StreamBlock } from '../../../../shared/types'
 import { Field, Switch } from '../../../ui'
-import { SliderField } from './fields'
 import { PictureField } from './PictureField'
+import { QueueFields } from './QueueFields'
 
 interface Props {
   block: StreamBlock
   onChange: (change: Partial<StreamBlock>) => void
-  preview: StreamAdmin['preview']
+  stream: StreamAdmin
 }
 
 /** Why there is no picture right now. */
@@ -18,7 +18,7 @@ const PREVIEW_NOTE: Record<StreamAdmin['preview'], string> = {
 }
 
 /** What a block shows. */
-export function ContentFields({ block: b, onChange, preview }: Props) {
+export function ContentFields({ block: b, onChange, stream }: Props) {
   return (
     <>
       {b.kind === 'text' && (
@@ -53,7 +53,9 @@ export function ContentFields({ block: b, onChange, preview }: Props) {
       )}
       {b.kind === 'picture' && <PictureField onPicture={(picture) => onChange({ picture })} />}
       {b.kind === 'preview' && (
-        <p className="muted small">The last picture you posted in an update on the piece. {PREVIEW_NOTE[preview]}</p>
+        <p className="muted small">
+          The last picture you posted in an update on the piece. {PREVIEW_NOTE[stream.preview]}
+        </p>
       )}
       {(b.kind === 'picture' || b.kind === 'preview') && (
         <Switch checked={b.cover} onChange={(cover) => onChange({ cover })} title="Fill the whole block" />
@@ -65,9 +67,7 @@ export function ContentFields({ block: b, onChange, preview }: Props) {
           title="Show every step"
         />
       )}
-      {b.kind === 'queue' && (
-        <SliderField label="Entries" min={1} max={20} value={b.count} onChange={(count) => onChange({ count })} />
-      )}
+      {b.kind === 'queue' && <QueueFields block={b} stream={stream} onChange={onChange} />}
     </>
   )
 }

@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useState } from 'react'
-import { PIPELINE, STATUS_LABEL, type StreamBlock, type StreamData } from '../../shared/types'
-import { fillValues, progressOf } from './values'
+import { PIPELINE, type StreamBlock, type StreamData } from '../../shared/types'
+import { fillValues, progressOf, queueLines, stageName } from './values'
 
 const FLEX = { left: 'flex-start', center: 'center', right: 'flex-end' }
 const VALIGN = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }
@@ -47,7 +47,7 @@ function Progress({ block, data }: { block: StreamBlock; data: StreamData }) {
       {steps.map((step, i) => (
         <div key={step} style={{ opacity: i <= at ? 1 : 0.45 }}>
           <span style={{ background: i <= at ? block.accent : alpha(block.color, 40) }} />
-          {STATUS_LABEL[step]}
+          {stageName(data, step)}
         </div>
       ))}
     </div>
@@ -57,13 +57,11 @@ function Progress({ block, data }: { block: StreamBlock; data: StreamData }) {
 function Queue({ block, data }: { block: StreamBlock; data: StreamData }) {
   return (
     <div className="stream-queue">
-      {data.queue.slice(0, block.count).map((entry, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: entries carry no id, and their place is what they are
-        <div key={i} style={{ color: entry.current ? block.accent : undefined }}>
-          <span>
-            {i + 1}. {entry.label}
-          </span>
-          <span style={{ opacity: 0.75 }}>{STATUS_LABEL[entry.status]}</span>
+      {queueLines(block, data).map((line, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: lines carry no id, and their place is what they are
+        <div key={i} style={{ color: line.current ? block.accent : undefined }}>
+          <span>{line.left}</span>
+          <span style={{ opacity: 0.75 }}>{line.right}</span>
         </div>
       ))}
     </div>

@@ -54,7 +54,20 @@ describe('the stream view', () => {
     expect((await ok(view(token))).data.current?.title).toBe('Mochi the cat')
     await ok(admin['stream-current'].$put({ json: { commissionId: other } }))
     const { current, queue } = (await ok(view(token))).data
-    expect([current?.title, queue.map((entry) => entry.label)]).toEqual(['Full render', ['Alex', 'Full render']])
+    expect([current?.title, queue.map((entry) => entry.client)]).toEqual(['Full render', ['Alex', 'Full render']])
+  })
+
+  it('lists the queue as the artist put it', async () => {
+    const [{ token }] = await list()
+    const clients = async () => (await ok(view(token))).data.queue.map((entry) => entry.client)
+    const all = (await ok(admin.commissions.$get())).commissions
+    const sam = all.find((c) => c.clientName === 'Sam')?.id ?? 0
+    const queue = (json: { order: number[]; hidden: number[] }) => ok(admin['stream-queue'].$put({ json }))
+    await queue({ order: [sam, Number(id)], hidden: [] })
+    expect(await clients()).toEqual(['Full render', 'Alex'])
+    await queue({ order: [], hidden: [sam] })
+    expect(await clients()).toEqual(['Alex'])
+    await queue({ order: [], hidden: [] })
   })
 
   it('follows the artist, not messages from clients', async () => {

@@ -3,29 +3,42 @@ import { useState } from 'react'
 import type { StreamBlock } from '../../../../shared/types'
 import { Button } from '../../../ui'
 import { LayerName } from './LayerName'
+import { frontFirst, groupKey } from './layers'
 import { blockName, groupName, KIND_ICON } from './presets'
 import type { Editor } from './useEditor'
+import { type LayerDrag, useLayerDrag } from './useLayerDrag'
+
+interface LayerProps {
+  editor: Editor
+  block: StreamBlock
+  drag: LayerDrag
+}
 
 /** One block in the list. */
-function Layer({ editor, block }: { editor: Editor; block: StreamBlock }) {
+function Layer({ editor, block, drag }: LayerProps) {
   const Icon = KIND_ICON[block.kind]
   const lock = block.locked ? 'Unlock' : 'Lock in place'
+  const pick = (more: boolean) => (more ? editor.pick([block.id], true) : editor.pickOne(block.id))
   return (
-    <div className={`row-item ${editor.selected.includes(block.id) ? 'on' : ''}`}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: the name inside is the button; the row only makes it easier to hit
+    // biome-ignore lint/a11y/useKeyWithClickEvents: see above
+    <div
+      {...drag.row(block.id, false)}
+      className={`row-item ${editor.selected.includes(block.id) ? 'on' : ''} ${drag.mark(block.id)}`}
+      onClick={(e) => pick(e.shiftKey)}
+    >
       <Icon />
-      <LayerName
-        name={blockName(block)}
-        // Inside an open folder, a click means this block alone.
-        onPick={(e) => (e.shiftKey ? editor.pick([block.id], true) : editor.pickOne(block.id))}
-        onRename={(name) => editor.nameBlock(block.id, name)}
-      />
+      <LayerName name={blockName(block)} onRename={(name) => editor.nameBlock(block.id, name)} />
       <Button
         variant="ghost"
         size="icon"
         title={lock}
         aria-label={lock}
         aria-pressed={block.locked}
-        onClick={() => editor.lock(block.id, !block.locked)}
+        onClick={(e) => {
+          e.stopPropagation()
+          editor.lock(block.id, !block.locked)
+        }}
       >
         {block.locked ? <Lock /> : <LockOpen />}
       </Button>
@@ -33,37 +46,39 @@ function Layer({ editor, block }: { editor: Editor; block: StreamBlock }) {
   )
 }
 
-/** Every block, the front one first. Groups are folders that can be opened. */
+/** Every block, the front one first. Groups are folders; everything can be dragged elsewhere. */
 export function LayerList({ editor }: { editor: Editor }) {
   const { draft, selected } = editor
   const [open, setOpen] = useState<string[]>([])
+  const drag = useLayerDrag(editor.dropLayer)
   if (!draft.blocks.length) return <p className="muted small">Nothing here yet. Add something on the right.</p>
-  const front = [...draft.blocks].reverse()
+  const front = frontFirst(draft.blocks)
   return (
     <div className="stage-layers">
       {front.map((block, index) => {
-        if (!block.group) return <Layer key={block.id} editor={editor} block={block} />
-        // A folder stands where its front block is.
-        if (front.findIndex((b) => b.group === block.group) !== index) return null
+        if (!block.group) return <Layer key={block.id} editor={editor} block={block} drag={drag} />
+        if (front[index - 1]?.group === block.group) return null
         const members = front.filter((b) => b.group === block.group)
         const unfolded = open.includes(block.group)
         const ids = members.map((b) => b.id)
+        const key = groupKey(block.group)
         return (
           <div key={block.group}>
-            <div className={`row-item ${ids.every((id) => selected.includes(id)) ? 'on' : ''}`}>
-              <button
-                type="button"
-                className={`fold ${unfolded ? 'open' : ''}`}
-                aria-expanded={unfolded}
-                aria-label={unfolded ? 'Close the folder' : 'Open the folder'}
-                onClick={() => setOpen(unfolded ? open.filter((id) => id !== block.group) : [...open, block.group])}
-              >
-                <ChevronRight />
-              </button>
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: the name inside is the button; the row only makes it easier to hit */}
+            {/* biome-ignore lint/a11y/useKeyWithClickEvents: see above */}
+            <div
+              {...drag.row(key, true)}
+              className={`row-item ${ids.every((id) => selected.includes(id)) ? 'on' : ''} ${drag.mark(key)}`}
+              onClick={(e) => {
+                editor.pick(ids, e.shiftKey)
+                if (!e.shiftKey) setOpen(unfolded ? open.filter((id) => id !== block.group) : [...open, block.group])
+              }}
+            >
+              <ChevronRight className={unfolded ? 'fold open' : 'fold'} />
               <Folder />
               <LayerName
                 name={groupName(draft, block.group)}
-                onPick={(e) => editor.pick(ids, e.shiftKey)}
+                unfolded={unfolded}
                 onRename={(name) => editor.nameGroup(block.group, name)}
               />
               <span className="muted small">{members.length}</span>
@@ -71,7 +86,7 @@ export function LayerList({ editor }: { editor: Editor }) {
             {unfolded && (
               <div className="inside">
                 {members.map((member) => (
-                  <Layer key={member.id} editor={editor} block={member} />
+                  <Layer key={member.id} editor={editor} block={member} drag={drag} />
                 ))}
               </div>
             )}

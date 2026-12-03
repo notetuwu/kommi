@@ -9,6 +9,8 @@ export const STREAM_FORMATS = [
 
 export const BLOCK_KINDS = ['text', 'progress', 'queue', 'preview', 'picture', 'qr', 'box'] as const
 export type BlockKind = (typeof BLOCK_KINDS)[number]
+/** What a queue block lists: every open commission, only some of them, or lines the artist typed. */
+export const QUEUE_SOURCES = ['all', 'waiting', 'started', 'own'] as const
 export const ANIMATIONS = ['none', 'fade', 'slide', 'pulse', 'float'] as const
 
 /** One thing on the canvas. Every kind has all the fields, and uses the ones that make sense for it. */
@@ -48,6 +50,10 @@ export interface StreamBlock {
   animation: (typeof ANIMATIONS)[number]
   /** Progress as a bar or as steps. */
   steps: boolean
+  /** What the queue lists, and what each line of it says on the left and on the right. */
+  source: (typeof QUEUE_SOURCES)[number]
+  left: string
+  right: string
   /** How many entries the queue shows. */
   count: number
   /** Pictures fill the block (and are cut off), or fit inside it. */
@@ -64,6 +70,8 @@ export interface StreamLayout {
   /** The names of groups. */
   groups: { id: string; name: string }[]
   blocks: StreamBlock[]
+  /** The artist's own words for the stages. */
+  words: Partial<Record<Status, string>>
   /** The artist's own style rules, for anything the settings do not cover. */
   css: string
 }
@@ -72,6 +80,22 @@ export interface StreamLayoutEntry extends StreamLayout {
   id: number
   name: string
   token: string
+}
+
+/** One commission in the queue. Title and client are the type where they may not be shown. */
+export interface StreamQueueEntry {
+  title: string
+  client: string
+  typeName: string
+  status: Status
+  current: boolean
+}
+
+/** Which commissions are in the queue, and in which order. */
+export interface StreamQueue {
+  /** Ids, first one first. Any others follow in the order they were accepted. */
+  order: number[]
+  hidden: number[]
 }
 
 /** What the live values are filled from. Names, titles and pictures only of commissions the artist allowed. */
@@ -88,7 +112,9 @@ export interface StreamData {
     /** The newest preview picture. */
     previewId: number | null
   } | null
-  queue: { label: string; status: Status; current: boolean }[]
+  queue: StreamQueueEntry[]
+  /** The artist's own words for the stages, from the layout. */
+  words?: Partial<Record<Status, string>>
 }
 
 export interface StreamAdmin {
@@ -99,7 +125,17 @@ export interface StreamAdmin {
   preview: 'ok' | 'nothing' | 'hidden' | 'empty'
   /** The one on stream right now, with its real title. */
   showing: { id: number; title: string } | null
+  queue: StreamQueue
   data: StreamData
+}
+
+/** The values a line of the queue can hold. */
+export const QUEUE_VALUES: Record<string, string> = {
+  place: 'place in the queue',
+  title: 'title',
+  client: "client's first name",
+  type: 'commission type',
+  status: 'stage it is at',
 }
 
 /** The live values, for the list in the editor. */

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { StreamBlock, StreamLayoutEntry } from '../../../../shared/types'
+import type { StreamBlock, StreamLayout, StreamLayoutEntry } from '../../../../shared/types'
+import { type Drop, dropped } from './layers'
 import { newId } from './presets'
 
 export interface Draft {
@@ -7,7 +8,8 @@ export interface Draft {
   css: string
   width: number
   height: number
-  groups: { id: string; name: string }[]
+  groups: StreamLayout['groups']
+  words: StreamLayout['words']
   blocks: StreamBlock[]
 }
 
@@ -16,12 +18,13 @@ let clipboard: { blocks: StreamBlock[]; groups: Draft['groups'] } = { blocks: []
 
 const STEPS_KEPT = 50
 const QUICK = 600
-const draftOf = ({ name, css, width, height, groups, blocks }: StreamLayoutEntry): Draft => ({
+const draftOf = ({ name, css, width, height, groups, words, blocks }: StreamLayoutEntry): Draft => ({
   name,
   css,
   width,
   height,
   groups,
+  words,
   blocks,
 })
 
@@ -156,6 +159,16 @@ export function useEditor(layout: StreamLayoutEntry) {
       setBlocks((blocks) => blocks.map((b) => (b.id === id ? { ...b, name } : b)))
     },
     ungroup: () => edit(() => ({ group: '' })),
+    /** Takes one block out of its group. */
+    release: (id: string) => {
+      keep()
+      setBlocks((blocks) => blocks.map((b) => (b.id === id ? { ...b, group: '' } : b)))
+    },
+    /** Something in the list was dragged elsewhere. */
+    dropLayer: (dragged: string, drop: Drop) => {
+      keep()
+      setBlocks((blocks) => dropped(blocks, dragged, drop))
+    },
     lock: (id: string, locked: boolean) => {
       keep()
       setBlocks((blocks) => blocks.map((b) => (b.id === id ? { ...b, locked } : b)))

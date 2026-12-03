@@ -12,6 +12,7 @@ import { checkQuota, decode } from './images'
 import { newToken } from './security'
 import { firstName, getSettings } from './settings'
 import { availability } from './slots'
+import { currentId, inOrder, streamQueue } from './stream-queue'
 
 const DIR = path.join(DATA_DIR, 'uploads', 'stream')
 fs.mkdirSync(DIR, { recursive: true })
@@ -45,12 +46,22 @@ function sweepImages() {
 
 // ---- Layouts ---------------------------------------------------------------------------
 
+/** What blocks saved by an earlier version do not have yet. */
+const ADDED = {
+  name: '',
+  group: '',
+  locked: false,
+  source: 'all',
+  left: '{place}. {client}',
+  right: '{status}',
+} as const
+
 function storedLayout(json: string): StreamLayout {
   const layout = JSON.parse(json) as StreamLayout
   return {
-    ...{ groups: [] },
+    ...{ groups: [], words: {} },
     ...layout,
-    blocks: layout.blocks.map((block) => ({ ...{ name: '', group: '', locked: false }, ...block })),
+    blocks: layout.blocks.map((block) => ({ ...ADDED, ...block })),
   }
 }
 
@@ -97,19 +108,6 @@ export const renewLayout = (id: number) =>
   db.prepare('UPDATE stream_layouts SET token = ? WHERE id = ?').run(newToken(), id)
 
 // ---- Live values -----------------------------------------------------------------------
-
-function currentId(): number | null {
-  const row = db.prepare("SELECT value FROM settings WHERE key = 'stream-current'").get() as Row | undefined
-  return row ? Number(row.value) : null
-}
-
-export function setCurrent(id: number | null) {
-  if (id === null) db.prepare("DELETE FROM settings WHERE key = 'stream-current'").run()
-  else
-    db.prepare(
-      "INSERT INTO settings (key, value) VALUES ('stream-current', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-    ).run(String(id))
-}
 
 /** The newest preview picture of a commission, if the artist allowed showing it. */
 const previewOf = (id: number): number | null =>
@@ -163,8 +161,10 @@ export function streamData(site: string): StreamData {
       status: current.status,
       previewId: previewOf(current.id),
     },
-    queue: rows.slice(0, 20).map((r) => ({
-      label: r.stream_show ? firstName(r.client_name) : r.type_name || 'Commission',
+    queue: inOrder(rows).map((r) => ({
+      title: named(r),
+      client: r.stream_show ? firstName(r.client_name) : r.type_name || 'Commission',
+      typeName: r.type_name || 'Commission',
       status: r.status,
       current: r.id === current?.id,
     })),
@@ -178,6 +178,7 @@ export function streamAdmin(site: string): StreamAdmin {
     currentId: currentId(),
     preview: !current ? 'nothing' : !current.stream_show ? 'hidden' : previewOf(current.id) ? 'ok' : 'empty',
     showing: current && { id: current.id, title: current.title },
+    queue: streamQueue(),
     data: streamData(site),
   }
 }

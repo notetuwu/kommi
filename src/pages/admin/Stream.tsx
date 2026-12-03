@@ -92,6 +92,7 @@ export default function Stream() {
                   create.mutate({
                     name: template.parts.length ? template.name : 'My layout',
                     css: '',
+                    words: {},
                     width: template.width,
                     height: template.height,
                     groups: GROUP_NAMES.filter((g) => template.parts.some((part) => part.group === g.id)),
