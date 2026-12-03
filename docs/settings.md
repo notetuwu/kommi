@@ -19,4 +19,6 @@
 - **Calendar link.** A private link that shows your due dates in your phone or Google calendar.
 - **Usage rights.** Write what clients may do with your art under **Settings → Your page**, then pick one on each commission. Once it is completed and paid, the client gets a page they can show to others. Their name is only on it if they agree.
 
+**Settings → What's new** lists the changes in every version of Kommi and shows a dot when there is a newer one. The list comes from GitHub; your server asks for it when you open the settings, and sends nothing about your site except its IP address.
+
 **Settings → Your page** also has a small status badge ("commissions: open · 2 slots left") to paste into other websites and profiles.

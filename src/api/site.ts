@@ -38,6 +38,7 @@ export const siteApi = {
     send(admin.licences[':id'].$patch({ param: id(licenceId), json: input })),
   deleteLicence: (licenceId: number) => send(admin.licences[':id'].$delete({ param: id(licenceId) })),
 
+  changelog: () => send(admin.changelog.$get()),
   calendar: () => send(admin.calendar.$get()),
   renewCalendar: () => send(admin.calendar.$post()),
   stopCalendar: () => send(admin.calendar.$delete()),

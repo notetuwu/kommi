@@ -35,10 +35,13 @@ export function SettingsTabs({
   tabs,
   current,
   onPick,
+  news,
 }: {
   tabs: SettingsTab[]
   current: string
   onPick: (key: string) => void
+  /** The tab to mark with a dot. */
+  news?: string
 }) {
   return (
     <nav className="settings-tabs" aria-label="Settings sections">
@@ -46,6 +49,7 @@ export function SettingsTabs({
         <button key={key} type="button" aria-current={current === key ? 'page' : undefined} onClick={() => onPick(key)}>
           <Icon />
           {label}
+          {news === key && <span className="news-dot" role="img" aria-label="Update available" />}
         </button>
       ))}
     </nav>

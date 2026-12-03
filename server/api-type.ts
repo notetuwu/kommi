@@ -6,6 +6,7 @@ import { awayApi } from './routes/away'
 import { badgeApi } from './routes/badge'
 import { blockApi } from './routes/blocks'
 import { calendarApi, calendarPublicApi } from './routes/calendar'
+import { changelogApi } from './routes/changelog'
 import { commissionApi } from './routes/commissions'
 import { confirmApi } from './routes/confirm'
 import { connectionApi } from './routes/connections'
@@ -65,6 +66,7 @@ export const adminRoutes = [
   waitlistAdminApi,
   incomeApi,
   calendarApi,
+  changelogApi,
   licenceApi,
   awayApi,
   importApi,

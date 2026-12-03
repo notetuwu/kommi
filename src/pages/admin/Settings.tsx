@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Brush, HardDriveDownload, Mail, Plug, Save, ShieldAlert, Store, UserRound, Users } from 'lucide-react'
+import { Brush, HardDriveDownload, History, Mail, Plug, Save, ShieldAlert, Store, UserRound, Users } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
@@ -18,6 +18,7 @@ import { BackdropCard } from './settings/Backdrop'
 import { BadgeCard } from './settings/Badge'
 import { CalendarCard } from './settings/Calendar'
 import { AvailabilityCard, EmailCard, type Flip, SessionsCard, type Toggle } from './settings/Cards'
+import { ChangelogCards } from './settings/Changelog'
 import { ConnectionCards } from './settings/Connections'
 import { DataCard } from './settings/DataCard'
 import { IconCard } from './settings/Icon'
@@ -39,6 +40,7 @@ const TABS: SettingsTab[] = [
   { key: 'spam', label: 'Spam protection', icon: ShieldAlert },
   { key: 'accounts', label: 'Accounts', icon: Users },
   { key: 'data', label: 'Your data', icon: HardDriveDownload },
+  { key: 'news', label: "What's new", icon: History },
 ]
 
 export default function Settings() {
@@ -46,6 +48,7 @@ export default function Settings() {
   const [tab, setTab] = useSettingsTab(TABS)
   const { form: rhf, values: form, change: setForm, dirty } = useSettingsForm(site.settings)
   const cache = useQueryClient()
+  const update = useQuery(queries.changelog()).data?.update
   const session = useQuery(queries.me()).data ?? null
 
   // Appearance changes show at once while editing; leaving without saving puts the saved look back.
@@ -85,7 +88,7 @@ export default function Settings() {
         Settings
       </h1>
       <div className="settings-layout">
-        <SettingsTabs tabs={TABS} current={tab} onPick={setTab} />
+        <SettingsTabs tabs={TABS} current={tab} onPick={setTab} news={update ? 'news' : undefined} />
         <div className="stack">
           {tab === 'general' && (
             <>
@@ -153,6 +156,7 @@ export default function Settings() {
               <ImportCard />
             </>
           )}
+          {tab === 'news' && <ChangelogCards />}
 
           {dirty && (
             <div className="card save-bar" role="status">

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- **Settings → What's new** shows the changes in every version and tells you when there is a newer one
+
 ## 1.1.0
 
 The first numbered release.
