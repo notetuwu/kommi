@@ -12,7 +12,6 @@ import { filesOf, filesReleased, mapAttachment, mapCommission, mapPayment, updat
 import { receiptNote } from './routes/income'
 import { newTrackingCode } from './security'
 import { isBlocked } from './spam'
-import { workOf } from './work'
 
 export const COMMISSION_SELECT = `
   SELECT c.*, COALESCE((SELECT SUM(amount) FROM payments p WHERE p.commission_id = c.id), 0) AS paid,
@@ -34,7 +33,6 @@ export function getDetail(id: number): CommissionDetail {
       .all(id)
       .map((r) => mapAttachment(r as Row)),
     files: filesOf(id),
-    work: workOf(id),
     licence: licenceOn(id),
     extraRequests: extraRequests(id),
     termsText: row.terms_text ?? null,

@@ -19,7 +19,6 @@ import { References } from './detail/References'
 import { AgreedCard, BlockCard, DeleteCard, TrackingLink } from './detail/SideCards'
 import { StatusCard } from './detail/StatusCard'
 import { Updates } from './detail/Updates'
-import { WorkCard } from './detail/WorkCard'
 
 /** One commission, with everything the artist does to it. */
 export default function Detail() {
@@ -90,7 +89,6 @@ export default function Detail() {
         </div>
 
         <div className="stack">
-          <WorkCard data={data} currency={currency} />
           <ExtrasCard data={data} currency={currency} />
           <AgreedCard data={data} />
           <References data={data} />

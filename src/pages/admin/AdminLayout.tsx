@@ -1,29 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { ExternalLink, Images, LayoutDashboard, LogOut, Palette, Settings, Timer } from 'lucide-react'
+import { ExternalLink, Images, LayoutDashboard, LogOut, Palette, Settings } from 'lucide-react'
 import { useEffect } from 'react'
-import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router'
+import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { ApiError, api } from '../../api'
 import { queries } from '../../api/queries'
 import { forgetAccount } from '../../api/query'
 import { useSave } from '../../api/save'
 import { Button, Loader, ThemeToggle } from '../../ui'
-import { RunningTime } from '../../work-time'
-
-/** A reminder on every page that the work timer is running, leading to what it is running for. */
-function RunningChip() {
-  const { data } = useQuery(queries.timer())
-  if (!data?.running) return null
-  return (
-    <Link
-      to={`/admin/c/${data.running.commissionId}`}
-      className="btn secondary sm"
-      title={`Timing "${data.running.title}"`}
-    >
-      <Timer />
-      <RunningTime since={data.running.startedAt} />
-    </Link>
-  )
-}
 
 export default function AdminLayout() {
   const navigate = useNavigate()
@@ -70,7 +53,6 @@ export default function AdminLayout() {
               <span>Settings</span>
             </NavLink>
           </nav>
-          <RunningChip />
           <ThemeToggle />
           <a className="btn ghost sm" href="/" target="_blank" rel="noreferrer">
             <ExternalLink />

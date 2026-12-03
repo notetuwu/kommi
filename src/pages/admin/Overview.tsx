@@ -8,7 +8,6 @@ import { money, owed } from '../../lib'
 import { useSite } from '../../site'
 import { DueTag, Loader, StatusBadge } from '../../ui'
 import { GettingStarted } from './GettingStarted'
-import { HoursCard } from './HoursCard'
 import { IncomeCard } from './Income'
 import { OverviewStats } from './OverviewStats'
 
@@ -124,8 +123,6 @@ export default function Overview() {
               />
             }
           />
-
-          <HoursCard hours={data.byHour} currency={currency} />
 
           <IncomeCard currency={currency} />
         </div>

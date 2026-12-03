@@ -157,18 +157,8 @@ export interface FinishedFile {
   createdAt: string
 }
 
-/** Time spent on a commission. */
-export interface WorkEntry {
-  id: number
-  /** When the timer was started, or just the date when it was typed in. */
-  startedAt: string
-  /** null while the timer is running. */
-  seconds: number | null
-}
-
 export interface CommissionDetail extends Commission {
   licence: LicenceOnCommission | null
-  work: WorkEntry[]
   payments: Payment[]
   updates: Update[]
   attachments: Attachment[]

@@ -56,8 +56,6 @@ export const queries = {
   /** The extras that can be added to a commission. */
   fittingExtras: (id: number) =>
     queryOptions({ queryKey: ['admin', 'commission-extras', id], queryFn: () => api.fittingExtras(id) }),
-  /** What this account is timing right now. */
-  timer: () => queryOptions({ queryKey: ['admin', 'timer'], queryFn: api.timer }),
   income: (year?: number) =>
     queryOptions({
       queryKey: ['admin', 'income', year ?? 'current'],

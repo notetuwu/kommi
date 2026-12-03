@@ -1,7 +1,6 @@
 import type { EditCommissionInput, NewCommissionInput, PaymentInput } from '../../shared/schemas/commission'
 import type { AddExtraInput } from '../../shared/schemas/extras'
 import type { UpdateInput, WithImages } from '../../shared/schemas/request'
-import type { WorkInput } from '../../shared/schemas/work'
 import { client, send } from './client'
 
 const { admin } = client
@@ -48,14 +47,6 @@ export const commissionApi = {
 
   pickLicence: (commissionId: number, licenceId: number | null) =>
     send(one.licence.$put({ param: id(commissionId), json: { licenceId } })),
-  timer: () => send(admin.timer.$get()),
-  startTimer: (commissionId: number) => send(one.timer.$post({ param: id(commissionId) })),
-  stopTimer: () => send(admin.timer.stop.$post()),
-  addWork: (commissionId: number, input: WorkInput) => send(one.work.$post({ param: id(commissionId), json: input })),
-  editWork: (commissionId: number, workId: number, minutes: number) =>
-    send(one.work[':workId'].$patch({ param: { ...id(commissionId), workId: String(workId) }, json: { minutes } })),
-  deleteTime: (commissionId: number, workId: number) =>
-    send(one.work[':workId'].$delete({ param: { ...id(commissionId), workId: String(workId) } })),
 
   addAttachments: (commissionId: number, images: File[]) =>
     send(one.attachments.$post({ param: id(commissionId), form: { images } })),
