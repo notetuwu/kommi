@@ -4,6 +4,7 @@ import { pictureQuerySchema } from '../../shared/schemas/common'
 import { clientReviewSchema } from '../../shared/schemas/showcase'
 import { lookupSchema } from '../../shared/schemas/track'
 import { ACTIVE, type ClientPage, type PublicReview, type QueueItem, type SiteData } from '../../shared/types'
+import { awayNow, takesRequests } from '../away'
 import { captchaSiteKey } from '../captcha'
 import { clientByContact, clientLink, createClient, normContact } from '../clients'
 import { COMMISSION_SELECT } from '../commissions'
@@ -52,6 +53,8 @@ export const siteApi = new Hono()
       works: allWorks(),
       reviews,
       addons: activeAddons(),
+      taking: takesRequests(settings),
+      away: awayNow(),
       full,
       slotsLeft,
       waitlist: mailEnabled(),

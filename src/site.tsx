@@ -88,7 +88,7 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
           <div className="row" style={{ gap: 6 }}>
             <LanguagePicker />
             <ThemeToggle />
-            {settings.open && !site.full && (
+            {site.taking && !site.full && (
               <Link to="/request" className="btn sm">
                 <span className="show-sm">{t('common.nav.request')}</span>
                 <span className="hide-sm">{t('common.nav.requestFull')}</span>

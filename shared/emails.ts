@@ -27,6 +27,9 @@ export const EXTRA_PLACEHOLDERS: Record<string, string> = {
   message: 'the text of your update',
   amount: 'the amount this email is about',
   extra: 'the extra this email is about',
+  from: 'the first day of your time off',
+  to: 'the last day of your time off',
+  due: 'a sentence with the new due date, if there is one',
   unsubscribe: 'the link to leave the waitlist',
 }
 
@@ -114,6 +117,14 @@ export const EMAIL_TEMPLATES = [
     when: 'When you upload finished files that stay locked until the commission is paid in full.',
     subject: 'Your finished files are ready - {artist}',
     body: `Hi {name},\n\nYour finished files are uploaded. They unlock for download on your tracking page as soon as the commission is paid in full.\n\n${FOLLOW}`,
+  },
+  {
+    key: 'away',
+    label: 'Time off',
+    when: 'When you plan time off and choose to email clients with a running commission.',
+    subject: 'I am away from {from} to {to} - {artist}',
+    body: `Hi {name},\n\nI am away from {from} to {to}. {message}\n\n{due}\n\n${FOLLOW}`,
+    extra: ['from', 'to', 'message', 'due'],
   },
   {
     key: 'lookup',

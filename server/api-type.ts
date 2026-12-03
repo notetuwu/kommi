@@ -2,6 +2,7 @@ import type { Hono } from 'hono'
 import { accountApi } from './routes/accounts'
 import { approvalPublicApi, pinApi } from './routes/approval'
 import { authApi, authPublicApi } from './routes/auth'
+import { awayApi } from './routes/away'
 import { badgeApi } from './routes/badge'
 import { blockApi } from './routes/blocks'
 import { calendarApi, calendarPublicApi } from './routes/calendar'
@@ -62,6 +63,7 @@ export const adminRoutes = [
   incomeApi,
   calendarApi,
   licenceApi,
+  awayApi,
 ] as const
 
 // biome-ignore lint/suspicious/noExplicitAny: only the routes are read out of each group; its other two parts do not matter here

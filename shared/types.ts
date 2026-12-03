@@ -2,6 +2,7 @@ import type { LicenceOnCommission } from './licences'
 import type { Status } from './status'
 
 export * from './admin'
+export * from './away'
 export * from './licences'
 export * from './look'
 export * from './public'

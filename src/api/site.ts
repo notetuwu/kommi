@@ -1,4 +1,5 @@
 import type { EmailOverrides, EmailText } from '../../shared/emails'
+import type { AwayInput } from '../../shared/schemas/away'
 import type { TestEmailInput } from '../../shared/schemas/emails'
 import type { LicenceInput } from '../../shared/schemas/licences'
 import type { AddonInput, TypeInput } from '../../shared/schemas/settings'
@@ -18,6 +19,8 @@ export const siteApi = {
   uploadIcon: (image: File) => send(admin.icon.$post({ form: { images: [image] } })),
   removeIcon: () => send(admin.icon.$delete()),
 
+  startAway: (input: AwayInput) => send(admin.away.$post({ json: input })),
+  endAway: () => send(admin.away.$delete()),
   licences: () => send(admin.licences.$get()),
   createLicence: (input: LicenceInput) => send(admin.licences.$post({ json: input })),
   updateLicence: (licenceId: number, input: LicenceInput) =>

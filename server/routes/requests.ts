@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { requestSchema } from '../../shared/schemas/request'
+import { takesRequests } from '../away'
 import { captchaSiteKey, checkCaptcha } from '../captcha'
 import { normContact } from '../clients'
 import { insertAttachments, insertCommission, type StoredReference } from '../commissions'
@@ -19,7 +20,7 @@ import { check, takesUpload } from '../validate'
 export const requestApi = new Hono().post('/public/requests', takesUpload(requestSchema), async (c) => {
   const ip = clientIp(c)
   const settings = getSettings()
-  if (!settings.open) return fail(403, 'Commissions are closed right now.')
+  if (!takesRequests(settings)) return fail(403, 'Commissions are closed right now.')
   // Checked before the (possibly large) body is read.
   if (isLimited(`request:${ip}`, 5) || isLimited('request:all', 60)) {
     fail(429, 'Too many requests right now. Please try again later.')

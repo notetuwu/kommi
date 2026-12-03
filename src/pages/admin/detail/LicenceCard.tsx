@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { BadgeCheck, ExternalLink } from 'lucide-react'
-import { Link } from 'react-router'
 import type { CommissionDetail } from '../../../../shared/types'
 import { api } from '../../../api'
 import { queries } from '../../../api/queries'
@@ -15,8 +14,9 @@ export function LicenceCard({ data }: { data: CommissionDetail }) {
     save: (licenceId: number | null) => api.pickLicence(data.id, licenceId),
     done: (next) => (next.licence ? `Usage rights: ${next.licence.name}` : 'No usage rights page'),
   })
-  if (!licences) return null
   const { licence } = data
+  // Artists who give everyone the same rights in their terms never need this.
+  if (!licences || (!licences.length && !licence)) return null
   const current = licences.find((one) => one.name === licence?.name && one.body === licence?.body)
   const granted = data.status === 'completed' && owed(data) === 0
   return (
@@ -32,35 +32,26 @@ export function LicenceCard({ data }: { data: CommissionDetail }) {
           </a>
         )}
       </div>
-      {licences.length === 0 && !licence ? (
+      <Dropdown
+        variant="field"
+        label="Usage rights"
+        value={licence ? (current?.id ?? -1) : 0}
+        options={[
+          { value: 0, name: 'None' },
+          // Granted earlier, and changed or deleted in Settings since.
+          ...(licence && !current ? [{ value: -1, name: `${licence.name} (as granted)` }] : []),
+          ...licences.map((one) => ({ value: one.id, name: one.name })),
+        ]}
+        onPick={(value) => {
+          if (value >= 0 && value !== (licence ? current?.id : 0)) pick.mutate(value || null)
+        }}
+      />
+      {licence && (
         <p className="muted small">
-          Give clients a page that says what they may do with the piece. Write your licences first, in{' '}
-          <Link to="/admin/settings#page">Settings</Link>.
+          {granted
+            ? 'The client can now open and share the page.'
+            : 'The client gets the page once the commission is completed and paid in full.'}
         </p>
-      ) : (
-        <>
-          <Dropdown
-            variant="field"
-            label="Usage rights"
-            value={licence ? (current?.id ?? -1) : 0}
-            options={[
-              { value: 0, name: 'None' },
-              // Granted earlier, and changed or deleted in Settings since.
-              ...(licence && !current ? [{ value: -1, name: `${licence.name} (as granted)` }] : []),
-              ...licences.map((one) => ({ value: one.id, name: one.name })),
-            ]}
-            onPick={(value) => {
-              if (value >= 0 && value !== (licence ? current?.id : 0)) pick.mutate(value || null)
-            }}
-          />
-          {licence && (
-            <p className="muted small">
-              {granted
-                ? 'The client can now open and share the page.'
-                : 'The client gets the page once the commission is completed and paid in full.'}
-            </p>
-          )}
-        </>
       )}
     </div>
   )

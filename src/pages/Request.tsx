@@ -69,7 +69,7 @@ export default function Request() {
     const sender = { name: name.trim(), contact: contact.trim() }
     return 'code' in send.data ? <Sent code={send.data.code} form={sender} /> : <AwaitingConfirm form={sender} />
   }
-  if (!settings.open) return <Closed />
+  if (!site.taking) return <Closed />
   if (site.full) return <Closed full />
 
   return (

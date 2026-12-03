@@ -9,6 +9,7 @@ import { formatDate } from '../lib'
 import { useLive } from '../live'
 import { PublicShell, useSite } from '../site'
 import { Empty, Loader, STATUS_ICON, StatusBadge, Stepper } from '../ui'
+import { AwayNotice } from './home/AwayNotice'
 import { Conversation } from './track/Conversation'
 import { Extras, extraTitle } from './track/Extras'
 import { FilesCard } from './track/FilesCard'
@@ -121,6 +122,7 @@ export default function Track() {
               <strong>{t(`common.status.${data.status}`)}.</strong> {t(`track.blurb.${data.status}`)}
             </span>
           </div>
+          {!stopped && data.status !== 'completed' && <AwayNotice />}
           <Extras data={data} currency={currency} />
         </div>
 

@@ -1,6 +1,7 @@
 import type { Locale } from '../en'
 
 export const common: Locale['common'] = {
+  away: 'Ich bin vom {{from}} bis {{to}} nicht da.',
   nav: {
     work: 'Arbeiten',
     prices: 'Preise',

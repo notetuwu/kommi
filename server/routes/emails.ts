@@ -67,6 +67,9 @@ export const emailApi = new Hono<AdminEnv>()
       message: 'The sketch is done - have a look and tell me what you think!',
       amount: '25.00 EUR',
       extra: 'Extra character',
+      from: '1 August 2027',
+      to: '14 August 2027',
+      due: 'Your commission is now expected on 28 August 2027.',
       ...(data.key === 'waitlist' ? { unsubscribe: `${siteUrl(c)}/waitlist/leave/example` } : {}),
     }
     const mail = renderEmail(

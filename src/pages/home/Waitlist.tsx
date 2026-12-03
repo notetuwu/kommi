@@ -16,7 +16,7 @@ export function WaitlistBox() {
     defaultValues: { email: '', website: '' },
   })
   const join = useSave({ save: api.joinWaitlist, showsOwnError: true })
-  const taking = site.settings.open && !site.full
+  const taking = site.taking && !site.full
   if (!site.waitlist || taking) return null
 
   return (

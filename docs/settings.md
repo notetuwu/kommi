@@ -9,6 +9,7 @@
 **Settings → General** holds the rules of your shop:
 
 - **Slots and waitlist.** Set how many commissions you take at once, over the whole site or per type. When the slots are taken the site says so and stops taking requests, and opens again by itself as you finish or decline. While you are closed or full, visitors can leave their email address and are told when you open again (this needs the email connection).
+- **Time off.** Visitors see when you are away, requests can be closed for that time, and due dates are moved back after you have looked at the list.
 - **Extras.** Each one is for all types or only for some. Clients can also ask for extras while you are working (you accept or decline, and it can be switched off), and you can add them yourself. Things clients can add for a set price or a share of the price: an extra character, a background, commercial use. The request form adds them up into an estimate.
 - **Terms.** Write them under **Settings → Your page**. Clients must accept them to send a request, and each commission keeps a copy exactly as they read at that moment.
 - **Deposit and rounds of changes.** A share of the price that is due before you start, shown on the client's tracking page. When you post an update you can ask the client to approve it; each "ask for changes" counts as one of the included rounds. If the update has pictures, the client can mark spots on them and write what should change at each; you tick them off one by one.

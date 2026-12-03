@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { takesRequests } from '../away'
 import { getSettings } from '../settings'
 import { availability } from '../slots'
 
@@ -25,9 +26,10 @@ export const badgeApi = new Hono().get('/public/badge.svg', (c) => {
       : null
   const left = slotsLeft !== null && perType !== null ? Math.min(slotsLeft, perType) : (slotsLeft ?? perType)
 
-  const open = settings.open && !full
+  const taking = takesRequests(settings)
+  const open = taking && !full
   const label = 'commissions'
-  const state = !settings.open
+  const state = !taking
     ? 'closed'
     : full
       ? 'full'

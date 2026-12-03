@@ -1,3 +1,4 @@
+import type { Away } from './away'
 import type { LicenceOnCommission } from './licences'
 import type { SiteSettings } from './settings'
 import type { Status } from './status'
@@ -60,6 +61,10 @@ export interface SiteData {
   reviews: PublicReview[]
   /** Extras clients can add on the request form. */
   addons: Addon[]
+  /** Requests are taken right now, slots aside: commissions are open and the artist is not away. */
+  taking: boolean
+  /** Time off that is planned or running. */
+  away: Away | null
   /** Commissions are open, but every slot is taken. */
   full: boolean
   /** Free slots over the whole site. null when there is no overall limit. */

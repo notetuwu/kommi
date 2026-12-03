@@ -92,8 +92,9 @@ export function LicencesCard() {
         </Button>
       </div>
       <p className="muted small">
-        Write what clients may do with your art, then pick one on each commission. Once it is finished and paid, the
-        client gets a page they can show to others.
+        Useful if you sell different rights, such as personal and commercial use. Pick one on each commission; once it
+        is finished and paid, the client gets a page that proves what they may do with it. If everyone gets the same
+        rights, your terms are enough.
       </p>
       {licences.length === 0 && (
         <div className="row wrap" style={{ marginTop: 12 }}>

@@ -4,21 +4,22 @@ import { workUrl } from '../../api'
 import { t } from '../../i18n'
 import { useSite } from '../../site'
 import { StatusBadge, Stepper } from '../../ui'
+import { AwayNotice } from './AwayNotice'
 import { WaitlistBox } from './Waitlist'
 
 /** The top of the home page: who this is, whether commissions are open, and a few pieces. */
 export function Hero() {
-  const { settings, works, full, slotsLeft } = useSite().site
+  const { settings, works, full, slotsLeft, taking: open } = useSite().site
   const featured = works.slice(0, 3)
   /** Open, and there is a slot to take. */
-  const taking = settings.open && !full
+  const taking = open && !full
   return (
     <section className="hero">
       <div className="container hero-grid">
         <div>
           <span className="availability">
             <span className={`pulse ${taking ? '' : 'closed'}`} />
-            {t(taking ? 'home.hero.open' : settings.open ? 'home.hero.full' : 'home.hero.closed')}
+            {t(taking ? 'home.hero.open' : open ? 'home.hero.full' : 'home.hero.closed')}
             {taking && slotsLeft !== null && (
               <span className="muted">· {t('home.hero.slots', { count: slotsLeft })}</span>
             )}
@@ -39,13 +40,14 @@ export function Hero() {
               </Link>
             ) : (
               <span className="btn lg secondary" aria-disabled="true" style={{ cursor: 'default' }}>
-                {t(settings.open ? 'home.hero.fullButton' : 'home.hero.closedButton')}
+                {t(open ? 'home.hero.fullButton' : 'home.hero.closedButton')}
               </span>
             )}
             <a href="#track" className="btn lg secondary">
               {t('home.hero.track')}
             </a>
           </div>
+          <AwayNotice />
           <WaitlistBox />
         </div>
 

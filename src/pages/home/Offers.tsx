@@ -7,7 +7,7 @@ import { useSite } from '../../site'
 
 /** The commission types on offer, with their starting prices and free slots, and the extras below them. */
 export function Offers() {
-  const { settings, types, addons, full } = useSite().site
+  const { settings, types, addons, full, taking: open } = useSite().site
   /** The names of the types an extra is for, of those on offer. */
   const typeNames = (addon: Addon) =>
     types
@@ -16,7 +16,7 @@ export function Offers() {
       .join(', ')
   const extras = addons.filter((addon) => !addon.types.length || typeNames(addon))
   if (!types.length) return null
-  const taking = settings.open && !full
+  const taking = open && !full
   return (
     <section className="section" id="prices">
       <div className="container">
@@ -34,7 +34,7 @@ export function Offers() {
                 <h3>
                   {type.name}
                   {/* Free slots of a type only mean something while the site as a whole still has room. */}
-                  {type.slotsLeft !== null && (taking || (settings.open && type.slotsLeft === 0)) && (
+                  {type.slotsLeft !== null && (taking || (open && type.slotsLeft === 0)) && (
                     <span className={`slots ${type.slotsLeft === 0 ? 'none' : ''}`}>
                       {type.slotsLeft === 0 ? t('home.offers.full') : t('home.hero.slots', { count: type.slotsLeft })}
                     </span>

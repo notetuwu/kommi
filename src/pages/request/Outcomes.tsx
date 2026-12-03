@@ -4,6 +4,7 @@ import { t } from '../../i18n'
 import { trackUrl } from '../../lib'
 import { PublicShell } from '../../site'
 import { CopyButton, Empty } from '../../ui'
+import { AwayNotice } from '../home/AwayNotice'
 import { WaitlistBox } from '../home/Waitlist'
 
 /** Who sent the request, for the thank-you. */
@@ -80,6 +81,7 @@ export function Closed({ full }: { full?: boolean }) {
             {t(full ? 'request.fullText' : 'request.closedText')}
           </Empty>
         </div>
+        <AwayNotice />
         <WaitlistBox />
       </div>
     </PublicShell>

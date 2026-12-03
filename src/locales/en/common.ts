@@ -1,5 +1,6 @@
 /** Words used on more than one page. */
 export const common = {
+  away: 'I am away from {{from}} to {{to}}.',
   nav: {
     work: 'Work',
     prices: 'Prices',

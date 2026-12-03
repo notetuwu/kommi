@@ -13,6 +13,7 @@ import { type SettingsTab, SettingsTabs, useSettingsTab } from './SettingsTabs'
 import SpamCard from './Spam'
 import { AddonsCard } from './settings/Addons'
 import { AppearanceCards } from './settings/Appearance'
+import { AwayCard } from './settings/Away'
 import { BackdropCard } from './settings/Backdrop'
 import { BadgeCard } from './settings/Badge'
 import { CalendarCard } from './settings/Calendar'
@@ -88,6 +89,7 @@ export default function Settings() {
           {tab === 'general' && (
             <>
               <AvailabilityCard form={form} toggle={toggle} />
+              <AwayCard />
               <SlotsCard form={form} setForm={setForm} />
               <TypesCard />
               <AddonsCard lateExtras={form.lateExtras} toggle={toggle} />
