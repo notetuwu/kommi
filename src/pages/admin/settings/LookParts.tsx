@@ -1,9 +1,9 @@
 import { Check } from 'lucide-react'
-import type { CSSProperties, Dispatch, SetStateAction } from 'react'
+import { type CSSProperties, type Dispatch, type SetStateAction, useId } from 'react'
 import type { Palette as PaletteColours } from '../../../../shared/look'
 import type { SiteSettings } from '../../../../shared/types'
 import type { Preset } from '../../../options'
-import { ColourPicker } from '../../../ui'
+import { ColourPicker, Slider } from '../../../ui'
 
 /* The small pieces the Appearance settings are built from. */
 
@@ -106,11 +106,12 @@ export function Range({
   max: number
   onChange: (value: number) => void
 }) {
+  const id = useId()
   return (
-    <label className="field">
+    <label className="field" htmlFor={id}>
       <span className="label">{label}</span>
       <span className="range">
-        <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+        <Slider id={id} min={min} max={max} value={value} onChange={onChange} />
         <span className="tnum small" style={{ width: '3.2em', textAlign: 'right' }}>
           {value}%
         </span>

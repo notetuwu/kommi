@@ -39,10 +39,6 @@
   display: flex;
   justify-content: space-between;
 }
-.stage-slider input {
-  width: 100%;
-  accent-color: var(--accent);
-}
 .stage-colour {
   display: flex;
   align-items: center;

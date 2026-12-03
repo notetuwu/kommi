@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ColourPicker, Dropdown, Field } from '../../../ui'
+import { useId, useState } from 'react'
+import { ColourPicker, Dropdown, Field, Slider } from '../../../ui'
 
 interface NumberProps {
   label: string
@@ -44,8 +44,9 @@ export function NumberField({ label, value, min, max, onChange }: NumberProps) {
 
 /** A slider, with its value beside the name. */
 export function SliderField({ label, value, min, max, unit = '', onChange }: NumberProps & { unit?: string }) {
+  const id = useId()
   return (
-    <label className="stage-slider">
+    <label className="stage-slider" htmlFor={id}>
       <span>
         {label}
         <span className="muted tnum">
@@ -53,7 +54,7 @@ export function SliderField({ label, value, min, max, unit = '', onChange }: Num
           {unit}
         </span>
       </span>
-      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+      <Slider id={id} min={min} max={max} value={value} onChange={onChange} />
     </label>
   )
 }
