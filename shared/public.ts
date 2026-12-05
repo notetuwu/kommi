@@ -40,8 +40,16 @@ export interface Review {
 
 export type PublicReview = Pick<Review, 'id' | 'author' | 'body' | 'rating'>
 
+/** A sound or video piece shown next to the picture gallery. */
+export interface ShowcaseMedia {
+  id: number
+  title: string
+  kind: 'audio' | 'video'
+}
+
 export interface Showcase {
   works: Work[]
+  media: ShowcaseMedia[]
   reviews: Review[]
 }
 
@@ -58,6 +66,8 @@ export interface SiteData {
   types: CommissionType[]
   queue: QueueItem[]
   works: Work[]
+  /** Sound and video pieces. */
+  media: ShowcaseMedia[]
   reviews: PublicReview[]
   /** Extras clients can add on the request form. */
   addons: Addon[]

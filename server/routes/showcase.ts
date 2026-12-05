@@ -3,8 +3,10 @@ import { workSchema } from '../../shared/schemas/request'
 import { approveReviewSchema, newReviewSchema, workTitleSchema } from '../../shared/schemas/showcase'
 import { db } from '../db'
 import { fail } from '../errors'
+import { removeFile, storeFile } from '../files'
 import { type AdminEnv, idParam, now, type Row, readUpload } from '../http'
 import { removeImage, storeWork, withUploadSlot } from '../images'
+import { sniffMedia } from '../media'
 import { showcase } from '../model'
 import { check, takesUpload, validate } from '../validate'
 
@@ -39,6 +41,38 @@ export const showcaseApi = new Hono<AdminEnv>()
     if (!row) return fail(404, 'Not found.')
     db.prepare('DELETE FROM works WHERE id = ?').run(row.id)
     removeImage('works', row.file_key)
+    return c.json(showcase())
+  })
+
+  /** A sound or video piece, sent as the raw body with its title in the query string. */
+  .post('/admin/showcase-media', async (c) =>
+    withUploadSlot(async () => {
+      const { title } = check(workSchema, { title: c.req.query('title') })
+      const stored = await storeFile(c.req.raw.body, Number(c.req.header('content-length') ?? 0))
+      const found = sniffMedia(stored.key)
+      if (!found) {
+        removeFile(stored.key)
+        return fail(400, 'This site can play MP3, WAV, OGG, FLAC and M4A sound, and MP4, MOV and WebM video.')
+      }
+      db.prepare(
+        'INSERT INTO showcase_media (file_key, kind, mime, title, size, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      ).run(stored.key, found.kind, found.mime, title, stored.size, now())
+      return c.json(showcase(), 201)
+    }),
+  )
+
+  .patch('/admin/showcase-media/:id', validate('json', workTitleSchema), (c) => {
+    const { title } = c.req.valid('json')
+    const result = db.prepare('UPDATE showcase_media SET title = ? WHERE id = ?').run(title, idParam(c))
+    if (!result.changes) return fail(404, 'Not found.')
+    return c.json(showcase())
+  })
+
+  .delete('/admin/showcase-media/:id', (c) => {
+    const row = db.prepare('SELECT * FROM showcase_media WHERE id = ?').get(idParam(c)) as Row | undefined
+    if (!row) return fail(404, 'Not found.')
+    db.prepare('DELETE FROM showcase_media WHERE id = ?').run(row.id)
+    removeFile(row.file_key)
     return c.json(showcase())
   })
 

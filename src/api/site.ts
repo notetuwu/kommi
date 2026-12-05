@@ -67,6 +67,9 @@ export const siteApi = {
   notifyWaitlist: () => send(admin.waitlist.notify.$post()),
 
   showcase: () => send(admin.showcase.$get()),
+  updateShowcaseMedia: (mediaId: number, title: string) =>
+    send(admin['showcase-media'][':id'].$patch({ param: id(mediaId), json: { title } })),
+  deleteShowcaseMedia: (mediaId: number) => send(admin['showcase-media'][':id'].$delete({ param: id(mediaId) })),
   addWorks: (images: File[]) => send(admin.works.$post({ form: { images } })),
   updateWork: (workId: number, title: string) =>
     send(admin.works[':id'].$patch({ param: id(workId), json: { title } })),

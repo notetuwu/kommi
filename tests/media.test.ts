@@ -46,3 +46,21 @@ describe('sound and video in updates', () => {
     await refused(client.fetch(address), 404)
   })
 })
+
+describe('sound and video in the portfolio', () => {
+  it('shows a piece on the public site until it is removed', async () => {
+    const res = await artist.fetch('/admin/showcase-media?title=Voice%20reel', {
+      method: 'POST',
+      headers: { 'content-type': 'application/octet-stream' },
+      body: sound,
+    })
+    expect(res.status).toBe(201)
+    const visitor = site.browser()
+    const [piece] = (await ok(visitor.api.public.site.$get())).media
+    expect([piece.title, piece.kind]).toEqual(['Voice reel', 'audio'])
+    const played = await visitor.fetch(`/public/showcase-media/${piece.id}`, { headers: { range: 'bytes=0-2' } })
+    expect([played.status, new TextDecoder().decode(await played.arrayBuffer())]).toEqual([206, 'ID3'])
+    await ok(artist.api.admin['showcase-media'][':id'].$delete({ param: { id: String(piece.id) } }))
+    expect((await ok(visitor.api.public.site.$get())).media).toEqual([])
+  })
+})

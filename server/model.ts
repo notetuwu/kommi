@@ -9,6 +9,7 @@ import type {
   Payment,
   Review,
   Showcase,
+  ShowcaseMedia,
   SiteSettings,
   Update,
   Work,
@@ -161,8 +162,15 @@ export const allWorks = () =>
     .prepare('SELECT * FROM works ORDER BY id DESC')
     .all()
     .map((r) => mapWork(r as Row))
+export const allShowcaseMedia = (): ShowcaseMedia[] =>
+  (db.prepare('SELECT id, title, kind FROM showcase_media ORDER BY id DESC').all() as Row[]).map((r) => ({
+    id: r.id,
+    title: r.title,
+    kind: r.kind === 'video' ? 'video' : 'audio',
+  }))
 export const showcase = (): Showcase => ({
   works: allWorks(),
+  media: allShowcaseMedia(),
   reviews: db
     .prepare('SELECT * FROM reviews ORDER BY approved, id DESC')
     .all()

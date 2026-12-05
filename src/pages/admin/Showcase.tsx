@@ -6,6 +6,7 @@ import { queries } from '../../api/queries'
 import { useSaveShowcase } from '../../api/save'
 import { Lightbox, UploadButton } from '../../images'
 import { Button, Empty, Loader } from '../../ui'
+import { MediaCard } from './showcase/MediaCard'
 import { ReviewEditor, ReviewRow } from './showcase/Reviews'
 import { WorkCard } from './showcase/WorkCard'
 
@@ -65,6 +66,8 @@ export default function Showcase() {
           </div>
         )}
       </div>
+
+      <MediaCard data={data} />
 
       <div className="card pad">
         <div className="card-head">

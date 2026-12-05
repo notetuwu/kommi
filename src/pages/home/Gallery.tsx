@@ -4,16 +4,17 @@ import { t } from '../../i18n'
 import { Lightbox } from '../../images'
 import { useSite } from '../../site'
 import { Button } from '../../ui'
+import { MediaPieces } from './MediaPieces'
 
 const GALLERY_PREVIEW = 9
 
 /** Past work, opening in the image viewer. */
 export function Gallery() {
-  const { works } = useSite().site
+  const { works, media } = useSite().site
   const [viewing, setViewing] = useState<number | null>(null)
   const [showAll, setShowAll] = useState(false)
   const shown = showAll ? works : works.slice(0, GALLERY_PREVIEW)
-  if (!works.length) return null
+  if (!works.length && !media.length) return null
   return (
     <>
       <section className="section" id="work">
@@ -29,6 +30,7 @@ export function Gallery() {
               </Button>
             )}
           </div>
+          {media.length > 0 && <MediaPieces media={media} />}
           <div className="gallery">
             {shown.map((work, i) => (
               <button

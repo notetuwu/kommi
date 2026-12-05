@@ -16,3 +16,54 @@
   padding: 5px 10px;
   font-size: 0.875rem;
 }
+
+/* Sound and video in the portfolio: videos in a row of their own, recordings as a list of players. */
+.media-pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.media-piece {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+}
+.media-piece video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: #000;
+}
+.media-piece audio {
+  width: 100%;
+}
+.media-piece figcaption {
+  font-weight: 600;
+}
+/* Settings -> Showcase: one sound or video piece per row. */
+.showcase-media-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.showcase-media-row video {
+  width: 100%;
+  max-height: 160px;
+  border-radius: var(--radius-sm);
+  background: #000;
+}
+.showcase-media-row audio {
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .showcase-media-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .showcase-media-row > :first-child {
+    grid-column: 1 / -1;
+  }
+}

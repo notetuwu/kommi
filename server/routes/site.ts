@@ -14,7 +14,8 @@ import { fail } from '../errors'
 import { clientIp, idParam, now, type Row, siteUrl } from '../http'
 import { imagePath } from '../images'
 import { looksLikeEmail, mailEnabled } from '../mail'
-import { allWorks, mapCommission } from '../model'
+import { mediaResponse } from '../media'
+import { allShowcaseMedia, allWorks, mapCommission } from '../model'
 import { tellArtist } from '../notify'
 import { paypalClientId } from '../paypal'
 import { overLimit } from '../security'
@@ -51,6 +52,7 @@ export const siteApi = new Hono()
       types,
       queue,
       works: allWorks(),
+      media: allShowcaseMedia(),
       reviews,
       addons: activeAddons(),
       taking: takesRequests(settings),
@@ -62,6 +64,13 @@ export const siteApi = new Hono()
       confirmEmail: mailEnabled() && settings.confirmRequests,
       turnstileSiteKey: captchaSiteKey(),
     } satisfies SiteData)
+  })
+
+  /** A sound or video piece of the gallery, played in the page. */
+  .get('/public/showcase-media/:id', (c) => {
+    const row = db.prepare('SELECT * FROM showcase_media WHERE id = ?').get(idParam(c)) as Row | undefined
+    if (!row) return fail(404, 'Not found.')
+    return mediaResponse(row.file_key, row.mime, row.size, c.req.header('range'))
   })
 
   /** Gallery images are public and never change once stored, so browsers may cache them for good. */

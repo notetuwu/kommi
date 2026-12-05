@@ -1,4 +1,4 @@
-import type { CommissionDetail } from '../../shared/types'
+import type { CommissionDetail, Showcase } from '../../shared/types'
 import { ApiError } from './http'
 
 export const workUrl = (id: number, size: 'thumb' | 'full' = 'full') => `/api/public/works/${id}/image?size=${size}`
@@ -11,6 +11,7 @@ export const clientUpdateImageUrl = (code: string, id: number, size: 'thumb' | '
   `/api/public/track/${encodeURIComponent(code)}/update-images/${id}?size=${size}`
 export const adminFileUrl = (id: number) => `/api/admin/files/${id}`
 export const adminUpdateMediaUrl = (id: number) => `/api/admin/update-media/${id}`
+export const showcaseMediaUrl = (id: number) => `/api/public/showcase-media/${id}`
 export const clientUpdateMediaUrl = (code: string, id: number) =>
   `/api/public/track/${encodeURIComponent(code)}/media/${id}`
 export const clientFileUrl = (code: string, id: number) => `/api/public/track/${encodeURIComponent(code)}/files/${id}`
@@ -22,7 +23,11 @@ export const BADGE_PATH = '/api/public/badge.svg'
 export const MAX_FILE_BYTES = 500 * 1024 * 1024
 
 /** Sends one file as the raw request body, reporting progress from 0 to 1. fetch cannot report upload progress. */
-function sendRaw(address: string, file: File, onProgress: (fraction: number) => void): Promise<CommissionDetail> {
+function sendRaw<Answer = CommissionDetail>(
+  address: string,
+  file: File,
+  onProgress: (fraction: number) => void,
+): Promise<Answer> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', address)
@@ -30,13 +35,17 @@ function sendRaw(address: string, file: File, onProgress: (fraction: number) => 
     xhr.responseType = 'json'
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total)
     xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response as CommissionDetail)
+      if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response as Answer)
       else reject(new ApiError(xhr.status, xhr.response?.error ?? 'The upload failed.'))
     }
     xhr.onerror = () => reject(new ApiError(0, 'The upload was interrupted. Check your connection and try again.'))
     xhr.send(file)
   })
 }
+
+/** Adds a sound or video piece to the gallery. */
+export const uploadShowcaseMedia = (file: File, title: string, onProgress: (fraction: number) => void) =>
+  sendRaw<Showcase>(`/api/admin/showcase-media?${new URLSearchParams({ title })}`, file, onProgress)
 
 /** Uploads one finished file. */
 export const uploadFinishedFile = (id: number, file: File, onProgress: (fraction: number) => void) =>

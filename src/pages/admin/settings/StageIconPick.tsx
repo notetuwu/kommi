@@ -3,6 +3,13 @@ import { STAGE_ICON_NAMES, type StageIcon, type WorkStage } from '../../../../sh
 import { STAGE_ICONS } from '../../../stage-icons'
 import { STATUS_ICON } from '../../../status-icons'
 
+/** Which of the icons each stage has as standard (src/status-icons.ts). */
+const STANDARD_ICON: Record<WorkStage, StageIcon> = {
+  sketch: 'pencil',
+  in_progress: 'paintbrush',
+  finishing: 'sparkles',
+}
+
 /** The icon of a stage: a button showing it, which opens the icons to pick from. */
 export function StageIconPick({
   stage,
@@ -17,7 +24,6 @@ export function StageIconPick({
 }) {
   const [open, setOpen] = useState(false)
   const Current = value ? STAGE_ICONS[value] : STATUS_ICON[stage]
-  const Standard = STATUS_ICON[stage]
   return (
     <div className="field step-icon">
       <span className="label">Icon</span>
@@ -33,18 +39,6 @@ export function StageIconPick({
       </button>
       {open && (
         <div className="step-icon-grid" role="listbox" aria-label="Icons">
-          <button
-            type="button"
-            role="option"
-            aria-selected={value === ''}
-            title="The standard icon"
-            onClick={() => {
-              onPick('')
-              setOpen(false)
-            }}
-          >
-            <Standard />
-          </button>
           {STAGE_ICON_NAMES.map((name) => {
             const Icon = STAGE_ICONS[name]
             return (
@@ -52,10 +46,11 @@ export function StageIconPick({
                 key={name}
                 type="button"
                 role="option"
-                aria-selected={value === name}
+                aria-selected={(value || STANDARD_ICON[stage]) === name}
                 title={name}
                 onClick={() => {
-                  onPick(name)
+                  // The stage's own standard icon is stored as '', so a later change of the standard reaches it.
+                  onPick(name === STANDARD_ICON[stage] ? '' : name)
                   setOpen(false)
                 }}
               >
