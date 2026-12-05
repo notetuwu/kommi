@@ -12,12 +12,8 @@ const width = (text: string) =>
     ),
   ) + 18
 
-/**
- * A small picture saying whether commissions are open, for the artist's other pages and profiles.
- * It holds nothing but fixed words and numbers, so nothing typed into the site can end up inside it.
- */
-export const badgeApi = new Hono().get('/public/badge.svg', (c) => {
-  const settings = getSettings()
+/** Whether commissions can be asked for right now, in a few fixed words: "open · 2 slots left", "full", "closed". */
+export function openState(settings = getSettings()) {
   const { slotsLeft, full, types } = availability(settings)
   // The smallest number that is true: over the whole site, or summed over the types when each has a limit.
   const perType =
@@ -27,8 +23,6 @@ export const badgeApi = new Hono().get('/public/badge.svg', (c) => {
   const left = slotsLeft !== null && perType !== null ? Math.min(slotsLeft, perType) : (slotsLeft ?? perType)
 
   const taking = takesRequests(settings)
-  const open = taking && !full
-  const label = 'commissions'
   const state = !taking
     ? 'closed'
     : full
@@ -36,6 +30,17 @@ export const badgeApi = new Hono().get('/public/badge.svg', (c) => {
       : left === null
         ? 'open'
         : `open · ${left} ${left === 1 ? 'slot' : 'slots'} left`
+  return { open: taking && !full, state }
+}
+
+/**
+ * A small picture saying whether commissions are open, for the artist's other pages and profiles.
+ * It holds nothing but fixed words and numbers, so nothing typed into the site can end up inside it.
+ */
+export const badgeApi = new Hono().get('/public/badge.svg', (c) => {
+  const settings = getSettings()
+  const { open, state } = openState(settings)
+  const label = 'commissions'
   const colour = open ? (/^#[0-9a-fA-F]{6}$/.test(settings.accent) ? settings.accent : '#3f8f6b') : '#77717e'
   const [a, b] = [width(label), width(state)]
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${a + b}" height="22" role="img" aria-label="${label}: ${state}">

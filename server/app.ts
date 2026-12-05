@@ -1,13 +1,15 @@
 import fs from 'node:fs'
+import path from 'node:path'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
 import { adminRoutes, publicRoutes } from './api-type'
 import { STATIC_DIR } from './config'
+import { withPreview } from './embed'
 import { fail, HttpError } from './errors'
 import { securityHeaders } from './headers'
-import type { AdminEnv } from './http'
+import { type AdminEnv, siteUrl } from './http'
 import { MAX_IMAGE_BYTES, MAX_IMAGES_PER_UPLOAD } from './images'
 import { requireLogin } from './routes/auth'
 
@@ -97,7 +99,12 @@ if (fs.existsSync(STATIC_DIR)) {
       onFound: (_path, c) => c.header('Cache-Control', 'public, max-age=31536000, immutable'),
     }),
   )
+  // Every page of the site is this one file, sent with the tags for link previews (see embed.ts).
+  const template = fs.readFileSync(path.join(STATIC_DIR, 'index.html'), 'utf8')
+  const page = (c: Context) => c.html(withPreview(template, siteUrl(c)), 200, { 'Cache-Control': 'no-cache' })
+  app.get('/', page)
+  app.get('/index.html', page)
   app.use(serveStatic({ root: STATIC_DIR }))
   // Any other path is a client-side route.
-  app.get('*', serveStatic({ root: STATIC_DIR, path: 'index.html' }))
+  app.get('*', page)
 }
