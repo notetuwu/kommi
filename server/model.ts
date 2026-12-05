@@ -151,7 +151,13 @@ export const mapAttachment = (r: Row): Attachment => ({
   size: r.size,
   createdAt: r.created_at,
 })
-export const mapWork = (r: Row): Work => ({ id: r.id, title: r.title, width: r.width, height: r.height })
+export const mapWork = (r: Row): Work => ({
+  id: r.id,
+  title: r.title,
+  width: r.width,
+  height: r.height,
+  createdAt: r.created_at,
+})
 export const mapReview = (r: Row): Review => ({
   id: r.id,
   author: r.author,
@@ -168,10 +174,11 @@ export const allWorks = () =>
     .all()
     .map((r) => mapWork(r as Row))
 export const allShowcaseMedia = (): ShowcaseMedia[] =>
-  (db.prepare('SELECT id, title, kind FROM showcase_media ORDER BY id DESC').all() as Row[]).map((r) => ({
+  (db.prepare('SELECT id, title, kind, created_at FROM showcase_media ORDER BY id DESC').all() as Row[]).map((r) => ({
     id: r.id,
     title: r.title,
     kind: r.kind === 'video' ? 'video' : 'audio',
+    createdAt: r.created_at,
   }))
 export const showcase = (): Showcase => ({
   works: allWorks(),

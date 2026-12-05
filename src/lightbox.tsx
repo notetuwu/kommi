@@ -2,7 +2,7 @@
 // zoom in or back out; a click outside it or Escape closes it. Several pictures can be gone through with the arrows or
 // the keys, with a strip of them all along the bottom; each shows at once in a small version, and the full one replaces
 // it as soon as that has loaded. Fingers pinch to zoom, drag a zoomed picture, and swipe sideways to the next one.
-import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, Film, Music, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { attachGestures } from './lightbox-gestures'
@@ -17,6 +17,8 @@ export interface LightboxItem {
   title?: string
   /** When given, the bar offers the picture as a download. */
   downloadUrl?: string
+  /** A recording or a video in place of a picture: played, not zoomed. `src` is its address. */
+  media?: 'audio' | 'video'
 }
 
 /** How to zoom, in words: for a mouse (fingers pinch and drag without being told). */
@@ -58,8 +60,13 @@ export function Lightbox({
   // Which picture is shown. Its full version loads in the background and replaces it when ready (unless they've moved on).
   const small = item?.src
   const full = item?.full
+  const media = item?.media
   useEffect(() => {
     if (small === undefined) return
+    if (media) {
+      setHint('')
+      return
+    }
     Object.assign(view.current, { scale: 1, x: 0, y: 0 })
     apply()
     setSrc(small)
@@ -83,7 +90,7 @@ export function Lightbox({
     return () => {
       moved = true
     }
-  }, [index, small, full, apply])
+  }, [index, small, full, media, apply])
 
   // Attached once, when the viewer opens.
   useEffect(() => {
@@ -104,8 +111,23 @@ export function Lightbox({
       aria-label="Image viewer"
     >
       <div className="lightbox-stage">
-        <img ref={imgRef} src={src} alt={item.title ?? ''} draggable={false} />
+        <img ref={imgRef} src={src} alt={item.title ?? ''} draggable={false} hidden={!!item.media} />
       </div>
+      {/* Beside the stage, not in it, so its zoom and swipe never take the player's clicks. */}
+      {item.media && (
+        <div className={`lightbox-media ${item.media}`}>
+          {item.media === 'video' ? (
+            // biome-ignore lint/a11y/useMediaCaption: the artist's own recordings come without captions
+            <video key={item.src} src={item.src} controls autoPlay />
+          ) : (
+            <>
+              <Music />
+              {/* biome-ignore lint/a11y/useMediaCaption: the artist's own recordings come without captions */}
+              <audio key={item.src} src={item.src} controls autoPlay />
+            </>
+          )}
+        </div>
+      )}
       <button type="button" className="lightbox-x" title="Close (Esc)" aria-label="Close">
         <X />
       </button>
@@ -154,7 +176,11 @@ export function Lightbox({
               onClick={() => onIndex(i)}
               aria-label={`Image ${i + 1}`}
             >
-              <img src={it.thumb || it.src} alt="" loading="lazy" draggable={false} />
+              {it.media ? (
+                <span className="lightbox-strip-media">{it.media === 'video' ? <Film /> : <Music />}</span>
+              ) : (
+                <img src={it.thumb || it.src} alt="" loading="lazy" draggable={false} />
+              )}
             </button>
           ))}
         </div>

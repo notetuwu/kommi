@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { Images, MessageSquareHeart, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { api, workUrl } from '../../api'
+import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSaveShowcase } from '../../api/save'
 import { Lightbox, UploadButton } from '../../images'
+import { pieceKey, piecesOf, toLightbox } from '../../pieces'
 import { Button, Empty, Loader } from '../../ui'
-import { MediaCard } from './showcase/MediaCard'
+import { MediaCard, MediaUploadButton } from './showcase/MediaCard'
 import { ReviewEditor, ReviewRow } from './showcase/Reviews'
 import { WorkCard } from './showcase/WorkCard'
 
@@ -26,6 +27,7 @@ export default function Showcase() {
   const remove = useSaveShowcase({ save: api.deleteWork, done: 'Image removed' })
 
   if (!data) return <Loader />
+  const pieces = piecesOf(data.works, data.media)
 
   const pending = data.reviews.filter((r) => !r.approved)
   const published = data.reviews.filter((r) => r.approved)
@@ -44,30 +46,36 @@ export default function Showcase() {
           <h3>
             <Images /> Past work
           </h3>
-          <UploadButton onFiles={(files) => upload.mutate(files)} busy={upload.isPending} label="Add images" />
+          <div className="row">
+            <MediaUploadButton />
+            <UploadButton onFiles={(files) => upload.mutate(files)} busy={upload.isPending} label="Add images" />
+          </div>
         </div>
-        {data.works.length === 0 ? (
+        {pieces.length === 0 ? (
           <Empty icon={Images} title="No artwork yet">
-            Add a few finished pieces. The newest three also appear at the top of your home page.
+            Add a few finished pieces: pictures, or recordings and videos. The newest three pictures also appear at the
+            top of your home page.
           </Empty>
         ) : (
           <div className="work-grid">
-            {data.works.map((work, i) => (
-              <WorkCard
-                key={work.id}
-                work={work}
-                onOpen={() => setViewing(i)}
-                onTitle={(title) => rename.mutate({ id: work.id, title })}
-                onDelete={() => {
-                  if (window.confirm('Remove this image from your gallery?')) remove.mutate(work.id)
-                }}
-              />
-            ))}
+            {pieces.map((piece, i) =>
+              piece.kind === 'image' ? (
+                <WorkCard
+                  key={pieceKey(piece)}
+                  work={piece.work}
+                  onOpen={() => setViewing(i)}
+                  onTitle={(title) => rename.mutate({ id: piece.work.id, title })}
+                  onDelete={() => {
+                    if (window.confirm('Remove this image from your gallery?')) remove.mutate(piece.work.id)
+                  }}
+                />
+              ) : (
+                <MediaCard key={pieceKey(piece)} media={piece.media} onOpen={() => setViewing(i)} />
+              ),
+            )}
           </div>
         )}
       </div>
-
-      <MediaCard data={data} />
 
       <div className="card pad">
         <div className="card-head">
@@ -109,12 +117,7 @@ export default function Showcase() {
 
       {viewing !== null && (
         <Lightbox
-          items={data.works.map((work) => ({
-            src: workUrl(work.id, 'thumb'),
-            full: workUrl(work.id),
-            thumb: workUrl(work.id, 'thumb'),
-            title: work.title,
-          }))}
+          items={pieces.map(toLightbox)}
           index={viewing}
           onIndex={setViewing}
           onClose={() => setViewing(null)}

@@ -26,6 +26,7 @@ export interface Work {
   title: string
   width: number
   height: number
+  createdAt: string
 }
 
 export interface Review {
@@ -46,6 +47,7 @@ export interface ShowcaseMedia {
   id: number
   title: string
   kind: 'audio' | 'video'
+  createdAt: string
 }
 
 export interface Showcase {

@@ -1,20 +1,21 @@
 import { useState } from 'react'
-import { workUrl } from '../../api'
 import { t } from '../../i18n'
 import { Lightbox } from '../../images'
+import { pieceKey, piecesOf, pieceTitle, toLightbox } from '../../pieces'
 import { useSite } from '../../site'
 import { Button } from '../../ui'
-import { MediaPieces } from './MediaPieces'
+import { PieceTile } from './PieceTile'
 
 const GALLERY_PREVIEW = 9
 
-/** Past work, opening in the image viewer. */
+/** Past work: pictures, recordings and videos in one grid, opening in the viewer. */
 export function Gallery() {
   const { works, media } = useSite().site
   const [viewing, setViewing] = useState<number | null>(null)
   const [showAll, setShowAll] = useState(false)
-  const shown = showAll ? works : works.slice(0, GALLERY_PREVIEW)
-  if (!works.length && !media.length) return null
+  const pieces = piecesOf(works, media)
+  const shown = showAll ? pieces : pieces.slice(0, GALLERY_PREVIEW)
+  if (!pieces.length) return null
   return (
     <>
       <section className="section" id="work">
@@ -24,47 +25,33 @@ export function Gallery() {
               <span className="eyebrow">{t('home.gallery.eyebrow')}</span>
               <h2>{t('home.gallery.title')}</h2>
             </div>
-            {works.length > GALLERY_PREVIEW && (
+            {pieces.length > GALLERY_PREVIEW && (
               <Button variant="secondary" size="sm" onClick={() => setShowAll(!showAll)}>
-                {showAll ? t('home.gallery.showFewer') : t('home.gallery.showAll', { count: works.length })}
+                {showAll ? t('home.gallery.showFewer') : t('home.gallery.showAll', { count: pieces.length })}
               </Button>
             )}
           </div>
-          {media.length > 0 && <MediaPieces media={media} />}
           <div className="gallery">
-            {shown.map((work, i) => (
-              <button
-                key={work.id}
-                type="button"
-                className="gallery-item"
-                onClick={() => setViewing(i)}
-                aria-label={t('home.gallery.view', { title: work.title || t('home.gallery.artwork') })}
-              >
-                <img
-                  src={workUrl(work.id, 'thumb')}
-                  alt={work.title}
-                  width={work.width}
-                  height={work.height}
-                  loading="lazy"
-                />
-                {work.title && <span className="caption">{work.title}</span>}
-              </button>
-            ))}
+            {shown.map((piece, i) => {
+              const title = pieceTitle(piece)
+              return (
+                <button
+                  key={pieceKey(piece)}
+                  type="button"
+                  className={`gallery-item ${piece.kind}`}
+                  onClick={() => setViewing(i)}
+                  aria-label={t('home.gallery.view', { title: title || t('home.gallery.artwork') })}
+                >
+                  <PieceTile piece={piece} />
+                  {title && <span className="caption">{title}</span>}
+                </button>
+              )
+            })}
           </div>
         </div>
       </section>
       {viewing !== null && (
-        <Lightbox
-          items={shown.map((work) => ({
-            src: workUrl(work.id, 'thumb'),
-            full: workUrl(work.id),
-            thumb: workUrl(work.id, 'thumb'),
-            title: work.title,
-          }))}
-          index={viewing}
-          onIndex={setViewing}
-          onClose={() => setViewing(null)}
-        />
+        <Lightbox items={shown.map(toLightbox)} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
       )}
     </>
   )

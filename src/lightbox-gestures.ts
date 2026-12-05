@@ -58,6 +58,8 @@ export function attachGestures(
   const onWheel = (e: WheelEvent) => {
     e.preventDefault()
     // Over the strip along the bottom, the wheel goes through it sideways.
+    // A recording or a video is not zoomed.
+    if ((e.target as Element).closest?.('.lightbox-media') || img.hidden) return
     const row = (e.target as Element).closest?.('.lightbox-strip')
     if (row) {
       row.scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
@@ -156,7 +158,7 @@ export function attachGestures(
   const onClick = (e: MouseEvent) => {
     const t = e.target as HTMLElement
     if (t.closest('.lightbox-x')) return close()
-    if (t.closest('.lightbox-bar, .lightbox-strip, .lightbox-nav')) return
+    if (t.closest('.lightbox-bar, .lightbox-strip, .lightbox-nav, .lightbox-media')) return
     // (With the finger captured by the stage, a tap on the picture arrives as one on the stage: told apart by place.)
     if (touched) {
       const r = img.getBoundingClientRect()

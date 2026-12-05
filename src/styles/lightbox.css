@@ -134,3 +134,38 @@
   width: 15px;
   height: 15px;
 }
+
+/* A recording or a video in the viewer, over the (empty) stage. */
+.lightbox-media {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  cursor: default;
+}
+.lightbox-media video {
+  display: block;
+  max-width: 92vw;
+  max-height: 68vh;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+}
+.lightbox-media.audio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: min(480px, 88vw);
+  padding: 32px 24px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.08);
+}
+.lightbox-media.audio svg {
+  width: 44px;
+  height: 44px;
+  opacity: 0.8;
+}
+.lightbox-media audio {
+  width: 100%;
+}
