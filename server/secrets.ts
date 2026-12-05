@@ -1,4 +1,4 @@
-// The keys for email, PayPal and the spam check. They live in one small file of their own: outside the
+// The keys for email, PayPal, Stripe and the spam check. They live in one small file of their own: outside the
 // database, outside the data backups, and readable only by the app. Settings writes to it, so nobody has
 // to edit files on the server. Values set in the environment (.env) still work and win over the file.
 import { randomBytes } from 'node:crypto'
@@ -28,6 +28,11 @@ export interface PaypalConfig {
   sandbox: boolean
 }
 
+export interface StripeConfig {
+  /** The secret key (sk_live_..., sk_test_..., or a restricted rk_ key). */
+  secret: string
+}
+
 export interface CaptchaConfig {
   siteKey: string
   secret: string
@@ -41,6 +46,7 @@ export interface DiscordConfig {
 interface Stored {
   email?: EmailConfig
   paypal?: PaypalConfig
+  stripe?: StripeConfig
   captcha?: CaptchaConfig
   discord?: DiscordConfig
   /** The one-time code that lets the first visitor create the owner account. */
@@ -100,6 +106,8 @@ const captchaFromEnv = (): CaptchaConfig | null =>
 export const emailConfig = () => withLock(emailFromEnv(), stored.email)
 export const paypalConfig = () => withLock(paypalFromEnv(), stored.paypal)
 export const captchaConfig = () => withLock(captchaFromEnv(), stored.captcha)
+export const stripeConfig = () =>
+  withLock(env.STRIPE_SECRET_KEY ? { secret: env.STRIPE_SECRET_KEY } : null, stored.stripe)
 export const discordConfig = () =>
   withLock(env.DISCORD_WEBHOOK_URL ? { url: env.DISCORD_WEBHOOK_URL } : null, stored.discord)
 
@@ -109,7 +117,10 @@ function withLock<T>(fromEnv: T | null, fromFile: T | undefined): (T & { locked:
 }
 
 /** Saves a connection, or removes it when `value` is null. */
-export function saveConnection<K extends 'email' | 'paypal' | 'captcha' | 'discord'>(key: K, value: Stored[K] | null) {
+export function saveConnection<K extends 'email' | 'paypal' | 'stripe' | 'captcha' | 'discord'>(
+  key: K,
+  value: Stored[K] | null,
+) {
   const next = { ...stored }
   if (value) next[key] = value
   else delete next[key]

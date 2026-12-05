@@ -22,6 +22,7 @@ import { paypalClientId } from '../paypal'
 import { overLimit } from '../security'
 import { firstName, getSettings, sendTemplate } from '../settings'
 import { activeAddons, availability } from '../slots'
+import { stripeOn } from '../stripe'
 import { needsSetup } from '../users'
 import { validate } from '../validate'
 
@@ -62,6 +63,7 @@ export const siteApi = new Hono()
       slotsLeft,
       waitlist: mailEnabled(),
       paypalClientId: paypalClientId(),
+      stripe: stripeOn(),
       confirmEmail: mailEnabled() && settings.confirmRequests,
       turnstileSiteKey: captchaSiteKey(),
       languages: languageNames(),

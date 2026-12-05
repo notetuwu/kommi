@@ -24,3 +24,6 @@ export const captchaConnectionSchema = z.object({ siteKey: line(200), secret: li
 export type CaptchaConnectionInput = z.input<typeof captchaConnectionSchema>
 
 export const discordConnectionSchema = z.object({ url: line(300) })
+
+/** Stripe: the secret key; empty keeps the one that is saved. */
+export const stripeConnectionSchema = z.object({ secret: line(300) })

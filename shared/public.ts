@@ -84,6 +84,8 @@ export interface SiteData {
   waitlist: boolean
   /** Set when PayPal Checkout is configured on the server: tracking pages then take payments directly. */
   paypalClientId: string
+  /** Card payments through Stripe are set up. */
+  stripe: boolean
   /** Requests need an email address, and only count once the client confirms from their inbox. */
   confirmEmail: boolean
   /** Languages the artist added, for the language menu. */

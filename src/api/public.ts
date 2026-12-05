@@ -40,4 +40,8 @@ export const publicApi = {
     send(track.paypal.orders.$post({ param: { code }, json: { amount } })),
   paypalCapture: (code: string, orderId: string) =>
     send(track.paypal.orders[':orderId'].capture.$post({ param: { code, orderId } })),
+  /** Starts a card payment; the answer says where to send the client. */
+  payByCard: (code: string, amount: number) => send(track.stripe.$post({ param: { code }, json: { amount } })),
+  confirmCard: (code: string, sessionId: string) =>
+    send(track.stripe[':sessionId'].$post({ param: { code, sessionId } })),
 }

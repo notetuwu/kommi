@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Mail, MessagesSquare, ShieldCheck, Wallet } from 'lucide-react'
+import { CreditCard, Mail, MessagesSquare, ShieldCheck, Wallet } from 'lucide-react'
 import type { Connections } from '../../../../shared/types'
 import { queries } from '../../../api/queries'
 import { Loader } from '../../../ui'
 import { ConnectionCard } from './connections/Card'
 import { EmailForm } from './connections/EmailForm'
 import { CaptchaForm, DiscordForm, PaypalForm } from './connections/KeyForms'
+import { StripeForm } from './connections/StripeForm'
 
 /** Email, payments and the spam check: each is connected by pasting a key, with the steps shown right there. */
 export function ConnectionCards({ isOwner, onChange }: { isOwner: boolean; onChange: () => void }) {
@@ -42,6 +43,21 @@ export function ConnectionCards({ isOwner, onChange }: { isOwner: boolean; onCha
         isOwner={isOwner}
         onChange={changed}
         form={(props) => <PaypalForm paypal={data.paypal} {...props} />}
+      />
+      <ConnectionCard
+        icon={CreditCard}
+        title="Card payments (Stripe)"
+        name="stripe"
+        state={data.stripe}
+        summary={
+          data.stripe.test
+            ? 'Test mode: pay with Stripe test cards, no real money moves.'
+            : 'Taking real card payments.'
+        }
+        about="Clients pay by card (and Apple Pay or Google Pay where available) on Stripe's page, then come back to their tracking page, where the payment is recorded by itself. Works next to PayPal or instead of it."
+        isOwner={isOwner}
+        onChange={changed}
+        form={(props) => <StripeForm stripe={data.stripe} {...props} />}
       />
       <ConnectionCard
         icon={ShieldCheck}

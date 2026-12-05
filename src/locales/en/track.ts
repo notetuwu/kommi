@@ -40,6 +40,8 @@ export const track = {
     receipt: 'Receipt',
     pay: 'Pay {{amount}}',
     payWith: 'Pay {{amount}} with PayPal',
+    card: 'Pay {{amount}} by card',
+    cardChecking: 'Checking your card payment...',
     depositHint:
       'Paying a deposit? You can change the amount on PayPal. Payments are confirmed by hand, so it can take a little while to show up here.',
   },

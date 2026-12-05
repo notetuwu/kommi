@@ -27,6 +27,7 @@ import { shippingApi } from './routes/shipping'
 import { showcaseApi } from './routes/showcase'
 import { siteApi } from './routes/site'
 import { streamApi, streamPublicApi } from './routes/stream'
+import { stripeApi } from './routes/stripe'
 import { trackApi } from './routes/track'
 import { uploadApi } from './routes/uploads'
 import { waitlistAdminApi, waitlistPublicApi } from './routes/waitlist'
@@ -49,6 +50,7 @@ export const publicRoutes = [
   streamPublicApi,
   extraPublicApi,
   paypalApi,
+  stripeApi,
   waitlistPublicApi,
   authPublicApi,
 ] as const

@@ -43,6 +43,8 @@ export const track: Locale['track'] = {
     receipt: 'Beleg',
     pay: '{{amount}} bezahlen',
     payWith: '{{amount}} mit PayPal bezahlen',
+    card: '{{amount}} mit Karte bezahlen',
+    cardChecking: 'Deine Kartenzahlung wird geprüft...',
     depositHint:
       'Du zahlst eine Anzahlung? Den Betrag kannst du bei PayPal ändern. Zahlungen werden von Hand bestätigt, es kann also etwas dauern, bis sie hier erscheinen.',
   },

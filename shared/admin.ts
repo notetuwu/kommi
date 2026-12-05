@@ -67,6 +67,8 @@ export interface Connections {
     notify: string
   }
   paypal: Connection & { clientId: string; sandbox: boolean }
+  /** Card payments; `test` while the key is a test key, with which no real money moves. */
+  stripe: Connection & { test: boolean }
   captcha: Connection & { siteKey: string }
   /** A Discord channel that gets a message for everything the artist is told about. */
   discord: Connection

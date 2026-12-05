@@ -7,6 +7,7 @@ import { formatDate, money } from '../../lib'
 import { PayPalCheckout } from '../../paypal'
 import { useSite } from '../../site'
 import { Button, PayBar } from '../../ui'
+import { CardPayButton } from './CardPay'
 
 interface Props {
   data: PublicTrack
@@ -101,6 +102,14 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
                 setPaying(false)
                 onPaid(track, amount)
               }}
+            />
+          )}
+          {site.stripe && owed > 0 && !stopped && !paying && (
+            <CardPayButton
+              code={data.code}
+              amount={toPay}
+              label={t('track.payment.card', { amount: money(toPay, currency) })}
+              primary={!site.paypalClientId}
             />
           )}
           {!site.paypalClientId && paypalMe && owed > 0 && !stopped && (

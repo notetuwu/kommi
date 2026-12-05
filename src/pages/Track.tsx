@@ -11,6 +11,7 @@ import { PublicShell, useSite } from '../site'
 import { useStages } from '../stages'
 import { Empty, Loader, StatusBadge, Stepper } from '../ui'
 import { AwayNotice } from './home/AwayNotice'
+import { useCardReturn } from './track/CardPay'
 import { Conversation } from './track/Conversation'
 import { Extras, extraTitle } from './track/Extras'
 import { FilesCard } from './track/FilesCard'
@@ -32,8 +33,12 @@ export default function Track() {
   const { data, error } = useQuery(queries.track(code))
   const { queryKey } = queries.track(code)
   const setData = (track: PublicTrack) => cache.setQueryData(queryKey, track)
-  /** The amount just paid with PayPal on this visit, for the thank-you note. */
+  /** The amount just paid online on this visit, for the thank-you note. */
   const [justPaid, setJustPaid] = useState<number | null>(null)
+  useCardReturn(code, (track, amount) => {
+    setData(track)
+    setJustPaid(amount)
+  })
 
   // New messages, status changes and payments show up by themselves, without reloading the page.
   useLive(queries.trackPulse(code), queryKey, !!data)

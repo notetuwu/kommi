@@ -32,8 +32,9 @@ export const accountApi = {
   connections: () => send(admin.connections.$get()),
   saveEmail: (input: EmailConnectionInput) => send(admin.connections.email.$put({ json: input })),
   savePaypal: (input: PaypalConnectionInput) => send(admin.connections.paypal.$put({ json: input })),
+  saveStripe: (input: { secret: string }) => send(admin.connections.stripe.$put({ json: input })),
   saveCaptcha: (input: CaptchaConnectionInput) => send(admin.connections.captcha.$put({ json: input })),
   saveDiscord: (url: string) => send(admin.connections.discord.$put({ json: { url } })),
-  disconnect: (name: 'email' | 'paypal' | 'captcha' | 'discord') =>
+  disconnect: (name: 'email' | 'paypal' | 'stripe' | 'captcha' | 'discord') =>
     send(admin.connections[':name'].$delete({ param: { name } })),
 }

@@ -15,7 +15,7 @@ interface Props {
   title: string
   /** One or two sentences on what connecting this gives the artist. */
   about: string
-  name: 'email' | 'paypal' | 'captcha' | 'discord'
+  name: 'email' | 'paypal' | 'stripe' | 'captcha' | 'discord'
   state: { on: boolean; locked: boolean }
   /** What is connected, in a few words, e.g. the address emails come from. */
   summary: string
