@@ -2,7 +2,27 @@
 
 ## 1.2.0
 
+**For visitors and clients**
+
+- Posting your site's link in Discord and other chat apps shows a preview card: your name, tagline, whether commissions are open, and your newest gallery picture
+- 7TV emotes: emote names typed into texts and messages show as pictures, with suggestions while typing
+- Links and highlighted items stay readable whatever colours a site uses
+
+**For artists**
+
 - **Settings → What's new** shows the changes in every version and tells you when there is a newer one
+- Appearance: a live preview of your site beside the settings, before you save
+- Appearance: save your colours as a theme of your own, and six more ready-made looks
+- Appearance: more colours to set per mode (links, quiet text, lines, the glow on the home page), a reset for each mode, accents suggested to go with your page, and a warning when something is hard to read
+- Background picture: drag it into place, choose how the column behind your page looks (soft edges, straight, floating or none, with an optional line), and no more gap above the footer
+- App icon: move, zoom and round the corners of a new icon before it is stored. A moving GIF stays moving in browsers that show that (Firefox)
+- 7TV emotes: connect one or more emote sets under **Settings → Your page**, each for all year or for a season
+- Choose where your "about" text goes on the home page, how wide it is, and whether it sits in a panel
+- More than one owner: an owner can make other accounts owners too
+
+**Good to know when updating**
+
+- With a background picture, the column behind your page now fades out at its sides. Pick "Straight" under **Settings → Appearance → Background picture** to get the old edges back.
 
 ## 1.1.0
 
