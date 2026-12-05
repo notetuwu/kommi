@@ -62,7 +62,15 @@ export function ReviewForm({ code, name }: { code: string; name: string }) {
         render={({ field }) => <StarInput value={Number(field.value)} onChange={field.onChange} />}
       />
       <Field label={t('track.review.body')}>
-        <textarea className="input" {...form.register('body')} required minLength={5} maxLength={800} rows={3} />
+        <textarea
+          className="input"
+          data-emotes
+          {...form.register('body')}
+          required
+          minLength={5}
+          maxLength={800}
+          rows={3}
+        />
       </Field>
       <Field label={t('track.review.name')}>
         <input className="input" {...form.register('author')} maxLength={60} required />

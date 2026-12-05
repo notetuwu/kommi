@@ -1,0 +1,82 @@
+/* 7TV emotes drawn into text: as tall as a line and a half, sitting on the line like a letter. */
+.emote {
+  display: inline-block;
+  height: 1.75em;
+  width: auto;
+  margin: -0.4em 0;
+  vertical-align: middle;
+}
+/* The connected set in Settings: each emote beside its name. */
+.emote-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+}
+.emote-list.all {
+  max-height: 420px;
+}
+/* One connected set in Settings. */
+.emote-set {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.emote-set input[type='date'] {
+  width: auto;
+}
+.emote-list span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Suggestions while typing: a small list of matching emotes under the text box. */
+.emote-suggest {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 190px;
+  max-width: 320px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.9rem;
+}
+.emote-suggest [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 9px;
+  border-radius: calc(var(--radius-sm) - 3px);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.emote-suggest [role='option'] .emote {
+  flex: none;
+  height: 26px;
+  margin: 0;
+}
+.emote-suggest [role='option'][aria-selected='true'],
+.emote-suggest [role='option']:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+/* Settings -> Your page: a text as visitors will see it, with its emotes drawn in. */
+.emote-preview {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}

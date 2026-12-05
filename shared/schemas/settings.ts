@@ -32,12 +32,21 @@ export const settingsSchema = z.object({
   depositPercent: keepNumber(0, 100),
   revisionRounds: keepNumber(0, 20),
   lateExtras: keep,
+  emoteSuggest: keep,
   /** Checked value by value by `cleanLook` in shared/look.ts. */
   look: z.unknown().optional(),
 })
 
 /** The saved themes, as one list. Checked entry by entry by `cleanThemes` in shared/themes.ts. */
 export const themesSchema = z.object({ themes: z.array(z.unknown()).max(40) })
+
+/** The link to a 7TV emote set or profile, or a set's id. */
+export const emoteLinkSchema = z.object({ link: requiredLine(200, 'Paste the link to your 7TV emote set.') })
+
+/** A day of the year as month and day ('12-01'), or nothing. */
+const dayOfYear = z.string().regex(/^((0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))?$/, 'Pick a day.')
+/** The part of the year an emote set is used in; both empty for all year. */
+export const emoteSeasonSchema = z.object({ from: dayOfYear, to: dayOfYear })
 
 /** A commission type on offer. */
 export const typeSchema = z.object({

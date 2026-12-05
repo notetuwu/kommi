@@ -8,7 +8,16 @@ import { Hono } from 'hono'
 import { imagesSchema } from '../../shared/schemas/request'
 import { modeQuerySchema, themesSchema } from '../../shared/schemas/settings'
 import { cleanThemes, type Theme } from '../../shared/types'
-import { backdropMode, backdropPath, iconPath, removeBackdrop, removeIcon, storeBackdrop, storeIcon } from '../backdrop'
+import {
+  backdropMode,
+  backdropPath,
+  iconPath,
+  movingIconPath,
+  removeBackdrop,
+  removeIcon,
+  storeBackdrop,
+  storeIcon,
+} from '../backdrop'
 import { DATA_DIR, db } from '../db'
 import { fail } from '../errors'
 import { type AdminEnv, type Row, readUpload } from '../http'
@@ -109,6 +118,16 @@ export const backdropApi = new Hono()
     if (!/^[a-f0-9]{16}$/.test(key) || !fs.existsSync(iconPath(key))) return fail(404, 'Not found.')
     return c.body(await readFile(iconPath(key)), 200, {
       'Content-Type': 'image/png',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+    })
+  })
+
+  /** The same icon as it was uploaded: a moving GIF. */
+  .get('/public/icon/:key/moving', async (c) => {
+    const key = c.req.param('key')
+    if (!/^[a-f0-9]{16}$/.test(key) || !fs.existsSync(movingIconPath(key))) return fail(404, 'Not found.')
+    return c.body(await readFile(movingIconPath(key)), 200, {
+      'Content-Type': 'image/gif',
       'Cache-Control': 'public, max-age=31536000, immutable',
     })
   })

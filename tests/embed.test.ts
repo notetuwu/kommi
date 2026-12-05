@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 import { image, ok, startSite } from './helpers'
 
@@ -38,5 +39,28 @@ describe('the link preview', () => {
     const sent = withPreview(tab, 'https://art.example')
     expect(sent).toContain(`<link rel="icon" type="image/png" href="/api/public/icon/${look.icon}" />`)
     expect(sent).not.toContain('favicon.svg')
+  })
+
+  it('keeps a moving GIF icon moving, beside a still picture of it', async () => {
+    const frame = (background: string) =>
+      sharp({ create: { width: 40, height: 30, channels: 3, background } })
+        .png()
+        .toBuffer()
+    const gif = await sharp([await frame('#c33'), await frame('#33c')], { join: { animated: true } })
+      .gif()
+      .toBuffer()
+    const artist = site.browser()
+    await artist.login()
+    const file = new File([new Uint8Array(gif)], 'icon.gif', { type: 'image/gif' })
+    const { look } = await ok(artist.api.admin.icon.$post({ form: { images: [file] } }))
+    expect(look.iconAnimated).toBe(true)
+    const moving = await artist.fetch(`/public/icon/${look.icon}/moving`)
+    expect((await sharp(Buffer.from(await moving.arrayBuffer()), { animated: true }).metadata()).pages).toBe(2)
+    expect((await artist.fetch(`/public/icon/${look.icon}`)).headers.get('content-type')).toBe('image/png')
+    expect(withPreview('<head><link rel="icon" href="/favicon.svg" /></head>', '')).toContain(
+      `<link rel="icon" type="image/gif" href="/api/public/icon/${look.icon}/moving" />`,
+    )
+    // A still picture afterwards is a still icon again.
+    expect((await ok(artist.api.admin.icon.$post({ form: { images: [image()] } }))).look.iconAnimated).toBe(false)
   })
 })

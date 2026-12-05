@@ -1,3 +1,5 @@
+import { type AboutLayout, cleanAbout, DEFAULT_ABOUT } from './about'
+
 /** Page, panel and text colour of one mode. The shades in between are worked out from these. */
 export interface Palette {
   background: string
@@ -41,6 +43,8 @@ export interface Look {
   backgroundImageDark: string
   /** Key of the uploaded app icon (the small picture in the browser tab and on a phone's home screen), '' for the built-in one. Set by uploading. */
   icon: string
+  /** The icon was uploaded as a moving GIF, and is kept as one beside its still picture. Set by uploading. */
+  iconAnimated: boolean
   backgroundFit: 'cover' | 'tile'
   /** Which part of a picture that fills the screen is kept in view, in percent from its left and from its top. */
   backgroundX: number
@@ -55,6 +59,7 @@ export interface Look {
   columnLine: 'none' | 'sides' | 'around'
   /** The picture stays in place while the page scrolls over it. */
   backgroundFixed: boolean
+  about: AboutLayout
   /** How much of the page colour is laid over the picture, in percent (0 shows it as it is). */
   veil: number
   /** How solid the panels are, in percent (100 hides the picture behind them completely). */
@@ -82,12 +87,14 @@ export const DEFAULT_LOOK: Look = {
   backgroundImage: '',
   backgroundImageDark: '',
   icon: '',
+  iconAnimated: false,
   backgroundFit: 'cover',
   backgroundX: 50,
   backgroundY: 0,
   column: 'soft',
   columnLine: 'none',
   backgroundFixed: true,
+  about: DEFAULT_ABOUT,
   veil: 40,
   panelOpacity: 92,
   panelBlur: true,
@@ -136,12 +143,14 @@ export function cleanLook(input: unknown, current: Look): Look {
     backgroundImage: current.backgroundImage,
     backgroundImageDark: current.backgroundImageDark,
     icon: current.icon,
+    iconAnimated: current.iconAnimated,
     backgroundFit: oneOf(data.backgroundFit, ['cover', 'tile'] as const, current.backgroundFit),
     backgroundX: percent(data.backgroundX, 0, 100, current.backgroundX),
     backgroundY: percent(data.backgroundY, 0, 100, current.backgroundY),
     column: oneOf(data.column, ['soft', 'straight', 'floating', 'none'] as const, current.column),
     columnLine: oneOf(data.columnLine, ['none', 'sides', 'around'] as const, current.columnLine),
     backgroundFixed: flag(data.backgroundFixed, current.backgroundFixed),
+    about: cleanAbout(data.about, current.about),
     veil: percent(data.veil, 0, 95, current.veil),
     panelOpacity: percent(data.panelOpacity, 40, 100, current.panelOpacity),
     panelBlur: flag(data.panelBlur, current.panelBlur),
@@ -171,5 +180,6 @@ export function storedLook(stored: unknown): Look {
     backgroundImage: key(data.backgroundImage),
     backgroundImageDark: key(data.backgroundImageDark),
     icon: key(data.icon),
+    iconAnimated: data.iconAnimated === true && !!key(data.icon),
   }
 }

@@ -61,6 +61,7 @@ export function AwayEditor({ onClose }: { onClose: () => void }) {
           <Field label="Message" optional className="full" hint="Shown on your site and on tracking pages.">
             <input
               className="input"
+              data-emotes
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
               maxLength={500}

@@ -21,6 +21,8 @@ const once = { staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false,
 export const queries = {
   // ---- Everyone
   site: () => queryOptions({ queryKey: ['site'], queryFn: api.site, meta: showsOwnError }),
+  /** The site's 7TV emotes by name. They rarely change, and a page without them is still complete. */
+  emotes: () => queryOptions({ queryKey: ['emotes'], queryFn: api.emotes, meta: showsOwnError, staleTime: 5 * 60_000 }),
   track: (code: string) =>
     queryOptions({ queryKey: ['track', code], queryFn: () => api.track(code), meta: showsOwnError }),
   trackPulse: (code: string) =>
@@ -67,6 +69,7 @@ export const queries = {
     }),
   receiptNote: () => queryOptions({ queryKey: ['admin', 'receipt-note'], queryFn: api.receiptNote }),
   streamAdmin: () => queryOptions({ queryKey: ['admin', 'stream'], queryFn: api.streamAdmin }),
+  emoteSets: () => queryOptions({ queryKey: ['admin', 'emotes'], queryFn: api.emoteSets }),
   themes: () => queryOptions({ queryKey: ['admin', 'themes'], queryFn: api.themes }),
   licences: () => queryOptions({ queryKey: ['admin', 'licences'], queryFn: api.licences }),
   changelog: () => queryOptions({ queryKey: ['admin', 'changelog'], queryFn: api.changelog, staleTime: 60 * 60_000 }),

@@ -118,6 +118,7 @@ export function Composer({
       )}
       <textarea
         ref={box}
+        data-emotes
         rows={1}
         value={value}
         maxLength={maxLength}

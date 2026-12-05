@@ -50,10 +50,12 @@ export function withPreview(page: string, origin: string): string {
   // Functions, so that a "$" typed into the settings is not read as part of a pattern.
   // The site's own icon, so the browser tab never shows the built-in one first.
   const icon = settings.look.icon ? `/api/public/icon/${settings.look.icon}` : ''
+  const moving = settings.look.iconAnimated
   if (icon) {
     page = page.replace(
       /<link rel="icon"[^>]*>/,
-      () => `<link rel="icon" type="image/png" href="${icon}" />\n    <link rel="apple-touch-icon" href="${icon}" />`,
+      () =>
+        `<link rel="icon" type="${moving ? 'image/gif' : 'image/png'}" href="${icon}${moving ? '/moving' : ''}" />\n    <link rel="apple-touch-icon" href="${icon}" />`,
     )
   }
   return page

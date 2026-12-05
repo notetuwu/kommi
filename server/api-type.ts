@@ -11,6 +11,7 @@ import { commissionApi } from './routes/commissions'
 import { confirmApi } from './routes/confirm'
 import { connectionApi } from './routes/connections'
 import { emailApi, emailImageApi } from './routes/emails'
+import { emoteApi, emotePublicApi } from './routes/emotes'
 import { extraApi, extraPublicApi } from './routes/extras'
 import { importApi } from './routes/import'
 import { incomeApi } from './routes/income'
@@ -35,6 +36,7 @@ export const publicRoutes = [
   badgeApi,
   calendarPublicApi,
   emailImageApi,
+  emotePublicApi,
   setupApi,
   requestApi,
   confirmApi,
@@ -55,6 +57,7 @@ export const adminRoutes = [
   commissionApi,
   blockApi,
   emailApi,
+  emoteApi,
   uploadApi,
   progressApi,
   pinApi,

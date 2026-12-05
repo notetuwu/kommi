@@ -11,6 +11,7 @@ import AccountsCard from './Accounts'
 import EmailsCard from './Emails'
 import { type SettingsTab, SettingsTabs, useSettingsTab } from './SettingsTabs'
 import SpamCard from './Spam'
+import { AboutLayoutCard } from './settings/AboutLayout'
 import { AddonsCard } from './settings/Addons'
 import { AppearanceCards } from './settings/Appearance'
 import { AwayCard } from './settings/Away'
@@ -21,6 +22,7 @@ import { AvailabilityCard, EmailCard, type Flip, SessionsCard, type Toggle } fro
 import { ChangelogCards } from './settings/Changelog'
 import { ConnectionCards } from './settings/Connections'
 import { DataCard } from './settings/DataCard'
+import { EmotesCard } from './settings/Emotes'
 import { IconCard } from './settings/Icon'
 import { ImportCard } from './settings/Import'
 import { LicencesCard } from './settings/Licences'
@@ -107,7 +109,9 @@ export default function Settings() {
           {tab === 'page' && (
             <>
               <PageForm form={rhf} saving={saving} dirty={dirty} onSave={save} />
+              <AboutLayoutCard form={form} setForm={setForm} />
               <LicencesCard />
+              <EmotesCard suggest={form.emoteSuggest} toggle={toggle} />
               <BadgeCard />
             </>
           )}

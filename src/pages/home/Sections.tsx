@@ -1,4 +1,5 @@
 import { MessageSquareText, PackageCheck, Send } from 'lucide-react'
+import { Emotes } from '../../emotes'
 import { t } from '../../i18n'
 import { Stars } from '../../images'
 import { useSite } from '../../site'
@@ -58,7 +59,9 @@ export function Reviews() {
           {reviews.map((review) => (
             <figure key={review.id} className="review card" style={{ margin: 0 }}>
               <Stars rating={review.rating} />
-              <blockquote className="prewrap">{review.body}</blockquote>
+              <blockquote className="prewrap">
+                <Emotes>{review.body}</Emotes>
+              </blockquote>
               <cite>{review.author}</cite>
             </figure>
           ))}

@@ -22,14 +22,21 @@ export const backdropMode = (value: unknown): Mode => (value === 'dark' ? 'dark'
 
 /** The app icon: a square PNG, which every browser and phone accepts. */
 export const iconPath = (key: string) => path.join(DIR, `icon-${key}.png`)
+/** A moving icon is kept as a GIF as well, for the browsers that show one in their tabs. */
+export const movingIconPath = (key: string) => path.join(DIR, `icon-${key}.gif`)
 const ICON_EDGE = 512
+const MOVING_EDGE = 128
 
 const field = (mode: Mode) => (mode === 'dark' ? 'backgroundImageDark' : 'backgroundImage')
 
 /** Saves the key of a newly stored (or removed) picture and deletes the files no longer in use. */
-function saveKey(name: 'backgroundImage' | 'backgroundImageDark' | 'icon', key: string): SiteSettings {
+function saveKey(
+  name: 'backgroundImage' | 'backgroundImageDark' | 'icon',
+  key: string,
+  more: Partial<Look> = {},
+): SiteSettings {
   const settings = getSettings()
-  const look: Look = { ...settings.look, [name]: key }
+  const look: Look = { ...settings.look, [name]: key, ...more }
   const next = { ...settings, look }
   db.prepare(
     "INSERT INTO settings (key, value) VALUES ('site', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
@@ -38,6 +45,7 @@ function saveKey(name: 'backgroundImage' | 'backgroundImageDark' | 'icon', key: 
     `background-${look.backgroundImage}.webp`,
     `background-${look.backgroundImageDark}.webp`,
     `icon-${look.icon}.png`,
+    `icon-${look.icon}.gif`,
   ]
   for (const file of fs.readdirSync(DIR)) if (!kept.includes(file)) fs.rmSync(path.join(DIR, file), { force: true })
   return next
@@ -58,17 +66,34 @@ export async function storeBackdrop(file: File, mode: Mode): Promise<SiteSetting
 
 export const removeBackdrop = (mode: Mode): SiteSettings => saveKey(field(mode), '')
 
-/** Stores a new app icon and returns the settings. A picture that is not square is fitted in whole, with clear edges. */
+/**
+ * Stores a new app icon and returns the settings. A picture that is not square is fitted in whole, with
+ * clear edges. A moving GIF is kept moving too: squared off from its middle, beside a still of its first frame.
+ */
 export async function storeIcon(file: File): Promise<SiteSettings> {
-  const { input } = await decode(file)
+  const { input, format } = await decode(file)
+  const key = randomBytes(8).toString('hex')
+  const frames = format.ext === 'gif' ? ((await sharp(input, { animated: true }).metadata()).pages ?? 1) : 1
+  if (frames > 1) {
+    const moving = await sharp(input, { animated: true, limitInputPixels: 60_000_000 })
+      .resize(MOVING_EDGE, MOVING_EDGE, { fit: 'cover' })
+      .gif()
+      .toBuffer()
+    const still = await sharp(input, { limitInputPixels: 60_000_000 })
+      .resize(ICON_EDGE, ICON_EDGE, { fit: 'cover' })
+      .png({ compressionLevel: 9 })
+      .toBuffer()
+    fs.writeFileSync(movingIconPath(key), moving)
+    fs.writeFileSync(iconPath(key), still)
+    return saveKey('icon', key, { iconAnimated: true })
+  }
   const image = await sharp(input, { limitInputPixels: 60_000_000 })
     .rotate()
     .resize(ICON_EDGE, ICON_EDGE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png({ compressionLevel: 9 })
     .toBuffer()
-  const key = randomBytes(8).toString('hex')
   fs.writeFileSync(iconPath(key), image)
-  return saveKey('icon', key)
+  return saveKey('icon', key, { iconAnimated: false })
 }
 
-export const removeIcon = (): SiteSettings => saveKey('icon', '')
+export const removeIcon = (): SiteSettings => saveKey('icon', '', { iconAnimated: false })

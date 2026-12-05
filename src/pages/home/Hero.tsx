@@ -1,9 +1,11 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { workUrl } from '../../api'
+import { Emotes } from '../../emotes'
 import { t } from '../../i18n'
 import { useSite } from '../../site'
 import { StatusBadge, Stepper } from '../../ui'
+import { About } from './About'
 import { AwayNotice } from './AwayNotice'
 import { WaitlistBox } from './Waitlist'
 
@@ -31,7 +33,10 @@ export function Hero() {
               </>
             )}
           </h1>
-          <p className="lede">{settings.tagline}</p>
+          <p className="lede">
+            <Emotes>{settings.tagline}</Emotes>
+          </p>
+          <About at="hero" />
           <div className="hero-actions">
             {taking ? (
               <Link to="/request" className="btn lg">

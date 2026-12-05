@@ -59,7 +59,7 @@ export function TypeEditor({ type, currency, onClose, onSaved }: Props) {
             <input className="input" {...form.register('price')} inputMode="decimal" placeholder="0" />
           </Field>
           <Field label="Description" optional className="full">
-            <textarea className="input" {...form.register('description')} maxLength={400} rows={3} />
+            <textarea className="input" data-emotes {...form.register('description')} maxLength={400} rows={3} />
           </Field>
           <Field
             label="Slots"

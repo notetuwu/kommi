@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import type { Update } from '../shared/types'
+import { Emotes } from './emotes'
 import { timeAgo } from './lib'
 import { Lightbox } from './lightbox'
 import { Button } from './ui'
@@ -58,7 +59,11 @@ export function Thread({
                 </Button>
               )}
             </div>
-            {u.message && <div className="prewrap">{u.message}</div>}
+            {u.message && (
+              <div className="prewrap">
+                <Emotes>{u.message}</Emotes>
+              </div>
+            )}
             {u.images.length > 0 && (
               <div className="thread-images" style={{ marginTop: u.message ? 8 : 2 }}>
                 {u.images.map((image, index) => (

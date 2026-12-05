@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Addon } from '../../../shared/types'
+import { Emotes } from '../../emotes'
 import { t } from '../../i18n'
 import { addonLabel, money } from '../../lib'
 import { useSite } from '../../site'
@@ -40,7 +41,9 @@ export function Offers() {
                     </span>
                   )}
                 </h3>
-                <p className="muted prewrap">{type.description}</p>
+                <p className="muted prewrap">
+                  <Emotes>{type.description}</Emotes>
+                </p>
                 <div className="price">
                   <span>
                     <span className="muted small">{t('home.offers.from')} </span>
@@ -75,7 +78,12 @@ export function Offers() {
               <div key={addon.id} className="extras-row">
                 <span className="grow">
                   <strong>{addon.name}</strong>
-                  {addon.description && <span className="muted small"> · {addon.description}</span>}
+                  {addon.description && (
+                    <span className="muted small">
+                      {' '}
+                      · <Emotes>{addon.description}</Emotes>
+                    </span>
+                  )}
                   {addon.types.length > 0 && (
                     <span className="muted small"> · {t('home.offers.onlyFor', { types: typeNames(addon) })}</span>
                   )}

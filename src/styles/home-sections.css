@@ -118,3 +118,13 @@
   width: 26px;
   height: 26px;
 }
+
+/* The artist's "about" text, wherever on the page they put it. */
+.about-text {
+  margin: 0;
+  font-size: 1.08rem;
+}
+.about-hero {
+  max-width: 38rem;
+  margin-top: 14px;
+}

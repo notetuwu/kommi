@@ -34,6 +34,8 @@ export interface SiteSettings {
   revisionRounds: number
   /** Clients can ask for extras while their commission is running. */
   lateExtras: boolean
+  /** While someone types where emotes work, matching emotes are offered in a small list. */
+  emoteSuggest: boolean
   look: Look
 }
 
@@ -59,5 +61,6 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   depositPercent: 0,
   revisionRounds: 0,
   lateExtras: true,
+  emoteSuggest: true,
   look: DEFAULT_LOOK,
 }

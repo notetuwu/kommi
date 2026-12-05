@@ -1,4 +1,5 @@
 import { TreePalm } from 'lucide-react'
+import { Emotes } from '../../emotes'
 import { t } from '../../i18n'
 import { formatDate } from '../../lib'
 import { useSite } from '../../site'
@@ -12,7 +13,12 @@ export function AwayNotice() {
       <TreePalm style={{ width: 20, height: 20, flex: 'none', color: 'var(--accent-ink)' }} />
       <span>
         <strong>{t('common.away', { from: formatDate(away.from), to: formatDate(away.to) })}</strong>
-        {away.message && <span className="prewrap"> {away.message}</span>}
+        {away.message && (
+          <span className="prewrap">
+            {' '}
+            <Emotes>{away.message}</Emotes>
+          </span>
+        )}
       </span>
     </div>
   )

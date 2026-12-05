@@ -4,10 +4,11 @@ import { readableOn } from './lib'
 
 export const backdropUrl = (key: string) => `/api/public/background/${key}`
 /** The uploaded app icon, or the built-in one where there is none. */
-export const iconUrl = (key: string) => (key ? `/api/public/icon/${key}` : '/favicon.svg')
+export const iconUrl = (key: string, moving = false) =>
+  key ? `/api/public/icon/${key}${moving ? '/moving' : ''}` : '/favicon.svg'
 
 /** Points the browser tab and "add to home screen" at the site's icon. */
-function showIcon(key: string) {
+function showIcon(key: string, moving: boolean) {
   const link = (rel: string) => {
     let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)
     if (!el) {
@@ -18,9 +19,10 @@ function showIcon(key: string) {
     return el
   }
   const icon = link('icon')
-  if (icon.getAttribute('href') !== iconUrl(key)) {
-    icon.type = key ? 'image/png' : 'image/svg+xml'
-    icon.href = iconUrl(key)
+  // A moving icon moves where the browser shows that (Firefox); elsewhere its first frame is shown.
+  if (icon.getAttribute('href') !== iconUrl(key, moving)) {
+    icon.type = !key ? 'image/svg+xml' : moving ? 'image/gif' : 'image/png'
+    icon.href = iconUrl(key, moving)
   }
   // Phones want a PNG for the home screen; without an upload they make their own from the page.
   if (key) link('apple-touch-icon').href = iconUrl(key)
@@ -106,7 +108,7 @@ export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'
   // Afterwards, not now: this can run while the page is being drawn.
   queueMicrotask(() => window.dispatchEvent(new Event(THEME_EVENT)))
 
-  showIcon(look.icon)
+  showIcon(look.icon, look.iconAnimated)
 
   // One picture alone is used in both modes.
   const picture = (key: string) => (key ? `url("${backdropUrl(key)}")` : null)

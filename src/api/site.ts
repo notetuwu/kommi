@@ -19,6 +19,11 @@ export const siteApi = {
   removeBackground: (mode: Mode) => send(admin.background.$delete({ query: { mode } })),
   uploadIcon: (image: File) => send(admin.icon.$post({ form: { images: [image] } })),
   removeIcon: () => send(admin.icon.$delete()),
+  emoteSets: () => send(admin.emotes.$get()),
+  connectEmotes: (link: string) => send(admin.emotes.$post({ json: { link } })),
+  setEmoteSeason: ({ setId, from, to }: { setId: string; from: string; to: string }) =>
+    send(admin.emotes[':id'].$patch({ param: { id: setId }, json: { from, to } })),
+  removeEmotes: (setId: string) => send(admin.emotes[':id'].$delete({ param: { id: setId } })),
   themes: () => send(admin.themes.$get()),
   saveThemes: (themes: Theme[]) => send(admin.themes.$put({ json: { themes } })),
 

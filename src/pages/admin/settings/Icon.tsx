@@ -15,9 +15,9 @@ export function IconCard({ form, setForm }: LookProps) {
   const icon = form.look.icon
 
   /** Like the background picture, the icon is stored the moment it is chosen. */
-  const keep = ({ look: { icon } }: { look: { icon: string } }) => {
-    setSettings((current) => ({ ...current, look: { ...current.look, icon } }))
-    setForm((f) => ({ ...f, look: { ...f.look, icon } }))
+  const keep = ({ look: { icon, iconAnimated } }: { look: { icon: string; iconAnimated: boolean } }) => {
+    setSettings((current) => ({ ...current, look: { ...current.look, icon, iconAnimated } }))
+    setForm((f) => ({ ...f, look: { ...f.look, icon, iconAnimated } }))
   }
   const upload = useSave({ save: api.uploadIcon, done: 'App icon changed', onSaved: keep })
   const remove = useSave({ save: api.removeIcon, done: 'App icon removed', onSaved: keep })
@@ -43,17 +43,19 @@ export function IconCard({ form, setForm }: LookProps) {
       <p className="muted small">
         The small picture in the browser tab, in bookmarks and on a phone's home screen when someone adds your site
         there. A picture of 512 pixels or more works best. After choosing one you can move it, zoom in and round its
-        corners.
+        corners. A moving GIF works too: it keeps moving in browsers that show moving tab icons (Firefox), and others
+        show its first frame.
       </p>
       <div className="row" style={{ gap: 14 }}>
-        <img className="icon-thumb" src={iconUrl(icon)} alt="Current app icon" />
+        <img className="icon-thumb" src={iconUrl(icon, form.look.iconAnimated)} alt="Current app icon" />
         <div className="stack" style={{ gap: 8 }}>
           <div className="row">
             <UploadButton
               room={1}
               busy={busy}
               label={icon ? 'Replace' : 'Upload'}
-              onFiles={(files) => setChosen(files[0])}
+              // A GIF is stored as it is, so that it keeps moving; arranging it would leave a still picture.
+              onFiles={(files) => (files[0].type === 'image/gif' ? store(files[0]) : setChosen(files[0]))}
             />
             {icon && (
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => remove.mutate()}>

@@ -73,7 +73,7 @@ export function AddonEditor({ addon, currency, onClose, onSaved }: Props) {
             <input className="input" {...form.register('percent')} inputMode="numeric" placeholder="0" />
           </Field>
           <Field label="Description" optional className="full">
-            <input className="input" {...form.register('description')} maxLength={200} />
+            <input className="input" data-emotes {...form.register('description')} maxLength={200} />
           </Field>
         </div>
         <Controller

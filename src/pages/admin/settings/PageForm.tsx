@@ -1,9 +1,13 @@
+import { useQuery } from '@tanstack/react-query'
 import { Save, UserRound } from 'lucide-react'
+import { useState } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import type { SiteSettings } from '../../../../shared/types'
+import { queries } from '../../../api/queries'
+import { Emotes } from '../../../emotes'
 import { CURRENCIES } from '../../../options'
 import { useSite } from '../../../site'
-import { Button, Dropdown, Field } from '../../../ui'
+import { Button, Dropdown, Field, Switch } from '../../../ui'
 
 interface Props {
   form: UseFormReturn<SiteSettings>
@@ -12,9 +16,19 @@ interface Props {
   onSave: () => void
 }
 
+/** A text as visitors will see it, with the emotes in it drawn. */
+const EmotePreview = ({ text }: { text: string }) =>
+  text ? (
+    <div className="emote-preview prewrap">
+      <Emotes>{text}</Emotes>
+    </div>
+  ) : null
+
 /** What visitors see: name, texts, currency and colour. */
 export function PageForm({ form, saving, dirty, onSave }: Props) {
   const { site } = useSite()
+  const hasEmotes = Object.keys(useQuery(queries.emotes()).data ?? {}).length > 0
+  const [showEmotes, setShowEmotes] = useState(false)
   return (
     <form className="card pad" onSubmit={form.handleSubmit(onSave)}>
       <div className="card-head">
@@ -33,11 +47,23 @@ export function PageForm({ form, saving, dirty, onSave }: Props) {
         <Field label="Contact" hint="Shown in the footer and on tracking pages.">
           <input className="input" {...form.register('contact')} maxLength={200} placeholder="@handle or email" />
         </Field>
+        {hasEmotes && (
+          <div className="full">
+            <Switch
+              checked={showEmotes}
+              onChange={setShowEmotes}
+              title="Show my emotes"
+              description="Shows your tagline and your about text below their boxes with the emotes drawn in, before you save."
+            />
+          </div>
+        )}
         <Field label="Tagline" className="full">
-          <input className="input" {...form.register('tagline')} maxLength={160} />
+          <input className="input" data-emotes {...form.register('tagline')} maxLength={160} />
+          {showEmotes && <EmotePreview text={form.watch('tagline')} />}
         </Field>
         <Field label="About you" optional className="full">
-          <textarea className="input" {...form.register('bio')} maxLength={2000} rows={3} />
+          <textarea className="input" data-emotes {...form.register('bio')} maxLength={2000} rows={3} />
+          {showEmotes && <EmotePreview text={form.watch('bio')} />}
         </Field>
         <Field
           label="Terms"

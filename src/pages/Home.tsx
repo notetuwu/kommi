@@ -1,5 +1,6 @@
 import { t } from '../i18n'
 import { PublicShell, useSite } from '../site'
+import { About } from './home/About'
 import { Gallery } from './home/Gallery'
 import { Hero } from './home/Hero'
 import { Offers } from './home/Offers'
@@ -11,21 +12,14 @@ export default function Home() {
   return (
     <PublicShell home>
       <Hero />
-      {settings.bio && (
-        <section className="section" style={{ paddingTop: 0 }}>
-          <div className="container narrow">
-            <p className="prewrap" style={{ fontSize: '1.08rem' }}>
-              {settings.bio}
-            </p>
-          </div>
-        </section>
-      )}
+      <About at="below" />
 
       <Gallery />
       <Offers />
       {settings.showSteps && <Steps />}
       <Reviews />
       {settings.showQueue && <Queue />}
+      <About at="end" />
       <TrackBox />
       {settings.terms && (
         <section className="section">

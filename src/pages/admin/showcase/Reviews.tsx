@@ -81,7 +81,7 @@ export function ReviewEditor({ onClose }: { onClose: () => void }) {
           />
         </div>
         <Field label="What they said">
-          <textarea className="input" {...form.register('body')} maxLength={800} rows={4} />
+          <textarea className="input" data-emotes {...form.register('body')} maxLength={800} rows={4} />
         </Field>
         <FormError message={firstError(form.formState.errors, add.error)} />
         <div className="modal-actions" style={{ marginTop: 4 }}>
