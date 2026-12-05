@@ -100,6 +100,11 @@ export function updatesOf(commissionId: number): Update[] {
       'SELECT ui.id, ui.update_id, ui.width, ui.height FROM update_images ui JOIN updates u ON u.id = ui.update_id WHERE u.commission_id = ? ORDER BY ui.id',
     )
     .all(commissionId) as Row[]
+  const media = db
+    .prepare(
+      'SELECT m.id, m.update_id, m.kind, m.name FROM update_media m JOIN updates u ON u.id = m.update_id WHERE u.commission_id = ? ORDER BY m.id',
+    )
+    .all(commissionId) as Row[]
   const pins = pinsOf(commissionId)
   return (db.prepare('SELECT * FROM updates WHERE commission_id = ? ORDER BY id DESC').all(commissionId) as Row[]).map(
     (r) => ({
@@ -109,6 +114,9 @@ export function updatesOf(commissionId: number): Update[] {
       author: r.author === 'client' ? 'client' : 'artist',
       approval: r.approval === 'pending' || r.approval === 'approved' || r.approval === 'changes' ? r.approval : null,
       images: images.filter((i) => i.update_id === r.id).map((i) => ({ id: i.id, width: i.width, height: i.height })),
+      media: media
+        .filter((m) => m.update_id === r.id)
+        .map((m) => ({ id: m.id, kind: m.kind === 'video' ? 'video' : 'audio', name: m.name })),
       pins: pins.get(r.id) ?? [],
     }),
   )

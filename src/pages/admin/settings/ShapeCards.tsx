@@ -1,6 +1,6 @@
 import { Shapes, Type } from 'lucide-react'
 import type { Look } from '../../../../shared/look'
-import { Field, Switch } from '../../../ui'
+import { Switch } from '../../../ui'
 import { Choice, type LookProps } from './LookParts'
 
 /** Corners, buttons, panels and headings, and what the home page shows. */
@@ -84,19 +84,6 @@ export function ShapeCards({ form, setForm }: LookProps) {
             <Type /> Home page
           </h3>
         </div>
-        <Field
-          label="Main heading"
-          optional
-          hint={`Empty shows "Art commissions by ${form.artistName}", in each visitor's language. Your own text is shown as written; {name} puts in your name.`}
-        >
-          <input
-            className="input"
-            value={form.heroTitle}
-            onChange={(e) => setForm((f) => ({ ...f, heroTitle: e.target.value }))}
-            maxLength={80}
-            placeholder={`Art commissions by ${form.artistName}`}
-          />
-        </Field>
         <Switch
           checked={look.heroGlow}
           onChange={(heroGlow) => setLook({ heroGlow })}

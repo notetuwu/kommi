@@ -51,7 +51,7 @@ export function checkQuota(extraBytes: number) {
   const used = (
     db
       .prepare(
-        'SELECT (SELECT COALESCE(SUM(size), 0) FROM attachments) + (SELECT COALESCE(SUM(size), 0) FROM works) + (SELECT COALESCE(SUM(size), 0) FROM deliverables) + (SELECT COALESCE(SUM(size), 0) FROM update_images) + (SELECT COALESCE(SUM(size), 0) FROM pending_requests) AS used',
+        'SELECT (SELECT COALESCE(SUM(size), 0) FROM attachments) + (SELECT COALESCE(SUM(size), 0) FROM works) + (SELECT COALESCE(SUM(size), 0) FROM deliverables) + (SELECT COALESCE(SUM(size), 0) FROM update_images) + (SELECT COALESCE(SUM(size), 0) FROM pending_requests) + (SELECT COALESCE(SUM(size), 0) FROM update_media) AS used',
       )
       .get() as { used: number }
   ).used

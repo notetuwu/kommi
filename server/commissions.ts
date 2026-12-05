@@ -139,11 +139,15 @@ export function deleteCommission(id: number): boolean {
   const previews = db
     .prepare('SELECT ui.file_key FROM update_images ui JOIN updates u ON u.id = ui.update_id WHERE u.commission_id = ?')
     .all(id) as Row[]
+  const media = db
+    .prepare('SELECT m.file_key FROM update_media m JOIN updates u ON u.id = m.update_id WHERE u.commission_id = ?')
+    .all(id) as Row[]
   const result = db.prepare('DELETE FROM commissions WHERE id = ?').run(id)
   if (!result.changes) return false
   for (const file of files) removeImage('refs', file.file_key, file.ext)
   for (const file of finished) removeFile(file.file_key)
   for (const image of previews) removeImage('updates', image.file_key)
+  for (const file of media) removeFile(file.file_key)
   return true
 }
 

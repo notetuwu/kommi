@@ -2,18 +2,28 @@ import { Check, Hourglass, MessageSquareText, PencilLine, Stamp, ThumbsUp } from
 import { useState } from 'react'
 import type { UpdateInput, WithImages } from '../../../../shared/schemas/request'
 import type { CommissionDetail } from '../../../../shared/types'
-import { adminUpdateImageDownloadUrl, adminUpdateImageUrl, api } from '../../../api'
+import {
+  adminUpdateImageDownloadUrl,
+  adminUpdateImageUrl,
+  adminUpdateMediaUrl,
+  api,
+  uploadUpdateMedia,
+} from '../../../api'
 import { useSaveCommission } from '../../../api/save'
 import { Composer } from '../../../composer'
 import { PinsButton } from '../../../pins'
 import { useSite } from '../../../site'
 import { Thread } from '../../../thread'
+import { MediaTool } from './MediaTool'
 
 /** The conversation with the client, and the box for posting a new update. */
 export function Updates({ data }: { data: CommissionDetail }) {
   const { site } = useSite()
   const [message, setMessage] = useState('')
   const [images, setImages] = useState<File[]>([])
+  /** A sound or video file; an update carries either pictures or one of these. */
+  const [media, setMedia] = useState<File | null>(null)
+  const [progress, setProgress] = useState<number | null>(null)
   const [watermark, setWatermark] = useState(true)
   /** The update asks the client to approve it before work goes on. */
   const [approval, setApproval] = useState(false)
@@ -21,13 +31,18 @@ export function Updates({ data }: { data: CommissionDetail }) {
   const stamp = site.settings.watermarkText || site.settings.artistName
 
   const post = useSaveCommission(data.id, {
-    save: (form: WithImages<UpdateInput>) => api.addUpdate(data.id, form),
+    save: (form: WithImages<UpdateInput>) =>
+      media
+        ? uploadUpdateMedia(data.id, media, { message: form.message ?? '', approval: !!form.approval }, setProgress)
+        : api.addUpdate(data.id, form),
     done: approval ? `Sent to ${first} for approval` : 'Update posted',
     onSaved: () => {
       setMessage('')
       setImages([])
+      setMedia(null)
       setApproval(false)
     },
+    onFailed: () => setProgress(null),
   })
   const tick = useSaveCommission(data.id, {
     save: ({ id, done }: { id: number; done: boolean }) => api.tickPin(data.id, id, done),
@@ -35,7 +50,7 @@ export function Updates({ data }: { data: CommissionDetail }) {
   const remove = useSaveCommission(data.id, { save: (updateId: number) => api.deleteUpdate(data.id, updateId) })
 
   const submit = () => {
-    if (!message.trim() && !images.length) return
+    if (!message.trim() && !images.length && !media) return
     post.mutate({ message, images, watermark: watermark ? '1' : '', approval: approval ? '1' : '' })
   }
 
@@ -59,6 +74,7 @@ export function Updates({ data }: { data: CommissionDetail }) {
           <Thread
             updates={data.updates}
             imageUrl={adminUpdateImageUrl}
+            mediaUrl={adminUpdateMediaUrl}
             downloadUrl={adminUpdateImageDownloadUrl}
             names={{ artist: 'You', client: first }}
             me="artist"
@@ -95,7 +111,11 @@ export function Updates({ data }: { data: CommissionDetail }) {
         value={message}
         onChange={setMessage}
         files={images}
-        onFiles={setImages}
+        onFiles={(files) => {
+          setImages(files)
+          if (files.length) setMedia(null)
+        }}
+        ready={!!media}
         maxFiles={6}
         maxLength={1000}
         placeholder={`Write an update for ${first}…`}
@@ -118,6 +138,16 @@ export function Updates({ data }: { data: CommissionDetail }) {
               <ThumbsUp />
               {approval ? 'Asking for approval' : 'Ask for approval'}
             </button>
+            {!images.length && (
+              <MediaTool
+                file={media}
+                progress={post.isPending ? progress : null}
+                onFile={(file) => {
+                  setMedia(file)
+                  setProgress(null)
+                }}
+              />
+            )}
             {images.length > 0 && (
               <button
                 type="button"

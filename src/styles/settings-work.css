@@ -1,0 +1,110 @@
+/* Settings -> General: the stages, their icons, and the kinds of work to start from. */
+
+/* Settings -> General -> Stages: one row per working stage. */
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.step-row.off .step-fields {
+  opacity: 0.55;
+}
+.step-fields {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px;
+}
+.step-row .switch,
+.step-always {
+  flex: none;
+  width: 150px;
+}
+@media (max-width: 700px) {
+  .step-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .step-fields {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .step-fields > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* "What do you make?": a tile per kind of work, in setup and in Settings. */
+.kind-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.kind-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.kind-tile:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+}
+.kind-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+/* The icon of a stage, and the icons to pick from. */
+.step-icon {
+  position: relative;
+}
+.step-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+.step-icon-button svg,
+.step-icon-grid svg {
+  width: 18px;
+  height: 18px;
+}
+.step-icon-grid {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(6, 36px);
+  gap: 4px;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.step-icon-grid button {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 3px);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.step-icon-grid button:hover,
+.step-icon-grid button[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}

@@ -98,3 +98,23 @@
     opacity: 1;
   }
 }
+
+/* A sound or video file waiting to go with an update. */
+.media-chip {
+  max-width: 260px;
+}
+.media-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.media-remove {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}

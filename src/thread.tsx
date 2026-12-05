@@ -14,6 +14,7 @@ import { Button } from './ui'
 export function Thread({
   updates,
   imageUrl,
+  mediaUrl,
   names,
   me,
   onDelete,
@@ -23,6 +24,8 @@ export function Thread({
   /** Newest first, as the server sends them. */
   updates: Update[]
   imageUrl: (imageId: number, size: 'thumb' | 'full') => string
+  /** Where a sound or video file of an update is played from. */
+  mediaUrl: (mediaId: number) => string
   /** How each side is labelled for whoever is reading. */
   names: { artist: string; client: string }
   /** Which side the reader is; their own messages sit on the right. */
@@ -78,6 +81,18 @@ export function Thread({
                   </button>
                 ))}
               </div>
+            )}
+            {u.media.map((m) =>
+              m.kind === 'video' ? (
+                // biome-ignore lint/a11y/useMediaCaption: the artist's own recordings come without captions
+                <video key={m.id} className="thread-media" src={mediaUrl(m.id)} controls preload="metadata" />
+              ) : (
+                <div key={m.id} className="thread-media">
+                  <span className="muted small">{m.name}</span>
+                  {/* biome-ignore lint/a11y/useMediaCaption: the artist's own recordings come without captions */}
+                  <audio src={mediaUrl(m.id)} controls preload="metadata" />
+                </div>
+              ),
             )}
             {footer?.(u)}
           </li>

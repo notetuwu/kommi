@@ -72,3 +72,21 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* Sound and video in an update. */
+.thread-media {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 8px;
+  border-radius: var(--radius-sm);
+}
+.thread-media audio {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+video.thread-media {
+  max-height: 320px;
+  background: #000;
+}

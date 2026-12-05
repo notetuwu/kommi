@@ -4,8 +4,10 @@ import { updateSchema } from '../../shared/schemas/request'
 import { getDetail, touch, worked } from '../commissions'
 import { db } from '../db'
 import { fail } from '../errors'
-import { type AdminEnv, idParam, now, type Row, readUpload } from '../http'
+import { removeFile, storeFile } from '../files'
+import { type AdminEnv, fileName, idParam, now, type Row, readUpload } from '../http'
 import { removeImage, storeUpdateImage, withUploadSlot } from '../images'
+import { sniffMedia } from '../media'
 import { getSettings, notifyClient } from '../settings'
 import { check, takesUpload, validate } from '../validate'
 
@@ -75,6 +77,42 @@ export const progressApi = new Hono<AdminEnv>()
     })
   })
 
+  /** A sound or video file as an update, sent as the raw body. The message and the approval come in the query string. */
+  .post('/admin/commissions/:id/media', async (c) => {
+    const id = idParam(c)
+    getDetail(id)
+    const { message, approval } = check(updateSchema, {
+      message: c.req.query('message'),
+      approval: c.req.query('approval'),
+    })
+    const name = fileName(c.req.query('name') ?? '')
+    return withUploadSlot(async () => {
+      const stored = await storeFile(c.req.raw.body, Number(c.req.header('content-length') ?? 0))
+      const found = sniffMedia(stored.key)
+      if (!found) {
+        removeFile(stored.key)
+        return fail(400, 'This site can play MP3, WAV, OGG, FLAC and M4A sound, and MP4, MOV and WebM video.')
+      }
+      db.transaction(() => {
+        const update = db
+          .prepare(
+            "INSERT INTO updates (commission_id, message, author, created_at, approval) VALUES (?, ?, 'artist', ?, ?)",
+          )
+          .run(id, message, now(), approval === '1' ? 'pending' : null)
+        db.prepare(
+          'INSERT INTO update_media (update_id, file_key, kind, mime, name, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ).run(update.lastInsertRowid, stored.key, found.kind, found.mime, name, stored.size, now())
+      })()
+      touch(id)
+      worked(id)
+      const detail = getDetail(id)
+      notifyClient(c, detail, approval === '1' ? 'approval' : 'update', {
+        message: message || `There is new ${found.kind === 'video' ? 'video' : 'sound'} on your tracking page.`,
+      })
+      return c.json(detail, 201)
+    })
+  })
+
   .delete('/admin/commissions/:id/updates/:updateId', (c) => {
     const id = idParam(c)
     const updateId = idParam(c, 'updateId')
@@ -83,7 +121,13 @@ export const progressApi = new Hono<AdminEnv>()
         'SELECT ui.file_key FROM update_images ui JOIN updates u ON u.id = ui.update_id WHERE u.id = ? AND u.commission_id = ?',
       )
       .all(updateId, id) as Row[]
+    const media = db
+      .prepare(
+        'SELECT m.file_key FROM update_media m JOIN updates u ON u.id = m.update_id WHERE u.id = ? AND u.commission_id = ?',
+      )
+      .all(updateId, id) as Row[]
     db.prepare('DELETE FROM updates WHERE id = ? AND commission_id = ?').run(updateId, id)
     for (const image of images) removeImage('updates', image.file_key)
+    for (const file of media) removeFile(file.file_key)
     return c.json(getDetail(id))
   })

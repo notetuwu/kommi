@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Check, MessageSquareText, PencilLine } from 'lucide-react'
 import { useState } from 'react'
 import type { PublicTrack, Update } from '../../../shared/types'
-import { api, clientUpdateImageUrl } from '../../api'
+import { api, clientUpdateImageUrl, clientUpdateMediaUrl } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
 import { Composer } from '../../composer'
@@ -60,6 +60,7 @@ export function Conversation({ data, artist }: { data: PublicTrack; artist: stri
         <Thread
           updates={data.updates}
           imageUrl={imageUrl}
+          mediaUrl={(id) => clientUpdateMediaUrl(data.code, id)}
           names={{ artist, client: t('track.conversation.you') }}
           me="client"
           footer={footer}

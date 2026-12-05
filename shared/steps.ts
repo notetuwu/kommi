@@ -7,6 +7,34 @@ import { PIPELINE, STATUS_LABEL, type Status } from './status'
 export const WORK_STAGES = ['sketch', 'in_progress', 'finishing'] as const
 export type WorkStage = (typeof WORK_STAGES)[number]
 
+/** The icons a stage can have; the pictures for them are in src/stage-icons.ts. */
+export const STAGE_ICON_NAMES = [
+  'pencil',
+  'paintbrush',
+  'brush',
+  'palette',
+  'pen',
+  'layers',
+  'sparkles',
+  'wand',
+  'shapes',
+  'mic',
+  'music',
+  'headphones',
+  'waveform',
+  'camera',
+  'film',
+  'feather',
+  'text',
+  'book',
+  'scissors',
+  'hammer',
+  'wrench',
+  'box',
+  'package',
+] as const
+export type StageIcon = (typeof STAGE_ICON_NAMES)[number]
+
 export interface Step {
   /** '' uses the standard name, in the visitor's language. */
   name: string
@@ -14,10 +42,12 @@ export interface Step {
   about: string
   /** Switched off, the stage is left out of the steps. In progress is always on. */
   on: boolean
+  /** '' uses the standard icon of the stage. */
+  icon: StageIcon | ''
 }
 export type Steps = Record<WorkStage, Step>
 
-const STANDARD: Step = { name: '', about: '', on: true }
+const STANDARD: Step = { name: '', about: '', on: true, icon: '' }
 export const DEFAULT_STEPS: Steps = { sketch: STANDARD, in_progress: STANDARD, finishing: STANDARD }
 
 const isWork = (status: Status): status is WorkStage => (WORK_STAGES as readonly string[]).includes(status)
@@ -34,6 +64,12 @@ export function cleanSteps(input: unknown, current: Steps = DEFAULT_STEPS): Step
       name: text(step.name, 30, current[stage].name),
       about: text(step.about, 200, current[stage].about),
       on: stage === 'in_progress' || (typeof step.on === 'boolean' ? step.on : current[stage].on),
+      icon:
+        step.icon === ''
+          ? ''
+          : (STAGE_ICON_NAMES as readonly string[]).includes(step.icon as string)
+            ? (step.icon as StageIcon)
+            : current[stage].icon,
     }
   }
   return steps
@@ -52,6 +88,9 @@ export const ownStageName = (status: Status, steps: Steps): string => (isWork(st
 
 /** The artist's own line about a stage for clients, or '' where there is none. */
 export const ownStageAbout = (status: Status, steps: Steps): string => (isWork(status) ? steps[status].about : '')
+
+/** The artist's own icon for a stage, or '' for the standard one. */
+export const ownStageIcon = (status: Status, steps: Steps): StageIcon | '' => (isWork(status) ? steps[status].icon : '')
 
 /** A stage's name for the dashboard, which is in English. */
 export const stageLabel = (status: Status, steps: Steps): string => ownStageName(status, steps) || STATUS_LABEL[status]

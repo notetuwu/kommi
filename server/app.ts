@@ -36,7 +36,7 @@ const isUploadRoute = (c: Context) =>
   )
 // Finished files arrive as the raw request body and are streamed to disk with their own size limit.
 const isFileRoute = (c: Context) =>
-  c.req.method === 'POST' && /^\/api\/admin\/commissions\/\d+\/files$/.test(c.req.path)
+  c.req.method === 'POST' && /^\/api\/admin\/commissions\/\d+\/(files|media)$/.test(c.req.path)
 const tooLarge = (c: Context) => c.json({ error: 'That upload is too large.' }, 413)
 const smallBody = bodyLimit({ maxSize: 64 * 1024, onError: tooLarge })
 // All the email texts with their formatting are saved at once.

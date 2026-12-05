@@ -86,15 +86,15 @@ describe('questions for some types only', () => {
 describe('stages', () => {
   it('can be renamed and switched off, but In progress stays', async () => {
     const steps = {
-      sketch: { name: '  Lineart ', about: 'Clean lines first.', on: false },
-      in_progress: { name: 'Colour', about: '', on: false },
-      finishing: { name: '', about: '', on: true },
+      sketch: { name: '  Lineart ', about: 'Clean lines first.', on: false, icon: 'pen' },
+      in_progress: { name: 'Colour', about: '', on: false, icon: 'not-an-icon' },
+      finishing: { name: '', about: '', on: true, icon: '' },
     }
     const saved = await ok(admin.settings.$put({ json: { ...(await settings()), steps } }))
     expect(saved.steps).toEqual({
-      sketch: { name: 'Lineart', about: 'Clean lines first.', on: false },
-      in_progress: { name: 'Colour', about: '', on: true },
-      finishing: { name: '', about: '', on: true },
+      sketch: { name: 'Lineart', about: 'Clean lines first.', on: false, icon: 'pen' },
+      in_progress: { name: 'Colour', about: '', on: true, icon: '' },
+      finishing: { name: '', about: '', on: true, icon: '' },
     })
     // Leaving the stages out keeps them as they are.
     const { steps: _steps, ...rest } = await settings()

@@ -9,7 +9,7 @@ import { formatDate } from '../lib'
 import { useLive } from '../live'
 import { PublicShell, useSite } from '../site'
 import { useStages } from '../stages'
-import { Empty, Loader, STATUS_ICON, StatusBadge, Stepper } from '../ui'
+import { Empty, Loader, StatusBadge, Stepper } from '../ui'
 import { AwayNotice } from './home/AwayNotice'
 import { Conversation } from './track/Conversation'
 import { Extras, extraTitle } from './track/Extras'
@@ -73,7 +73,7 @@ export default function Track() {
     )
   }
 
-  const StatusIcon = STATUS_ICON[data.status]
+  const StatusIcon = stages.icon(data.status)
   const stopped = data.status === 'declined' || data.status === 'cancelled'
   const remaining = data.price === null ? null : Math.max(0, data.price - data.paid)
 

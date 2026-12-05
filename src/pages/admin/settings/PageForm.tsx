@@ -57,6 +57,19 @@ export function PageForm({ form, saving, dirty, onSave }: Props) {
             />
           </div>
         )}
+        <Field
+          label="Main heading"
+          optional
+          className="full"
+          hint={`The big line at the top of your home page. Empty shows "Art commissions by ${form.watch('artistName')}", in each visitor's language; {name} puts in your name.`}
+        >
+          <input
+            className="input"
+            {...form.register('heroTitle')}
+            maxLength={80}
+            placeholder={`Art commissions by ${form.watch('artistName')}`}
+          />
+        </Field>
         <Field label="Tagline" className="full">
           <input className="input" data-emotes {...form.register('tagline')} maxLength={160} />
           {showEmotes && <EmotePreview text={form.watch('tagline')} />}

@@ -16,6 +16,7 @@ import {
   storeReference,
   withUploadSlot,
 } from '../images'
+import { mediaResponse } from '../media'
 import { filesReleased, updateImage } from '../model'
 import { overLimit } from '../security'
 import { notifyClient } from '../settings'
@@ -40,6 +41,13 @@ export const uploadApi = new Hono<AdminEnv>()
         'Cache-Control': 'private, no-store',
       },
     })
+  })
+
+  /** Sound or video from an update, played in the page. */
+  .get('/admin/update-media/:id', (c) => {
+    const media = db.prepare('SELECT * FROM update_media WHERE id = ?').get(idParam(c)) as Row | undefined
+    if (!media) return fail(404, 'Not found.')
+    return mediaResponse(media.file_key, media.mime, media.size, c.req.header('range'))
   })
 
   /** One file per request, sent as the raw body with its name in the query string. */

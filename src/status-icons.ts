@@ -1,0 +1,14 @@
+import { Ban, CircleCheck, Hourglass, Inbox, type LucideIcon, Paintbrush, PencilLine, Sparkles } from 'lucide-react'
+import type { Status } from '../shared/types'
+
+/** The standard icon of each stage. A site can pick its own for the working stages (src/stage-icons.ts). */
+export const STATUS_ICON: Record<Status, LucideIcon> = {
+  requested: Inbox,
+  queued: Hourglass,
+  sketch: PencilLine,
+  in_progress: Paintbrush,
+  finishing: Sparkles,
+  completed: CircleCheck,
+  declined: Ban,
+  cancelled: Ban,
+}

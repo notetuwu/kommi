@@ -1,29 +1,9 @@
-import {
-  Ban,
-  CalendarDays,
-  Check,
-  CircleCheck,
-  Hourglass,
-  Inbox,
-  type LucideIcon,
-  Paintbrush,
-  PencilLine,
-  Sparkles,
-} from 'lucide-react'
+import { CalendarDays, Check } from 'lucide-react'
 import type { Commission, Status } from '../../shared/types'
 import { daysUntil, formatShortDate, PAY_LABEL, payState } from '../lib'
 import { useStages } from '../stages'
 
-export const STATUS_ICON: Record<Status, LucideIcon> = {
-  requested: Inbox,
-  queued: Hourglass,
-  sketch: PencilLine,
-  in_progress: Paintbrush,
-  finishing: Sparkles,
-  completed: CircleCheck,
-  declined: Ban,
-  cancelled: Ban,
-}
+export { STATUS_ICON } from '../status-icons'
 
 export function StatusBadge({ status }: { status: Status }) {
   const stages = useStages()
@@ -77,7 +57,7 @@ export function Stepper({
   return (
     <div className={`stepper ${compact ? 'compact' : ''}`}>
       {steps.map((step, i) => {
-        const Icon = STATUS_ICON[step]
+        const Icon = stages.icon(step)
         const state = index < 0 ? '' : i < index ? 'done' : i === index ? 'current' : ''
         const inner = (
           <>

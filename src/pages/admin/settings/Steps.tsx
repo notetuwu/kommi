@@ -3,6 +3,7 @@ import { STATUS_LABEL, type Step, WORK_STAGES, type WorkStage } from '../../../.
 import { t } from '../../../i18n'
 import { Switch } from '../../../ui'
 import type { LookProps } from './LookParts'
+import { StageIconPick } from './StageIconPick'
 
 /** What the working stages are called, what clients read at each, and which are used. */
 export function StepsCard({ form, setForm }: LookProps) {
@@ -19,13 +20,20 @@ export function StepsCard({ form, setForm }: LookProps) {
       <p className="muted small">
         The steps a commission goes through between the queue and done. Name them after how you work (for example
         Lineart, Colour, Shading, or Recording, Mixing, Mastering) and say what clients should expect at each. Leave a
-        box empty to keep the standard wording, which is shown in each visitor's language.
+        box empty to keep the standard wording, which is shown in each visitor's language. The example card at the top
+        of your home page shows them too.
       </p>
       {WORK_STAGES.map((stage) => {
         const step = form.steps[stage]
         return (
-          <div key={stage} className={`stage-row ${step.on ? '' : 'off'}`}>
-            <div className="stage-fields">
+          <div key={stage} className={`step-row ${step.on ? '' : 'off'}`}>
+            <div className="step-fields">
+              <StageIconPick
+                stage={stage}
+                value={step.icon}
+                disabled={!step.on}
+                onPick={(icon) => set(stage, { icon })}
+              />
               <label className="field">
                 <span className="label">Name</span>
                 <input
@@ -50,7 +58,7 @@ export function StepsCard({ form, setForm }: LookProps) {
               </label>
             </div>
             {stage === 'in_progress' ? (
-              <span className="muted small stage-always">Always used</span>
+              <span className="muted small step-always">Always used</span>
             ) : (
               <Switch checked={step.on} onChange={(on) => set(stage, { on })} title="Used" />
             )}

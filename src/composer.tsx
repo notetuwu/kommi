@@ -18,6 +18,7 @@ export function Composer({
   busy,
   onSend,
   tools,
+  ready,
 }: {
   value: string
   onChange: (value: string) => void
@@ -32,6 +33,8 @@ export function Composer({
   onSend: () => void
   /** Extra controls for the tools row, between the paperclip and the send button. */
   tools?: ReactNode
+  /** Something else to send is attached, such as a sound file: sending is allowed without text or pictures. */
+  ready?: boolean
 }) {
   const filter = useImageFilter()
   const box = useRef<HTMLTextAreaElement>(null)
@@ -45,7 +48,7 @@ export function Composer({
     [previews],
   )
 
-  const canSend = !busy && (!!value.trim() || files.length > 0)
+  const canSend = !busy && (!!ready || !!value.trim() || files.length > 0)
   const send = () => canSend && onSend()
   const add = (incoming: File[]) => {
     const added = filter(incoming, maxFiles - files.length)

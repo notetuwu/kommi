@@ -63,7 +63,7 @@ export const WORK_KINDS: WorkKind[] = [
     ],
     steps: {
       in_progress: { name: 'Art' },
-      finishing: { name: 'Files', about: 'Getting the files ready, split into parts where needed.' },
+      finishing: { name: 'Files', about: 'Getting the files ready, split into parts where needed.', icon: 'layers' },
     },
   },
   {
@@ -82,9 +82,13 @@ export const WORK_KINDS: WorkKind[] = [
       usage,
     ],
     steps: {
-      sketch: { name: 'Script check', about: 'Going through your script and asking about anything unclear.' },
-      in_progress: { name: 'Recording' },
-      finishing: { name: 'Editing', about: 'Cleaning up and mastering the takes.' },
+      sketch: {
+        name: 'Script check',
+        about: 'Going through your script and asking about anything unclear.',
+        icon: 'text',
+      },
+      in_progress: { name: 'Recording', icon: 'mic' },
+      finishing: { name: 'Editing', about: 'Cleaning up and mastering the takes.', icon: 'waveform' },
     },
   },
   {
@@ -100,9 +104,9 @@ export const WORK_KINDS: WorkKind[] = [
     ],
     questions: [{ label: 'Mood or genre', kind: 'text', options: [], required: false }, usage],
     steps: {
-      sketch: { name: 'Demo', about: 'A rough first version, to check the direction.' },
-      in_progress: { name: 'Production' },
-      finishing: { name: 'Mixing', about: 'Mixing and mastering the final version.' },
+      sketch: { name: 'Demo', about: 'A rough first version, to check the direction.', icon: 'music' },
+      in_progress: { name: 'Production', icon: 'headphones' },
+      finishing: { name: 'Mixing', about: 'Mixing and mastering the final version.', icon: 'waveform' },
     },
   },
   {
@@ -117,7 +121,11 @@ export const WORK_KINDS: WorkKind[] = [
       { name: 'Poem', description: 'One poem, in a form you choose.', price: 1500 },
     ],
     questions: [{ label: 'Rating', kind: 'choice', options: ['General', 'Teen', 'Mature'], required: true }],
-    steps: { sketch: { name: 'Outline' }, in_progress: { name: 'Writing' }, finishing: { name: 'Editing' } },
+    steps: {
+      sketch: { name: 'Outline', icon: 'text' },
+      in_progress: { name: 'Writing', icon: 'feather' },
+      finishing: { name: 'Editing', icon: 'book' },
+    },
   },
   {
     key: 'crafts',
@@ -135,9 +143,9 @@ export const WORK_KINDS: WorkKind[] = [
       { label: 'Country it ships to', kind: 'text', options: [], required: true },
     ],
     steps: {
-      sketch: { name: 'Design' },
-      in_progress: { name: 'Making' },
-      finishing: { name: 'Packing', about: 'Being packed and sent.' },
+      sketch: { name: 'Design', icon: 'pencil' },
+      in_progress: { name: 'Making', icon: 'scissors' },
+      finishing: { name: 'Packing', about: 'Being packed and sent.', icon: 'package' },
     },
   },
   {
@@ -161,7 +169,11 @@ export const WORK_KINDS: WorkKind[] = [
         required: false,
       },
     ],
-    steps: { sketch: { name: 'Blockout' }, in_progress: { name: 'Modelling' }, finishing: { name: 'Textures' } },
+    steps: {
+      sketch: { name: 'Blockout', icon: 'box' },
+      in_progress: { name: 'Modelling', icon: 'shapes' },
+      finishing: { name: 'Textures', icon: 'palette' },
+    },
   },
 ]
 

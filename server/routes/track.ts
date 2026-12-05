@@ -9,6 +9,7 @@ import { fail } from '../errors'
 import { downloadResponse } from '../files'
 import { clientIp, idParam, now, type Row, readUpload, siteUrl } from '../http'
 import { imagePath, removeImage, storeUpdateImage, withUploadSlot } from '../images'
+import { mediaResponse } from '../media'
 import { filesReleased, mapCommission, updateImage, updatesOf } from '../model'
 import { tellArtist } from '../notify'
 import { hit, isLimited, overLimit } from '../security'
@@ -42,6 +43,19 @@ export const trackApi = new Hono()
     return updateImage(
       await readFile(imagePath('updates', image.file_key, c.req.query('size') === 'thumb' ? 'thumb' : 'full')),
     )
+  })
+
+  /** Sound or video from an update on this commission. Skipping ahead asks for a part, so the limit is generous. */
+  .get('/public/track/:code/media/:mediaId', (c) => {
+    if (overLimit(`track-media:${clientIp(c)}`, 600, MIN)) return fail(429, 'Too many requests. Please wait a minute.')
+    const cm = commissionByCode(c)
+    const media = db
+      .prepare(
+        'SELECT m.* FROM update_media m JOIN updates u ON u.id = m.update_id WHERE m.id = ? AND u.commission_id = ?',
+      )
+      .get(idParam(c, 'mediaId'), cm.id) as Row | undefined
+    if (!media) return fail(404, 'Not found.')
+    return mediaResponse(media.file_key, media.mime, media.size, c.req.header('range'))
   })
 
   /**

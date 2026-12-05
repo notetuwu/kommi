@@ -1,6 +1,7 @@
 import type { LicenceOnCommission } from './licences'
 import type { Answer } from './questions'
 import type { Status } from './status'
+import type { Update } from './updates'
 
 export * from './about'
 export * from './admin'
@@ -15,6 +16,7 @@ export * from './status'
 export * from './steps'
 export * from './stream'
 export * from './themes'
+export * from './updates'
 export * from './work-kinds'
 
 export interface CommissionType {
@@ -77,41 +79,12 @@ export interface WaitlistEntry {
   notifiedAt: string | null
 }
 
-/** What an artist's update asks of the client, and what they answered. */
-export type Approval = 'pending' | 'approved' | 'changes'
-
 export interface Payment {
   id: number
   amount: number
   method: string
   note: string
   paidAt: string
-}
-
-/** A spot a client marked on a preview picture, with what to change there. */
-export interface Pin {
-  id: number
-  imageId: number
-  number: number
-  /** Where it is: shares of the picture's width and height, from 0 to 1. */
-  x: number
-  y: number
-  note: string
-  /** Ticked off by the artist. */
-  done: boolean
-}
-
-export interface Update {
-  id: number
-  message: string
-  createdAt: string
-  /** Who wrote it: the artist's update, or the client's reply. */
-  author: 'artist' | 'client'
-  images: { id: number; width: number; height: number }[]
-  /** Set when the update asks the client to approve what it shows. */
-  approval: Approval | null
-  /** What the client marked on the pictures when asking for changes. */
-  pins: Pin[]
 }
 
 export interface Commission {
