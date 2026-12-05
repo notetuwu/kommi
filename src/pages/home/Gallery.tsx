@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { t } from '../../i18n'
 import { Lightbox } from '../../images'
-import { pieceKey, piecesOf, pieceTitle, toLightbox } from '../../pieces'
+import { piecesOf, toLightbox } from '../../pieces'
 import { useSite } from '../../site'
 import { Button } from '../../ui'
-import { PieceTile } from './PieceTile'
+import { JustifiedGrid } from './JustifiedGrid'
 
 const GALLERY_PREVIEW = 9
 
@@ -31,23 +31,7 @@ export function Gallery() {
               </Button>
             )}
           </div>
-          <div className="gallery">
-            {shown.map((piece, i) => {
-              const title = pieceTitle(piece)
-              return (
-                <button
-                  key={pieceKey(piece)}
-                  type="button"
-                  className={`gallery-item ${piece.kind}`}
-                  onClick={() => setViewing(i)}
-                  aria-label={t('home.gallery.view', { title: title || t('home.gallery.artwork') })}
-                >
-                  <PieceTile piece={piece} />
-                  {title && <span className="caption">{title}</span>}
-                </button>
-              )
-            })}
-          </div>
+          <JustifiedGrid pieces={shown} onOpen={setViewing} />
         </div>
       </section>
       {viewing !== null && (

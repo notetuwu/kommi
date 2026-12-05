@@ -80,3 +80,28 @@
 .thumb .piece-audio-title {
   display: none;
 }
+
+/* The portfolio as justified rows (src/pages/home/JustifiedGrid.tsx): each row fills the width, every piece in a
+   row as tall as the others. */
+.gallery-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.gallery-row {
+  display: flex;
+  gap: var(--gap);
+}
+.gallery-rows .gallery-item {
+  min-width: 0;
+  margin: 0;
+}
+.gallery-rows .gallery-item > img,
+.gallery-rows .piece-video,
+.gallery-rows .piece-video video,
+.gallery-rows .piece-audio {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
