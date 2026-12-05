@@ -17,6 +17,7 @@ import { FinishedFiles } from './detail/FinishedFiles'
 import { LicenceCard } from './detail/LicenceCard'
 import { Payments } from './detail/Payments'
 import { References } from './detail/References'
+import { ShippingCard } from './detail/ShippingCard'
 import { AgreedCard, BlockCard, DeleteCard, TrackingLink } from './detail/SideCards'
 import { StatusCard } from './detail/StatusCard'
 import { Updates } from './detail/Updates'
@@ -91,6 +92,7 @@ export default function Detail() {
         </div>
 
         <div className="stack">
+          <ShippingCard data={data} currency={currency} />
           <ExtrasCard data={data} currency={currency} />
           <AgreedCard data={data} />
           <References data={data} />

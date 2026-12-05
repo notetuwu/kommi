@@ -113,6 +113,13 @@ export const track = {
   },
   delivery: 'Estimated delivery',
   questions: 'Questions about your commission? Reach me at {{contact}}.',
+  shipping: {
+    title: 'Shipping',
+    fee: 'Shipping in the price: {{price}}',
+    waiting: 'It will be sent once it is finished.',
+    sent: 'Sent on {{date}}.',
+    tracking: 'Tracking',
+  },
   conversation: {
     title: 'Updates',
     empty: 'No updates yet. Notes and previews of your piece will show up here.',

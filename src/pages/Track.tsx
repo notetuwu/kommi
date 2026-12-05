@@ -17,6 +17,7 @@ import { FilesCard } from './track/FilesCard'
 import { PaymentCard } from './track/PaymentCard'
 import { ReviewForm } from './track/ReviewForm'
 import { RightsCard } from './track/RightsCard'
+import { ShippingNote } from './track/ShippingNote'
 
 export default function Track() {
   const { code = '' } = useParams()
@@ -146,6 +147,7 @@ export default function Track() {
               }}
             />
 
+            <ShippingNote data={data} currency={currency} />
             <RightsCard data={data} />
 
             {data.dueDate && !stopped && (

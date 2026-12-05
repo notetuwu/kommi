@@ -126,6 +126,8 @@ export interface PublicTrack {
   rights: LicenceOnCommission | null
   /** The artist's own lines for receipts (an address or a tax note). */
   receiptNote: string
+  /** For a physical item: the shipping fee in the price, and when it went out with which tracking. */
+  shipping: { fee: number | null; shippedAt: string | null; tracking: string } | null
 }
 
 /** Payments received in one year, for the artist's own records. */

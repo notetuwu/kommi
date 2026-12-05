@@ -40,6 +40,7 @@ export default function Request() {
       title: '',
       description: '',
       refs: '',
+      address: '',
       website: '',
       typeId: preselected ? String(preselected.id) : '',
       picked: {},
@@ -120,6 +121,11 @@ export default function Request() {
                 rows={6}
               />
             </Field>
+            {types.find((type) => String(type.id) === form.watch('typeId'))?.shipping != null && (
+              <Field label={t('request.address')} hint={t('request.addressHint')} className="full">
+                <textarea className="input" {...form.register('address')} required maxLength={500} rows={3} />
+              </Field>
+            )}
             <Questions
               questions={questionsFor(settings.questions, form.watch('typeId') ? Number(form.watch('typeId')) : null)}
               answers={answers}

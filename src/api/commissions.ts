@@ -39,6 +39,9 @@ export const commissionApi = {
         json: { accept },
       }),
     ),
+  markShipped: (commissionId: number, tracking: string) =>
+    send(one.shipped.$post({ param: id(commissionId), json: { tracking } })),
+  unmarkShipped: (commissionId: number) => send(one.shipped.$delete({ param: id(commissionId) })),
   addUpdate: (commissionId: number, form: WithImages<UpdateInput>) =>
     send(one.updates.$post({ param: id(commissionId), form })),
   deleteUpdate: (commissionId: number, updateId: number) =>

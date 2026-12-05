@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { cents, line, orNull, paragraphs, requiredLine, whole } from './common'
+import { cents, line, optionalCents, orNull, paragraphs, requiredLine, whole } from './common'
 
 /** A switch that keeps its saved state when what was sent is not a yes or no. */
 const keep = z.boolean().optional().catch(undefined)
@@ -69,6 +69,8 @@ export const typeSchema = z.object({
   active: z.boolean().optional(),
   /** How many can be open at once; empty for no limit. */
   slots: orNull(whole(0, 999, 0)),
+  /** The shipping fee for a type that ships a physical item; empty when nothing is shipped. */
+  shipping: optionalCents('Shipping'),
 })
 export type TypeInput = z.input<typeof typeSchema>
 

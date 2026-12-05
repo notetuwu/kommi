@@ -29,6 +29,8 @@ export interface CommissionType {
   sort: number
   /** How many can be open at once. null means no limit. */
   slots: number | null
+  /** It ships a physical item, for this fee in cents. null: nothing is shipped. */
+  shipping: number | null
   /** How many of those are still free. null when there is no limit. */
   slotsLeft: number | null
 }
@@ -122,6 +124,13 @@ export interface Commission {
   termsAcceptedAt: string | null
   /** Answers to the artist's own questions on the request form. */
   answers: Answer[]
+  /** Where it ships to; only the artist sees this. Empty when nothing is shipped. */
+  shippingAddress: string
+  /** What shipping cost, in cents, included in the price. null when nothing is shipped. */
+  shippingFee: number | null
+  /** The tracking number or link, and when it was sent. */
+  tracking: string
+  shippedAt: string | null
   /** Name, title and previews may be shown on stream. */
   streamShow: boolean
   createdAt: string

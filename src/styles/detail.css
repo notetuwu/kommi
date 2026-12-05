@@ -65,3 +65,14 @@
 .answers dd {
   margin: 2px 0 0;
 }
+
+/* Where a physical item is sent. */
+.shipping-address {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}

@@ -28,6 +28,7 @@ export const mapType = (r: Row): CommissionType => ({
   active: !!r.active,
   sort: r.sort,
   slots: r.slots ?? null,
+  shipping: r.shipping ?? null,
   // Filled in where the open commissions are counted (slots.ts).
   slotsLeft: null,
 })
@@ -67,6 +68,10 @@ export const mapCommission = (r: Row, settings: SiteSettings = getSettings()): C
   revisionsUsed: r.revisions_used ?? 0,
   termsAcceptedAt: r.terms_accepted_at ?? null,
   answers: storedAnswers(r.answers),
+  shippingAddress: r.shipping_address ?? '',
+  shippingFee: r.shipping_fee ?? null,
+  tracking: r.tracking ?? '',
+  shippedAt: r.shipped_at ?? null,
   streamShow: !!r.stream_show,
   id: r.id,
   code: r.code,

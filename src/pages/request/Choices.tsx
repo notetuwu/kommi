@@ -20,9 +20,11 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
   const { settings, types, addons: all } = useSite().site
   const addons = all.filter((addon) => addonFits(addon, typeId ? Number(typeId) : null))
   // The same sum the server makes when the request arrives; this one is only for showing.
-  const base = types.find((type) => String(type.id) === typeId)?.price ?? null
+  const chosen = types.find((type) => String(type.id) === typeId)
+  const base = chosen?.price ?? null
   const extras = addons.reduce((sum, addon) => sum + addonAmount(addon, base ?? 0) * (picked[addon.id] ?? 0), 0)
-  const estimate = base === null && extras === 0 ? null : (base ?? 0) + extras
+  // Shipping is part of the estimate for a type that ships a physical item, but extras never count it.
+  const estimate = base === null && extras === 0 ? null : (base ?? 0) + extras + (chosen?.shipping ?? 0)
 
   return (
     <>
@@ -43,6 +45,11 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
                 />
                 <strong>{type.name}</strong>
                 <span>{t('request.from', { price: money(type.price, settings.currency) })}</span>
+                {type.shipping !== null && (
+                  <span className="muted small">
+                    {t('request.shipping', { price: money(type.shipping, settings.currency) })}
+                  </span>
+                )}
                 {type.slotsLeft !== null && (
                   <span className="slots-note">
                     {type.slotsLeft === 0 ? t('request.typeFull') : t('home.hero.slots', { count: type.slotsLeft })}

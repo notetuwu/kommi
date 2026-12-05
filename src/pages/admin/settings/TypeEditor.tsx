@@ -16,6 +16,8 @@ const schema = z.object({
   price: moneyText(),
   slots: wholeText(999, 'Enter the slots as a whole number, or leave the box empty for no limit.'),
   active: z.boolean(),
+  ships: z.boolean(),
+  fee: moneyText('Enter the shipping as a number, like 8 or 8.50.'),
 })
 
 interface Props {
@@ -29,7 +31,10 @@ interface Props {
 /** The dialog for adding or changing a commission type. */
 export function TypeEditor({ type, currency, onClose, onSaved }: Props) {
   const save = useSave({
-    save: (input: z.output<typeof schema>) => (type ? api.updateType(type.id, input) : api.createType(input)),
+    save: ({ ships, fee, ...rest }: z.output<typeof schema>) => {
+      const input = { ...rest, shipping: ships ? fee : null }
+      return type ? api.updateType(type.id, input) : api.createType(input)
+    },
     stores: queries.types(),
     // The public page shows these too.
     refreshes: [queries.site()],
@@ -45,6 +50,8 @@ export function TypeEditor({ type, currency, onClose, onSaved }: Props) {
       price: type ? fromCents(type.price) : '',
       slots: type?.slots == null ? '' : String(type.slots),
       active: type?.active ?? true,
+      ships: type ? type.shipping !== null : false,
+      fee: type?.shipping ? fromCents(type.shipping) : '',
     },
   })
 
@@ -76,6 +83,29 @@ export function TypeEditor({ type, currency, onClose, onSaved }: Props) {
             />
           </Field>
         </div>
+        <Controller
+          control={form.control}
+          name="ships"
+          render={({ field }) => (
+            <Switch
+              checked={field.value}
+              onChange={field.onChange}
+              title="Ships a physical item"
+              description="The request form asks for an address, and the shipping below is added to the price."
+            />
+          )}
+        />
+        {form.watch('ships') && (
+          <Field label={`Shipping (${currency})`}>
+            <input
+              className="input"
+              style={{ maxWidth: 160 }}
+              {...form.register('fee')}
+              inputMode="decimal"
+              placeholder="0"
+            />
+          </Field>
+        )}
         <Controller
           control={form.control}
           name="active"

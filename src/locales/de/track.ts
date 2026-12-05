@@ -116,6 +116,13 @@ export const track: Locale['track'] = {
   },
   delivery: 'Voraussichtliche Lieferung',
   questions: 'Fragen zu deinem Auftrag? Du erreichst mich unter {{contact}}.',
+  shipping: {
+    title: 'Versand',
+    fee: 'Versand im Preis: {{price}}',
+    waiting: 'Es wird verschickt, sobald es fertig ist.',
+    sent: 'Verschickt am {{date}}.',
+    tracking: 'Sendungsverfolgung',
+  },
   conversation: {
     title: 'Neuigkeiten',
     empty: 'Noch keine Neuigkeiten. Notizen und Vorschauen deines Bildes erscheinen hier.',

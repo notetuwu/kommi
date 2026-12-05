@@ -57,6 +57,8 @@ export interface PendingPayload {
   addons?: ChosenAddon[]
   terms?: { text: string; acceptedAt: string } | null
   answers?: Answer[]
+  /** Where it ships to and what shipping costs, for a type that ships a physical item. */
+  shipping?: { address: string; fee: number }
 }
 
 function cleanUpSpamData() {
@@ -93,15 +95,19 @@ export function startSpamCleanup() {
 export function announceRequest(
   c: Context,
   id: number,
-  p: Pick<PendingPayload, 'clientName' | 'clientContact' | 'title' | 'description' | 'images' | 'addons' | 'answers'>,
+  p: Pick<
+    PendingPayload,
+    'clientName' | 'clientContact' | 'title' | 'description' | 'images' | 'addons' | 'answers' | 'shipping'
+  >,
 ) {
   const extras = p.addons?.length
     ? `\n\nExtras: ${p.addons.map((a) => (a.qty > 1 ? `${a.qty} x ${a.name}` : a.name)).join(', ')}`
     : ''
   const answers = p.answers?.length ? `\n\n${p.answers.map((a) => `${a.question}\n${a.answer}`).join('\n\n')}` : ''
+  const ships = p.shipping ? `\n\nShips to:\n${p.shipping.address}` : ''
   tellArtist(
     `New commission request from ${p.clientName}`,
-    `${p.clientName} (${p.clientContact}) asked for: ${p.title}\n\n${p.description}${answers}${extras}\n\n${p.images.length} reference image(s) attached.`,
+    `${p.clientName} (${p.clientContact}) asked for: ${p.title}\n\n${p.description}${answers}${extras}${ships}\n\n${p.images.length} reference image(s) attached.`,
     `${siteUrl(c)}/admin/c/${id}`,
   )
 }

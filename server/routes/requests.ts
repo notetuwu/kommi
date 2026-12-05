@@ -48,6 +48,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     let typeName = ''
     let typeId: number | null = null
     let price: number | null = null
+    let shippingFee: number | null = null
     if (data.typeId) {
       const type = open.types.find((t) => t.id === Number(data.typeId))
       if (!type) return fail(400, 'That commission type is not available.')
@@ -59,12 +60,19 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
       typeName = type.name
       typeId = type.id
       price = type.price
+      shippingFee = type.shipping
     }
 
     // Extras are priced here, from what is on offer right now: an amount sent by the form is never trusted.
     const addons = priceAddons(data.addons, price ?? 0, typeId)
     const extras = addons.reduce((sum, addon) => sum + addon.amount, 0)
     if (extras > 0 || price !== null) price = (price ?? 0) + extras
+    // A type that ships a physical item needs an address, and its shipping is part of the price.
+    if (shippingFee !== null) {
+      if (!data.address) return fail(400, 'Please add the address to send it to.')
+      price = (price ?? 0) + shippingFee
+    }
+    const shipping = shippingFee === null ? undefined : { address: data.address, fee: shippingFee }
 
     // Answers are checked against the questions as they are now, and kept with their wording.
     let sentAnswers: unknown = {}
@@ -136,6 +144,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
         addons,
         terms,
         answers,
+        shipping,
       }
       try {
         db.prepare(
@@ -175,9 +184,10 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
       addons,
       terms,
       answers,
+      shipping,
     })
     insertAttachments(id, stored)
-    announceRequest(c, id, { clientName, clientContact, title, description, images: stored, addons, answers })
+    announceRequest(c, id, { clientName, clientContact, title, description, images: stored, addons, answers, shipping })
     return c.json({ code }, 201)
   })
 })

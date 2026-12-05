@@ -23,6 +23,7 @@ import { progressApi } from './routes/progress'
 import { requestApi } from './routes/requests'
 import { settingsApi } from './routes/settings'
 import { setupApi } from './routes/setup'
+import { shippingApi } from './routes/shipping'
 import { showcaseApi } from './routes/showcase'
 import { siteApi } from './routes/site'
 import { streamApi, streamPublicApi } from './routes/stream'
@@ -77,6 +78,7 @@ export const adminRoutes = [
   awayApi,
   importApi,
   streamApi,
+  shippingApi,
 ] as const
 
 // biome-ignore lint/suspicious/noExplicitAny: only the routes are read out of each group; its other two parts do not matter here

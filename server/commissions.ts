@@ -1,15 +1,14 @@
 import type { Context } from 'hono'
-import type { Answer, ChosenAddon, Commission, CommissionDetail, PublicTrack, Status } from '../shared/types'
+import type { Answer, ChosenAddon, Commission, CommissionDetail, Status } from '../shared/types'
 import { clientByContact, clientLink, normContact } from './clients'
 import { db } from './db'
 import { fail } from './errors'
-import { extraRequests, offeredExtras } from './extras'
+import { extraRequests } from './extras'
 import { removeFile } from './files'
 import { now, type Row } from './http'
 import { removeImage, type storeReference } from './images'
-import { licenceOn, rightsGranted } from './licences'
-import { filesOf, filesReleased, mapAttachment, mapCommission, mapPayment, updatesOf } from './model'
-import { receiptNote } from './routes/income'
+import { licenceOn } from './licences'
+import { filesOf, mapAttachment, mapCommission, mapPayment, updatesOf } from './model'
 import { newTrackingCode } from './security'
 import { isBlocked } from './spam'
 
@@ -90,13 +89,15 @@ export function insertCommission(input: {
   terms?: { text: string; acceptedAt: string } | null
   /** Answers to the artist's own questions. */
   answers?: Answer[]
+  /** Where it ships to, and the shipping fee included in the price. */
+  shipping?: { address: string; fee: number }
 }): { id: number; code: string } {
   const code = newTrackingCode()
   const stamp = now()
   const result = db
     .prepare(
-      `INSERT INTO commissions (code, client_name, client_contact, type_name, title, description, refs, status, price, due_date, created_at, updated_at, request_ip, addons, terms_text, terms_accepted_at, answers)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO commissions (code, client_name, client_contact, type_name, title, description, refs, status, price, due_date, created_at, updated_at, request_ip, addons, terms_text, terms_accepted_at, answers, shipping_address, shipping_fee)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       code,
@@ -116,6 +117,8 @@ export function insertCommission(input: {
       input.terms?.text ?? null,
       input.terms?.acceptedAt ?? null,
       JSON.stringify(input.answers ?? []),
+      input.shipping?.address ?? '',
+      input.shipping?.fee ?? null,
     )
   return { id: Number(result.lastInsertRowid), code }
 }
@@ -161,46 +164,4 @@ export function commissionByCode(c: Context): Commission {
   return mapCommission(row)
 }
 
-/** What the client may see of their commission. */
-export function publicTrack(cm: Commission): PublicTrack {
-  const track: PublicTrack = {
-    code: cm.code,
-    clientName: cm.clientName.split(/\s+/)[0] ?? '',
-    typeName: cm.typeName,
-    title: cm.title,
-    status: cm.status,
-    // The starting price is only an estimate until the request has been accepted.
-    price: cm.status === 'requested' ? null : cm.price,
-    paid: cm.paid,
-    dueDate: cm.dueDate,
-    createdAt: cm.createdAt,
-    updates: updatesOf(cm.id),
-    canReview: cm.status === 'completed' && !db.prepare('SELECT 1 FROM reviews WHERE commission_id = ?').get(cm.id),
-    files: filesOf(cm.id),
-    filesLocked: false,
-    addons: cm.addons,
-    extrasOffered: offeredExtras(cm),
-    extraRequests: extraRequests(cm.id),
-    // Like the price, the deposit only counts once the request has been accepted.
-    deposit: cm.status === 'requested' ? 0 : cm.deposit,
-    revisions: cm.revisions,
-    revisionsUsed: cm.revisionsUsed,
-    payments: (
-      db
-        .prepare('SELECT id, amount, method, paid_at FROM payments WHERE commission_id = ? ORDER BY paid_at, id')
-        .all(cm.id) as Row[]
-    ).map((r) => ({
-      id: r.id,
-      amount: r.amount,
-      method: r.method,
-      paidAt: r.paid_at,
-    })),
-    termsAcceptedAt: cm.termsAcceptedAt,
-    termsText:
-      (db.prepare('SELECT terms_text FROM commissions WHERE id = ?').get(cm.id) as Row | undefined)?.terms_text ?? null,
-    rights: rightsGranted(cm) ? licenceOn(cm.id) : null,
-    receiptNote: receiptNote(),
-  }
-  track.filesLocked = track.files.length > 0 && !filesReleased(cm)
-  return track
-}
+export { publicTrack } from './public-track'

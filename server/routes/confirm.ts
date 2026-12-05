@@ -35,6 +35,7 @@ export const confirmApi = new Hono().post('/public/requests/confirm/:token', (c)
       addons: p.addons,
       terms: p.terms,
       answers: p.answers,
+      shipping: p.shipping,
     })
     insertAttachments(commission.id, p.images)
     db.prepare("UPDATE pending_requests SET confirmed_code = ?, payload = '', size = 0 WHERE id = ?").run(
