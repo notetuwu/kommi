@@ -8,6 +8,8 @@ import { defineConfig } from 'vitest/config'
 const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kommi-test-'))
 process.env.KOMMI_TEST_DIR = testDir
 
+// Run the tests with `npm test`: it starts vitest through scripts/vitest.mjs, which avoids a Windows problem
+// with the spelling of the drive letter.
 export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],

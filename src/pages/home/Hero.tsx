@@ -71,11 +71,11 @@ export function Hero() {
           </div>
         ) : (
           <div className="hero-demo card" aria-hidden="true">
-            <StatusBadge status="in_progress" />
-            <div className="demo-title">{t('home.hero.demoTitle')}</div>
-            <Stepper status="in_progress" compact />
+            <StatusBadge status={settings.demo.status} label={settings.demo.tag} />
+            <div className="demo-title">{settings.demo.title || t('home.hero.demoTitle')}</div>
+            <Stepper status={settings.demo.status} compact />
             <p className="muted small" style={{ marginTop: 18 }}>
-              {t('home.hero.demoText')}
+              {settings.demo.text || t('home.hero.demoText')}
             </p>
           </div>
         )}

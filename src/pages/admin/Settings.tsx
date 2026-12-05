@@ -22,6 +22,7 @@ import { AvailabilityCard, EmailCard, type Flip, SessionsCard, type Toggle } fro
 import { ChangelogCards } from './settings/Changelog'
 import { ConnectionCards } from './settings/Connections'
 import { DataCard } from './settings/DataCard'
+import { DemoCardSettings } from './settings/DemoCardSettings'
 import { EmotesCard } from './settings/Emotes'
 import { IconCard } from './settings/Icon'
 import { ImportCard } from './settings/Import'
@@ -122,6 +123,7 @@ export default function Settings() {
             <>
               <PageForm form={rhf} saving={saving} dirty={dirty} onSave={save} />
               <AboutLayoutCard form={form} setForm={setForm} />
+              <DemoCardSettings form={form} setForm={setForm} />
               <LicencesCard />
               <EmotesCard suggest={form.emoteSuggest} toggle={toggle} />
               <LanguagesCard />

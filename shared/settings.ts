@@ -1,3 +1,4 @@
+import { DEFAULT_DEMO, type DemoCard } from './demo'
 import { DEFAULT_LOOK, type Look } from './look'
 import type { Question } from './questions'
 import { DEFAULT_STEPS, type Steps } from './steps'
@@ -42,6 +43,8 @@ export interface SiteSettings {
   questions: Question[]
   /** What the working stages are called, and which are used. */
   steps: Steps
+  /** The example card at the top of the home page. */
+  demo: DemoCard
   look: Look
 }
 
@@ -70,5 +73,6 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   emoteSuggest: true,
   questions: [],
   steps: DEFAULT_STEPS,
+  demo: DEFAULT_DEMO,
   look: DEFAULT_LOOK,
 }

@@ -13,8 +13,8 @@
     "lint": "biome check --error-on-warnings .",
     "format": "biome check --write .",
     "check": "npm run typecheck && npm run lint && npm test",
-    "test": "tsx scripts/check-locales.ts && vitest run",
-    "test:watch": "vitest",
+    "test": "tsx scripts/check-locales.ts && node scripts/vitest.mjs run",
+    "test:watch": "node scripts/vitest.mjs",
     "reset-owner": "tsx scripts/reset-owner.ts"
   },
   "dependencies": {

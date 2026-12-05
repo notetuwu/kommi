@@ -3,6 +3,7 @@ import { asHtml } from '../shared/email-html'
 import { type EmailKey, type EmailOverrides, type EmailText, emailTemplate } from '../shared/emails'
 import {
   type Commission,
+  cleanDemo,
   cleanQuestions,
   cleanSteps,
   DEFAULT_SETTINGS,
@@ -26,6 +27,7 @@ export function getSettings(): SiteSettings {
       look: storedLook(stored.look),
       questions: cleanQuestions(stored.questions),
       steps: cleanSteps(stored.steps),
+      demo: cleanDemo(stored.demo),
     }
   } catch {
     return DEFAULT_SETTINGS

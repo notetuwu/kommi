@@ -37,6 +37,8 @@ export const settingsSchema = z.object({
   questions: z.unknown().optional(),
   /** Checked by `cleanSteps` in shared/steps.ts. */
   steps: z.unknown().optional(),
+  /** Checked by `cleanDemo` in shared/demo.ts. */
+  demo: z.unknown().optional(),
   /** Checked value by value by `cleanLook` in shared/look.ts. */
   look: z.unknown().optional(),
 })

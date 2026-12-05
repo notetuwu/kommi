@@ -5,12 +5,13 @@ import { useStages } from '../stages'
 
 export { STATUS_ICON } from '../status-icons'
 
-export function StatusBadge({ status }: { status: Status }) {
+/** A stage as a small tag. `label` replaces its name, as on the home page's example card. */
+export function StatusBadge({ status, label }: { status: Status; label?: string }) {
   const stages = useStages()
   return (
     <span className={`badge s-${status}`}>
       <span className="dot" />
-      {stages.name(status)}
+      {label || stages.name(status)}
     </span>
   )
 }
