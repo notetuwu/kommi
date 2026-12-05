@@ -79,4 +79,24 @@ describe('accounts', () => {
     expect((await ok(helper.api.admin.me.$get())).isOwner).toBe(false)
     await refused(helper.api.admin.connections[':name'].$delete({ param: { name: 'email' } }), 403)
   })
+
+  it('lets an owner make someone else an owner, and take it back', async () => {
+    const owner = site.browser()
+    await ok(owner.api.admin.login.$post({ json: { ...OWNER, password: `${OWNER.password}!` } }))
+    const list = await ok(owner.api.admin.users.$get())
+    const param = { id: String(list.find((a) => a.username === 'helper')?.id) }
+    const mine = { id: String(list.find((a) => a.you)?.id) }
+    const role = owner.api.admin.users[':id'].owner
+
+    await refused(helper.api.admin.users[':id'].owner.$put({ param }), 403)
+    await refused(role.$delete({ param: mine }), 400)
+
+    await ok(role.$put({ param }))
+    expect((await ok(helper.api.admin.me.$get())).isOwner).toBe(true)
+    await ok(helper.api.admin.connections[':name'].$delete({ param: { name: 'email' } }))
+    await refused(owner.api.admin.users[':id'].$delete({ param }), 400)
+
+    await ok(role.$delete({ param }))
+    await refused(helper.api.admin.connections[':name'].$delete({ param: { name: 'email' } }), 403)
+  })
 })

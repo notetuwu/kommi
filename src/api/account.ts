@@ -26,6 +26,8 @@ export const accountApi = {
   newPasswordLink: (userId: number) => send(user.invite.$post({ param: id(userId) })),
   resetTwoFactor: (userId: number) => send(user['reset-2fa'].$post({ param: id(userId) })),
   removeAccount: (userId: number) => send(user.$delete({ param: id(userId) })),
+  setOwner: ({ userId, owner }: { userId: number; owner: boolean }) =>
+    send(owner ? user.owner.$put({ param: id(userId) }) : user.owner.$delete({ param: id(userId) })),
 
   connections: () => send(admin.connections.$get()),
   saveEmail: (input: EmailConnectionInput) => send(admin.connections.email.$put({ json: input })),

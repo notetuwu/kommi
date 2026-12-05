@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { KeyRound, Link2, Plus, ShieldOff, Trash2, Users } from 'lucide-react'
+import { Crown, KeyRound, Link2, Plus, ShieldOff, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import type { Account } from '../../../shared/types'
 import { api } from '../../api'
@@ -25,6 +25,7 @@ export default function AccountsCard() {
 
   const resetTwoFactor = useSave({ save: api.resetTwoFactor, stores: queries.accounts(), done: 'Two-step login reset' })
   const remove = useSave({ save: api.removeAccount, stores: queries.accounts(), done: 'Account removed' })
+  const setOwner = useSave({ save: api.setOwner, stores: queries.accounts(), done: 'Owners updated' })
   const newLink = useSave({
     save: (account: Account) => api.newPasswordLink(account.id),
     onSaved: (result, account) => {
@@ -80,6 +81,26 @@ export default function AccountsCard() {
               Change password
             </Button>
           )}
+          {me.isOwner && !account.you && !account.pending && (
+            <Button
+              variant="ghost"
+              size="sm"
+              title={
+                account.isOwner
+                  ? 'They keep their account, but can no longer change the connections or download the data'
+                  : 'Owners can change the connections, download the data and choose other owners'
+              }
+              onClick={() => {
+                const question = account.isOwner
+                  ? `Take the owner role away from ${account.username}?`
+                  : `Make ${account.username} an owner? They can then change the connections, download all data and remove your owner role.`
+                if (window.confirm(question)) setOwner.mutate({ userId: account.id, owner: !account.isOwner })
+              }}
+            >
+              <Crown />
+              <span className="hide-sm">{account.isOwner ? 'Remove owner' : 'Make owner'}</span>
+            </Button>
+          )}
           {!account.you && !account.isOwner && (
             <>
               <Button
@@ -131,8 +152,9 @@ export default function AccountsCard() {
       ))}
       {me.isOwner && (
         <p className="muted small" style={{ marginTop: 10 }}>
-          As the owner, only you can change the connections (email, PayPal, spam check). If you ever lose your password,
-          the setup guide explains how to get back in from the server.
+          Only owners can change the connections (email, PayPal, spam check) and download the data. You can make someone
+          else an owner too. If you ever lose your password, the setup guide explains how to get back in from the
+          server.
         </p>
       )}
 

@@ -31,7 +31,9 @@ export interface UserRow {
 
 export const INVITE_DAYS = 7
 
-export const ownerRow = () => db.prepare('SELECT * FROM users WHERE is_owner = 1').get() as UserRow | undefined
+/** The first owner. There can be more, but setup and recovery from the server go to this one. */
+export const ownerRow = () =>
+  db.prepare('SELECT * FROM users WHERE is_owner = 1 ORDER BY id LIMIT 1').get() as UserRow | undefined
 
 // Installs from before the setup page kept the owner's password in .env. Move it into the database once.
 {

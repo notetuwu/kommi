@@ -2,7 +2,7 @@
 
 - Passwords are stored only as scrypt hashes. Login allows 5 wrong attempts per 15 minutes per address. Optional two-step login with an authenticator app and one-time recovery codes.
 - The setup page only works with the one-time setup code, and only until the owner account exists.
-- Connection keys are saved in a file only the app can read, outside the database and its backups. They are never sent back to the browser, and only the owner account can change them.
+- Connection keys are saved in a file only the app can read, outside the database and its backups. They are never sent back to the browser, and only owner accounts can change them. An owner can make other accounts owners too.
 - Sessions are random tokens in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie; only their hash is stored. Every write request must be same-origin.
 - Strict Content-Security-Policy, HSTS, no framing, and no referrer, so tracking links never leak to other sites.
 - Tracking links use a random 12-character code. Clients see only their own commission; contact details and private notes never reach the public pages, and the public queue shows only an initial.
