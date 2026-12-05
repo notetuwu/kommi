@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { z } from 'zod'
-import { addonSchema, settingsSchema, typeSchema } from '../../shared/schemas/settings'
-import { cleanLook, cleanQuestions, cleanSteps, type SiteSettings } from '../../shared/types'
+import { addonSchema, settingsSchema, typeSchema, workKindSchema } from '../../shared/schemas/settings'
+import { cleanLook, cleanQuestions, cleanSteps, type SiteSettings, workKind } from '../../shared/types'
 import { db } from '../db'
 import { fail } from '../errors'
 import { type AdminEnv, idParam, type Row } from '../http'
@@ -9,6 +9,7 @@ import { mapAddon } from '../model'
 import { getSettings } from '../settings'
 import { availability } from '../slots'
 import { validate } from '../validate'
+import { applyWorkKind } from '../work-kinds'
 import { notifyWaitlist } from './waitlist'
 
 /** Accepts "name", "@name" or a pasted paypal.me link; anything that is not a plain handle is dropped. */
@@ -65,6 +66,17 @@ export const settingsApi = new Hono<AdminEnv>()
     ).run(JSON.stringify(next))
     // Opening commissions again is what the waitlist has been waiting for.
     if (next.open && !current.open && next.waitlistAuto && !availability(next).full) notifyWaitlist(c)
+    return c.json(next)
+  })
+
+  /** Questions, stage names, heading and example types for a kind of work. The site's own types stay. */
+  .post('/admin/work-kind', validate('json', workKindSchema), (c) => {
+    const kind = workKind(c.req.valid('json').kind)
+    if (!kind) return fail(404, 'That kind of work is not known.')
+    const next = applyWorkKind(getSettings(), kind, false)
+    db.prepare(
+      "INSERT INTO settings (key, value) VALUES ('site', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+    ).run(JSON.stringify(next))
     return c.json(next)
   })
 

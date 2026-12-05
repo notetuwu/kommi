@@ -52,6 +52,9 @@ const dayOfYear = z.string().regex(/^((0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))?$/,
 /** The part of the year an emote set is used in; both empty for all year. */
 export const emoteSeasonSchema = z.object({ from: dayOfYear, to: dayOfYear })
 
+/** A kind of work to start from (shared/work-kinds.ts). */
+export const workKindSchema = z.object({ kind: line(20) })
+
 /** A commission type on offer. */
 export const typeSchema = z.object({
   name: requiredLine(80, 'Give the type a name.'),

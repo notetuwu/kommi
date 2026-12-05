@@ -34,6 +34,7 @@ import { StepsCard } from './settings/Steps'
 import { TypesCard } from './settings/Types'
 import { useSettingsForm } from './settings/useSettingsForm'
 import { WorkflowCard } from './settings/Workflow'
+import { WorkKindCard } from './settings/WorkKind'
 import TwoFactorCard from './TwoFactor'
 
 const TABS: SettingsTab[] = [
@@ -108,6 +109,12 @@ export default function Settings() {
               <StepsCard form={form} setForm={setForm} />
               <WorkflowCard form={form} setForm={setForm} />
               <CalendarCard />
+              <WorkKindCard
+                onApplied={(next) => {
+                  setSettings(next)
+                  setForm(next)
+                }}
+              />
             </>
           )}
           {tab === 'page' && (

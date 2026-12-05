@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router'
 import { z } from 'zod'
 import { requestSchema } from '../../shared/schemas/request'
+import { questionsFor } from '../../shared/types'
 import { api } from '../api'
 import { useSave } from '../api/save'
 import { Captcha } from '../captcha'
@@ -120,7 +121,7 @@ export default function Request() {
               />
             </Field>
             <Questions
-              questions={settings.questions}
+              questions={questionsFor(settings.questions, form.watch('typeId') ? Number(form.watch('typeId')) : null)}
               answers={answers}
               onAnswer={(id, answer) => setAnswers((all) => ({ ...all, [id]: answer }))}
             />

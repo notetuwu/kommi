@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { type Context, Hono } from 'hono'
 import { setupCodeSchema, setupSchema } from '../../shared/schemas/account'
-import { DEFAULT_SETTINGS, type SiteSettings } from '../../shared/types'
+import { DEFAULT_SETTINGS, type SiteSettings, workKind } from '../../shared/types'
 import { MIN } from '../config'
 import { db } from '../db'
 import { fail } from '../errors'
@@ -12,6 +12,7 @@ import { startSession } from '../sessions'
 import { getSettings } from '../settings'
 import { createOwner, needsSetup } from '../users'
 import { validate } from '../validate'
+import { applyWorkKind } from '../work-kinds'
 
 /** Only whoever holds the setup code (shown by the installer, or in the server's log) may set the site up. */
 function checkCode(c: Context, code: string) {
@@ -34,13 +35,16 @@ export const setupApi = new Hono()
     checkCode(c, data.code)
 
     const currency = data.currency.toUpperCase()
-    const settings: SiteSettings = {
+    const kind = workKind(data.kind)
+    let settings: SiteSettings = {
       ...getSettings(),
       artistName: data.artistName,
-      tagline: data.tagline || DEFAULT_SETTINGS.tagline,
+      tagline: data.tagline || kind?.tagline || DEFAULT_SETTINGS.tagline,
       ...(/^[A-Z]{3}$/.test(currency) ? { currency } : {}),
       ...(/^#[0-9a-fA-F]{6}$/.test(data.accent) ? { accent: data.accent } : {}),
     }
+
+    if (kind) settings = applyWorkKind(settings, kind, true)
 
     const userId = await createOwner(data.username, data.password)
     db.prepare(

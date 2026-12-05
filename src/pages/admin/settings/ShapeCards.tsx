@@ -87,7 +87,7 @@ export function ShapeCards({ form, setForm }: LookProps) {
         <Field
           label="Main heading"
           optional
-          hint={`Empty shows "Art commissions by ${form.artistName}", in each visitor's language. Your own text is shown as written.`}
+          hint={`Empty shows "Art commissions by ${form.artistName}", in each visitor's language. Your own text is shown as written; {name} puts in your name.`}
         >
           <input
             className="input"

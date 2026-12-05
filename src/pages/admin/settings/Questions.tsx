@@ -1,6 +1,8 @@
+import { useQuery } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, MessageCircleQuestion, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { MAX_QUESTIONS, type Question } from '../../../../shared/types'
+import { queries } from '../../../api/queries'
 import { Button } from '../../../ui'
 import type { LookProps } from './LookParts'
 import { QuestionEditor } from './QuestionEditor'
@@ -18,11 +20,13 @@ const blank = (): Question => ({
   kind: 'text',
   options: [],
   required: false,
+  types: [],
 })
 
 /** Your own questions on the request form, asked after the client describes their idea. */
 export function QuestionsCard({ form, setForm }: LookProps) {
   const [editing, setEditing] = useState<Question | null>(null)
+  const { data: types = [] } = useQuery(queries.types())
   const questions = form.questions
   const save = (next: Question[]) => setForm((f) => ({ ...f, questions: next }))
   const move = (index: number, by: number) => {
@@ -49,7 +53,8 @@ export function QuestionsCard({ form, setForm }: LookProps) {
       </div>
       <p className="muted small">
         Asked on the request form after the client describes their idea: sizes, which character, a deadline, whether
-        they are over 18. Their answers show on the commission and in the email about the request.
+        they are over 18. A question can be just for some of your commission types. Their answers show on the commission
+        and in the email about the request.
       </p>
       {questions.length === 0 && (
         <p className="muted small">No questions yet. The form asks only the standard things.</p>
@@ -62,6 +67,8 @@ export function QuestionsCard({ form, setForm }: LookProps) {
               {KIND_NAME[q.kind]}
               {q.kind === 'choice' && `: ${q.options.join(', ')}`}
               {q.required ? ' · required' : ' · optional'}
+              {q.types.length > 0 &&
+                ` · for ${q.types.map((id) => types.find((t) => t.id === id)?.name ?? 'a removed type').join(', ')}`}
             </div>
           </div>
           <Button

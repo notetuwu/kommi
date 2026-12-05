@@ -14,6 +14,7 @@ const id = (value: number) => ({ id: String(value) })
 /** What the artist sets up: settings, types, extras, the gallery, reviews, email texts and the look. */
 export const siteApi = {
   saveSettings: (settings: SiteSettings) => send(admin.settings.$put({ json: settings })),
+  applyWorkKind: (kind: string) => send(admin['work-kind'].$post({ json: { kind } })),
   uploadBackground: (image: File, mode: Mode) =>
     send(admin.background.$post({ query: { mode }, form: { images: [image] } })),
   removeBackground: (mode: Mode) => send(admin.background.$delete({ query: { mode } })),

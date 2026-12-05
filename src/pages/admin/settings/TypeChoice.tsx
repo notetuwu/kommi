@@ -8,7 +8,7 @@ interface Props {
   onChange: (types: number[]) => void
 }
 
-/** Which commission types an extra is for. */
+/** Which commission types an extra or a question is for. */
 export function TypeChoice({ value, onChange }: Props) {
   const { data: types = [] } = useQuery(queries.types())
   if (!types.length) return null

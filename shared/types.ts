@@ -15,6 +15,7 @@ export * from './status'
 export * from './steps'
 export * from './stream'
 export * from './themes'
+export * from './work-kinds'
 
 export interface CommissionType {
   id: number

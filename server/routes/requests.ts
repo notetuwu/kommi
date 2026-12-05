@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { requestSchema } from '../../shared/schemas/request'
-import { readAnswers } from '../../shared/types'
+import { questionsFor, readAnswers } from '../../shared/types'
 import { takesRequests } from '../away'
 import { captchaSiteKey, checkCaptcha } from '../captcha'
 import { normContact } from '../clients'
@@ -73,7 +73,8 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     } catch {
       return fail(400, 'Please answer the questions again.')
     }
-    const read = readAnswers(settings.questions, sentAnswers)
+    // Only the questions for the chosen type count; answers to others, from switching types, are left out.
+    const read = readAnswers(questionsFor(settings.questions, typeId), sentAnswers)
     if ('error' in read) return fail(400, read.error)
     const { answers } = read
 

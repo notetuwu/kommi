@@ -48,5 +48,7 @@ export const setupSchema = z.object({
   tagline: line(160),
   currency: line(3),
   accent: line(7),
+  /** The kind of work the site starts from (shared/work-kinds.ts); empty keeps the standard start. */
+  kind: line(20),
 })
 export type SetupInput = z.input<typeof setupSchema>

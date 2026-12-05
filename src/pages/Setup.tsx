@@ -15,7 +15,7 @@ export default function Setup() {
   const [step, setStep] = useState<Step>('code')
   const [code, setCode] = useState('')
   const [account, setAccount] = useState<AccountValues>({ username: '', password: '', repeat: '' })
-  const [page, setPage] = useState<PageValues>({ artistName: '', tagline: '', currency, accent })
+  const [page, setPage] = useState<PageValues>({ artistName: '', tagline: '', currency, accent, kind: '' })
   const finish = useSave({
     showsOwnError: true,
     save: (values: PageValues) =>

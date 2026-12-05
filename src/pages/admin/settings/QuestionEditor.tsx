@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Question } from '../../../../shared/types'
 import { Button, Field, Modal, Switch } from '../../../ui'
 import { Choice } from './LookParts'
+import { TypeChoice } from './TypeChoice'
 
 const KINDS: [Question['kind'], string][] = [
   ['text', 'Short answer'],
@@ -68,6 +69,7 @@ export function QuestionEditor({
         <Field label="Help text" optional hint="Shown under the question.">
           <input className="input" value={draft.hint} onChange={(e) => set({ hint: e.target.value })} maxLength={200} />
         </Field>
+        <TypeChoice value={draft.types} onChange={(types) => set({ types })} />
         <Switch
           checked={draft.required}
           onChange={(required) => set({ required })}

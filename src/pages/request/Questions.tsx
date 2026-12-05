@@ -41,6 +41,7 @@ export function Questions({ questions, answers, onAnswer }: Props) {
                   <label key={option} className={`question-option ${value === option ? 'picked' : ''}`}>
                     <input
                       type="radio"
+                      className="radio"
                       name={`question-${q.id}`}
                       value={option}
                       checked={value === option}

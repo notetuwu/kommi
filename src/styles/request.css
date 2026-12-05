@@ -131,6 +131,3 @@
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
-.question-option input {
-  accent-color: var(--accent);
-}

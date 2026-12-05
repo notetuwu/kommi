@@ -57,6 +57,32 @@ describe('your own questions', () => {
   })
 })
 
+describe('questions for some types only', () => {
+  it('are asked, and kept, only for those types', async () => {
+    const [first, second] = await ok(admin.types.$get())
+    const questions = [
+      { id: 'emotes', label: 'How many emotes?', kind: 'text', required: true, types: [first.id] },
+      { id: 'anyone', label: 'Anything else?', kind: 'text', required: false },
+    ]
+    await ok(admin.settings.$put({ json: { ...(await settings()), questions } }))
+    const send = (typeId: number, answers: Record<string, string>) =>
+      client.api.public.requests.$post({
+        form: {
+          name: 'Alex Example',
+          contact: 'alex@example.com',
+          description: 'A portrait of my cat, please.',
+          typeId: String(typeId),
+          answers: JSON.stringify(answers),
+        },
+      })
+    await refused(send(first.id, {}), 400)
+    await ok(send(second.id, { emotes: 'three', anyone: 'No' }))
+    const { commissions } = await ok(admin.commissions.$get())
+    const latest = await ok(admin.commissions[':id'].$get({ param: { id: String(commissions[0].id) } }))
+    expect(latest.answers).toEqual([{ question: 'Anything else?', answer: 'No' }])
+  })
+})
+
 describe('stages', () => {
   it('can be renamed and switched off, but In progress stays', async () => {
     const steps = {

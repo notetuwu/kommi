@@ -1,4 +1,4 @@
-/* The tick box used everywhere (src/ui/checkbox.tsx). */
+/* The tick box used everywhere (src/ui/checkbox.tsx), and the radio button. */
 .checkbox {
   position: relative;
   display: inline-grid;
@@ -63,5 +63,52 @@
   }
   .checkbox svg {
     display: none;
+  }
+}
+
+/* The radio button used where one answer is picked from a few: a ring that fills with the accent. */
+.radio {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid color-mix(in srgb, var(--muted) 55%, var(--line));
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+.radio::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.12s ease;
+}
+.radio:hover,
+.radio:checked {
+  border-color: var(--accent);
+}
+.radio:checked::before {
+  transform: scale(1);
+}
+.radio:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .radio,
+  .radio::before {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .radio {
+    appearance: auto;
   }
 }

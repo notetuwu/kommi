@@ -27,7 +27,14 @@ export function Hero() {
             )}
           </span>
           <h1>
-            {settings.heroTitle || (
+            {settings.heroTitle ? (
+              // {name} in the artist's own heading is their name, set off like in the standard one.
+              settings.heroTitle
+                .split('{name}')
+                .flatMap((part, i) =>
+                  i === 0 ? [part] : [<em key={part + String(i)}>{settings.artistName}</em>, part],
+                )
+            ) : (
               <>
                 {t('home.hero.titlePrefix')} <em>{settings.artistName}</em>
               </>
