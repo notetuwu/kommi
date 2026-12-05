@@ -1,4 +1,5 @@
 import type { LicenceOnCommission } from './licences'
+import type { Answer } from './questions'
 import type { Status } from './status'
 
 export * from './about'
@@ -8,8 +9,10 @@ export * from './emotes'
 export * from './licences'
 export * from './look'
 export * from './public'
+export * from './questions'
 export * from './settings'
 export * from './status'
+export * from './steps'
 export * from './stream'
 export * from './themes'
 
@@ -142,6 +145,8 @@ export interface Commission {
   revisionsUsed: number
   /** When the client accepted the terms on the request form. */
   termsAcceptedAt: string | null
+  /** Answers to the artist's own questions on the request form. */
+  answers: Answer[]
   /** Name, title and previews may be shown on stream. */
   streamShow: boolean
   createdAt: string

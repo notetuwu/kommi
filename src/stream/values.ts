@@ -1,11 +1,15 @@
 import { PIPELINE, STATUS_LABEL, type Status, type StreamBlock, type StreamData } from '../../shared/types'
 
+/** The stages the site uses, in order. */
+export const stagesOf = (data: StreamData): Status[] => data.stages ?? PIPELINE
+
 /** How far a piece is, from 0 to 1. */
 export const progressOf = (data: StreamData): number =>
-  data.current ? Math.max(0, PIPELINE.indexOf(data.current.status)) / (PIPELINE.length - 1) : 0
+  data.current ? Math.max(0, stagesOf(data).indexOf(data.current.status)) / (stagesOf(data).length - 1) : 0
 
-/** What a stage is called: the artist's own word for it, or the standard one. */
-export const stageName = (data: StreamData, status: Status): string => data.words?.[status] || STATUS_LABEL[status]
+/** What a stage is called: the layout's word for it, the site's name for it, or the standard one. */
+export const stageName = (data: StreamData, status: Status): string =>
+  data.words?.[status] || data.names?.[status] || STATUS_LABEL[status]
 
 const put = (text: string, values: Record<string, string>) =>
   text.replace(/[{](\w+)[}]/g, (whole, name: string) => (Object.hasOwn(values, name) ? values[name] : whole))

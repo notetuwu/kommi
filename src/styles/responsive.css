@@ -30,7 +30,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .board {
-    grid-template-columns: repeat(5, minmax(250px, 78vw));
+    grid-auto-columns: minmax(250px, 78vw);
   }
   .type-row {
     grid-template-columns: 1fr 1fr;

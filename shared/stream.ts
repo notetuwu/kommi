@@ -115,6 +115,9 @@ export interface StreamData {
   queue: StreamQueueEntry[]
   /** The artist's own words for the stages, from the layout. */
   words?: Partial<Record<Status, string>>
+  /** The stages the site uses, in order, and the names it gives them (Settings -> General -> Stages). */
+  stages?: Status[]
+  names?: Partial<Record<Status, string>>
 }
 
 export interface StreamAdmin {

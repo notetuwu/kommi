@@ -55,3 +55,13 @@
 .line-item:hover .btn.icon {
   opacity: 1;
 }
+
+/* The client's answers to the artist's own questions. */
+.answers {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.answers dd {
+  margin: 2px 0 0;
+}

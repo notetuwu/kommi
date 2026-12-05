@@ -18,6 +18,8 @@ export const requestSchema = z.object({
   typeId: line(20),
   /** How many of each extra are wanted, as JSON: { [extra id]: quantity }. */
   addons: line(2000),
+  /** Answers to the artist's own questions, as JSON: { [question id]: answer }. */
+  answers: paragraphs(30_000),
   /** '1' once the terms are accepted. */
   terms: line(1),
   /** The token from the spam check, when the site uses one. */

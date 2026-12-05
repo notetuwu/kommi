@@ -10,9 +10,9 @@ import {
   PencilLine,
   Sparkles,
 } from 'lucide-react'
-import { type Commission, PIPELINE, STATUS_LABEL, type Status } from '../../shared/types'
-import { t } from '../i18n'
+import type { Commission, Status } from '../../shared/types'
 import { daysUntil, formatShortDate, PAY_LABEL, payState } from '../lib'
+import { useStages } from '../stages'
 
 export const STATUS_ICON: Record<Status, LucideIcon> = {
   requested: Inbox,
@@ -26,10 +26,11 @@ export const STATUS_ICON: Record<Status, LucideIcon> = {
 }
 
 export function StatusBadge({ status }: { status: Status }) {
+  const stages = useStages()
   return (
     <span className={`badge s-${status}`}>
       <span className="dot" />
-      {t(`common.status.${status}`)}
+      {stages.name(status)}
     </span>
   )
 }
@@ -70,16 +71,18 @@ export function Stepper({
   onPick?: (status: Status) => void
   compact?: boolean
 }) {
-  const index = PIPELINE.indexOf(status)
+  const stages = useStages()
+  const steps = stages.pipeline(status)
+  const index = steps.indexOf(status)
   return (
     <div className={`stepper ${compact ? 'compact' : ''}`}>
-      {PIPELINE.map((step, i) => {
+      {steps.map((step, i) => {
         const Icon = STATUS_ICON[step]
         const state = index < 0 ? '' : i < index ? 'done' : i === index ? 'current' : ''
         const inner = (
           <>
             <div className="node">{state === 'done' ? <Check /> : <Icon />}</div>
-            <span>{t(`common.status.${step}`)}</span>
+            <span>{stages.name(step)}</span>
           </>
         )
         return onPick ? (
@@ -89,7 +92,7 @@ export function Stepper({
             className={`s ${state}`}
             onClick={() => onPick(step)}
             aria-current={state === 'current' ? 'step' : undefined}
-            title={`Set to ${STATUS_LABEL[step]}`}
+            title={`Set to ${stages.label(step)}`}
           >
             {inner}
           </button>

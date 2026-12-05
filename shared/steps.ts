@@ -1,0 +1,57 @@
+import { PIPELINE, STATUS_LABEL, type Status } from './status'
+
+/* The working stages of a commission, in the artist's own words. The stages themselves are fixed (every
+   commission stores one); what can change is what the three working ones are called, the line clients read
+   about each, and whether a stage is used at all. */
+
+export const WORK_STAGES = ['sketch', 'in_progress', 'finishing'] as const
+export type WorkStage = (typeof WORK_STAGES)[number]
+
+export interface Step {
+  /** '' uses the standard name, in the visitor's language. */
+  name: string
+  /** What clients read on their tracking page at this stage. '' uses the standard text. */
+  about: string
+  /** Switched off, the stage is left out of the steps. In progress is always on. */
+  on: boolean
+}
+export type Steps = Record<WorkStage, Step>
+
+const STANDARD: Step = { name: '', about: '', on: true }
+export const DEFAULT_STEPS: Steps = { sketch: STANDARD, in_progress: STANDARD, finishing: STANDARD }
+
+const isWork = (status: Status): status is WorkStage => (WORK_STAGES as readonly string[]).includes(status)
+
+/** Whatever was sent, as valid steps; anything odd keeps the value it had. */
+export function cleanSteps(input: unknown, current: Steps = DEFAULT_STEPS): Steps {
+  const data = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
+  const text = (value: unknown, max: number, fallback: string) =>
+    typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : fallback
+  const steps = { ...DEFAULT_STEPS }
+  for (const stage of WORK_STAGES) {
+    const step = (data[stage] && typeof data[stage] === 'object' ? data[stage] : {}) as Record<string, unknown>
+    steps[stage] = {
+      name: text(step.name, 30, current[stage].name),
+      about: text(step.about, 200, current[stage].about),
+      on: stage === 'in_progress' || (typeof step.on === 'boolean' ? step.on : current[stage].on),
+    }
+  }
+  return steps
+}
+
+/**
+ * The stages in order, without the ones switched off. A commission that is in a stage that was switched
+ * off later keeps it: pass its status and the stage stays in the list.
+ */
+export function pipelineOf(steps: Steps, keep?: Status): Status[] {
+  return PIPELINE.filter((status) => !isWork(status) || steps[status].on || status === keep)
+}
+
+/** The artist's own name for a stage, or '' where they kept the standard one. */
+export const ownStageName = (status: Status, steps: Steps): string => (isWork(status) ? steps[status].name : '')
+
+/** The artist's own line about a stage for clients, or '' where there is none. */
+export const ownStageAbout = (status: Status, steps: Steps): string => (isWork(status) ? steps[status].about : '')
+
+/** A stage's name for the dashboard, which is in English. */
+export const stageLabel = (status: Status, steps: Steps): string => ownStageName(status, steps) || STATUS_LABEL[status]

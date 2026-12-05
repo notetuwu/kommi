@@ -1,14 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { ACTIVE, STATUS_LABEL, type StreamAdmin, type StreamQueue } from '../../../../shared/types'
+import { ACTIVE, type StreamAdmin, type StreamQueue } from '../../../../shared/types'
 import { api } from '../../../api'
 import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
+import { useStages } from '../../../stages'
 import { Button, Checkbox, Modal } from '../../../ui'
 
 /** The order of the queue on stream, and who is in it. The same for every layout. */
 export function QueueDialog({ stream, onClose }: { stream: StreamAdmin; onClose: () => void }) {
   const { data } = useQuery(queries.overview())
+  const stages = useStages()
   const save = useSave({ save: (queue: StreamQueue) => api.setStreamQueue(queue), stores: queries.streamAdmin() })
   const { order, hidden } = stream.queue
   const place = (id: number) => (order.includes(id) ? order.indexOf(id) : order.length)
@@ -43,7 +45,7 @@ export function QueueDialog({ stream, onClose }: { stream: StreamAdmin; onClose:
           <span className="grow">
             <span className="clamp1">{c.title}</span>
             <span className="muted small" style={{ display: 'block' }}>
-              {c.clientName} · {STATUS_LABEL[c.status]}
+              {c.clientName} · {stages.label(c.status)}
             </span>
           </span>
           <Button

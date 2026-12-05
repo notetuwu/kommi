@@ -1,5 +1,5 @@
 import type { Context } from 'hono'
-import type { ChosenAddon, Commission, CommissionDetail, PublicTrack, Status } from '../shared/types'
+import type { Answer, ChosenAddon, Commission, CommissionDetail, PublicTrack, Status } from '../shared/types'
 import { clientByContact, clientLink, normContact } from './clients'
 import { db } from './db'
 import { fail } from './errors'
@@ -88,13 +88,15 @@ export function insertCommission(input: {
   addons?: ChosenAddon[]
   /** The terms the client accepted on the request form, and when. */
   terms?: { text: string; acceptedAt: string } | null
+  /** Answers to the artist's own questions. */
+  answers?: Answer[]
 }): { id: number; code: string } {
   const code = newTrackingCode()
   const stamp = now()
   const result = db
     .prepare(
-      `INSERT INTO commissions (code, client_name, client_contact, type_name, title, description, refs, status, price, due_date, created_at, updated_at, request_ip, addons, terms_text, terms_accepted_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO commissions (code, client_name, client_contact, type_name, title, description, refs, status, price, due_date, created_at, updated_at, request_ip, addons, terms_text, terms_accepted_at, answers)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       code,
@@ -113,6 +115,7 @@ export function insertCommission(input: {
       JSON.stringify(input.addons ?? []),
       input.terms?.text ?? null,
       input.terms?.acceptedAt ?? null,
+      JSON.stringify(input.answers ?? []),
     )
   return { id: Number(result.lastInsertRowid), code }
 }

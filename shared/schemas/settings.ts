@@ -33,6 +33,10 @@ export const settingsSchema = z.object({
   revisionRounds: keepNumber(0, 20),
   lateExtras: keep,
   emoteSuggest: keep,
+  /** Checked by `cleanQuestions` in shared/questions.ts. */
+  questions: z.unknown().optional(),
+  /** Checked by `cleanSteps` in shared/steps.ts. */
+  steps: z.unknown().optional(),
   /** Checked value by value by `cleanLook` in shared/look.ts. */
   look: z.unknown().optional(),
 })

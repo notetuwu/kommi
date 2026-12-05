@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { requestSchema } from '../../shared/schemas/request'
+import { readAnswers } from '../../shared/types'
 import { takesRequests } from '../away'
 import { captchaSiteKey, checkCaptcha } from '../captcha'
 import { normContact } from '../clients'
@@ -65,6 +66,17 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     const extras = addons.reduce((sum, addon) => sum + addon.amount, 0)
     if (extras > 0 || price !== null) price = (price ?? 0) + extras
 
+    // Answers are checked against the questions as they are now, and kept with their wording.
+    let sentAnswers: unknown = {}
+    try {
+      sentAnswers = data.answers ? JSON.parse(data.answers) : {}
+    } catch {
+      return fail(400, 'Please answer the questions again.')
+    }
+    const read = readAnswers(settings.questions, sentAnswers)
+    if ('error' in read) return fail(400, read.error)
+    const { answers } = read
+
     // The terms are kept exactly as they read at this moment, so later edits never change what was agreed.
     let terms: { text: string; acceptedAt: string } | null = null
     if (settings.terms.trim()) {
@@ -122,6 +134,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
         images: stored,
         addons,
         terms,
+        answers,
       }
       try {
         db.prepare(
@@ -160,9 +173,10 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
       requestIp: ip,
       addons,
       terms,
+      answers,
     })
     insertAttachments(id, stored)
-    announceRequest(c, id, { clientName, clientContact, title, description, images: stored, addons })
+    announceRequest(c, id, { clientName, clientContact, title, description, images: stored, addons, answers })
     return c.json({ code }, 201)
   })
 })

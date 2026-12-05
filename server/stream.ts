@@ -3,7 +3,16 @@ import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
-import { ACTIVE, type StreamAdmin, type StreamData, type StreamLayout, type StreamLayoutEntry } from '../shared/types'
+import {
+  ACTIVE,
+  ownStageName,
+  pipelineOf,
+  type StreamAdmin,
+  type StreamData,
+  type StreamLayout,
+  type StreamLayoutEntry,
+  WORK_STAGES,
+} from '../shared/types'
 import { takesRequests } from './away'
 import { DATA_DIR, db } from './db'
 import { fail } from './errors'
@@ -151,6 +160,10 @@ export function streamData(site: string): StreamData {
   const named = (r: Row) => (r.stream_show ? (r.title as string) : r.type_name || 'Commission')
   return {
     artist: settings.artistName,
+    stages: pipelineOf(settings.steps, current?.status),
+    names: Object.fromEntries(
+      WORK_STAGES.map((stage) => [stage, ownStageName(stage, settings.steps)]).filter(([, name]) => name),
+    ),
     open: takesRequests(settings) && !full,
     slotsLeft,
     site,

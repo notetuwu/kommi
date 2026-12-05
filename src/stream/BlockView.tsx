@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useState } from 'react'
-import { PIPELINE, type StreamBlock, type StreamData } from '../../shared/types'
-import { fillValues, progressOf, queueLines, stageName } from './values'
+import type { StreamBlock, StreamData } from '../../shared/types'
+import { fillValues, progressOf, queueLines, stageName, stagesOf } from './values'
 
 const FLEX = { left: 'flex-start', center: 'center', right: 'flex-end' }
 const VALIGN = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }
@@ -40,7 +40,7 @@ function Progress({ block, data }: { block: StreamBlock; data: StreamData }) {
       </div>
     )
   // Being requested is not a step worth showing on stream.
-  const steps = PIPELINE.slice(1)
+  const steps = stagesOf(data).slice(1)
   const at = data.current ? steps.indexOf(data.current.status) : -1
   return (
     <div className="stream-steps">

@@ -1,4 +1,6 @@
 import { DEFAULT_LOOK, type Look } from './look'
+import type { Question } from './questions'
+import { DEFAULT_STEPS, type Steps } from './steps'
 
 export interface SiteSettings {
   artistName: string
@@ -36,6 +38,10 @@ export interface SiteSettings {
   lateExtras: boolean
   /** While someone types where emotes work, matching emotes are offered in a small list. */
   emoteSuggest: boolean
+  /** The artist's own questions on the request form. */
+  questions: Question[]
+  /** What the working stages are called, and which are used. */
+  steps: Steps
   look: Look
 }
 
@@ -62,5 +68,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   revisionRounds: 0,
   lateExtras: true,
   emoteSuggest: true,
+  questions: [],
+  steps: DEFAULT_STEPS,
   look: DEFAULT_LOOK,
 }

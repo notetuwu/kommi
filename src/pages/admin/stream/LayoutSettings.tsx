@@ -1,8 +1,9 @@
 import { Trash2 } from 'lucide-react'
-import { PIPELINE, STATUS_LABEL, STREAM_FORMATS, type StreamLayoutEntry } from '../../../../shared/types'
+import { STREAM_FORMATS, type StreamLayoutEntry } from '../../../../shared/types'
 import { api } from '../../../api'
 import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
+import { useStages } from '../../../stages'
 import { Button, Field } from '../../../ui'
 import { NumberField } from './fields'
 import { Section } from './Section'
@@ -17,6 +18,7 @@ interface Props {
 /** The layout as a whole: its name, its size and the artist's own style rules. */
 export function LayoutSettings({ editor, layout, onDeleted }: Props) {
   const { draft, set } = editor
+  const stages = useStages()
   const remove = useSave({
     save: () => api.deleteStream(layout.id),
     stores: queries.streamAdmin(),
@@ -48,18 +50,21 @@ export function LayoutSettings({ editor, layout, onDeleted }: Props) {
         </div>
       </Section>
       <Section title="Words for the stages">
-        <p className="muted small">What viewers read for each stage. Empty uses the standard word.</p>
-        {PIPELINE.slice(1, -1).map((status) => (
-          <Field key={status} label={STATUS_LABEL[status]}>
-            <input
-              className="input"
-              maxLength={40}
-              value={draft.words[status] ?? ''}
-              placeholder={STATUS_LABEL[status]}
-              onChange={(e) => set({ words: { ...draft.words, [status]: e.target.value } })}
-            />
-          </Field>
-        ))}
+        <p className="muted small">What viewers read for each stage. Empty uses your name for it.</p>
+        {stages
+          .pipeline()
+          .slice(1, -1)
+          .map((status) => (
+            <Field key={status} label={stages.label(status)}>
+              <input
+                className="input"
+                maxLength={40}
+                value={draft.words[status] ?? ''}
+                placeholder={stages.label(status)}
+                onChange={(e) => set({ words: { ...draft.words, [status]: e.target.value } })}
+              />
+            </Field>
+          ))}
       </Section>
       <Section title="Advanced">
         <Field label="Custom CSS" hint="For anything the settings do not cover. Each block is #block- and its id.">

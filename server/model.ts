@@ -13,6 +13,7 @@ import type {
   Update,
   Work,
 } from '../shared/types'
+import { storedAnswers } from '../shared/types'
 import { db } from './db'
 import type { Row } from './http'
 import { pinsOf } from './pins'
@@ -64,6 +65,7 @@ export const mapCommission = (r: Row, settings: SiteSettings = getSettings()): C
   revisionsOwn: r.revisions ?? null,
   revisionsUsed: r.revisions_used ?? 0,
   termsAcceptedAt: r.terms_accepted_at ?? null,
+  answers: storedAnswers(r.answers),
   streamShow: !!r.stream_show,
   id: r.id,
   code: r.code,

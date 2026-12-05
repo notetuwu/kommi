@@ -1,6 +1,8 @@
 .stepper {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* One column per step: a site can leave stages out. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 .stepper .s {
   position: relative;

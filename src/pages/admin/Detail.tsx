@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
-import { STATUS_LABEL, type Status } from '../../../shared/types'
+import { type Status, stageLabel } from '../../../shared/types'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave, useSaveCommission } from '../../api/save'
@@ -9,6 +9,7 @@ import { formatDate, timeAgo } from '../../lib'
 import { useLive } from '../../live'
 import { useSite } from '../../site'
 import { Loader, PayBadge, StatusBadge } from '../../ui'
+import { AnswersCard } from './detail/AnswersCard'
 import { ClientCard } from './detail/ClientCard'
 import { DetailsForm } from './detail/DetailsForm'
 import { ExtrasCard } from './detail/ExtrasCard'
@@ -32,7 +33,7 @@ export default function Detail() {
   const move = useSaveCommission(id, {
     save: (status: Status) => api.updateCommission(id, { status }),
     refreshes: [queries.site()],
-    done: (_data, status) => `Status: ${STATUS_LABEL[status]}`,
+    done: (_data, status) => `Status: ${stageLabel(status, site.settings.steps)}`,
   })
   const remove = useSave({
     save: () => api.deleteCommission(id),
@@ -85,6 +86,7 @@ export default function Detail() {
       <div className="detail-grid">
         <div className="stack">
           <DetailsForm key={data.id} data={data} />
+          <AnswersCard data={data} />
           <Updates data={data} />
         </div>
 

@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { z } from 'zod'
 import { addonSchema, settingsSchema, typeSchema } from '../../shared/schemas/settings'
-import { cleanLook, type SiteSettings } from '../../shared/types'
+import { cleanLook, cleanQuestions, cleanSteps, type SiteSettings } from '../../shared/types'
 import { db } from '../db'
 import { fail } from '../errors'
 import { type AdminEnv, idParam, type Row } from '../http'
@@ -44,7 +44,7 @@ const typeRow = (data: z.infer<typeof typeSchema>) =>
 /** Site settings and the commission types on offer. */
 export const settingsApi = new Hono<AdminEnv>()
   .put('/admin/settings', validate('json', settingsSchema), (c) => {
-    const { look, ...data } = c.req.valid('json')
+    const { look, questions, steps, ...data } = c.req.valid('json')
     const current = getSettings()
     const currency = data.currency.toUpperCase()
     // Anything that was not sent, or makes no sense, keeps its saved value.
@@ -57,6 +57,8 @@ export const settingsApi = new Hono<AdminEnv>()
       accent: /^#[0-9a-fA-F]{6}$/.test(data.accent) ? data.accent : current.accent,
       paypalMe: paypalHandle(data.paypalMe),
       look: cleanLook(look, current.look),
+      questions: questions === undefined ? current.questions : cleanQuestions(questions),
+      steps: cleanSteps(steps, current.steps),
     }
     db.prepare(
       "INSERT INTO settings (key, value) VALUES ('site', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",

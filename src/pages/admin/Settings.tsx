@@ -28,7 +28,9 @@ import { ImportCard } from './settings/Import'
 import { LicencesCard } from './settings/Licences'
 import { LookPreview } from './settings/look/Preview'
 import { PageForm } from './settings/PageForm'
+import { QuestionsCard } from './settings/Questions'
 import { SlotsCard } from './settings/Slots'
+import { StepsCard } from './settings/Steps'
 import { TypesCard } from './settings/Types'
 import { useSettingsForm } from './settings/useSettingsForm'
 import { WorkflowCard } from './settings/Workflow'
@@ -102,6 +104,8 @@ export default function Settings() {
               <SlotsCard form={form} setForm={setForm} />
               <TypesCard />
               <AddonsCard lateExtras={form.lateExtras} toggle={toggle} />
+              <QuestionsCard form={form} setForm={setForm} />
+              <StepsCard form={form} setForm={setForm} />
               <WorkflowCard form={form} setForm={setForm} />
               <CalendarCard />
             </>

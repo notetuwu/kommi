@@ -103,3 +103,34 @@
   font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
   font-size: 0.85rem;
 }
+
+/* The artist's own questions: a choice is a row of options, each a little panel to pick. */
+.question-choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.question-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.question-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.question-option.picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.question-option input {
+  accent-color: var(--accent);
+}

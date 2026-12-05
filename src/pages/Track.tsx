@@ -8,6 +8,7 @@ import { t } from '../i18n'
 import { formatDate } from '../lib'
 import { useLive } from '../live'
 import { PublicShell, useSite } from '../site'
+import { useStages } from '../stages'
 import { Empty, Loader, STATUS_ICON, StatusBadge, Stepper } from '../ui'
 import { AwayNotice } from './home/AwayNotice'
 import { Conversation } from './track/Conversation'
@@ -24,6 +25,7 @@ export default function Track() {
   /** They just arrived from the link in their confirmation email. */
   const justConfirmed = (useLocation().state as { confirmed?: boolean } | null)?.confirmed === true
   const { site } = useSite()
+  const stages = useStages()
   const { currency, contact } = site.settings
   const cache = useQueryClient()
   const { data, error } = useQuery(queries.track(code))
@@ -119,7 +121,7 @@ export default function Track() {
           <div className="track-status">
             <StatusIcon style={{ width: 20, height: 20, flex: 'none', color: 'var(--accent-ink)' }} />
             <span>
-              <strong>{t(`common.status.${data.status}`)}.</strong> {t(`track.blurb.${data.status}`)}
+              <strong>{stages.name(data.status)}.</strong> {stages.about(data.status)}
             </span>
           </div>
           {!stopped && data.status !== 'completed' && <AwayNotice />}

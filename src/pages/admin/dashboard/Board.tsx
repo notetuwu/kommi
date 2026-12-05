@@ -1,11 +1,12 @@
 import { type DragEvent, useState } from 'react'
 import { Link } from 'react-router'
-import { type Commission, STATUS_LABEL, type Status } from '../../../../shared/types'
+import type { Commission, Status } from '../../../../shared/types'
 import { money } from '../../../lib'
+import { useStages } from '../../../stages'
 import { DueTag, PayBar, StatusBadge } from '../../../ui'
 
-const BOARD_COLUMNS: Status[] = ['queued', 'sketch', 'in_progress', 'finishing', 'completed']
 const COMPLETED_ON_BOARD = 6
+const ORDER: Status[] = ['queued', 'sketch', 'in_progress', 'finishing', 'completed']
 
 interface Props {
   searched: Commission[]
@@ -19,6 +20,10 @@ interface Props {
 export function Board({ searched, currency, setStatus, onMore }: Props) {
   const [dragId, setDragId] = useState<number | null>(null)
   const [overColumn, setOverColumn] = useState<Status | null>(null)
+  const stages = useStages()
+  // A stage that is switched off keeps its column while a commission is still in it.
+  const used = stages.pipeline()
+  const columns = ORDER.filter((status) => used.includes(status) || searched.some((c) => c.status === status))
 
   const onDrop = (e: DragEvent, status: Status) => {
     e.preventDefault()
@@ -30,7 +35,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
 
   return (
     <div className="board">
-      {BOARD_COLUMNS.map((status) => {
+      {columns.map((status) => {
         let cards = searched.filter((c) => c.status === status)
         let hidden = 0
         if (status === 'completed') {
@@ -43,7 +48,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
         return (
           <section
             key={status}
-            aria-label={STATUS_LABEL[status]}
+            aria-label={stages.label(status)}
             className={`col ${overColumn === status ? 'over' : ''}`}
             onDragOver={(e) => {
               e.preventDefault()

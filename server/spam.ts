@@ -1,5 +1,5 @@
 import type { Context } from 'hono'
-import type { Block, ChosenAddon } from '../shared/types'
+import type { Answer, Block, ChosenAddon } from '../shared/types'
 import { normContact } from './clients'
 import type { StoredReference } from './commissions'
 import { MIN } from './config'
@@ -56,6 +56,7 @@ export interface PendingPayload {
   /** Missing on requests that were waiting when these were introduced. */
   addons?: ChosenAddon[]
   terms?: { text: string; acceptedAt: string } | null
+  answers?: Answer[]
 }
 
 function cleanUpSpamData() {
@@ -92,14 +93,15 @@ export function startSpamCleanup() {
 export function announceRequest(
   c: Context,
   id: number,
-  p: Pick<PendingPayload, 'clientName' | 'clientContact' | 'title' | 'description' | 'images' | 'addons'>,
+  p: Pick<PendingPayload, 'clientName' | 'clientContact' | 'title' | 'description' | 'images' | 'addons' | 'answers'>,
 ) {
   const extras = p.addons?.length
     ? `\n\nExtras: ${p.addons.map((a) => (a.qty > 1 ? `${a.qty} x ${a.name}` : a.name)).join(', ')}`
     : ''
+  const answers = p.answers?.length ? `\n\n${p.answers.map((a) => `${a.question}\n${a.answer}`).join('\n\n')}` : ''
   tellArtist(
     `New commission request from ${p.clientName}`,
-    `${p.clientName} (${p.clientContact}) asked for: ${p.title}\n\n${p.description}${extras}\n\n${p.images.length} reference image(s) attached.`,
+    `${p.clientName} (${p.clientContact}) asked for: ${p.title}\n\n${p.description}${answers}${extras}\n\n${p.images.length} reference image(s) attached.`,
     `${siteUrl(c)}/admin/c/${id}`,
   )
 }

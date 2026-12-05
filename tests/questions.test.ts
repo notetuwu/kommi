@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest'
+import { ok, refused, startSite } from './helpers'
+
+const site = await startSite()
+const artist = site.browser()
+await artist.login()
+const { admin } = artist.api
+const client = site.browser()
+const settings = async () => (await ok(artist.api.public.site.$get())).settings
+const request = (answers: Record<string, string>) =>
+  client.api.public.requests.$post({
+    form: {
+      name: 'Alex Example',
+      contact: 'alex@example.com',
+      description: 'A portrait of my cat, please.',
+      answers: JSON.stringify(answers),
+    },
+  })
+
+describe('your own questions', () => {
+  it('keeps only usable questions', async () => {
+    const questions = [
+      { id: 'size', label: 'Which size?', kind: 'choice', options: ['Bust', 'Full body', 'Bust'], required: true },
+      { id: 'adult', label: 'I am over 18', kind: 'check', required: false },
+      { id: 'when', label: '  When do you need it?  ', kind: 'long' },
+      { id: 'empty', label: 'A choice without options', kind: 'choice', options: [] },
+      { id: 'nolabel', label: '' },
+    ]
+    const saved = await ok(admin.settings.$put({ json: { ...(await settings()), questions } }))
+    expect(saved.questions.map((q) => [q.id, q.label, q.options])).toEqual([
+      ['size', 'Which size?', ['Bust', 'Full body']],
+      ['adult', 'I am over 18', []],
+      ['when', 'When do you need it?', []],
+    ])
+  })
+
+  it('refuses a request without a required answer, or with one that was not offered', async () => {
+    await refused(request({}), 400)
+    await refused(request({ size: 'Half body' }), 400)
+  })
+
+  it('keeps the answers with the questions as they were worded', async () => {
+    const answer = await ok(request({ size: 'Full body', adult: 'yes', when: 'By March\nif possible' }))
+    expect('code' in answer).toBe(true)
+    const { commissions } = await ok(admin.commissions.$get())
+    const id = String(commissions[0].id)
+    const before = await ok(admin.commissions[':id'].$get({ param: { id } }))
+    expect(before.answers).toEqual([
+      { question: 'Which size?', answer: 'Full body' },
+      { question: 'I am over 18', answer: 'Yes' },
+      { question: 'When do you need it?', answer: 'By March\nif possible' },
+    ])
+    const current = await settings()
+    const reworded = current.questions.map((q) => (q.id === 'size' ? { ...q, label: 'Size' } : q))
+    await ok(admin.settings.$put({ json: { ...current, questions: reworded } }))
+    expect((await ok(admin.commissions[':id'].$get({ param: { id } }))).answers).toEqual(before.answers)
+  })
+})
+
+describe('stages', () => {
+  it('can be renamed and switched off, but In progress stays', async () => {
+    const steps = {
+      sketch: { name: '  Lineart ', about: 'Clean lines first.', on: false },
+      in_progress: { name: 'Colour', about: '', on: false },
+      finishing: { name: '', about: '', on: true },
+    }
+    const saved = await ok(admin.settings.$put({ json: { ...(await settings()), steps } }))
+    expect(saved.steps).toEqual({
+      sketch: { name: 'Lineart', about: 'Clean lines first.', on: false },
+      in_progress: { name: 'Colour', about: '', on: true },
+      finishing: { name: '', about: '', on: true },
+    })
+    // Leaving the stages out keeps them as they are.
+    const { steps: _steps, ...rest } = await settings()
+    expect((await ok(admin.settings.$put({ json: rest }))).steps).toEqual(saved.steps)
+  })
+})

@@ -1,15 +1,17 @@
 import { Ban, RotateCcw } from 'lucide-react'
-import { type CommissionDetail, STATUS_LABEL, type Status } from '../../../../shared/types'
+import type { CommissionDetail, Status } from '../../../../shared/types'
+import { useStages } from '../../../stages'
 import { Button, Stepper } from '../../../ui'
 
 /** The row of steps for moving a commission along, or the way back for one that was stopped. */
 export function StatusCard({ data, setStatus }: { data: CommissionDetail; setStatus: (status: Status) => void }) {
   const stopped = data.status === 'declined' || data.status === 'cancelled'
+  const stages = useStages()
   return (
     <div className="card pad status-card">
       {stopped ? (
         <div className="row between wrap">
-          <span className="muted">This commission was {STATUS_LABEL[data.status].toLowerCase()}.</span>
+          <span className="muted">This commission was {stages.label(data.status).toLowerCase()}.</span>
           <Button variant="secondary" size="sm" onClick={() => setStatus('queued')}>
             <RotateCcw />
             Reopen and add to queue
@@ -25,7 +27,7 @@ export function StatusCard({ data, setStatus }: { data: CommissionDetail; setSta
               size="sm"
               onClick={() => {
                 const next: Status = data.status === 'requested' ? 'declined' : 'cancelled'
-                if (window.confirm(`Mark this commission as ${STATUS_LABEL[next].toLowerCase()}?`)) setStatus(next)
+                if (window.confirm(`Mark this commission as ${stages.label(next).toLowerCase()}?`)) setStatus(next)
               }}
             >
               <Ban />

@@ -1,7 +1,14 @@
 import type { Context } from 'hono'
 import { asHtml } from '../shared/email-html'
 import { type EmailKey, type EmailOverrides, type EmailText, emailTemplate } from '../shared/emails'
-import { type Commission, DEFAULT_SETTINGS, type SiteSettings, storedLook } from '../shared/types'
+import {
+  type Commission,
+  cleanQuestions,
+  cleanSteps,
+  DEFAULT_SETTINGS,
+  type SiteSettings,
+  storedLook,
+} from '../shared/types'
 import { db } from './db'
 import { renderEmail } from './email-html'
 import { type Row, siteUrl } from './http'
@@ -13,7 +20,13 @@ export function getSettings(): SiteSettings {
   try {
     const stored = JSON.parse(row.value) as Partial<SiteSettings>
     // Settings added in a newer version get their standard value on sites set up before it.
-    return { ...DEFAULT_SETTINGS, ...stored, look: storedLook(stored.look) }
+    return {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      look: storedLook(stored.look),
+      questions: cleanQuestions(stored.questions),
+      steps: cleanSteps(stored.steps),
+    }
   } catch {
     return DEFAULT_SETTINGS
   }

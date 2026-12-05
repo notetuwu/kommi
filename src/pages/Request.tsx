@@ -14,9 +14,11 @@ import { ImagePicker } from '../images'
 import { PublicShell, useSite } from '../site'
 import { Button, Checkbox, Field, FormError } from '../ui'
 import { Choices } from './request/Choices'
+import { ContactFields } from './request/Contact'
 import { AwaitingConfirm, Closed, Sent } from './request/Outcomes'
+import { Questions } from './request/Questions'
 
-const schema = requestSchema.omit({ addons: true, terms: true, captcha: true }).extend({
+const schema = requestSchema.omit({ addons: true, terms: true, captcha: true, answers: true }).extend({
   typeId: z.string(),
   /** How many of each extra are wanted, by its id. */
   picked: z.record(z.string(), z.number()),
@@ -44,6 +46,8 @@ export default function Request() {
     },
   })
   const [images, setImages] = useState<File[]>([])
+  /** Answers to the artist's own questions, by question id. */
+  const [answers, setAnswers] = useState<Record<string, string>>({})
   const [captcha, setCaptcha] = useState('')
   /** Bumped after a failed attempt, to get a fresh spam-check token: each one works once. */
   const [captchaRound, setCaptchaRound] = useState(0)
@@ -61,7 +65,14 @@ export default function Request() {
     },
   })
   const submit = form.handleSubmit(({ picked, accepted, ...fields }) =>
-    send.mutate({ ...fields, addons: JSON.stringify(picked), terms: accepted ? '1' : '', captcha, images }),
+    send.mutate({
+      ...fields,
+      addons: JSON.stringify(picked),
+      answers: JSON.stringify(answers),
+      terms: accepted ? '1' : '',
+      captcha,
+      images,
+    }),
   )
 
   if (send.data) {
@@ -89,32 +100,7 @@ export default function Request() {
           />
 
           <div className="form-grid">
-            <Field label={t('request.name')}>
-              <input className="input" {...form.register('name')} required maxLength={80} autoComplete="name" />
-            </Field>
-            {site.confirmEmail ? (
-              <Field label={t('request.email')} hint={t('request.emailHint')}>
-                <input
-                  className="input"
-                  type="email"
-                  {...form.register('contact')}
-                  required
-                  maxLength={160}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                />
-              </Field>
-            ) : (
-              <Field label={t('request.contact')} hint={t('request.contactHint')}>
-                <input
-                  className="input"
-                  {...form.register('contact')}
-                  required
-                  maxLength={160}
-                  placeholder="you@example.com"
-                />
-              </Field>
-            )}
+            <ContactFields register={form.register} confirmEmail={site.confirmEmail} />
             <Field label={t('request.titleLabel')} optional className="full">
               <input
                 className="input"
@@ -133,6 +119,11 @@ export default function Request() {
                 rows={6}
               />
             </Field>
+            <Questions
+              questions={settings.questions}
+              answers={answers}
+              onAnswer={(id, answer) => setAnswers((all) => ({ ...all, [id]: answer }))}
+            />
             <div className="field full">
               <span className="label">
                 {t('request.images')}
