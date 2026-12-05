@@ -1,18 +1,20 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { workUrl } from '../../api'
 import { Emotes } from '../../emotes'
 import { t } from '../../i18n'
+import { isFeatured, pieceKey, piecesOf } from '../../pieces'
 import { useSite } from '../../site'
 import { StatusBadge, Stepper } from '../../ui'
 import { About } from './About'
 import { AwayNotice } from './AwayNotice'
+import { PieceTile } from './PieceTile'
 import { WaitlistBox } from './Waitlist'
 
 /** The top of the home page: who this is, whether commissions are open, and a few pieces. */
 export function Hero() {
-  const { settings, works, full, slotsLeft, taking: open } = useSite().site
-  const featured = works.slice(0, 3)
+  const { settings, works, media, full, slotsLeft, taking: open } = useSite().site
+  // The pieces starred in Showcase; without any, the example card is shown instead.
+  const featured = piecesOf(works, media).filter(isFeatured).slice(0, 3)
   /** Open, and there is a slot to take. */
   const taking = open && !full
   return (
@@ -65,8 +67,10 @@ export function Hero() {
 
         {featured.length > 0 ? (
           <div className={`hero-collage n${featured.length}`} aria-hidden="true">
-            {featured.map((work) => (
-              <img key={work.id} src={workUrl(work.id, 'thumb')} alt="" />
+            {featured.map((piece) => (
+              <span key={pieceKey(piece)} className={`collage-piece ${piece.kind}`}>
+                <PieceTile piece={piece} />
+              </span>
             ))}
           </div>
         ) : (

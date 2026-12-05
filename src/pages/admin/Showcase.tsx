@@ -5,11 +5,11 @@ import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSaveShowcase } from '../../api/save'
 import { Lightbox, UploadButton } from '../../images'
-import { pieceKey, piecesOf, toLightbox } from '../../pieces'
+import { piecesOf, toLightbox } from '../../pieces'
 import { Button, Empty, Loader } from '../../ui'
-import { MediaCard, MediaUploadButton } from './showcase/MediaCard'
+import { MediaUploadButton } from './showcase/MediaCard'
+import { PieceGrid } from './showcase/PieceGrid'
 import { ReviewEditor, ReviewRow } from './showcase/Reviews'
-import { WorkCard } from './showcase/WorkCard'
 
 export default function Showcase() {
   const { data } = useQuery(queries.showcase())
@@ -57,23 +57,20 @@ export default function Showcase() {
             top of your home page.
           </Empty>
         ) : (
-          <div className="work-grid">
-            {pieces.map((piece, i) =>
-              piece.kind === 'image' ? (
-                <WorkCard
-                  key={pieceKey(piece)}
-                  work={piece.work}
-                  onOpen={() => setViewing(i)}
-                  onTitle={(title) => rename.mutate({ id: piece.work.id, title })}
-                  onDelete={() => {
-                    if (window.confirm('Remove this image from your gallery?')) remove.mutate(piece.work.id)
-                  }}
-                />
-              ) : (
-                <MediaCard key={pieceKey(piece)} media={piece.media} onOpen={() => setViewing(i)} />
-              ),
-            )}
-          </div>
+          <>
+            <p className="muted small" style={{ marginBottom: 12 }}>
+              Drag a piece to move it. Star up to three to show them at the top of your home page; without any stars,
+              the example card is shown there instead.
+            </p>
+            <PieceGrid
+              pieces={pieces}
+              onOpen={setViewing}
+              onTitle={(id, title) => rename.mutate({ id, title })}
+              onDelete={(id) => {
+                if (window.confirm('Remove this image from your gallery?')) remove.mutate(id)
+              }}
+            />
+          </>
         )}
       </div>
 

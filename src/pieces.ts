@@ -5,14 +5,14 @@ import type { LightboxItem } from './lightbox'
 /** One piece of the portfolio: a picture, or a recording or video. */
 export type Piece = { kind: 'image'; work: Work } | { kind: 'audio' | 'video'; media: ShowcaseMedia }
 
-/** Pictures, recordings and videos together, newest first. */
+/** Pictures, recordings and videos together, in the order set in Showcase (newest first where none was set). */
 export function piecesOf(works: Work[], media: ShowcaseMedia[]): Piece[] {
   const all: Piece[] = [
     ...works.map((work) => ({ kind: 'image' as const, work })),
     ...media.map((m) => ({ kind: m.kind, media: m })),
   ]
-  const when = (piece: Piece) => (piece.kind === 'image' ? piece.work.createdAt : piece.media.createdAt)
-  return all.sort((a, b) => when(b).localeCompare(when(a)))
+  const of = (piece: Piece) => (piece.kind === 'image' ? piece.work : piece.media)
+  return all.sort((a, b) => of(a).sort - of(b).sort || of(b).createdAt.localeCompare(of(a).createdAt))
 }
 
 export const pieceKey = (piece: Piece) => (piece.kind === 'image' ? `w${piece.work.id}` : `m${piece.media.id}`)
@@ -28,3 +28,6 @@ export const toLightbox = (piece: Piece): LightboxItem =>
         title: piece.work.title,
       }
     : { src: showcaseMediaUrl(piece.media.id), title: piece.media.title, media: piece.kind }
+
+/** Starred to be shown at the top of the home page. */
+export const isFeatured = (piece: Piece) => (piece.kind === 'image' ? piece.work.featured : piece.media.featured)

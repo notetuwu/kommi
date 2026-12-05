@@ -27,6 +27,10 @@ export interface Work {
   width: number
   height: number
   createdAt: string
+  /** Its place in the portfolio, shared with recordings and videos: lower comes first. */
+  sort: number
+  /** Starred to be shown at the top of the home page. */
+  featured: boolean
 }
 
 export interface Review {
@@ -48,6 +52,8 @@ export interface ShowcaseMedia {
   title: string
   kind: 'audio' | 'video'
   createdAt: string
+  sort: number
+  featured: boolean
 }
 
 export interface Showcase {

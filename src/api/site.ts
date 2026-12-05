@@ -71,6 +71,9 @@ export const siteApi = {
   notifyWaitlist: () => send(admin.waitlist.notify.$post()),
 
   showcase: () => send(admin.showcase.$get()),
+  reorderShowcase: (order: string[]) => send(admin.showcase.order.$put({ json: { order } })),
+  featurePiece: ({ key, featured }: { key: string; featured: boolean }) =>
+    send(admin.showcase.featured.$put({ json: { key, featured } })),
   updateShowcaseMedia: (mediaId: number, title: string) =>
     send(admin['showcase-media'][':id'].$patch({ param: id(mediaId), json: { title } })),
   deleteShowcaseMedia: (mediaId: number) => send(admin['showcase-media'][':id'].$delete({ param: id(mediaId) })),

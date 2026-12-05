@@ -1,13 +1,19 @@
 import { Hono } from 'hono'
 import { workSchema } from '../../shared/schemas/request'
-import { approveReviewSchema, newReviewSchema, workTitleSchema } from '../../shared/schemas/showcase'
+import {
+  approveReviewSchema,
+  featuredSchema,
+  newReviewSchema,
+  showcaseOrderSchema,
+  workTitleSchema,
+} from '../../shared/schemas/showcase'
 import { db } from '../db'
 import { fail } from '../errors'
 import { removeFile, storeFile } from '../files'
 import { type AdminEnv, idParam, now, type Row, readUpload } from '../http'
 import { removeImage, storeWork, withUploadSlot } from '../images'
 import { sniffMedia } from '../media'
-import { showcase } from '../model'
+import { firstPlace, showcase } from '../showcase'
 import { check, takesUpload, validate } from '../validate'
 
 /** The gallery and the reviews. */
@@ -20,11 +26,11 @@ export const showcaseApi = new Hono<AdminEnv>()
       if (!files.length) return fail(400, 'Choose at least one image.')
       const { title } = check(workSchema, texts)
       const insert = db.prepare(
-        'INSERT INTO works (file_key, title, width, height, size, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+        'INSERT INTO works (file_key, title, width, height, size, created_at, sort) VALUES (?, ?, ?, ?, ?, ?, ?)',
       )
       for (const file of files) {
         const image = await storeWork(file)
-        insert.run(image.key, title, image.width, image.height, image.size, now())
+        insert.run(image.key, title, image.width, image.height, image.size, now(), firstPlace())
       }
       return c.json(showcase(), 201)
     }),
@@ -55,8 +61,8 @@ export const showcaseApi = new Hono<AdminEnv>()
         return fail(400, 'This site can play MP3, WAV, OGG, FLAC and M4A sound, and MP4, MOV and WebM video.')
       }
       db.prepare(
-        'INSERT INTO showcase_media (file_key, kind, mime, title, size, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      ).run(stored.key, found.kind, found.mime, title, stored.size, now())
+        'INSERT INTO showcase_media (file_key, kind, mime, title, size, created_at, sort) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      ).run(stored.key, found.kind, found.mime, title, stored.size, now(), firstPlace())
       return c.json(showcase(), 201)
     }),
   )
@@ -73,6 +79,41 @@ export const showcaseApi = new Hono<AdminEnv>()
     if (!row) return fail(404, 'Not found.')
     db.prepare('DELETE FROM showcase_media WHERE id = ?').run(row.id)
     removeFile(row.file_key)
+    return c.json(showcase())
+  })
+
+  /** The order of the portfolio, as keys: "w12" for a picture, "m3" for a recording or video. */
+  .put('/admin/showcase/order', validate('json', showcaseOrderSchema), (c) => {
+    const setWork = db.prepare('UPDATE works SET sort = ? WHERE id = ?')
+    const setMedia = db.prepare('UPDATE showcase_media SET sort = ? WHERE id = ?')
+    db.transaction(() => {
+      c.req.valid('json').order.forEach((key, place) => {
+        const id = Number(key.slice(1))
+        if (key[0] === 'w') setWork.run(place, id)
+        else if (key[0] === 'm') setMedia.run(place, id)
+      })
+    })()
+    return c.json(showcase())
+  })
+
+  /** Stars a piece to be shown at the top of the home page, or takes the star away. Up to three. */
+  .put('/admin/showcase/featured', validate('json', featuredSchema), (c) => {
+    const { key, featured } = c.req.valid('json')
+    const table = key[0] === 'm' ? 'showcase_media' : 'works'
+    if (featured) {
+      const starred = (
+        db
+          .prepare(
+            'SELECT (SELECT COUNT(*) FROM works WHERE featured = 1) + (SELECT COUNT(*) FROM showcase_media WHERE featured = 1) AS n',
+          )
+          .get() as Row
+      ).n as number
+      if (starred >= 3) return fail(400, 'Up to three pieces can be at the top. Take the star off one first.')
+    }
+    const result = db
+      .prepare(`UPDATE ${table} SET featured = ? WHERE id = ?`)
+      .run(Number(featured), Number(key.slice(1)))
+    if (!result.changes) return fail(404, 'Not found.')
     return c.json(showcase())
   })
 
