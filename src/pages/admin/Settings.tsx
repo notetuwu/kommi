@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Brush, HardDriveDownload, History, Mail, Plug, Save, ShieldAlert, Store, UserRound, Users } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
@@ -24,6 +24,7 @@ import { DataCard } from './settings/DataCard'
 import { IconCard } from './settings/Icon'
 import { ImportCard } from './settings/Import'
 import { LicencesCard } from './settings/Licences'
+import { LookPreview } from './settings/look/Preview'
 import { PageForm } from './settings/PageForm'
 import { SlotsCard } from './settings/Slots'
 import { TypesCard } from './settings/Types'
@@ -50,6 +51,8 @@ export default function Settings() {
   const cache = useQueryClient()
   const update = useQuery(queries.changelog()).data?.update
   const session = useQuery(queries.me()).data ?? null
+  /** The live preview of the site beside the Appearance settings. */
+  const [preview, setPreview] = useState(false)
 
   // Appearance changes show at once while editing; leaving without saving puts the saved look back.
   const saved = useRef(site.settings)
@@ -110,8 +113,9 @@ export default function Settings() {
           )}
           {tab === 'appearance' && (
             <>
-              <AppearanceCards form={form} setForm={setForm} />
-              <BackdropCard form={form} setForm={setForm} />
+              <AppearanceCards form={form} setForm={setForm} preview={preview} onPreview={setPreview} />
+              <BackdropCard form={form} setForm={setForm} preview={preview} onPreview={setPreview} />
+              {preview && <LookPreview form={form} onClose={() => setPreview(false)} />}
               <IconCard form={form} setForm={setForm} />
             </>
           )}

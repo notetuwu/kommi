@@ -114,6 +114,9 @@ export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'
   set('--l-backdrop', picture(look.backgroundImage || look.backgroundImageDark))
   set('--d-backdrop', picture(look.backgroundImageDark || look.backgroundImage))
   set('--backdrop-size', look.backgroundFit === 'tile' ? 'auto' : 'cover')
+  set('--backdrop-position', look.backgroundFit === 'tile' ? null : `${look.backgroundX}% ${look.backgroundY}%`)
+  root.dataset.column = look.column
+  root.dataset.columnLine = look.columnLine
   set('--backdrop-repeat', look.backgroundFit === 'tile' ? 'repeat' : 'no-repeat')
   set('--backdrop-attachment', look.backgroundFixed ? 'fixed' : 'absolute')
   set('--veil', String(look.veil / 100))

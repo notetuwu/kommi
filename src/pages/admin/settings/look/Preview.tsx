@@ -8,6 +8,12 @@ import { PREVIEW_FRAME, usePreviewSender } from '../../../../preview'
 import { Button } from '../../../../ui'
 import { Choice } from '../LookParts'
 
+/** Whether the preview is open, and how the cards that offer it open and close it. */
+export interface PreviewProps {
+  preview: boolean
+  onPreview: (open: boolean) => void
+}
+
 /** How wide the page is drawn before it is shrunk to fit the pane. */
 const WIDTHS = { desktop: 1180, phone: 412 }
 

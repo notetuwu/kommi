@@ -5,13 +5,14 @@ import { useSave } from '../../../api/save'
 import { UploadButton } from '../../../images'
 import { backdropUrl } from '../../../look'
 import { useSite } from '../../../site'
-import { Button, Switch, useTheme } from '../../../ui'
-import { Choice, type LookProps, Range } from './LookParts'
+import { Button } from '../../../ui'
+import { BackdropOptions } from './BackdropOptions'
+import type { LookProps } from './LookParts'
+import type { PreviewProps } from './look/Preview'
 
 /** A picture behind the public pages, and how much of it the page lets through. */
-export function BackdropCard({ form, setForm }: LookProps) {
+export function BackdropCard({ form, setForm, preview, onPreview }: LookProps & PreviewProps) {
   const { setSettings } = useSite()
-  const theme = useTheme()
   const look = form.look
   const setLook = (change: Partial<Look>) => setForm((f) => ({ ...f, look: { ...f.look, ...change } }))
 
@@ -96,73 +97,7 @@ export function BackdropCard({ form, setForm }: LookProps) {
         A bright picture rarely suits dark mode, so each mode can have its own. One picture alone is used for both.
       </p>
 
-      {any && (
-        <>
-          <span className="label">How it looks in {theme} mode</span>
-          <div
-            className="backdrop-preview"
-            style={{
-              backgroundSize: look.backgroundFit === 'tile' ? '25%' : 'cover',
-              backgroundRepeat: look.backgroundFit === 'tile' ? 'repeat' : 'no-repeat',
-            }}
-          >
-            <div
-              className="card"
-              style={{
-                background: `color-mix(in srgb, var(--surface) ${look.panelOpacity}%, transparent)`,
-                backdropFilter: look.panelBlur && look.panelOpacity < 100 ? 'blur(8px)' : 'none',
-              }}
-            >
-              <strong>A panel on your page</strong>
-              <p className="muted small">This is how text sits on top of your picture.</p>
-            </div>
-          </div>
-          <div className="form-grid">
-            <Range
-              label="Soften the picture"
-              hint="Lays your page colour over it, so text and panels stand out."
-              value={look.veil}
-              min={0}
-              max={95}
-              onChange={(veil) => setLook({ veil })}
-            />
-            <Range
-              label="How solid the panels are"
-              hint="Lower lets more of the picture show through them."
-              value={look.panelOpacity}
-              min={40}
-              max={100}
-              onChange={(panelOpacity) => setLook({ panelOpacity })}
-            />
-          </div>
-          <div>
-            <span className="label">Size</span>
-            <div style={{ marginTop: 8 }}>
-              <Choice
-                label="Size"
-                value={look.backgroundFit}
-                onPick={(backgroundFit) => setLook({ backgroundFit })}
-                options={[
-                  ['cover', 'Fill the screen'],
-                  ['tile', 'Repeat as a pattern'],
-                ]}
-              />
-            </div>
-          </div>
-          <Switch
-            checked={look.backgroundFixed}
-            onChange={(backgroundFixed) => setLook({ backgroundFixed })}
-            title="Keep the picture still"
-            description="The page scrolls over it. When off, the picture scrolls along with the page."
-          />
-          <Switch
-            checked={look.panelBlur}
-            onChange={(panelBlur) => setLook({ panelBlur })}
-            title="Frosted panels"
-            description="Panels blur what is behind them, which keeps text easy to read."
-          />
-        </>
-      )}
+      {any && <BackdropOptions look={look} setLook={setLook} preview={preview} onPreview={onPreview} />}
     </div>
   )
 }

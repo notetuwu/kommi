@@ -42,6 +42,17 @@ export interface Look {
   /** Key of the uploaded app icon (the small picture in the browser tab and on a phone's home screen), '' for the built-in one. Set by uploading. */
   icon: string
   backgroundFit: 'cover' | 'tile'
+  /** Which part of a picture that fills the screen is kept in view, in percent from its left and from its top. */
+  backgroundX: number
+  backgroundY: number
+  /**
+   * The column of page colour down the middle, which the page's contents sit on. soft: fades out at its
+   * sides. straight: clean edges from top to bottom. floating: a rounded panel with room around it.
+   * none: no column, only the panels themselves.
+   */
+  column: 'soft' | 'straight' | 'floating' | 'none'
+  /** A line along the column's edges: none, down its two sides, or all the way round. */
+  columnLine: 'none' | 'sides' | 'around'
   /** The picture stays in place while the page scrolls over it. */
   backgroundFixed: boolean
   /** How much of the page colour is laid over the picture, in percent (0 shows it as it is). */
@@ -72,6 +83,10 @@ export const DEFAULT_LOOK: Look = {
   backgroundImageDark: '',
   icon: '',
   backgroundFit: 'cover',
+  backgroundX: 50,
+  backgroundY: 0,
+  column: 'soft',
+  columnLine: 'none',
   backgroundFixed: true,
   veil: 40,
   panelOpacity: 92,
@@ -122,6 +137,10 @@ export function cleanLook(input: unknown, current: Look): Look {
     backgroundImageDark: current.backgroundImageDark,
     icon: current.icon,
     backgroundFit: oneOf(data.backgroundFit, ['cover', 'tile'] as const, current.backgroundFit),
+    backgroundX: percent(data.backgroundX, 0, 100, current.backgroundX),
+    backgroundY: percent(data.backgroundY, 0, 100, current.backgroundY),
+    column: oneOf(data.column, ['soft', 'straight', 'floating', 'none'] as const, current.column),
+    columnLine: oneOf(data.columnLine, ['none', 'sides', 'around'] as const, current.columnLine),
     backgroundFixed: flag(data.backgroundFixed, current.backgroundFixed),
     veil: percent(data.veil, 0, 95, current.veil),
     panelOpacity: percent(data.panelOpacity, 40, 100, current.panelOpacity),

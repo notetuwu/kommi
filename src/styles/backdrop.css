@@ -1,0 +1,83 @@
+/* The picture behind the public pages, and the column and panels that lie on it. Values come from src/look.ts. */
+
+/* The background picture, behind everything, with the page colour laid over it as a veil. */
+body.has-backdrop::before,
+body.has-backdrop::after {
+  content: '';
+  position: var(--backdrop-attachment, fixed);
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body.has-backdrop {
+  position: relative;
+}
+body.has-backdrop::before {
+  background-image: var(--backdrop);
+  background-size: var(--backdrop-size, cover);
+  background-repeat: var(--backdrop-repeat, no-repeat);
+  background-position: var(--backdrop-position, center top);
+}
+body.has-backdrop::after {
+  background: var(--bg);
+  opacity: var(--veil, 0);
+}
+
+/* The page itself is a column down the middle; the picture shows at its sides (see the background template).
+   The column is drawn behind the page's contents and runs all the way down into the footer. How its
+   edges look is the artist's choice (Settings -> Appearance -> Background picture). */
+body.has-backdrop #root > main {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 96px;
+}
+body.has-backdrop #root > main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--column);
+  backdrop-filter: var(--panel-blur, none);
+}
+/* The gap above the footer is part of the column now. */
+body.has-backdrop .site-footer {
+  margin-top: 0;
+}
+
+/* Soft: fades out at its sides where there is room, so it reads as part of the picture. */
+@media (min-width: 1360px) {
+  :root[data-column='soft'] body.has-backdrop #root > main::before {
+    inset: 0 -72px;
+    mask-image: linear-gradient(90deg, transparent, #000 120px, #000 calc(100% - 120px), transparent);
+  }
+}
+/* Floating: a rounded panel of its own, clear of the header and the footer. */
+:root[data-column='floating'] body.has-backdrop #root > main {
+  width: calc(100% - 32px);
+  margin: 28px auto;
+  padding-bottom: 56px;
+}
+:root[data-column='floating'] body.has-backdrop #root > main::before {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+/* None: the picture runs behind everything, and only the panels cover it. */
+:root[data-column='none'] body.has-backdrop #root > main::before {
+  display: none;
+}
+/* A line along the edges. A soft column has no edge to draw one on. */
+:root[data-column-line='sides']:not([data-column='soft']) body.has-backdrop #root > main::before {
+  border-inline: 1px solid var(--line);
+}
+:root[data-column-line='around']:not([data-column='soft']) body.has-backdrop #root > main::before {
+  border: 1px solid var(--line);
+}
+
+/* Panels let some of the picture through. */
+body.has-backdrop .card {
+  background: var(--panel, var(--surface));
+  backdrop-filter: var(--panel-blur, none);
+}

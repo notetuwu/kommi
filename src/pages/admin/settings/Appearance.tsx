@@ -1,20 +1,18 @@
 import { Eye, EyeOff, Palette } from 'lucide-react'
-import { useState } from 'react'
 import type { Look } from '../../../../shared/look'
 import { ACCENTS } from '../../../options'
 import { Button, ColourPicker } from '../../../ui'
 import { Choice, type LookProps } from './LookParts'
 import { PaletteEditor } from './look/PaletteEditor'
-import { LookPreview } from './look/Preview'
+import type { PreviewProps } from './look/Preview'
 import { Themes } from './look/Themes'
 import { ShapeCards } from './ShapeCards'
 
 export { Choice, type LookProps }
 
 /** Colours, shapes and lettering. Changes show at once; they only reach visitors when saved. */
-export function AppearanceCards({ form, setForm }: LookProps) {
+export function AppearanceCards({ form, setForm, preview, onPreview }: LookProps & PreviewProps) {
   const look = form.look
-  const [preview, setPreview] = useState(false)
   const setLook = (change: Partial<Look>) => setForm((f) => ({ ...f, look: { ...f.look, ...change } }))
   const setAccent = (accent: string) => setForm((f) => ({ ...f, accent }))
 
@@ -25,7 +23,7 @@ export function AppearanceCards({ form, setForm }: LookProps) {
           <h3>
             <Palette /> Colours
           </h3>
-          <Button variant="secondary" size="sm" aria-pressed={preview} onClick={() => setPreview(!preview)}>
+          <Button variant="secondary" size="sm" aria-pressed={preview} onClick={() => onPreview(!preview)}>
             {preview ? <EyeOff /> : <Eye />}
             {preview ? 'Hide preview' : 'Preview'}
           </Button>
@@ -102,7 +100,6 @@ export function AppearanceCards({ form, setForm }: LookProps) {
       </div>
 
       <ShapeCards form={form} setForm={setForm} />
-      {preview && <LookPreview form={form} onClose={() => setPreview(false)} />}
     </>
   )
 }
