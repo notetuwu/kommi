@@ -12,6 +12,10 @@
   --warn: #c27a12;
 
   --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  /* The same tints for things that lie on the page itself, not on a panel: they tint whatever is behind
+     them, so they still show when the page has a colour of its own. */
+  --accent-wash: color-mix(in srgb, var(--accent) 13%, transparent);
+  --ink-wash: color-mix(in srgb, var(--ink) 6%, transparent);
   --accent-line: color-mix(in srgb, var(--accent) 32%, var(--line));
   --accent-ink: color-mix(in srgb, var(--accent) 78%, var(--ink));
 

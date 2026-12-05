@@ -29,4 +29,14 @@ describe('the link preview', () => {
     expect(after).toContain(`content="https://art.example/api/public/works/${works[0].id}/image"`)
     expect(after).toContain('<meta name="twitter:card" content="summary_large_image" />')
   })
+
+  it("sends the site's own icon with the page, so the built-in one never shows first", async () => {
+    const tab = '<html><head><link rel="icon" type="image/svg+xml" href="/favicon.svg" /><title>x</title></head></html>'
+    const artist = site.browser()
+    await artist.login()
+    const { look } = await ok(artist.api.admin.icon.$post({ form: { images: [image()] } }))
+    const sent = withPreview(tab, 'https://art.example')
+    expect(sent).toContain(`<link rel="icon" type="image/png" href="/api/public/icon/${look.icon}" />`)
+    expect(sent).not.toContain('favicon.svg')
+  })
 })

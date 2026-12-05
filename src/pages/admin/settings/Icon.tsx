@@ -1,4 +1,5 @@
 import { AppWindow, Trash2 } from 'lucide-react'
+import { useCallback, useState } from 'react'
 import { api } from '../../../api'
 import { useSave } from '../../../api/save'
 import { UploadButton } from '../../../images'
@@ -6,6 +7,7 @@ import { iconUrl } from '../../../look'
 import { useSite } from '../../../site'
 import { Button } from '../../../ui'
 import type { LookProps } from './Appearance'
+import { IconEditor } from './IconEditor'
 
 /** The small picture in the browser tab, in bookmarks and on a phone's home screen. */
 export function IconCard({ form, setForm }: LookProps) {
@@ -20,6 +22,16 @@ export function IconCard({ form, setForm }: LookProps) {
   const upload = useSave({ save: api.uploadIcon, done: 'App icon changed', onSaved: keep })
   const remove = useSave({ save: api.removeIcon, done: 'App icon removed', onSaved: keep })
   const busy = upload.isPending || remove.isPending
+  /** The picture that was just chosen, while it is being arranged. */
+  const [chosen, setChosen] = useState<File | null>(null)
+  const { mutate } = upload
+  const store = useCallback(
+    (file: File) => {
+      setChosen(null)
+      mutate(file)
+    },
+    [mutate],
+  )
 
   return (
     <div className="card pad stack">
@@ -30,7 +42,8 @@ export function IconCard({ form, setForm }: LookProps) {
       </div>
       <p className="muted small">
         The small picture in the browser tab, in bookmarks and on a phone's home screen when someone adds your site
-        there. A square picture of 512 pixels or more works best; other shapes are fitted in whole.
+        there. A picture of 512 pixels or more works best. After choosing one you can move it, zoom in and round its
+        corners.
       </p>
       <div className="row" style={{ gap: 14 }}>
         <img className="icon-thumb" src={iconUrl(icon)} alt="Current app icon" />
@@ -40,7 +53,7 @@ export function IconCard({ form, setForm }: LookProps) {
               room={1}
               busy={busy}
               label={icon ? 'Replace' : 'Upload'}
-              onFiles={(files) => upload.mutate(files[0])}
+              onFiles={(files) => setChosen(files[0])}
             />
             {icon && (
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => remove.mutate()}>
@@ -52,6 +65,7 @@ export function IconCard({ form, setForm }: LookProps) {
           {!icon && <span className="muted small">This is the built-in icon.</span>}
         </div>
       </div>
+      {chosen && <IconEditor file={chosen} onClose={() => setChosen(null)} onDone={store} />}
     </div>
   )
 }

@@ -85,11 +85,11 @@
   flex: none;
 }
 .settings-tabs button:hover {
-  background: var(--surface-2);
+  background: var(--ink-wash);
   color: var(--ink);
 }
 .settings-tabs button[aria-current='page'] {
-  background: var(--accent-soft);
+  background: var(--accent-wash);
   color: var(--accent-ink);
 }
 @media (max-width: 800px) {

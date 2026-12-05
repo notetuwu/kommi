@@ -1,0 +1,72 @@
+/* Settings -> Appearance: arranging a new app icon. The picture is dragged and zoomed behind a window
+   in the shape the icon will have; what lies outside it is dimmed. */
+.icon-stage {
+  position: relative;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  /* A chequered ground, so clear parts of the picture can be told from white ones. */
+  background: repeating-conic-gradient(var(--surface-2) 0% 25%, var(--surface) 0% 50%) 0 0 / 20px 20px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.icon-stage:active {
+  cursor: grabbing;
+}
+.icon-stage img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  pointer-events: none;
+}
+.icon-mask {
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 0 0 400px rgb(0 0 0 / 0.6);
+  outline: 2px solid rgb(255 255 255 / 0.85);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+
+/* The picture, the roundness slider standing to its right, and the zoom slider underneath. */
+.icon-editor {
+  display: grid;
+  grid-template-columns: auto 28px;
+  gap: 14px 12px;
+  justify-content: center;
+  align-items: center;
+}
+.icon-round,
+.icon-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.icon-round {
+  flex-direction: column;
+}
+.icon-round svg,
+.icon-zoom svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.icon-zoom .slider {
+  flex: 1;
+  min-width: 0;
+}
+/* A normal slider turned on its side: up is rounder. */
+.icon-round-track {
+  position: relative;
+  width: 28px;
+}
+.icon-round-track .slider {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 244px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}

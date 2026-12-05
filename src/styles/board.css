@@ -21,7 +21,7 @@
     border-color 0.15s ease;
 }
 .col.over {
-  background: var(--accent-soft);
+  background: var(--accent-wash);
   border-color: var(--accent-line);
 }
 .col-head {
