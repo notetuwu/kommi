@@ -67,6 +67,7 @@ export const queries = {
     }),
   receiptNote: () => queryOptions({ queryKey: ['admin', 'receipt-note'], queryFn: api.receiptNote }),
   streamAdmin: () => queryOptions({ queryKey: ['admin', 'stream'], queryFn: api.streamAdmin }),
+  themes: () => queryOptions({ queryKey: ['admin', 'themes'], queryFn: api.themes }),
   licences: () => queryOptions({ queryKey: ['admin', 'licences'], queryFn: api.licences }),
   changelog: () => queryOptions({ queryKey: ['admin', 'changelog'], queryFn: api.changelog, staleTime: 60 * 60_000 }),
   calendar: () => queryOptions({ queryKey: ['admin', 'calendar'], queryFn: api.calendar }),

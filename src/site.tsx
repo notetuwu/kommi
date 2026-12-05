@@ -7,6 +7,7 @@ import { queries } from './api/queries'
 import { t } from './i18n'
 import { applyLook, showBackdrop } from './look'
 import { PROJECT_NAME, PROJECT_URL } from './options'
+import { usePreviewLook } from './preview'
 import { Button, Empty, LanguagePicker, Loader, ThemeToggle } from './ui'
 
 interface SiteContextValue {
@@ -30,8 +31,15 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   const reload = () => cache.invalidateQueries({ queryKey })
 
   const settings = site?.settings
+  // Inside the preview in Settings, the look being edited there is drawn in place of the saved one.
+  const preview = usePreviewLook()
   // Applied before the pages draw, so they never flash in the standard look first.
-  useMemo(() => settings && applyLook(settings), [settings])
+  useMemo(() => {
+    if (preview) {
+      applyLook(preview)
+      document.documentElement.dataset.theme = preview.mode
+    } else if (settings) applyLook(settings)
+  }, [settings, preview])
   useEffect(() => {
     if (settings) document.title = `${settings.artistName} · Commissions`
   }, [settings])

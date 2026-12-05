@@ -1,8 +1,16 @@
 .hero {
   padding: 64px 0 80px;
   background:
-    radial-gradient(620px 440px at 88% 8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
-    radial-gradient(420px 300px at 0% 48%, color-mix(in srgb, #e7a23c 13%, transparent), transparent 70%);
+    radial-gradient(
+      620px 440px at 88% 8%,
+      color-mix(in srgb, var(--glow, var(--accent)) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      420px 300px at 0% 48%,
+      color-mix(in srgb, var(--glow-side, #e7a23c) 13%, transparent),
+      transparent 70%
+    );
 }
 .hero-grid {
   display: grid;

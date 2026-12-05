@@ -6,11 +6,12 @@ import { Readable } from 'node:stream'
 import { ZipArchive } from 'archiver'
 import { Hono } from 'hono'
 import { imagesSchema } from '../../shared/schemas/request'
-import { modeQuerySchema } from '../../shared/schemas/settings'
+import { modeQuerySchema, themesSchema } from '../../shared/schemas/settings'
+import { cleanThemes, type Theme } from '../../shared/types'
 import { backdropMode, backdropPath, iconPath, removeBackdrop, removeIcon, storeBackdrop, storeIcon } from '../backdrop'
 import { DATA_DIR, db } from '../db'
 import { fail } from '../errors'
-import { type AdminEnv, readUpload } from '../http'
+import { type AdminEnv, type Row, readUpload } from '../http'
 import { withUploadSlot } from '../images'
 import { takesUpload, validate } from '../validate'
 
@@ -26,8 +27,28 @@ the spam check are not part of this copy: connect those again in Settings.
 Keep this file private. It contains your clients' contact details.
 `
 
-/** The background picture, the app icon, and the download of everything the site stores. */
+/** Colours the artist saved under a name, to come back to later. */
+function savedThemes(): Theme[] {
+  const row = db.prepare("SELECT value FROM settings WHERE key = 'themes'").get() as Row | undefined
+  try {
+    return cleanThemes(row ? JSON.parse(row.value) : [])
+  } catch {
+    return []
+  }
+}
+
+/** The background picture, the app icon, the saved themes, and the download of everything the site stores. */
 export const lookApi = new Hono<AdminEnv>()
+  .get('/admin/themes', (c) => c.json(savedThemes()))
+
+  .put('/admin/themes', validate('json', themesSchema), (c) => {
+    const themes = cleanThemes(c.req.valid('json').themes)
+    db.prepare(
+      "INSERT INTO settings (key, value) VALUES ('themes', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+    ).run(JSON.stringify(themes))
+    return c.json(themes)
+  })
+
   .post('/admin/background', validate('query', modeQuerySchema), takesUpload(imagesSchema), async (c) =>
     withUploadSlot(async () => {
       const { files } = await readUpload(c)

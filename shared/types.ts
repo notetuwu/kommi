@@ -9,6 +9,7 @@ export * from './public'
 export * from './settings'
 export * from './status'
 export * from './stream'
+export * from './themes'
 
 export interface CommissionType {
   id: number

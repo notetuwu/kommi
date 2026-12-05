@@ -1,0 +1,53 @@
+/* Settings -> Appearance: the site itself, shown beside the settings with the colours being edited. */
+.look-preview {
+  --preview-width: clamp(380px, 40vw, 780px);
+  position: fixed;
+  top: 63px;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  width: var(--preview-width);
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+/* The settings make room for it, so nothing lies underneath. */
+body.previewing .admin-main {
+  padding-right: clamp(380px, 40vw, 780px);
+}
+.look-preview-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.look-preview-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.look-preview-stage iframe {
+  display: block;
+  border: 0;
+  transform-origin: top left;
+  background: var(--bg);
+}
+.look-preview-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+/* Too narrow for both side by side: the preview lies over the settings until it is closed. */
+@media (max-width: 1100px) {
+  .look-preview {
+    width: min(100vw, 560px);
+  }
+  body.previewing .admin-main {
+    padding-right: 0;
+  }
+}

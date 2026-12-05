@@ -85,7 +85,15 @@ describe('appearance', () => {
       saved.look.veil,
       saved.heroTitle,
     ]).toEqual(['auto', 'custom', '#ffffff', '#abcdef', 'match', 95, 'Hello'])
-    expect(saved.look.dark).toEqual({ background: '#101010', surface: '#1e1a23', ink: '#f2edf5' })
+    expect(saved.look.dark).toEqual({
+      background: '#101010',
+      surface: '#1e1a23',
+      ink: '#f2edf5',
+      link: '',
+      muted: '',
+      line: '',
+      glow: '',
+    })
   })
 
   it('keeps one background picture per mode', async () => {

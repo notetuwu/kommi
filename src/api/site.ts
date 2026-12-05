@@ -5,7 +5,7 @@ import type { LicenceInput } from '../../shared/schemas/licences'
 import type { AddonInput, TypeInput } from '../../shared/schemas/settings'
 import type { NewReviewInput } from '../../shared/schemas/showcase'
 import type { StreamLayoutInput } from '../../shared/schemas/stream'
-import type { Mode, SiteSettings, StreamQueue } from '../../shared/types'
+import type { Mode, SiteSettings, StreamQueue, Theme } from '../../shared/types'
 import { client, send } from './client'
 
 const { admin } = client
@@ -19,6 +19,8 @@ export const siteApi = {
   removeBackground: (mode: Mode) => send(admin.background.$delete({ query: { mode } })),
   uploadIcon: (image: File) => send(admin.icon.$post({ form: { images: [image] } })),
   removeIcon: () => send(admin.icon.$delete()),
+  themes: () => send(admin.themes.$get()),
+  saveThemes: (themes: Theme[]) => send(admin.themes.$put({ json: { themes } })),
 
   startAway: (input: AwayInput) => send(admin.away.$post({ json: input })),
   endAway: () => send(admin.away.$delete()),

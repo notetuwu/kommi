@@ -36,6 +36,9 @@ export const settingsSchema = z.object({
   look: z.unknown().optional(),
 })
 
+/** The saved themes, as one list. Checked entry by entry by `cleanThemes` in shared/themes.ts. */
+export const themesSchema = z.object({ themes: z.array(z.unknown()).max(40) })
+
 /** A commission type on offer. */
 export const typeSchema = z.object({
   name: requiredLine(80, 'Give the type a name.'),

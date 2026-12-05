@@ -66,3 +66,83 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The finer colours of a mode, and what is hard to read with the ones picked. */
+.palette-fine {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.palette-warnings {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--warn) 14%, var(--surface));
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+.palette-warnings li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.palette-warnings svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--warn);
+}
+
+/* A saved theme: a tile like the ready-made ones, with a small button to delete it. */
+.look-own {
+  position: relative;
+  display: grid;
+}
+.look-remove {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+}
+.look-own:hover .look-remove,
+.look-remove:focus-visible {
+  opacity: 1;
+}
+.look-remove:hover {
+  color: var(--danger);
+}
+.look-remove svg {
+  width: 13px;
+  height: 13px;
+}
+@media (hover: none) {
+  .look-remove {
+    opacity: 1;
+  }
+}
+
+/* Ideas for colours that go together. */
+.palette-ideas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.palette-ideas .btn {
+  margin-left: -8px;
+}

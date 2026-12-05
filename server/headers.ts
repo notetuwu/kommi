@@ -17,17 +17,18 @@ function build(paypal: boolean, captcha: boolean): MiddlewareHandler {
       imgSrc: ["'self'", 'data:', 'blob:', ...paypalHosts],
       fontSrc: ["'self'"],
       connectSrc: ["'self'", ...paypalHosts],
-      frameSrc: frameHosts.length ? frameHosts : ["'none'"],
+      // The site's own pages may be shown inside it: the preview in Settings -> Appearance. Nobody else may frame it.
+      frameSrc: ["'self'", ...frameHosts],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
       formAction: ["'self'"],
-      frameAncestors: ["'none'"],
+      frameAncestors: ["'self'"],
     },
     // Tracking links are secrets; never leak them to other sites through the Referer header.
     referrerPolicy: 'no-referrer',
     // The PayPal window has to be able to report back to the page that opened it.
     crossOriginOpenerPolicy: paypal ? 'same-origin-allow-popups' : 'same-origin',
-    xFrameOptions: 'DENY',
+    xFrameOptions: 'SAMEORIGIN',
     strictTransportSecurity: PROD ? 'max-age=31536000; includeSubDomains' : false,
   })
 }

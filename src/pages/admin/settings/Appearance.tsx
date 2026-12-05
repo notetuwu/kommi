@@ -1,9 +1,12 @@
-import { Eye, Moon, Palette, Sun } from 'lucide-react'
-import type { Look, Mode, Palette as PaletteColours } from '../../../../shared/look'
-import { chooseTheme } from '../../../look'
-import { ACCENTS, PRESETS, type Preset } from '../../../options'
-import { Button, ColourPicker, useTheme } from '../../../ui'
-import { Choice, ColourPick, type LookProps, LookTile } from './LookParts'
+import { Eye, EyeOff, Palette } from 'lucide-react'
+import { useState } from 'react'
+import type { Look } from '../../../../shared/look'
+import { ACCENTS } from '../../../options'
+import { Button, ColourPicker } from '../../../ui'
+import { Choice, type LookProps } from './LookParts'
+import { PaletteEditor } from './look/PaletteEditor'
+import { LookPreview } from './look/Preview'
+import { Themes } from './look/Themes'
 import { ShapeCards } from './ShapeCards'
 
 export { Choice, type LookProps }
@@ -11,53 +14,9 @@ export { Choice, type LookProps }
 /** Colours, shapes and lettering. Changes show at once; they only reach visitors when saved. */
 export function AppearanceCards({ form, setForm }: LookProps) {
   const look = form.look
-  const theme = useTheme()
+  const [preview, setPreview] = useState(false)
   const setLook = (change: Partial<Look>) => setForm((f) => ({ ...f, look: { ...f.look, ...change } }))
   const setAccent = (accent: string) => setForm((f) => ({ ...f, accent }))
-  const isPicked = (preset: Preset) =>
-    form.accent.toLowerCase() === preset.accent &&
-    look.colours === preset.look.colours &&
-    (look.colours === 'standard' ||
-      JSON.stringify([look.light, look.dark, look.accentDark]) ===
-        JSON.stringify([preset.look.light, preset.look.dark, preset.look.accentDark]))
-
-  /** The colours of one mode. Only the modes visitors can end up in are offered. */
-  const palette = (mode: Mode) => {
-    const colours = look[mode]
-    const setColour = (change: Partial<PaletteColours>) => setLook({ [mode]: { ...colours, ...change } })
-    const Icon = mode === 'dark' ? Moon : Sun
-    return (
-      <div key={mode} className={`palette ${theme === mode ? 'shown' : ''}`}>
-        <div className="palette-head">
-          <span>
-            <Icon /> {mode === 'dark' ? 'Dark mode' : 'Light mode'}
-          </span>
-          {look.scheme === 'auto' &&
-            (theme === mode ? (
-              <span className="muted small">Showing now</span>
-            ) : (
-              <Button variant="ghost" size="sm" onClick={() => chooseTheme(mode)}>
-                <Eye /> Show
-              </Button>
-            ))}
-        </div>
-        <div className="colour-row">
-          <ColourPick label="Page" value={colours.background} onChange={(background) => setColour({ background })} />
-          <ColourPick label="Panels" value={colours.surface} onChange={(surface) => setColour({ surface })} />
-          <ColourPick label="Text" value={colours.ink} onChange={(ink) => setColour({ ink })} />
-          {mode === 'dark' ? (
-            <ColourPick
-              label="Accent"
-              value={look.accentDark || form.accent}
-              onChange={(accentDark) => setLook({ accentDark })}
-            />
-          ) : (
-            <ColourPick label="Accent" value={form.accent} onChange={setAccent} />
-          )}
-        </div>
-      </div>
-    )
-  }
 
   return (
     <>
@@ -66,23 +25,12 @@ export function AppearanceCards({ form, setForm }: LookProps) {
           <h3>
             <Palette /> Colours
           </h3>
+          <Button variant="secondary" size="sm" aria-pressed={preview} onClick={() => setPreview(!preview)}>
+            {preview ? <EyeOff /> : <Eye />}
+            {preview ? 'Hide preview' : 'Preview'}
+          </Button>
         </div>
-        <div>
-          <span className="label">Start from a ready-made look</span>
-          <div className="look-tiles" style={{ marginTop: 8 }}>
-            {PRESETS.map((preset) => (
-              <LookTile
-                key={preset.name}
-                preset={preset}
-                picked={isPicked(preset)}
-                onPick={() => setForm((f) => ({ ...f, accent: preset.accent, look: { ...f.look, ...preset.look } }))}
-              />
-            ))}
-          </div>
-          <p className="muted small" style={{ marginTop: 8 }}>
-            Every look comes with light and dark colours. Pick one, then change anything you like below.
-          </p>
-        </div>
+        <Themes form={form} setForm={setForm} />
         <div>
           <span className="label">Light or dark</span>
           <div style={{ marginTop: 8 }}>
@@ -120,10 +68,12 @@ export function AppearanceCards({ form, setForm }: LookProps) {
         {look.colours === 'custom' ? (
           <>
             <div className="palettes">
-              {(look.scheme === 'auto' ? (['light', 'dark'] as const) : [look.scheme]).map(palette)}
+              {(look.scheme === 'auto' ? (['light', 'dark'] as const) : [look.scheme]).map((mode) => (
+                <PaletteEditor key={mode} mode={mode} form={form} setForm={setForm} />
+              ))}
             </div>
             <p className="muted small">
-              The shades in between are worked out for you.
+              The shades in between are worked out for you, and links are kept readable whatever accent you pick.
               {look.scheme === 'auto' &&
                 ' "Show" switches this dashboard to that mode, so you see what you are changing.'}
             </p>
@@ -152,6 +102,7 @@ export function AppearanceCards({ form, setForm }: LookProps) {
       </div>
 
       <ShapeCards form={form} setForm={setForm} />
+      {preview && <LookPreview form={form} onClose={() => setPreview(false)} />}
     </>
   )
 }

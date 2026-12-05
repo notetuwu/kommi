@@ -3,6 +3,14 @@ export interface Palette {
   background: string
   surface: string
   ink: string
+  /** Text that stands out: links and whatever is picked. '' works it out from the accent, readable on the panels. */
+  link: string
+  /** Quieter text, such as hints. '' works it out from the text and panel colours. */
+  muted: string
+  /** Borders and dividers. '' works them out from the text and panel colours. */
+  line: string
+  /** The wash of colour at the top of the home page. '' uses the accent, with a touch of warm orange beside it. */
+  glow: string
 }
 
 export type Mode = 'light' | 'dark'
@@ -45,8 +53,9 @@ export interface Look {
 }
 
 /** The built-in colours (the same values as in src/styles/tokens.css), where custom colours start from. */
-export const STANDARD_LIGHT: Palette = { background: '#faf7f3', surface: '#ffffff', ink: '#1f1a24' }
-export const STANDARD_DARK: Palette = { background: '#151218', surface: '#1e1a23', ink: '#f2edf5' }
+const WORKED_OUT = { link: '', muted: '', line: '', glow: '' }
+export const STANDARD_LIGHT: Palette = { background: '#faf7f3', surface: '#ffffff', ink: '#1f1a24', ...WORKED_OUT }
+export const STANDARD_DARK: Palette = { background: '#151218', surface: '#1e1a23', ink: '#f2edf5', ...WORKED_OUT }
 
 export const DEFAULT_LOOK: Look = {
   scheme: 'auto',
@@ -75,6 +84,8 @@ const oneOf = <T extends string>(value: unknown, options: readonly T[], fallback
   options.includes(value as T) ? (value as T) : fallback
 const hex = (value: unknown, fallback: string) =>
   typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : fallback
+/** A colour that may also be left to be worked out (''). */
+const hexOrNone = (value: unknown, fallback: string) => (value === '' ? '' : hex(value, fallback))
 const flag = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback)
 const percent = (value: unknown, min: number, max: number, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value))) : fallback
@@ -86,6 +97,10 @@ function palette(input: unknown, current: Palette): Palette {
     background: hex(data.background, current.background),
     surface: hex(data.surface, current.surface),
     ink: hex(data.ink, current.ink),
+    link: hexOrNone(data.link, current.link),
+    muted: hexOrNone(data.muted, current.muted),
+    line: hexOrNone(data.line, current.line),
+    glow: hexOrNone(data.glow, current.glow),
   }
 }
 
@@ -97,7 +112,7 @@ export function cleanLook(input: unknown, current: Look): Look {
     colours: oneOf(data.colours, ['standard', 'custom'] as const, current.colours),
     light: palette(data.light, current.light),
     dark: palette(data.dark, current.dark),
-    accentDark: data.accentDark === '' ? '' : hex(data.accentDark, current.accentDark),
+    accentDark: hexOrNone(data.accentDark, current.accentDark),
     headings: oneOf(data.headings, ['serif', 'sans', 'rounded'] as const, current.headings),
     corners: oneOf(data.corners, ['sharp', 'soft', 'round'] as const, current.corners),
     buttons: oneOf(data.buttons, ['pill', 'match'] as const, current.buttons),

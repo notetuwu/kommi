@@ -57,6 +57,44 @@ export function ColourPick({
   )
 }
 
+/** A colour that is worked out unless the artist picks their own. */
+export function AutoPick({
+  label,
+  hint,
+  value,
+  auto,
+  onChange,
+}: {
+  label: string
+  hint: string
+  /** The artist's own colour, '' while it is worked out. */
+  value: string
+  /** What it is worked out to right now. */
+  auto: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <div className="colour-pick" title={hint}>
+      <ColourPicker label={label} value={value || auto} onChange={onChange} />
+      <span>
+        <strong style={{ fontWeight: 600 }}>{label}</strong>
+        <span className="muted small" style={{ display: 'block' }}>
+          {value ? (
+            <>
+              {value} ·{' '}
+              <button type="button" className="link-button" onClick={() => onChange('')}>
+                automatic
+              </button>
+            </>
+          ) : (
+            'Automatic'
+          )}
+        </span>
+      </span>
+    </div>
+  )
+}
+
 /** A ready-made look, drawn as a small page: light mode on the left, dark mode on the right. */
 export function LookTile({ preset, picked, onPick }: { preset: Preset; picked: boolean; onPick: () => void }) {
   const half = (palette: PaletteColours, accent: string) => (

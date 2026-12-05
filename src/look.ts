@@ -1,4 +1,5 @@
-import type { Mode, SiteSettings } from '../shared/types'
+import { type Mode, type SiteSettings, STANDARD_DARK, STANDARD_LIGHT } from '../shared/types'
+import { linkColour, quietColour } from './contrast'
 import { readableOn } from './lib'
 
 export const backdropUrl = (key: string) => `/api/public/background/${key}`
@@ -77,7 +78,15 @@ export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'
     set(`${prefix}-bg`, custom ? palette.background : null)
     set(`${prefix}-surface`, custom ? palette.surface : null)
     set(`${prefix}-ink`, custom ? palette.ink : null)
+    set(`${prefix}-muted`, custom ? palette.muted || quietColour(palette) : null)
+    set(`${prefix}-line`, (custom && palette.line) || null)
+    set(`${prefix}-glow`, (custom && palette.glow) || null)
   }
+  // Links and picked items: the artist's own colour, or the accent made readable on these panels.
+  const light = custom ? look.light : STANDARD_LIGHT
+  const dark = custom ? look.dark : STANDARD_DARK
+  set('--l-accent-ink', light.link || linkColour(accent, light, 'light'))
+  set('--d-accent-ink', dark.link || linkColour(accentDark, dark, 'dark'))
 
   set('--radius', CORNERS[look.corners][0])
   set('--radius-sm', CORNERS[look.corners][1])
