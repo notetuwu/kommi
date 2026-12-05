@@ -108,3 +108,21 @@
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
+
+/* Settings -> Your page -> Languages: naming an uploaded translation. */
+.language-draft {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  padding: 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+}
+.language-draft .full {
+  grid-column: 1 / -1;
+}
+@media (max-width: 700px) {
+  .language-draft {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

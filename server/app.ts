@@ -39,8 +39,9 @@ const isFileRoute = (c: Context) =>
   c.req.method === 'POST' && /^\/api\/admin\/(commissions\/\d+\/(files|media)|showcase-media)$/.test(c.req.path)
 const tooLarge = (c: Context) => c.json({ error: 'That upload is too large.' }, 413)
 const smallBody = bodyLimit({ maxSize: 64 * 1024, onError: tooLarge })
-// All the email texts with their formatting are saved at once.
-const isEmailRoute = (c: Context) => c.req.method === 'PUT' && c.req.path === '/api/admin/emails'
+// All the email texts, or all the texts of a language, are saved at once.
+const isEmailRoute = (c: Context) =>
+  c.req.method === 'PUT' && (c.req.path === '/api/admin/emails' || c.req.path.startsWith('/api/admin/languages/'))
 const emailBody = bodyLimit({ maxSize: 512 * 1024, onError: tooLarge })
 // A spreadsheet with hundreds of commissions.
 const isImportRoute = (c: Context) => c.req.method === 'POST' && c.req.path === '/api/admin/import'

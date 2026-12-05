@@ -15,6 +15,7 @@ import { emoteApi, emotePublicApi } from './routes/emotes'
 import { extraApi, extraPublicApi } from './routes/extras'
 import { importApi } from './routes/import'
 import { incomeApi } from './routes/income'
+import { languageApi, languagePublicApi } from './routes/languages'
 import { licenceApi, licencePublicApi } from './routes/licences'
 import { backdropApi, lookApi } from './routes/look'
 import { paypalApi } from './routes/paypal'
@@ -37,6 +38,7 @@ export const publicRoutes = [
   calendarPublicApi,
   emailImageApi,
   emotePublicApi,
+  languagePublicApi,
   setupApi,
   requestApi,
   confirmApi,
@@ -58,6 +60,7 @@ export const adminRoutes = [
   blockApi,
   emailApi,
   emoteApi,
+  languageApi,
   uploadApi,
   progressApi,
   pinApi,

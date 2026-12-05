@@ -24,6 +24,34 @@ void i18n.use(LanguageDetector).init({
   initAsync: false,
 })
 
+/**
+ * Makes an added language (Settings -> Your page -> Languages) available. Missing texts show in English.
+ * The dashboard stays in English.
+ */
+export function addLanguage(code: string, texts: Record<string, unknown>) {
+  i18n.addResourceBundle(code, 'translation', texts, true, true)
+  const supported = (i18n.options.supportedLngs || []).filter((l) => l !== 'cimode')
+  if (supported.includes(code)) return
+  // i18next keeps a second copy of the list for matching languages; both need the new one.
+  const next = [...supported, code, 'cimode']
+  i18n.options.supportedLngs = next
+  const utils = i18n.services.languageUtils as unknown as { supportedLngs: string[] }
+  utils.supportedLngs = next
+}
+
+/** The language a visitor asked for before: the one they picked, or their browser's. */
+export function wantedLanguages(): string[] {
+  let saved = ''
+  try {
+    saved = localStorage.getItem(STORAGE_KEY) ?? ''
+  } catch {
+    // Without storage, only the browser's languages count.
+  }
+  return [saved, ...navigator.languages].filter(Boolean).map((l) => l.toLowerCase())
+}
+
+export const inDashboard = () => isEnglish(window.location.pathname)
+
 export const language = (): string => i18n.resolvedLanguage ?? 'en'
 const markPage = () => {
   document.documentElement.lang = language()

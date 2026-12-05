@@ -13,6 +13,7 @@ import { db } from '../db'
 import { fail } from '../errors'
 import { clientIp, idParam, now, type Row, siteUrl } from '../http'
 import { imagePath } from '../images'
+import { languageNames } from '../languages'
 import { looksLikeEmail, mailEnabled } from '../mail'
 import { mediaResponse } from '../media'
 import { allShowcaseMedia, allWorks, mapCommission } from '../model'
@@ -63,6 +64,7 @@ export const siteApi = new Hono()
       paypalClientId: paypalClientId(),
       confirmEmail: mailEnabled() && settings.confirmRequests,
       turnstileSiteKey: captchaSiteKey(),
+      languages: languageNames(),
     } satisfies SiteData)
   })
 

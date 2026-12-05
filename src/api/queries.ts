@@ -69,6 +69,7 @@ export const queries = {
     }),
   receiptNote: () => queryOptions({ queryKey: ['admin', 'receipt-note'], queryFn: api.receiptNote }),
   streamAdmin: () => queryOptions({ queryKey: ['admin', 'stream'], queryFn: api.streamAdmin }),
+  languages: () => queryOptions({ queryKey: ['admin', 'languages'], queryFn: api.languages }),
   emoteSets: () => queryOptions({ queryKey: ['admin', 'emotes'], queryFn: api.emoteSets }),
   themes: () => queryOptions({ queryKey: ['admin', 'themes'], queryFn: api.themes }),
   licences: () => queryOptions({ queryKey: ['admin', 'licences'], queryFn: api.licences }),

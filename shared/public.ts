@@ -1,4 +1,5 @@
 import type { Away } from './away'
+import type { LanguageInfo } from './languages'
 import type { LicenceOnCommission } from './licences'
 import type { SiteSettings } from './settings'
 import type { Status } from './status'
@@ -85,6 +86,8 @@ export interface SiteData {
   paypalClientId: string
   /** Requests need an email address, and only count once the client confirms from their inbox. */
   confirmEmail: boolean
+  /** Languages the artist added, for the language menu. */
+  languages: LanguageInfo[]
   /** Set when the spam check is configured: the request form then shows it. */
   turnstileSiteKey: string
 }

@@ -20,6 +20,10 @@ export const siteApi = {
   removeBackground: (mode: Mode) => send(admin.background.$delete({ query: { mode } })),
   uploadIcon: (image: File) => send(admin.icon.$post({ form: { images: [image] } })),
   removeIcon: () => send(admin.icon.$delete()),
+  languages: () => send(admin.languages.$get()),
+  saveLanguage: ({ code, name, texts }: { code: string; name: string; texts: unknown }) =>
+    send(admin.languages[':code'].$put({ param: { code }, json: { name, texts } })),
+  removeLanguage: (code: string) => send(admin.languages[':code'].$delete({ param: { code } })),
   emoteSets: () => send(admin.emotes.$get()),
   connectEmotes: (link: string) => send(admin.emotes.$post({ json: { link } })),
   setEmoteSeason: ({ setId, from, to }: { setId: string; from: string; to: string }) =>

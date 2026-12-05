@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import type { SiteData, SiteSettings } from '../shared/types'
 import { queries } from './api/queries'
 import { t } from './i18n'
+import { useAddedLanguages } from './languages'
 import { applyLook, showBackdrop } from './look'
 import { PROJECT_NAME, PROJECT_URL } from './options'
 import { usePreviewLook } from './preview'
@@ -69,6 +70,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 export function PublicShell({ children, home }: { children: ReactNode; home?: boolean }) {
   const { site } = useSite()
   const { settings } = site
+  useAddedLanguages(site.languages)
   const backdrop = !!(settings.look.backgroundImage || settings.look.backgroundImageDark)
   useEffect(() => {
     showBackdrop(backdrop)
@@ -94,7 +96,7 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
             )}
           </nav>
           <div className="row" style={{ gap: 6 }}>
-            <LanguagePicker />
+            <LanguagePicker added={site.languages} />
             <ThemeToggle />
             {site.taking && !site.full && (
               <Link to="/request" className="btn sm">

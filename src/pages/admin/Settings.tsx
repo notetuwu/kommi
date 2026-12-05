@@ -25,6 +25,7 @@ import { DataCard } from './settings/DataCard'
 import { EmotesCard } from './settings/Emotes'
 import { IconCard } from './settings/Icon'
 import { ImportCard } from './settings/Import'
+import { LanguagesCard } from './settings/Languages'
 import { LicencesCard } from './settings/Licences'
 import { LookPreview } from './settings/look/Preview'
 import { PageForm } from './settings/PageForm'
@@ -123,6 +124,7 @@ export default function Settings() {
               <AboutLayoutCard form={form} setForm={setForm} />
               <LicencesCard />
               <EmotesCard suggest={form.emoteSuggest} toggle={toggle} />
+              <LanguagesCard />
               <BadgeCard />
             </>
           )}
