@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.3.0
+
+Kommi now fits more than illustration: voice acting, music, VTuber art, writing, crafts and 3D work too.
+
+**For visitors and clients**
+
+- Pay by card with Stripe, next to PayPal or instead of it
+- Physical items: the request form asks for a shipping address, and the tracking page shows when it was sent, with its tracking
+- Sound and video: in the portfolio, and in the updates on a tracking page
+- The portfolio fills its rows edge to edge, and pictures, recordings and videos open in one viewer
+- More languages: an artist can add any language by translating the site's texts
+
+**For artists**
+
+- **What do you make?** Setup, and later Settings, can fill in example types, questions, stage names and a heading for your kind of work
+- Your own questions on the request form: short or long answers, a pick from options, or a tick box, for all requests or only some types
+- Your own names, icons and client texts for the stages, and stages you do not use can be switched off
+- Settings -> Connections: card payments with Stripe (only the secret key is needed)
+- Types can ship a physical item with a shipping fee; mark a commission as sent with its tracking number or link
+- Share a recording or a video in an update (up to 500 MB)
+- Showcase: drag pieces into order, add recordings and videos, and star up to three for the top of your home page
+- Your page: the main heading, and the example card at the top of the home page with its own stage and words
+- Your page -> Languages: download the texts, translate them, and upload them as a new language
+
+**Good to know when updating**
+
+- Your newest three pictures start out starred, so the top of your home page looks as before.
+- The main heading moved from Appearance to Your page.
+
 ## 1.2.0
 
 **For visitors and clients**
