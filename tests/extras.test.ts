@@ -4,6 +4,7 @@ import { ok, refused, startSite } from './helpers'
 const site = await startSite()
 const artist = site.browser()
 const client = site.browser()
+
 await artist.login()
 const { admin } = artist.api
 const open = client.api.public
@@ -20,6 +21,7 @@ const addon = async (json: {
   const list = await ok(admin.addons.$post({ json }))
   return list.find((entry) => entry.name === json.name)?.id ?? 0
 }
+
 const character = await addon({ name: 'Character', price: 1000, multiple: true })
 const background = await addon({ name: 'Background', percent: 50 })
 const flatOnly = await addon({ name: 'Flat only', price: 300, types: [flat.id] })
@@ -29,8 +31,10 @@ const request = async (typeId: string, addons: object) => {
   const answer = await ok(open.requests.$post({ form: { ...form, addons: JSON.stringify(addons) } }))
   const code = 'code' in answer ? answer.code : ''
   const id = String((await ok(admin.commissions.$get())).commissions[0].id)
+
   return { code, id }
 }
+
 const detail = (id: string) => ok(one.$get({ param: { id } }))
 const track = (code: string) => ok(open.track[':code'].$get({ param: { code } }))
 const ask = (code: string, addonId: number, qty = 1) =>
@@ -61,6 +65,7 @@ describe('extras asked for later', () => {
     expect((await track(code)).extrasOffered).toEqual([])
     await refused(ask(code, character), 400)
     await ok(one.$patch({ param: { id }, json: { status: 'sketch' } }))
+
     expect((await track(code)).extrasOffered.map((entry) => entry.name)).toEqual([
       'Character',
       'Background',
@@ -70,10 +75,13 @@ describe('extras asked for later', () => {
 
   it('change nothing until they are accepted', async () => {
     const asked = await ok(ask(code, character, 2))
+
     expect(asked.extraRequests[0]).toMatchObject({ name: 'Character', qty: 2, amount: 2000, status: 'pending' })
     const before = await detail(id)
+
     expect([before.price, before.addons.length, before.extraRequests.length]).toEqual([flat.price, 0, 1])
     const after = await ok(answer(id, before.extraRequests[0].id, true))
+
     expect([after.price, after.extraRequests.length]).toEqual([flat.price + 2000, 0])
     expect(after.addons).toEqual([{ name: 'Character', qty: 2, amount: 2000 }])
     await refused(answer(id, before.extraRequests[0].id, true), 400)
@@ -81,23 +89,28 @@ describe('extras asked for later', () => {
 
   it('work a share out from the starting price, and only once', async () => {
     const asked = await ok(ask(code, background, 5))
+
     expect(asked.extraRequests[0]).toMatchObject({ qty: 1, amount: flat.price / 2 })
     expect(asked.extrasOffered.map((entry) => entry.name)).not.toContain('Background')
     await refused(ask(code, background), 400)
     const declined = await ok(answer(id, asked.extraRequests[0].id, false))
+
     expect(declined.price).toBe(flat.price + 2000)
     const seen = await track(code)
+
     expect(seen.extraRequests[0].status).toBe('declined')
     expect(seen.extrasOffered.map((entry) => entry.name)).toContain('Background')
   })
 
   it('never ask for a second deposit', async () => {
     const settings = (await ok(open.site.$get())).settings
+
     await ok(admin.settings.$put({ json: { ...settings, depositPercent: 50 } }))
     const before = (await detail(id)).deposit
     const added = await ok(
       one.extras.$post({ param: { id }, json: { addonId: character, qty: 1, name: '', amount: 0, tell: false } }),
     )
+
     expect(added.deposit).toBe(before)
     await ok(admin.settings.$put({ json: { ...settings, depositPercent: 0 } }))
   })
@@ -111,6 +124,7 @@ describe('extras asked for later', () => {
 
   it('can be switched off', async () => {
     const settings = (await ok(open.site.$get())).settings
+
     expect(settings.lateExtras).toBe(true)
     await ok(admin.settings.$put({ json: { ...settings, lateExtras: false } }))
     expect((await track(code)).extrasOffered).toEqual([])
@@ -130,11 +144,14 @@ describe('extras the artist adds', () => {
     const id = String(made.id)
     const own = { addonId: null, qty: 1, name: 'Rush', amount: 750, tell: false }
     const added = await ok(one.extras.$post({ param: { id }, json: own }))
+
     expect([added.price, added.addons]).toEqual([flat.price + 750, [{ name: 'Rush', qty: 1, amount: 750 }]])
     await refused(one.extras.$post({ param: { id }, json: { ...own, name: ' ' } }), 400)
     const remove = (name: string) => one.extras[':index'].$delete({ param: { id, index: '0' }, json: { name } })
+
     await refused(remove('Other'), 404)
     const removed = await ok(remove('Rush'))
+
     expect([removed.price, removed.addons]).toEqual([flat.price, []])
   })
 
@@ -143,6 +160,7 @@ describe('extras the artist adds', () => {
     const param = { id: String(id) }
     const json = { addonId: character, qty: 1, name: '', amount: 0, tell: false }
     const added = await ok(one.extras.$post({ param, json }))
+
     expect([added.price, added.addons.length]).toEqual([null, 1])
     expect((await ok(one.extras.$get({ param }))).map((entry) => entry.name)).not.toContain('Flat only')
   })

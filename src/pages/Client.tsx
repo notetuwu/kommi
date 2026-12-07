@@ -18,9 +18,11 @@ export default function Client() {
   // Private page: keep it out of search engines.
   useEffect(() => {
     const meta = document.createElement('meta')
+
     meta.name = 'robots'
     meta.content = 'noindex, nofollow'
     document.head.appendChild(meta)
+
     return () => meta.remove()
   }, [])
 
@@ -40,6 +42,7 @@ export default function Client() {
       </PublicShell>
     )
   }
+
   if (!data) {
     return (
       <PublicShell>

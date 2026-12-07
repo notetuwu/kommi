@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { StreamBlock } from '../shared/types'
-import { dropped, frontFirst } from '../src/pages/admin/stream/layers'
-import { resizedBlocks, stretched } from '../src/pages/admin/stream/resize'
-import { fitted } from '../src/pages/admin/stream/snap'
+import { resizedBlocks, stretched } from '../src/pages/admin/stream/canvas/resize'
+import { fitted } from '../src/pages/admin/stream/canvas/snap'
+import { dropped, frontFirst } from '../src/pages/admin/stream/layers/layers'
 
 /** "a b:g c:g" from front to back; b and c are in group g. */
 const make = (text: string) =>
@@ -13,11 +13,13 @@ const make = (text: string) =>
       return { id, group } as StreamBlock
     })
     .reverse()
+
 const read = (blocks: StreamBlock[]) =>
   [...blocks]
     .reverse()
     .map((b) => (b.group ? `${b.id}:${b.group}` : b.id))
     .join(' ')
+
 const drag = (list: string, what: string, target: string, where: 'above' | 'below' | 'inside') =>
   read(dropped(make(list), what, { target, where }))
 
@@ -85,6 +87,7 @@ describe('dragging sides and corners', () => {
   it('scales a group with its text by the corner, and only stretches it by the side', () => {
     const blocks = [at('a', 100, 100, 400, 200), at('b', 200, 150, 100, 50)]
     const corner = resizedBlocks(blocks, 'se', 400, 30, options)
+
     expect(corner.get('b')).toEqual({ x: 300, y: 200, w: 200, h: 100, size: 80, padding: 20, radius: 40, border: 0 })
     expect(resizedBlocks(blocks, 'e', 400, 30, options).get('b')).toEqual({ x: 300, y: 150, w: 200, h: 50 })
     // From the other corner, the lower right one stays.

@@ -15,6 +15,7 @@ export function WaitlistBox() {
     resolver: zodResolver(joinWaitlistSchema),
     defaultValues: { email: '', website: '' },
   })
+
   const join = useSave({ save: api.joinWaitlist, showsOwnError: true })
   const taking = site.taking && !site.full
   if (!site.waitlist || taking) return null

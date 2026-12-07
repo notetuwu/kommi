@@ -4,6 +4,7 @@ import { ok, refused, startSite } from './helpers'
 
 const site = await startSite()
 const artist = site.browser()
+
 await artist.login()
 const { admin } = artist.api
 const visitor = site.browser()
@@ -18,6 +19,7 @@ const set = {
     { id: ID, name: 'two words' },
   ],
 }
+
 afterEach(() => vi.unstubAllGlobals())
 
 describe('7TV emotes', () => {
@@ -42,13 +44,16 @@ describe('7TV emotes', () => {
           ? Response.json(set)
           : new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/webp' } }),
       )
+
     vi.stubGlobal('fetch', seven)
     const [info] = await ok(admin.emotes.$post({ json: { link: `https://7tv.app/emote-sets/${SET}` } }))
+
     expect([info.id, info.name, info.count, info.active]).toEqual([SET, 'My emotes', 1, true])
     expect(seven.mock.calls[0][0]).toBe(`https://7tv.io/v3/emote-sets/${SET}`)
     expect(await ok(visitor.api.public.emotes.$get())).toEqual({ catJAM: ID })
 
     const picture = await visitor.fetch(`/public/emotes/${ID}`)
+
     expect([picture.status, picture.headers.get('content-type')]).toEqual([200, 'image/webp'])
     // The second time it comes from the site's own copy.
     await visitor.fetch(`/public/emotes/${ID}`)
@@ -71,11 +76,14 @@ describe('7TV emotes', () => {
       const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + shift)
       return `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
     }
+
     const season = admin.emotes[':id']
     const [later] = await ok(season.$patch({ param: { id: SET }, json: { from: day(10), to: day(20) } }))
+
     expect(later.active).toBe(false)
     expect(await ok(visitor.api.public.emotes.$get())).toEqual({})
     const [current] = await ok(season.$patch({ param: { id: SET }, json: { from: day(-1), to: day(1) } }))
+
     expect(current.active).toBe(true)
     await refused(season.$patch({ param: { id: SET }, json: { from: '13-40', to: '' } }), 400)
 

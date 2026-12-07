@@ -1,8 +1,8 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { Emotes } from '../../emotes'
+import { Emotes } from '../../chat/emotes'
 import { t } from '../../i18n'
-import { isFeatured, pieceKey, piecesOf } from '../../pieces'
+import { isFeatured, pieceKey, piecesOf } from '../../pictures/pieces'
 import { useSite } from '../../site'
 import { StatusBadge, Stepper } from '../../ui'
 import { About } from './About'
@@ -17,13 +17,15 @@ export function Hero() {
   const featured = piecesOf(works, media).filter(isFeatured).slice(0, 3)
   /** Open, and there is a slot to take. */
   const taking = open && !full
+  const notTaking = open ? 'home.hero.full' : 'home.hero.closed'
+
   return (
     <section className="hero">
       <div className="container hero-grid">
         <div>
           <span className="availability">
             <span className={`pulse ${taking ? '' : 'closed'}`} />
-            {t(taking ? 'home.hero.open' : open ? 'home.hero.full' : 'home.hero.closed')}
+            {t(taking ? 'home.hero.open' : notTaking)}
             {taking && slotsLeft !== null && (
               <span className="muted">· {t('home.hero.slots', { count: slotsLeft })}</span>
             )}

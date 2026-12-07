@@ -16,10 +16,12 @@ export function ExtrasCard({ data, currency }: { data: CommissionDetail; currenc
     save: ({ id, accept }: { id: number; accept: boolean }) => api.answerExtra(data.id, id, accept),
     done: (_data, { accept }) => (accept ? 'Extra added to the price' : 'Extra declined'),
   })
+
   const remove = useSaveCommission(data.id, {
     save: ({ index, name }: { index: number; name: string }) => api.removeExtra(data.id, index, name),
     done: 'Extra removed',
   })
+
   const waiting = data.extraRequests.filter((request) => request.status === 'pending')
   const first = data.clientName.split(' ')[0]
 

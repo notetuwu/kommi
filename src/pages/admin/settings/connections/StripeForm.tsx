@@ -9,6 +9,7 @@ import { type FormProps, Out, Steps } from './Card'
 export function StripeForm({ stripe, onSaved }: FormProps & { stripe: Connections['stripe'] }) {
   const [secret, setSecret] = useState('')
   const connect = useSave({ save: api.saveStripe, done: 'Stripe is connected', onSaved, showsOwnError: true })
+
   return (
     <form
       className="stack"

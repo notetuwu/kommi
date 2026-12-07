@@ -1,8 +1,8 @@
 import { Eye, Moon, RotateCcw, Sun, TriangleAlert, Wand2 } from 'lucide-react'
 import { DEFAULT_SETTINGS, type Mode, type Palette, STANDARD_DARK, STANDARD_LIGHT } from '../../../../../shared/types'
-import { colourWarnings, contrast, READABLE, shades } from '../../../../contrast'
-import { chooseTheme } from '../../../../look'
-import { accentIdeas, paletteFrom, readableText } from '../../../../suggest'
+import { colourWarnings, contrast, READABLE, shades } from '../../../../look/contrast'
+import { chooseTheme } from '../../../../look/look'
+import { accentIdeas, paletteFrom, readableText } from '../../../../look/suggest'
 import { Button, useTheme } from '../../../../ui'
 import { AutoPick, ColourPick, type LookProps } from '../LookParts'
 
@@ -30,6 +30,7 @@ export function PaletteEditor({ mode, form, setForm }: LookProps & { mode: Mode 
         ? { ...f, look: { ...f.look, dark: STANDARD_DARK, accentDark: '' } }
         : { ...f, accent: DEFAULT_SETTINGS.accent, look: { ...f.look, light: STANDARD_LIGHT } },
     )
+
   const standard = mode === 'dark' ? STANDARD_DARK : STANDARD_LIGHT
   const untouched =
     JSON.stringify(colours) === JSON.stringify(standard) &&

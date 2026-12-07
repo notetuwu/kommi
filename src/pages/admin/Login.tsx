@@ -24,6 +24,7 @@ export default function Login() {
     },
     onFailed: (err) => {
       const asksForCode = err instanceof ApiError && err.needCode
+
       form.setValue('code', '')
       if (!asksForCode) form.setValue('password', '')
       // The first time this is just the prompt for the code, not a mistake.

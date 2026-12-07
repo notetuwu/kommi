@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { t } from '../../i18n'
-import { Lightbox } from '../../images'
-import { piecesOf, toLightbox } from '../../pieces'
+import { Lightbox } from '../../pictures/images'
+import { piecesOf, toLightbox } from '../../pictures/pieces'
 import { useSite } from '../../site'
 import { Button } from '../../ui'
 import { JustifiedGrid } from './JustifiedGrid'
@@ -16,6 +16,7 @@ export function Gallery() {
   const pieces = piecesOf(works, media)
   const shown = showAll ? pieces : pieces.slice(0, GALLERY_PREVIEW)
   if (!pieces.length) return null
+
   return (
     <>
       <section className="section" id="work">

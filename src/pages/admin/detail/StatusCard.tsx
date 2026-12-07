@@ -1,12 +1,13 @@
 import { Ban, RotateCcw } from 'lucide-react'
 import type { CommissionDetail, Status } from '../../../../shared/types'
-import { useStages } from '../../../stages'
+import { useStages } from '../../../stages/stages'
 import { Button, Stepper } from '../../../ui'
 
 /** The row of steps for moving a commission along, or the way back for one that was stopped. */
 export function StatusCard({ data, setStatus }: { data: CommissionDetail; setStatus: (status: Status) => void }) {
   const stopped = data.status === 'declined' || data.status === 'cancelled'
   const stages = useStages(data.process)
+
   return (
     <div className="card pad status-card">
       {stopped ? (

@@ -20,6 +20,7 @@ export function TypeWaitlist({ type }: { type: Pick<CommissionType, 'id' | 'name
     resolver: zodResolver(joinWaitlistSchema),
     defaultValues: { email: '', website: '', typeId: type.id },
   })
+
   const join = useSave({ save: api.joinWaitlist, showsOwnError: true })
   if (!site.waitlist) return null
 

@@ -17,6 +17,7 @@ export const addExtraSchema = z.object({
   /** Let the client know by email. */
   tell: z.boolean().catch(false),
 })
+
 export type AddExtraInput = z.input<typeof addExtraSchema>
 
 export const removeExtraSchema = z.object({ name: z.string() })

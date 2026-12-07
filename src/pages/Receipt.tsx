@@ -21,14 +21,17 @@ export default function ReceiptPage() {
   // Receipts are as private as the tracking page they belong to.
   useEffect(() => {
     const meta = document.createElement('meta')
+
     meta.name = 'robots'
     meta.content = 'noindex, nofollow'
     document.head.appendChild(meta)
+
     return () => meta.remove()
   }, [])
 
   const payment = data?.payments.find((p) => p.id === Number(paymentId))
   if (!data && !isError) return <Loader />
+
   if (!data || !payment) {
     return (
       <div className="page container narrow">

@@ -16,14 +16,17 @@ export default function AdminLayout() {
     navigate('/admin/login')
     forgetAccount()
   }
+
   const logout = useSave({ save: api.logout, showsOwnError: true, onSaved: leave, onFailed: leave })
 
   // The dashboard is private: keep it out of search engines.
   useEffect(() => {
     const meta = document.createElement('meta')
+
     meta.name = 'robots'
     meta.content = 'noindex, nofollow'
     document.head.appendChild(meta)
+
     return () => meta.remove()
   }, [])
 

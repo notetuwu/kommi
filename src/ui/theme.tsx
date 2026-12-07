@@ -1,7 +1,7 @@
 import { Moon, Sun } from 'lucide-react'
 import { useEffect, useReducer } from 'react'
 import type { Mode } from '../../shared/types'
-import { chooseTheme, currentTheme, THEME_EVENT } from '../look'
+import { chooseTheme, currentTheme, THEME_EVENT } from '../look/look'
 import { Button } from './controls'
 
 /** The mode the page is drawn in, kept up to date when it changes. */
@@ -11,11 +11,13 @@ export function useTheme(): Mode {
     const device = window.matchMedia('(prefers-color-scheme: dark)')
     window.addEventListener(THEME_EVENT, redraw)
     device.addEventListener('change', redraw)
+
     return () => {
       window.removeEventListener(THEME_EVENT, redraw)
       device.removeEventListener('change', redraw)
     }
   }, [])
+
   return currentTheme()
 }
 
@@ -26,6 +28,7 @@ export function ThemeToggle() {
   // The artist chose one look for everyone: there is nothing to switch.
   const fixed = document.documentElement.dataset.look && document.documentElement.dataset.look !== 'auto'
   if (fixed) return null
+
   return (
     <Button
       variant="ghost"

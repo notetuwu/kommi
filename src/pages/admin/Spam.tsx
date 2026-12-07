@@ -29,6 +29,7 @@ export default function SpamCard({
     done: 'Blocked',
     onSaved: () => form.reset(),
   })
+
   const remove = useSave({ save: api.removeBlock, stores: queries.blocks(), done: 'Unblocked' })
 
   return (

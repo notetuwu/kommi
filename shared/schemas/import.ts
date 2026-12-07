@@ -18,6 +18,7 @@ const rowSchema = z.object({
   /** When it was commissioned; today when unknown. */
   date: isoDate('Date').nullable(),
 })
+
 export type ImportRow = z.input<typeof rowSchema>
 
 export const importSchema = z.object({ rows: z.array(rowSchema).min(1, 'There is nothing to import.').max(MAX_IMPORT) })

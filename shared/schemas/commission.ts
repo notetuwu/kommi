@@ -17,6 +17,7 @@ export const newCommissionSchema = z.object({
   price,
   dueDate,
 })
+
 export type NewCommissionInput = z.input<typeof newCommissionSchema>
 
 /** Changes to a commission. Only what is sent is changed. */
@@ -38,6 +39,7 @@ export const editCommissionSchema = z
     status: z.enum(STATUSES, 'Unknown status.'),
   })
   .partial()
+
 export type EditCommissionInput = z.input<typeof editCommissionSchema>
 
 export const bulkDeleteSchema = z.object({
@@ -55,6 +57,7 @@ export const paymentSchema = z.object({
   note: line(200),
   paidAt: isoDate('Date'),
 })
+
 export type PaymentInput = z.input<typeof paymentSchema>
 
 /** What a client pays through PayPal on their tracking page. */

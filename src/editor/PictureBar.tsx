@@ -16,6 +16,7 @@ export function PictureBar({ editor }: { editor: Editor }) {
         ? { width: Number(editor.getAttributes('image').width), alt: String(editor.getAttributes('image').alt ?? '') }
         : null,
   })
+
   if (!picture) return null
 
   /** Changes the picture and keeps it selected. */

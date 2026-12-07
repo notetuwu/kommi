@@ -54,6 +54,7 @@ export function GettingStarted() {
       hint: 'Keeps automated junk out of your requests.',
     },
   ]
+
   if (todos.every((todo) => todo.done)) return null
 
   const hide = () => {

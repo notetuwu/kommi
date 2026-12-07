@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSaveShowcase } from '../../api/save'
-import { Lightbox, UploadButton } from '../../images'
-import { piecesOf, toLightbox } from '../../pieces'
+import { Lightbox, UploadButton } from '../../pictures/images'
+import { piecesOf, toLightbox } from '../../pictures/pieces'
 import { Button, Empty, Loader } from '../../ui'
 import { MediaUploadButton } from './showcase/MediaCard'
 import { PieceGrid } from './showcase/PieceGrid'
@@ -20,10 +20,12 @@ export default function Showcase() {
     save: api.addWorks,
     done: (_data, files: File[]) => (files.length === 1 ? 'Image added' : `${files.length} images added`),
   })
+
   const rename = useSaveShowcase({
     save: ({ id, title }: { id: number; title: string }) => api.updateWork(id, title),
     done: 'Title saved',
   })
+
   const remove = useSaveShowcase({ save: api.deleteWork, done: 'Image removed' })
 
   if (!data) return <Loader />

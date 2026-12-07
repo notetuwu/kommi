@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ACCENTS } from '../options'
+import { ACCENTS } from '../look/options'
 import { DragArea, EyeDropper } from './colour'
 import { isHex, readHex, toHex, toHsv } from './colour-math'
 
@@ -22,6 +22,7 @@ export function ColourPanel({ value, onChange }: { value: string; onChange: (val
     setHsv(full)
     onChange(toHex(full))
   }
+
   const pure = toHex({ h: hsv.h, s: 1, v: 1 })
 
   return (

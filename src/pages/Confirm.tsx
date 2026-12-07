@@ -15,13 +15,16 @@ export default function Confirm() {
   // The link is a secret until it has been used; keep it out of search engines.
   useEffect(() => {
     const meta = document.createElement('meta')
+
     meta.name = 'robots'
     meta.content = 'noindex, nofollow'
     document.head.appendChild(meta)
+
     return () => meta.remove()
   }, [])
 
   if (data) return <Navigate to={`/track/${data.code}`} replace state={{ confirmed: true }} />
+
   return (
     <PublicShell>
       {error ? (

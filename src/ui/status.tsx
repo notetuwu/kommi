@@ -1,9 +1,9 @@
 import { CalendarDays, Check } from 'lucide-react'
 import type { Commission, Status } from '../../shared/types'
 import { daysUntil, formatShortDate, PAY_LABEL, payState } from '../lib'
-import { useStages } from '../stages'
+import { useStages } from '../stages/stages'
 
-export { STATUS_ICON } from '../status-icons'
+export { STATUS_ICON } from '../stages/status-icons'
 
 /**
  * A stage as a small tag, named as the commission's process names it. `label` replaces its name, as on the
@@ -36,7 +36,9 @@ export function PayBar({ paid, price }: { paid: number; price: number | null }) 
 export function DueTag({ date, done }: { date: string | null; done?: boolean }) {
   if (!date) return null
   const days = daysUntil(date)
-  const tone = done ? '' : days < 0 ? 'late' : days <= 3 ? 'soon' : ''
+  const pressing = days < 0 ? 'late' : 'soon'
+  const tone = done || days > 3 ? '' : pressing
+
   return (
     <span className={`due ${tone}`} title={days < 0 && !done ? 'Overdue' : 'Due date'}>
       <CalendarDays />
@@ -60,17 +62,20 @@ export function Stepper({
   const stages = useStages(process)
   const steps = stages.pipeline(status)
   const index = steps.indexOf(status)
+
   return (
     <div className={`stepper ${compact ? 'compact' : ''}`}>
       {steps.map((step, i) => {
         const Icon = stages.icon(step)
-        const state = index < 0 ? '' : i < index ? 'done' : i === index ? 'current' : ''
+        const reached = i < index ? 'done' : 'current'
+        const state = index < 0 || i > index ? '' : reached
         const inner = (
           <>
             <div className="node">{state === 'done' ? <Check /> : <Icon />}</div>
             <span>{stages.name(step)}</span>
           </>
         )
+
         return onPick ? (
           <button
             key={step}

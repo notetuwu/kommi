@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { STANDARD_DARK, STANDARD_LIGHT } from '../shared/look'
-import { contrast, linkColour, READABLE } from '../src/contrast'
-import { readableText } from '../src/suggest'
+import { contrast, linkColour, READABLE } from '../src/look/contrast'
+import { readableText } from '../src/look/suggest'
 import { ok, refused, startSite } from './helpers'
 
 const site = await startSite()
 const artist = site.browser()
+
 await artist.login()
 const { admin } = artist.api
 const look = { colours: 'custom', light: STANDARD_LIGHT, dark: STANDARD_DARK, accentDark: '' }
@@ -17,6 +18,7 @@ describe('saved themes', () => {
 
   it('keeps the usable ones, once per name', async () => {
     expect(await ok(admin.themes.$get())).toEqual([])
+
     const themes = [
       { name: '  Spring  ', accent: '#AABBCC', look: { ...look, light: { ...STANDARD_LIGHT, link: 'red' } } },
       { name: 'spring', accent: '#000000', look },
@@ -24,7 +26,9 @@ describe('saved themes', () => {
       { name: '', accent: '#000000', look },
       'nonsense',
     ]
+
     const saved = await ok(admin.themes.$put({ json: { themes } }))
+
     expect(saved).toEqual([{ name: 'Spring', accent: '#aabbcc', look }])
     expect(await ok(admin.themes.$get())).toEqual(saved)
   })

@@ -30,6 +30,7 @@ function sendRaw<Answer = CommissionDetail>(
 ): Promise<Answer> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
+
     xhr.open('POST', address)
     xhr.setRequestHeader('Content-Type', 'application/octet-stream')
     xhr.responseType = 'json'
@@ -38,6 +39,7 @@ function sendRaw<Answer = CommissionDetail>(
       if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response as Answer)
       else reject(new ApiError(xhr.status, xhr.response?.error ?? 'The upload failed.'))
     }
+
     xhr.onerror = () => reject(new ApiError(0, 'The upload was interrupted. Check your connection and try again.'))
     xhr.send(file)
   })

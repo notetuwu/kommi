@@ -17,6 +17,7 @@ export function CodeStep({ onDone }: { onDone: (code: string) => void }) {
 
   // Arriving through the link from the installer: the code is already there.
   const { mutate } = check
+
   useEffect(() => {
     if (linkCode) mutate(linkCode)
   }, [linkCode, mutate])

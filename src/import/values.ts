@@ -8,6 +8,7 @@ export function readMoney(text: string): number | null {
   const decimal = digits.match(/[.,](\d{1,2})$/)
   const whole = (decimal ? digits.slice(0, -decimal[0].length) : digits).replace(/[.,]/g, '')
   const amount = Number(whole || '0') * 100 + (decimal ? Number(decimal[1].padEnd(2, '0')) : 0)
+
   return amount <= 100_000_000 ? amount : null
 }
 
@@ -24,7 +25,9 @@ export function readDate(text: string, monthFirst: boolean): string | null {
     const swap = monthFirst && sign === '/'
     date = `${y.length === 2 ? `20${y}` : y}-${two(swap ? a : b)}-${two(swap ? b : a)}`
   }
+
   const time = Date.parse(date)
+
   // A day that does not exist, such as 31 February, comes back as another one.
   return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === date ? date : null
 }
@@ -45,6 +48,7 @@ export function readStatus(text: string): Status | null {
   const word = text.trim().toLowerCase()
   if (!word) return null
   const exact = STATUSES.find((status) => status === word || STATUS_LABEL[status].toLowerCase() === word)
+
   return exact ?? WORDS.find(([pattern]) => pattern.test(word))?.[1] ?? null
 }
 

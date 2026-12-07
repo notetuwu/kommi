@@ -27,5 +27,6 @@ export const MAX_EMOTE_SETS = 8
 export function inSeason(from: string, to: string, day: string): boolean {
   if (!from && !to) return true
   const [start, end] = [from || '01-01', to || '12-31']
+
   return start <= end ? day >= start && day <= end : day >= start || day <= end
 }

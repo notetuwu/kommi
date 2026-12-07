@@ -17,6 +17,7 @@ const has = (key: string): boolean => {
     // Counted texts are stored as key_one / key_other.
     node = branch?.[part] ?? (i === parts.length - 1 ? branch?.[`${part}_other`] : undefined)
   }
+
   return typeof node === 'string'
 }
 
@@ -33,4 +34,5 @@ if (missing.length) {
   console.error(`Texts missing from src/locales/en:\n  ${missing.join('\n  ')}`)
   process.exit(1)
 }
+
 console.log(`Translations: all ${used} texts found.`)

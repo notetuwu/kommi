@@ -2,7 +2,7 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import { useSave } from '../api/save'
-import { useImageFilter } from '../images'
+import { useImageFilter } from '../pictures/images'
 import { extensions } from './extensions'
 import { LinkBar } from './LinkBar'
 import { PictureBar } from './PictureBar'
@@ -29,6 +29,7 @@ export default function RichText({ value, onChange, label, placeholders }: Props
     save: api.uploadEmailImage,
     onSaved: ({ src, width }) => editor?.chain().focus().setImage({ src, width }).run(),
   })
+
   const addPictures = (files: File[]) => {
     for (const file of filter(files, 8)) upload.mutate(file)
   }
@@ -53,6 +54,7 @@ export default function RichText({ value, onChange, label, placeholders }: Props
     if (!files.length) return false
     event.preventDefault()
     addPictures(files)
+
     return true
   }
 
@@ -64,6 +66,7 @@ export default function RichText({ value, onChange, label, placeholders }: Props
   }, [editor, value])
 
   if (!editor) return null
+
   return (
     <div className="rich">
       <Toolbar

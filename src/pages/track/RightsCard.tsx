@@ -11,6 +11,7 @@ export function RightsCard({ data }: { data: PublicTrack }) {
   const names = useSave({ save: (show: boolean) => api.showNames(data.code, show), stores: queries.track(data.code) })
   if (!data.rights) return null
   const path = `/rights/${data.rights.code}`
+
   return (
     <div className="card pad stack">
       <div className="card-head" style={{ marginBottom: 0 }}>

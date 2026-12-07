@@ -14,4 +14,5 @@ export const awaySchema = z
   })
   .refine((away) => away.to >= away.from, 'The last day cannot be before the first.')
   .refine((away) => Date.parse(away.to) - Date.parse(away.from) < 366 * 86_400_000, 'That is more than a year.')
+
 export type AwayInput = z.input<typeof awaySchema>

@@ -28,6 +28,7 @@ export function NewCommission({ onClose }: { onClose: () => void }) {
     resolver: zodResolver(schema),
     defaultValues: { clientName: '', clientContact: '', typeName: '', title: '', price: '', dueDate: '' },
   })
+
   const create = useSave({
     showsOwnError: true,
     save: api.createCommission,

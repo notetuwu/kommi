@@ -15,6 +15,7 @@ export default function Stream() {
     document.documentElement.classList.add('streaming')
     const onResize = () => setView({ width: window.innerWidth, height: window.innerHeight })
     window.addEventListener('resize', onResize)
+
     return () => {
       document.documentElement.classList.remove('streaming')
       window.removeEventListener('resize', onResize)
@@ -23,6 +24,7 @@ export default function Stream() {
 
   if (!data) return null
   const scale = Math.min(view.width / data.width, view.height / data.height)
+
   return (
     <div className="stream-canvas" style={{ width: data.width, height: data.height, scale: String(scale) }}>
       <style>{data.css}</style>

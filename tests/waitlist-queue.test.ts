@@ -4,13 +4,15 @@ import { ok, refused, startSite } from './helpers'
 const site = await startSite({ email: true })
 const artist = site.browser()
 const visitor = site.browser()
+
 await artist.login()
 const { admin } = artist.api
 const open = visitor.api.public
-const { db } = await import('../server/db')
+const { db } = await import('../server/core/db')
 
 const settings = async () => (await ok(open.site.$get())).settings
 const save = async (change: object) => ok(admin.settings.$put({ json: { ...(await settings()), ...change } }))
+
 // Requests arrive straight away, without the confirmation email, to keep the steps short.
 await save({ confirmRequests: false })
 await ok(admin.types.$post({ json: { name: 'Bust', description: '', price: 4000, slots: 1 } }))
@@ -22,6 +24,7 @@ const request = (name: string, turn?: string) =>
   open.requests.$post({
     form: { name, contact: `${name}@example.com`, description: 'A bust of my character.', typeId: String(bust), turn },
   })
+
 const bustLeft = async () => (await ok(open.site.$get())).types.find((type) => type.id === bust)?.slotsLeft
 const tokenOf = (email: string) =>
   (db.prepare('SELECT token FROM waitlist WHERE email = ?').get(email) as { token: string }).token
@@ -55,6 +58,7 @@ describe('the queue', () => {
     await save({ waitlistMode: 'queue', turnHours: 24 })
     await freeSlot()
     const [ann, ben] = await entries()
+
     expect([!!ann.turnUntil, !!ben.turnUntil]).toEqual([true, false])
     // Everyone else sees it as taken, so they cannot send a request for it.
     expect(await bustLeft()).toBe(0)
@@ -68,6 +72,7 @@ describe('the queue', () => {
     )
     await ok(request('ann', tokenOf('ann@example.com')))
     const left = await entries()
+
     expect(left.map((e) => [e.email, !!e.turnUntil])).toEqual([['ben@example.com', false]])
   })
 
@@ -80,6 +85,7 @@ describe('the queue', () => {
     // Anything that looks at the slots again moves the queue on: the slot is free, and Ben had his chance.
     await save({})
     const now = await entries()
+
     expect(now.map((e) => [e.email, !!e.turnUntil])).toEqual([['cat@example.com', true]])
   })
 })

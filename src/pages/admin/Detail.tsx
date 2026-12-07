@@ -37,6 +37,7 @@ export default function Detail() {
     done: (answer, status) =>
       `Status: ${stageLabel(status, processById(site.settings.processes, answer.process).steps)}`,
   })
+
   const remove = useSave({
     save: () => api.deleteCommission(id),
     refreshes: [queries.site()],

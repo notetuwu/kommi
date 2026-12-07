@@ -8,6 +8,14 @@ import { useSave } from '../../../api/save'
 import { Button, Checkbox, Dropdown, Modal } from '../../../ui'
 
 /** Which piece is on stream, and which clients may be named. */
+/** Why this piece is the one on stream. */
+function whyShown(showing: boolean, picked: boolean): string {
+  if (!showing) return 'No commission has been started, so the canvas below shows a sample.'
+  if (picked) return 'You picked this one.'
+
+  return 'Picked by itself: the one you last moved to another stage or posted an update on.'
+}
+
 export function PieceCard({ stream }: { stream: StreamAdmin }) {
   const { data } = useQuery(queries.overview())
   const [privacy, setPrivacy] = useState(false)
@@ -16,19 +24,17 @@ export function PieceCard({ stream }: { stream: StreamAdmin }) {
     save: ({ id, on }: { id: number; on: boolean }) => api.showOnStream(id, on),
     refreshes: [queries.overview(), queries.streamAdmin()],
   })
+
   const running = (data?.commissions ?? []).filter((c) => ACTIVE.includes(c.status))
   const picked = running.some((c) => c.id === stream.currentId) ? stream.currentId : null
+
   return (
     <div className="card pad row between wrap">
       <span className="grow">
         <span className="muted small">On stream right now: </span>
         <strong>{stream.showing?.title ?? 'nothing yet'}</strong>
         <span className="muted small" style={{ display: 'block' }}>
-          {!stream.showing
-            ? 'No commission has been started, so the canvas below shows a sample.'
-            : picked
-              ? 'You picked this one.'
-              : 'Picked by itself: the one you last moved to another stage or posted an update on.'}
+          {whyShown(!!stream.showing, picked !== null)}
         </span>
       </span>
       <div className="row wrap">

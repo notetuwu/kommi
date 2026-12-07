@@ -14,6 +14,7 @@ export function readCsv(text: string): string[][] {
     row = []
     cell = ''
   }
+
   for (let i = 0; i < clean.length; i++) {
     const char = clean[i]
     if (quoted) {
@@ -31,7 +32,9 @@ export function readCsv(text: string): string[][] {
     } else if (char === '\n') endRow()
     else if (char !== '\r') cell += char
   }
+
   endRow()
+
   return rows
 }
 

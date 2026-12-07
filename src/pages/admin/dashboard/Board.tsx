@@ -9,7 +9,7 @@ import {
   WORK_STAGES,
 } from '../../../../shared/types'
 import { money } from '../../../lib'
-import { useProcesses } from '../../../stages'
+import { useProcesses } from '../../../stages/stages'
 import { DueTag, PayBar, StatusBadge, showToast } from '../../../ui'
 
 const COMPLETED_ON_BOARD = 6
@@ -35,6 +35,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
       processes.some((process) => pipelineOf(process.steps).includes(status)) ||
       searched.some((c) => c.status === status),
   )
+
   /** A column is headed with every name its stage has, as different kinds of work call it differently. */
   const namesOf = (status: Status) => [
     ...new Set(
@@ -50,8 +51,10 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
     const id = Number(e.dataTransfer.getData('text/plain'))
     const commission = searched.find((c) => c.id === id)
     if (!commission || commission.status === status) return
+
     if (!pipelineOf(stepsOf(commission)).includes(status))
       return showToast(`"${commission.typeName}" does not go through this stage.`, 'error')
+
     void setStatus(id, status)
   }
 
@@ -68,6 +71,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
         } else {
           cards = [...cards].reverse() // oldest first: the next one to work on sits on top
         }
+
         return (
           <section
             key={status}

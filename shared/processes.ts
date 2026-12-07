@@ -36,15 +36,19 @@ export function cleanProcesses(input: unknown, steps?: unknown): Process[] {
     let id = typeof data.id === 'string' && ID.test(data.id) ? data.id : `p${processes.length + 1}`
     while (ids.has(id)) id = `${id}-2`
     ids.add(id)
+
     const types = processes.length
       ? (Array.isArray(data.types) ? data.types : []).filter(
           (type): type is number => Number.isInteger(type) && type > 0 && !taken.has(type),
         )
       : []
+
     for (const type of types) taken.add(type)
     const name = typeof data.name === 'string' ? data.name.replace(/\s+/g, ' ').trim().slice(0, 40) : ''
+
     processes.push({ id, name, types: [...new Set(types)], steps: cleanSteps(data.steps) })
   }
+
   return processes.length ? processes : DEFAULT_PROCESSES
 }
 

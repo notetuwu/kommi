@@ -1,5 +1,5 @@
 import { TreePalm } from 'lucide-react'
-import { Emotes } from '../../emotes'
+import { Emotes } from '../../chat/emotes'
 import { t } from '../../i18n'
 import { formatDate } from '../../lib'
 import { useSite } from '../../site'
@@ -8,6 +8,7 @@ import { useSite } from '../../site'
 export function AwayNotice() {
   const { away } = useSite().site
   if (!away) return null
+
   return (
     <div className="track-status" style={{ margin: '18px 0 0' }} role="status">
       <TreePalm style={{ width: 20, height: 20, flex: 'none', color: 'var(--accent-ink)' }} />

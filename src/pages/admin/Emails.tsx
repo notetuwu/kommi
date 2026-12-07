@@ -14,7 +14,7 @@ import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
 import { Button, Loader } from '../../ui'
-import { EmailItem } from './EmailItem'
+import { EmailItem } from './emails/EmailItem'
 
 type Texts = Record<EmailKey, EmailText>
 
@@ -42,6 +42,7 @@ export default function EmailsCard({ session }: { session: AdminSession | null }
     done: 'Email texts saved',
     onSaved: () => setTexts(null),
   })
+
   const test = useSave({ save: api.testEmail, done: (_answer, { to }) => `Test sent to ${to}` })
   const saving = save.isPending
 

@@ -19,6 +19,7 @@ const away = (change: Partial<AwayInput> = {}): AwayInput => ({
   tell: false,
   ...change,
 })
+
 const start = (change?: Partial<AwayInput>) => admin.away.$post({ json: away(change) })
 const ask = () =>
   open.requests.$post({ form: { name: 'Sam', contact: 'sam@example.com', description: 'A dog, please.' } })
@@ -37,6 +38,7 @@ describe('away mode', () => {
     const other = String(
       (await ok(admin.commissions.$post({ json: { clientName: 'B', status: 'queued', dueDate: day(3) } }))).id,
     )
+
     await ok(start({ shift: [Number(id)] }))
     expect([await due(id), await due(other)]).toEqual([day(17), day(3)])
     await refused(start({ shift: [Number(id)] }), 400)
@@ -55,6 +57,7 @@ describe('away mode', () => {
     expect((await ok(open.site.$get())).away).toBeNull()
     await ok(start({ from: day(2) }))
     const page = await ok(open.site.$get())
+
     expect([page.away?.from, page.taking]).toEqual([day(2), true])
     await ok(ask())
     await ok(admin.away.$delete())

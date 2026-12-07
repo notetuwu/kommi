@@ -4,7 +4,7 @@ import { ACTIVE, type StreamAdmin, type StreamQueue } from '../../../../shared/t
 import { api } from '../../../api'
 import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
-import { useStages } from '../../../stages'
+import { useStages } from '../../../stages/stages'
 import { Button, Checkbox, Modal } from '../../../ui'
 
 /** The order of the queue on stream, and who is in it. The same for every layout. */
@@ -26,6 +26,7 @@ export function QueueDialog({ stream, onClose }: { stream: StreamAdmin; onClose:
     next.splice(index + by, 0, ...next.splice(index, 1))
     save.mutate({ order: next, hidden: left })
   }
+
   return (
     <Modal title="Order and who is in it" onClose={onClose}>
       <p className="muted small" style={{ marginBottom: 10 }}>

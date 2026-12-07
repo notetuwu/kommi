@@ -8,6 +8,7 @@ export function ShippingNote({ data, currency }: { data: PublicTrack; currency: 
   const shipping = data.shipping
   if (!shipping) return null
   const link = /^https?:\/\/\S+$/i.test(shipping.tracking)
+
   return (
     <div className="card pad">
       <div className="card-head">

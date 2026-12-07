@@ -43,6 +43,7 @@ export default function Dashboard() {
       `Moved to ${stageLabel(status, processById(site.settings.processes, answer.process).steps)}`,
     onFailed: (_error, { before }) => cache.setQueryData(queryKey, before),
   })
+
   const setStatus = async (id: number, status: Status) => {
     if (!data) return
     // Moved on screen straight away; put back if the server says no.
@@ -51,6 +52,7 @@ export default function Dashboard() {
       ...data,
       commissions: data.commissions.map((c) => (c.id === id ? { ...c, status } : c)),
     })
+
     move.mutate({ id, status, before: data })
   }
 
@@ -58,6 +60,7 @@ export default function Dashboard() {
     setSelected((current) => {
       const next = new Set(current)
       for (const id of ids) on ? next.add(id) : next.delete(id)
+
       return next
     })
 
@@ -67,6 +70,7 @@ export default function Dashboard() {
     done: ({ deleted }, { block }) => `${deleted} deleted${block ? ', senders blocked' : ''}`,
     onSaved: () => setSelected(new Set()),
   })
+
   const deleteSelected = (block: boolean) => {
     const chosen = (data?.commissions ?? []).filter((c) => selected.has(c.id))
     if (!chosen.length) return
@@ -77,6 +81,7 @@ export default function Dashboard() {
       (paid
         ? `\n\nCareful: ${paid} of them ${paid === 1 ? 'has' : 'have'} payments recorded, which will be deleted too.`
         : '')
+
     if (window.confirm(question)) removeMany.mutate({ ids: chosen.map((c) => c.id), block })
   }
 

@@ -6,10 +6,10 @@ import { useSearchParams } from 'react-router'
 import { questionsFor } from '../../shared/types'
 import { api } from '../api'
 import { useSave } from '../api/save'
-import { Captcha } from '../captcha'
 import { firstError } from '../forms'
 import { t } from '../i18n'
-import { ImagePicker } from '../images'
+import { ImagePicker } from '../pictures/images'
+import { Captcha } from '../services/captcha'
 import { PublicShell, useSite } from '../site'
 import { Button, Checkbox, Field, FormError } from '../ui'
 import { Choices } from './request/Choices'
@@ -49,6 +49,7 @@ function RequestForm({ turn }: { turn: ReturnType<typeof useHeldTurn> }) {
       accepted: false,
     },
   })
+
   const [images, setImages] = useState<File[]>([])
   /** Answers to the artist's own questions, by question id. */
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -68,6 +69,7 @@ function RequestForm({ turn }: { turn: ReturnType<typeof useHeldTurn> }) {
       setCaptchaRound((round) => round + 1)
     },
   })
+
   const submit = form.handleSubmit(({ picked, accepted, ...fields }) =>
     send.mutate({
       ...fields,
@@ -83,8 +85,10 @@ function RequestForm({ turn }: { turn: ReturnType<typeof useHeldTurn> }) {
   if (send.data) {
     const { name = '', contact = '' } = form.getValues()
     const sender = { name: name.trim(), contact: contact.trim() }
+
     return 'code' in send.data ? <Sent code={send.data.code} form={sender} /> : <AwaitingConfirm form={sender} />
   }
+
   if (!site.taking) return <Closed />
   // A slot held for this visitor is theirs, even while everything else is taken.
   if (site.full && turn.held === undefined) return <Closed full />

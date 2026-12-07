@@ -17,4 +17,5 @@ export const testEmailSchema = z.object({
   subject: line(EMAIL_SUBJECT_MAX),
   body,
 })
+
 export type TestEmailInput = z.input<typeof testEmailSchema>

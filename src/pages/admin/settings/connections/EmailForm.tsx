@@ -18,6 +18,7 @@ const schema = emailConnectionSchema.omit({ provider: true }).extend({ port: z.s
 function serviceOf(email: Connections['email']): ServiceKey {
   if (!email.on) return 'brevo'
   if (email.provider !== 'smtp') return email.provider
+
   return email.host === SERVICES.gmail.host ? 'gmail' : 'smtp'
 }
 
@@ -35,6 +36,7 @@ export function EmailForm({ email, onSaved }: FormProps & { email: Connections['
       notify: email.notify,
     },
   })
+
   const chosen = SERVICES[service]
   const connect = useSave({
     showsOwnError: true,
@@ -42,6 +44,7 @@ export function EmailForm({ email, onSaved }: FormProps & { email: Connections['
     done: (saved) => `Email is connected. A test message is on its way to ${saved.email.notify}.`,
     onSaved,
   })
+
   const submit = form.handleSubmit((values) =>
     connect.mutate({
       ...values,

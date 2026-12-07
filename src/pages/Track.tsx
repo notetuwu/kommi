@@ -8,7 +8,7 @@ import { t } from '../i18n'
 import { formatDate } from '../lib'
 import { useLive } from '../live'
 import { PublicShell, useSite } from '../site'
-import { useStages } from '../stages'
+import { useStages } from '../stages/stages'
 import { Empty, Loader, StatusBadge, Stepper } from '../ui'
 import { AwayNotice } from './home/AwayNotice'
 import { useCardReturn } from './track/CardPay'
@@ -35,6 +35,7 @@ export default function Track() {
   const setData = (track: PublicTrack) => cache.setQueryData(queryKey, track)
   /** The amount just paid online on this visit, for the thank-you note. */
   const [justPaid, setJustPaid] = useState<number | null>(null)
+
   useCardReturn(code, (track, amount) => {
     setData(track)
     setJustPaid(amount)
@@ -46,9 +47,11 @@ export default function Track() {
   // Tracking pages are private: keep them out of search engines.
   useEffect(() => {
     const meta = document.createElement('meta')
+
     meta.name = 'robots'
     meta.content = 'noindex, nofollow'
     document.head.appendChild(meta)
+
     return () => meta.remove()
   }, [])
 

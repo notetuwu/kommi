@@ -18,6 +18,7 @@ export function useHeldTurn() {
     meta: showsOwnError,
     staleTime: Number.POSITIVE_INFINITY,
   })
+
   return {
     token: turn.data ? token : '',
     held: turn.data ? turn.data.typeId : undefined,

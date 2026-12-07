@@ -11,6 +11,7 @@ const sameOriginFetch: typeof fetch = async (input, init) => {
   const isWrite = !['GET', 'HEAD'].includes(init?.method ?? 'GET')
   const empty = isWrite && init?.body == null
   if (empty) headers.set('Content-Type', 'application/json')
+
   try {
     return await fetch(input, { ...init, headers, body: empty ? '{}' : init?.body, credentials: 'same-origin' })
   } catch {
@@ -39,5 +40,6 @@ export async function send<Res extends { json(): Promise<unknown> }>(
     res.status === 401 && path.startsWith('/api/admin/') && !['/api/admin/login', '/api/admin/me'].includes(path)
   if (loggedOut) window.location.assign('/admin/login')
   const problem = (data ?? {}) as { error?: string; needCode?: boolean }
+
   throw new ApiError(res.status, problem.error ?? 'Something went wrong.', problem.needCode === true)
 }

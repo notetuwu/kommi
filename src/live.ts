@@ -19,6 +19,7 @@ export function useLive<Key extends QueryKey>(
   const { data: pulse } = useQuery({ ...pulseQuery, enabled, refetchInterval: EVERY_MS, retry: false })
   const last = useRef<string | undefined>(undefined)
   const latestKey = useRef(dataKey)
+
   latestKey.current = dataKey
 
   useEffect(() => {
@@ -26,6 +27,7 @@ export function useLive<Key extends QueryKey>(
     if (last.current !== undefined && pulse !== undefined && pulse !== last.current) {
       void cache.invalidateQueries({ queryKey: latestKey.current })
     }
+
     if (pulse !== undefined) last.current = pulse
   }, [pulse, cache])
 }

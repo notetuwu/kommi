@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { StreamBlock, StreamLayout, StreamLayoutEntry } from '../../../../shared/types'
-import { type Drop, dropped } from './layers'
-import { newId } from './presets'
+import { type Drop, dropped } from './layers/layers'
+import { newId } from './templates/presets'
 
 export interface Draft {
   name: string
@@ -41,6 +41,7 @@ export function useEditor(layout: StreamLayoutEntry) {
   const [selected, setSelected] = useState<string[]>([])
   const dirty = JSON.stringify(draft) !== JSON.stringify(draftOf(layout))
   const latest = useRef(draft)
+
   latest.current = draft
   const lastEdit = useRef(0)
 
@@ -49,6 +50,7 @@ export function useEditor(layout: StreamLayoutEntry) {
     if (!dirty) return
     const ask = (e: BeforeUnloadEvent) => e.preventDefault()
     window.addEventListener('beforeunload', ask)
+
     return () => window.removeEventListener('beforeunload', ask)
   }, [dirty])
 
@@ -63,6 +65,7 @@ export function useEditor(layout: StreamLayoutEntry) {
     lastEdit.current = Date.now()
     setBlocks((blocks) => blocks.map((b) => (isOn(b) ? { ...b, ...change(b) } : b)))
   }
+
   const add = (blocks: StreamBlock[]) => {
     keep()
     setBlocks((all) => [...all, ...blocks])
@@ -74,6 +77,7 @@ export function useEditor(layout: StreamLayoutEntry) {
     const blocks = draft.blocks.filter(isOn)
     clipboard = { blocks, groups: draft.groups.filter((g) => blocks.some((b) => b.group === g.id)) }
   }
+
   const paste = () => {
     if (!clipboard.blocks.length) return
     const fresh = new Map(clipboard.blocks.filter((b) => b.group).map((b) => [b.group, newId()]))
@@ -85,7 +89,9 @@ export function useEditor(layout: StreamLayoutEntry) {
       x: b.x + 30,
       y: b.y + 30,
     }))
+
     const names = clipboard.groups.map((g) => ({ id: fresh.get(g.id) ?? newId(), name: `${g.name} copy`.slice(0, 40) }))
+
     // Pasting again lands a little further on.
     clipboard = { ...clipboard, blocks: clipboard.blocks.map((b) => ({ ...b, x: b.x + 30, y: b.y + 30 })) }
     add(twins)

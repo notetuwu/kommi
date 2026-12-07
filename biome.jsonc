@@ -24,6 +24,8 @@
       "preset": "recommended",
       "style": {
         // A file that grows past this is doing more than one job: split it.
+        // A choice inside a choice is hard to follow: write it as `if` lines, or give it a function of its own.
+        "noNestedTernary": "error",
         "noExcessiveLinesPerFile": { "level": "error", "options": { "maxLines": 200 } },
         // Stylesheets are loaded in a fixed order (src/styles/index.css), and later ones are meant to win.
         "noDescendingSpecificity": "off"

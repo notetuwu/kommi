@@ -11,12 +11,15 @@ export function ClientCard({ data }: { data: CommissionDetail }) {
     save: (clientId: number | undefined) => api.linkClient(data.id, clientId),
     done: (_data, clientId) => (clientId ? 'Added to client page' : 'Client page created'),
   })
+
   const unlink = useSaveCommission(data.id, {
     save: () => api.unlinkClient(data.id),
     done: 'Removed from client page',
   })
+
   const first = data.clientName.split(' ')[0]
   const url = data.client ? `${window.location.origin}/client/${data.client.token}` : ''
+
   return (
     <div className="card pad">
       <div className="card-head">
@@ -35,7 +38,7 @@ export function ClientCard({ data }: { data: CommissionDetail }) {
           </Button>
         )}
       </div>
-      {data.client ? (
+      {data.client && (
         <>
           <div className="linkbox">
             <code>{url}</code>
@@ -46,7 +49,8 @@ export function ClientCard({ data }: { data: CommissionDetail }) {
             them.
           </p>
         </>
-      ) : data.returningClient ? (
+      )}
+      {!data.client && data.returningClient && (
         <div className="stack tight">
           <p className="small">
             The contact matches <strong>{data.returningClient.name}</strong>, who has {data.returningClient.count}{' '}
@@ -64,7 +68,8 @@ export function ClientCard({ data }: { data: CommissionDetail }) {
             </Button>
           </div>
         </div>
-      ) : (
+      )}
+      {!data.client && !data.returningClient && (
         <div className="row between wrap">
           <p className="muted small" style={{ maxWidth: '26rem' }}>
             Give {first} one private link that lists all their commissions with you.

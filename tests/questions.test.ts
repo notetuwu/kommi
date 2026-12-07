@@ -3,6 +3,7 @@ import { ok, refused, startSite } from './helpers'
 
 const site = await startSite()
 const artist = site.browser()
+
 await artist.login()
 const { admin } = artist.api
 const client = site.browser()
@@ -26,6 +27,7 @@ describe('your own questions', () => {
       { id: 'empty', label: 'A choice without options', kind: 'choice', options: [] },
       { id: 'nolabel', label: '' },
     ]
+
     const saved = await ok(admin.settings.$put({ json: { ...(await settings()), questions } }))
     expect(saved.questions.map((q) => [q.id, q.label, q.options])).toEqual([
       ['size', 'Which size?', ['Bust', 'Full body']],
@@ -41,6 +43,7 @@ describe('your own questions', () => {
 
   it('keeps the answers with the questions as they were worded', async () => {
     const answer = await ok(request({ size: 'Full body', adult: 'yes', when: 'By March\nif possible' }))
+
     expect('code' in answer).toBe(true)
     const { commissions } = await ok(admin.commissions.$get())
     const id = String(commissions[0].id)
@@ -50,8 +53,10 @@ describe('your own questions', () => {
       { question: 'I am over 18', answer: 'Yes' },
       { question: 'When do you need it?', answer: 'By March\nif possible' },
     ])
+
     const current = await settings()
     const reworded = current.questions.map((q) => (q.id === 'size' ? { ...q, label: 'Size' } : q))
+
     await ok(admin.settings.$put({ json: { ...current, questions: reworded } }))
     expect((await ok(admin.commissions[':id'].$get({ param: { id } }))).answers).toEqual(before.answers)
   })
@@ -64,7 +69,9 @@ describe('questions for some types only', () => {
       { id: 'emotes', label: 'How many emotes?', kind: 'text', required: true, types: [first.id] },
       { id: 'anyone', label: 'Anything else?', kind: 'text', required: false },
     ]
+
     await ok(admin.settings.$put({ json: { ...(await settings()), questions } }))
+
     const send = (typeId: number, answers: Record<string, string>) =>
       client.api.public.requests.$post({
         form: {
@@ -75,10 +82,12 @@ describe('questions for some types only', () => {
           answers: JSON.stringify(answers),
         },
       })
+
     await refused(send(first.id, {}), 400)
     await ok(send(second.id, { emotes: 'three', anyone: 'No' }))
     const { commissions } = await ok(admin.commissions.$get())
     const latest = await ok(admin.commissions[':id'].$get({ param: { id: String(commissions[0].id) } }))
+
     expect(latest.answers).toEqual([{ question: 'Anything else?', answer: 'No' }])
   })
 })
@@ -90,6 +99,7 @@ describe('stages', () => {
       in_progress: { name: 'Colour', about: '', on: false, icon: 'not-an-icon' },
       finishing: { name: '', about: '', on: true, icon: '' },
     }
+
     const processes = [{ id: 'main', name: '', types: [], steps }]
     const saved = await ok(admin.settings.$put({ json: { ...(await settings()), processes } }))
     expect(saved.processes[0].steps).toEqual({
@@ -99,8 +109,10 @@ describe('stages', () => {
       detailing: { name: '', about: '', on: false, icon: '' },
       finishing: { name: '', about: '', on: true, icon: '' },
     })
+
     // Leaving the stages out keeps them as they are.
     const { processes: _processes, ...rest } = await settings()
+
     expect((await ok(admin.settings.$put({ json: rest }))).processes).toEqual(saved.processes)
   })
 })

@@ -39,9 +39,11 @@ function Progress({ block, data }: { block: StreamBlock; data: StreamData }) {
         <div style={{ width: `${share * 100}%`, background: block.accent }} />
       </div>
     )
+
   // Being requested is not a step worth showing on stream.
   const steps = stagesOf(data).slice(1)
   const at = data.current ? steps.indexOf(data.current.status) : -1
+
   return (
     <div className="stream-steps">
       {steps.map((step, i) => (
@@ -76,10 +78,12 @@ function QrCode({ link, dark }: { link: string; dark: string }) {
       .then(({ toDataURL }) => toDataURL(link, { margin: 2, width: 800, color: { dark, light: '#ffffff' } }))
       .then((url) => !moved && setSrc(url))
       .catch(() => {})
+
     return () => {
       moved = true
     }
   }, [link, dark])
+
   return src ? <img src={src} alt="" style={{ objectFit: 'contain' }} /> : null
 }
 
@@ -102,13 +106,18 @@ export function BlockView({ block, data, previewUrl, still, play }: Props) {
     if (block.kind === 'progress') return <Progress block={block} data={data} />
     if (block.kind === 'queue') return <Queue block={block} data={data} />
     if (block.kind === 'qr') return <QrCode link={block.link || `${data.site}/request`} dark={block.color} />
+
     if (block.kind === 'picture')
       return block.picture ? <img src={`/api/public/stream-images/${block.picture}`} alt="" style={fit} /> : null
+
     if (block.kind === 'preview' && previewId !== null) return <img src={previewUrl(previewId)} alt="" style={fit} />
+
     return null
   }
+
   // Nothing is drawn around a picture that is not there.
   if (!still && block.kind === 'preview' && previewId === null) return null
+
   return (
     <div
       className={`stream-block ${block.kind} ${still && !play ? '' : `anim-${block.animation}`}`}

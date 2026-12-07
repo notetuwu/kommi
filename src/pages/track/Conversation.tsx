@@ -5,10 +5,10 @@ import type { PublicTrack, Update } from '../../../shared/types'
 import { api, clientUpdateImageUrl, clientUpdateMediaUrl } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
-import { Composer } from '../../composer'
+import { Composer } from '../../chat/composer'
+import { Thread } from '../../chat/thread'
 import { t } from '../../i18n'
-import { PinsButton } from '../../pins'
-import { Thread } from '../../thread'
+import { PinsButton } from '../../pictures/pins'
 import { FormError } from '../../ui'
 import { ApprovalBox } from './ApprovalBox'
 
@@ -28,6 +28,7 @@ export function Conversation({ data, artist }: { data: PublicTrack; artist: stri
     },
     showsOwnError: true,
   })
+
   const submit = () => {
     if (message.trim() || images.length) send.mutate()
   }
@@ -36,6 +37,7 @@ export function Conversation({ data, artist }: { data: PublicTrack; artist: stri
   const footer = (update: Update) => {
     if (update.approval === 'pending') return closed ? null : <ApprovalBox data={data} update={update} />
     if (!update.approval) return null
+
     return (
       <>
         <span className={`approval-state ${update.approval}`}>

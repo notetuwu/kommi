@@ -48,6 +48,7 @@ export function cleanQuestions(input: unknown): Question[] {
         ? [...new Set(data.types.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, 100)
         : [],
     }
+
     if (
       question.label &&
       (kind !== 'choice' || question.options.length) &&
@@ -55,6 +56,7 @@ export function cleanQuestions(input: unknown): Question[] {
     )
       questions.push(question)
   }
+
   return questions.slice(0, MAX_QUESTIONS)
 }
 
@@ -78,13 +80,22 @@ export function readAnswers(questions: Question[], sent: unknown): { answers: An
             .trim()
             .slice(0, LIMIT[question.kind])
         : ''
+
     if (question.kind !== 'long') answer = answer.replace(/\s+/g, ' ')
-    if (question.kind === 'check') answer = answer === 'yes' ? 'Yes' : question.required ? '' : 'No'
+
+    if (question.kind === 'check') {
+      // A box that has to be ticked counts as unanswered while it is not.
+      const unticked = question.required ? '' : 'No'
+      answer = answer === 'yes' ? 'Yes' : unticked
+    }
+
     if (question.kind === 'choice' && answer && !question.options.includes(answer))
       return { error: `Please pick one of the answers for "${question.label}".` }
+
     if (question.required && !answer) return { error: `Please answer "${question.label}".` }
     if (answer) answers.push({ question: question.label, answer })
   }
+
   return { answers }
 }
 

@@ -2,8 +2,8 @@ import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { MAX_PINS } from '../../../shared/schemas/track'
 import { t } from '../../i18n'
-import { PinnedPicture } from '../../pin-picture'
-import { type ImageUrl, PictureTabs } from '../../pins'
+import { PinnedPicture } from '../../pictures/pin-picture'
+import { type ImageUrl, PictureTabs } from '../../pictures/pins'
 import { Button } from '../../ui'
 
 /** A pin that has not been sent yet. */
@@ -34,10 +34,12 @@ export function PinEditor({ images, imageUrl, pins, onPins }: Props) {
     onPins([...pins, { key, imageId, x, y, note: '' }])
     setSelected(key)
   }
+
   const move = (key: number, x: number, y: number) => {
     setSelected(key)
     onPins(pins.map((pin) => (pin.key === key ? { ...pin, x, y } : pin)))
   }
+
   const write = (key: number, note: string) => onPins(pins.map((pin) => (pin.key === key ? { ...pin, note } : pin)))
 
   return (

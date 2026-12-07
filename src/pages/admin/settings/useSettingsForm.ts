@@ -13,6 +13,8 @@ export function useSettingsForm(saved: SiteSettings) {
     (next: SetStateAction<SiteSettings>) => reset(typeof next === 'function' ? next(getValues()) : next),
     [reset, getValues],
   )
+
   const values = form.watch()
+
   return { form, values, change, dirty: JSON.stringify(values) !== JSON.stringify(saved) }
 }

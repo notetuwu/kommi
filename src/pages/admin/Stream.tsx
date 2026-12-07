@@ -9,9 +9,9 @@ import { useSite } from '../../site'
 import { Button, Dropdown, Loader } from '../../ui'
 import { LayoutEditor } from './stream/LayoutEditor'
 import { PieceCard } from './stream/PieceCard'
-import { fromParts } from './stream/presets'
-import { TemplateTile } from './stream/TemplateTile'
-import { GROUP_NAMES, TEMPLATES } from './stream/templates'
+import { fromParts } from './stream/templates/presets'
+import { TemplateTile } from './stream/templates/TemplateTile'
+import { GROUP_NAMES, TEMPLATES } from './stream/templates/templates'
 
 /** Layouts for a stream: pick one, arrange it, and put its link into OBS. */
 export default function Stream() {
@@ -27,6 +27,7 @@ export default function Stream() {
     stores: queries.streamAdmin(),
     onSaved: ({ layouts }) => setOpenId(layouts.at(-1)?.id ?? null),
   })
+
   if (!data) return <Loader />
 
   const layout = openId === 'new' ? undefined : (data.layouts.find((one) => one.id === openId) ?? data.layouts[0])

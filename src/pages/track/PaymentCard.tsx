@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import type { PublicTrack } from '../../../shared/types'
 import { t } from '../../i18n'
 import { formatDate, money } from '../../lib'
-import { PayPalCheckout } from '../../paypal'
+import { PayPalCheckout } from '../../services/paypal'
 import { useSite } from '../../site'
 import { Button, PayBar } from '../../ui'
 import { CardPayButton } from './CardPay'
@@ -30,6 +30,7 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
   /** What is left to pay; nothing while no price is set. */
   const owed = remaining ?? 0
   const toPay = depositOwing || owed
+
   return (
     <div className="card pad">
       <div className="card-head">

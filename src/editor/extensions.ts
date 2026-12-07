@@ -4,7 +4,7 @@ import { Color, TextStyle } from '@tiptap/extension-text-style'
 import { StarterKit } from '@tiptap/starter-kit'
 import { LINK_PLACEHOLDER } from '../../shared/email-html'
 
-/** What can be written in an email. The server keeps exactly these things (server/email-html.ts). */
+/** What can be written in an email. The server keeps exactly these things (server/mail/email-html.ts). */
 export const extensions = [
   StarterKit.configure({
     heading: { levels: [1, 2, 3] },

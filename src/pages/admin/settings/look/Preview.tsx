@@ -3,8 +3,8 @@ import { Monitor, Moon, Smartphone, Sun, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Mode, SiteSettings } from '../../../../../shared/types'
 import { queries } from '../../../../api/queries'
-import { currentTheme } from '../../../../look'
-import { PREVIEW_FRAME, usePreviewSender } from '../../../../preview'
+import { currentTheme } from '../../../../look/look'
+import { PREVIEW_FRAME, usePreviewSender } from '../../../../look/preview'
 import { Button } from '../../../../ui'
 import { Choice } from '../LookParts'
 
@@ -31,6 +31,7 @@ export function LookPreview({ form, onClose }: { form: Pick<SiteSettings, 'accen
 
   const frame = useRef<HTMLIFrameElement>(null)
   const target = useCallback(() => frame.current?.contentWindow, [])
+
   usePreviewSender(target, { accent: form.accent, look: form.look, mode })
 
   // The settings move over while the pane is open, so nothing lies underneath it.
@@ -45,9 +46,12 @@ export function LookPreview({ form, onClose }: { form: Pick<SiteSettings, 'accen
     const box = stage.current
     if (!box) return
     const watch = new ResizeObserver(() => setRoom({ width: box.clientWidth, height: box.clientHeight }))
+
     watch.observe(box)
+
     return () => watch.disconnect()
   }, [])
+
   const width = WIDTHS[device]
   const scale = room.width ? Math.min(1, room.width / width) : 1
 

@@ -6,8 +6,8 @@ import type { Review } from '../../../../shared/types'
 import { api } from '../../../api'
 import { useSaveShowcase } from '../../../api/save'
 import { firstError } from '../../../forms'
-import { StarInput, Stars } from '../../../images'
 import { formatDate } from '../../../lib'
+import { StarInput, Stars } from '../../../pictures/images'
 import { Button, Field, FormError, Modal } from '../../../ui'
 
 export function ReviewRow({ review }: { review: Review }) {
@@ -15,7 +15,9 @@ export function ReviewRow({ review }: { review: Review }) {
     save: (approved: boolean) => api.approveReview(review.id, approved),
     done: (_data, approved) => (approved ? 'Review published' : 'Review hidden'),
   })
+
   const remove = useSaveShowcase({ save: () => api.deleteReview(review.id), done: 'Review deleted' })
+
   return (
     <div className="line-item" style={{ alignItems: 'flex-start' }}>
       <div className="grow">

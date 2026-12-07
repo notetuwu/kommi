@@ -88,6 +88,7 @@ export const queries = {
       queryFn: async () => {
         const { secret, uri } = await api.twoFactorSetup()
         const { toDataURL } = await import('qrcode')
+
         return { secret, qr: await toDataURL(uri, { margin: 1, width: 220 }) }
       },
       meta: showsOwnError,

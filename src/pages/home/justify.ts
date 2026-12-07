@@ -17,13 +17,16 @@ export function justifyRows(
   aspects.forEach((aspect, i) => {
     row.push(i)
     sum += aspect
+
     if (heightOf(row.length, sum) <= target) {
       rows.push(row)
       row = []
       sum = 0
     }
   })
+
   if (!row.length) return { rows, lastStretched: true }
   rows.push(row)
+
   return { rows, lastStretched: heightOf(row.length, sum) <= target * 1.6 }
 }

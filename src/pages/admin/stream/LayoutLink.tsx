@@ -19,6 +19,7 @@ export function LayoutLink({ layout, dirty, onClose }: Props) {
     stores: queries.streamAdmin(),
     done: 'New link ready',
   })
+
   return (
     <Modal title="Put it on stream" onClose={onClose}>
       <div className="stack">

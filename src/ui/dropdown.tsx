@@ -20,6 +20,7 @@ function place(list: HTMLElement, anchor: DOMRect) {
   const below = window.innerHeight - anchor.bottom
   const above = anchor.top
   const upwards = below < list.offsetHeight + 2 * gap && above > below
+
   list.style.minWidth = `${Math.max(anchor.width, 64)}px`
   list.style.maxHeight = `${Math.min(280, (upwards ? above : below) - 2 * gap)}px`
   list.style.left = `${Math.max(gap, Math.min(anchor.left, window.innerWidth - list.offsetWidth - gap))}px`
@@ -44,8 +45,10 @@ export function Dropdown<Value extends string | number>(props: Props<Value>) {
     if (!open || !list || !anchor) return
     list.showPopover()
     const follow = () => place(list, anchor.getBoundingClientRect())
+
     follow()
     const chosen = list.querySelector<HTMLElement>('[aria-checked="true"]') ?? list.querySelector('button')
+
     chosen?.focus()
 
     const close = () => setOpen(false)
@@ -56,9 +59,11 @@ export function Dropdown<Value extends string | number>(props: Props<Value>) {
     const onScroll = (e: Event) => {
       if (e.target !== list) follow()
     }
+
     document.addEventListener('pointerdown', onPointer)
     window.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', follow)
+
     return () => {
       document.removeEventListener('pointerdown', onPointer)
       window.removeEventListener('scroll', onScroll, true)

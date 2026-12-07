@@ -1,0 +1,90 @@
+/* Slots and the waitlist. */
+
+/* ---- Slots -------------------------------------------------------------------- */
+.offer h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.offer .slots {
+  flex: none;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--accent-ink);
+}
+.offer .slots.none {
+  color: var(--muted);
+}
+.type-option.full {
+  cursor: not-allowed;
+}
+/* The text fades; the button for the waitlist stays as clear as any other. */
+.type-option.full > :not(.btn) {
+  opacity: 0.55;
+}
+.type-option > .btn {
+  align-self: flex-start;
+  margin-top: 6px;
+  cursor: pointer;
+}
+.type-option.full:hover {
+  border-color: var(--line);
+}
+.type-option .slots-note {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.type-option.full .slots-note {
+  color: var(--muted);
+}
+
+/* ---- The waitlist ------------------------------------------------------------- */
+.waitlist {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 34rem;
+  margin-top: 26px;
+  padding: 18px 20px;
+}
+.page .waitlist {
+  max-width: none;
+  margin-top: 16px;
+}
+.waitlist-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.waitlist-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.waitlist h3 {
+  font-size: 1rem;
+}
+.waitlist .track-form {
+  margin-top: 4px;
+  max-width: 420px;
+}
+
+/* Above the request form: the slot held for this visitor in the waitlist queue. */
+.turn-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.turn-notice svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--accent-ink);
+}

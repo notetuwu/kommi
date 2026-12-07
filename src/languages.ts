@@ -6,11 +6,13 @@ const loaded = new Set<string>()
 
 async function load(code: string): Promise<boolean> {
   if (loaded.has(code)) return true
+
   try {
     const res = await fetch(`/api/public/languages/${encodeURIComponent(code)}`)
     if (!res.ok) return false
     addLanguage(code, await res.json())
     loaded.add(code)
+
     return true
   } catch {
     return false
@@ -35,6 +37,7 @@ export function useAddedLanguages(languages: LanguageInfo[]) {
     for (const wanted of wantedLanguages()) {
       const match = offered.find((code) => code === wanted || code === wanted.split('-')[0])
       if (wanted.split('-')[0] in LANGUAGES || wanted in LANGUAGES) return
+
       if (match) {
         void load(match).then((ok) => ok && setLanguage(match))
         return

@@ -4,6 +4,7 @@ import fs from 'node:fs'
 export function teardown() {
   const dir = process.env.KOMMI_TEST_DIR
   if (!dir) return
+
   try {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   } catch {

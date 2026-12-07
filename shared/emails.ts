@@ -47,6 +47,7 @@ const status = (key: string, label: string, news: string): EmailTemplate => ({
   body: `Hi {name},\n\n${news}\n\n${FOLLOW}`,
   extra: ['stage'],
 })
+
 /** The working stages are named by the artist, differently for each kind of work, so their emails use {stage}. */
 const workStatus = (key: string, label: string, news: string): EmailTemplate => ({
   ...status(key, label, news),

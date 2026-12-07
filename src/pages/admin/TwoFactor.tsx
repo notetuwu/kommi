@@ -14,6 +14,7 @@ export default function TwoFactorCard() {
     cache.setQueryData(queries.me().queryKey, (me) => me && { ...me, twoFactor })
     void cache.invalidateQueries(queries.accounts())
   }
+
   const [dialog, setDialog] = useState<'setup' | 'disable' | null>(null)
 
   return (

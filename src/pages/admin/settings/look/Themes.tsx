@@ -5,7 +5,7 @@ import { MAX_THEMES, type Theme } from '../../../../../shared/types'
 import { api } from '../../../../api'
 import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
-import { PRESETS } from '../../../../options'
+import { PRESETS } from '../../../../look/options'
 import { Button, Field, FormError, Modal } from '../../../../ui'
 import { type LookProps, LookTile } from '../LookParts'
 
@@ -27,6 +27,7 @@ export function Themes({ form, setForm }: LookProps) {
     showsOwnError: true,
     done: (_themes, sent) => (sent.length > saved.length ? 'Theme saved' : 'Theme deleted'),
   })
+
   const current = coloursOf(form)
   const pick = (theme: Theme) => setForm((f) => ({ ...f, accent: theme.accent, look: { ...f.look, ...theme.look } }))
   const { colours, light, dark, accentDark } = form.look

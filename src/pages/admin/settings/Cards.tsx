@@ -89,10 +89,12 @@ export function SessionsCard() {
     navigate('/admin/login')
     forgetAccount()
   }
+
   const logoutAll = useSave({ save: api.logoutAll, showsOwnError: true, onSaved: leave, onFailed: leave })
   const askLogout = () => {
     if (window.confirm('Log out on every device, including this one?')) logoutAll.mutate()
   }
+
   return (
     <div className="card pad row between wrap">
       <div>

@@ -20,7 +20,9 @@ export function cleanThemes(input: unknown): Theme[] {
     const accent = typeof data.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(data.accent) ? data.accent : ''
     if (!name || !accent || themes.some((theme) => theme.name.toLowerCase() === name.toLowerCase())) continue
     const { colours, light, dark, accentDark } = cleanLook(data.look, DEFAULT_LOOK)
+
     themes.push({ name, accent: accent.toLowerCase(), look: { colours, light, dark, accentDark } })
   }
+
   return themes.slice(0, MAX_THEMES)
 }

@@ -8,10 +8,12 @@ const username = z
   .string()
   .trim()
   .regex(USERNAME_RULE, 'Usernames are 2-30 letters, numbers, dots, dashes or underscores.')
+
 const newPassword = z
   .string()
   .min(MIN_PASSWORD, `Use at least ${MIN_PASSWORD} characters.`)
   .max(256, 'That password is too long.')
+
 const givenPassword = z.string().transform((value) => value.slice(0, 256))
 const optionalCode = z
   .string()
@@ -24,6 +26,7 @@ export const loginSchema = z.object({
   /** From the authenticator app (or a recovery code), once the server has asked for it. */
   code: optionalCode,
 })
+
 export type LoginInput = z.input<typeof loginSchema>
 
 /** An invited person choosing their password. */
@@ -51,4 +54,5 @@ export const setupSchema = z.object({
   /** The kind of work the site starts from (shared/work-kinds.ts); empty keeps the standard start. */
   kind: line(20),
 })
+
 export type SetupInput = z.input<typeof setupSchema>

@@ -14,6 +14,7 @@ export function MediaUploadButton() {
     save: (file: File) => uploadShowcaseMedia(file, file.name.replace(/\.[^.]+$/, ''), setProgress),
     done: 'Added to your portfolio',
   })
+
   return (
     <>
       <Button
@@ -35,6 +36,7 @@ export function MediaUploadButton() {
         onChange={(e) => {
           const file = e.target.files?.[0]
           e.target.value = ''
+
           if (file) {
             setProgress(0)
             upload.mutate(file)
@@ -52,7 +54,9 @@ export function MediaCard({ media, onOpen }: { media: ShowcaseMedia; onOpen: () 
     save: (next: string) => api.updateShowcaseMedia(media.id, next),
     done: 'Title saved',
   })
+
   const remove = useSaveShowcase({ save: () => api.deleteShowcaseMedia(media.id), done: 'Removed' })
+
   return (
     <div className="work-card">
       <div className="thumb">

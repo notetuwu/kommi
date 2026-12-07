@@ -12,6 +12,12 @@ import { AddAccount, ChangePassword } from './accounts/Dialogs'
 const inviteUrl = (token: string) => `${window.location.origin}/admin/invite/${token}`
 
 /** Settings card: who can log in, inviting someone new, and changing your own password. */
+function lastSeen(account: Account): string {
+  if (account.pending) return 'Has not used the invite link yet'
+
+  return account.lastLoginAt ? `Last login ${timeAgo(account.lastLoginAt)}` : 'Never logged in'
+}
+
 export default function AccountsCard() {
   const toast = useToast()
   const cache = useQueryClient()
@@ -67,13 +73,7 @@ export default function AccountsCard() {
               {account.pending && <span className="badge p-partial">Waiting for password</span>}
               {account.twoFactor && <span className="badge p-paid">Two-step on</span>}
             </div>
-            <div className="muted small">
-              {account.pending
-                ? 'Has not used the invite link yet'
-                : account.lastLoginAt
-                  ? `Last login ${timeAgo(account.lastLoginAt)}`
-                  : 'Never logged in'}
-            </div>
+            <div className="muted small">{lastSeen(account)}</div>
           </div>
           {account.you && (
             <Button variant="secondary" size="sm" onClick={() => setChanging(true)}>

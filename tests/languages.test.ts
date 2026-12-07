@@ -3,6 +3,7 @@ import { ok, refused, startSite } from './helpers'
 
 const site = await startSite()
 const artist = site.browser()
+
 await artist.login()
 const { admin } = artist.api
 const visitor = site.browser()
@@ -12,6 +13,7 @@ describe('added languages', () => {
   it('keep only the texts the site has, and count them', async () => {
     const texts = { home: { hero: { open: 'Commandes ouvertes', nonsense: 'x' } }, invented: { key: 'y' } }
     const [fr] = await ok(language.$put({ param: { code: 'FR' }, json: { name: 'Français', texts } }))
+
     expect([fr.code, fr.name, fr.filled]).toEqual(['fr', 'Français', 1])
     expect(fr.total).toBeGreaterThan(100)
     expect(await ok(visitor.api.public.languages[':code'].$get({ param: { code: 'fr' } }))).toEqual({

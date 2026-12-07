@@ -4,6 +4,7 @@ import { language, t } from '../../i18n'
 /** Above the request form, for whoever came with the link from their turn in the waitlist queue. */
 export function TurnNotice({ until, gone }: { until: string | null; gone: boolean }) {
   if (!until && !gone) return null
+
   const when = until
     ? new Date(until).toLocaleString(language(), {
         weekday: 'long',
@@ -13,6 +14,7 @@ export function TurnNotice({ until, gone }: { until: string | null; gone: boolea
         minute: '2-digit',
       })
     : ''
+
   return (
     <div className="card pad turn-notice" role="status" style={{ marginBottom: 20 }}>
       <BellRing />

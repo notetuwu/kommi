@@ -53,6 +53,7 @@ export const emoteLinkSchema = z.object({ link: requiredLine(200, 'Paste the lin
 
 /** A day of the year as month and day ('12-01'), or nothing. */
 const dayOfYear = z.string().regex(/^((0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))?$/, 'Pick a day.')
+
 /** The part of the year an emote set is used in; both empty for all year. */
 export const emoteSeasonSchema = z.object({ from: dayOfYear, to: dayOfYear })
 
@@ -63,7 +64,7 @@ export const languageSchema = z.object({
 })
 
 /** A kind of work to start from (shared/work-kinds.ts). */
-/** A kind of work to take on: instead of the site's current one, or next to it (see server/work-kinds.ts). */
+/** A kind of work to take on: instead of the site's current one, or next to it (see server/site/work-kinds.ts). */
 export const workKindSchema = z.object({ kind: line(20), mode: z.enum(['replace', 'add']).catch('replace') })
 
 /** A commission type on offer. */
@@ -79,6 +80,7 @@ export const typeSchema = z.object({
   /** The shipping fee for a type that ships a physical item; empty when nothing is shipped. */
   shipping: optionalCents('Shipping'),
 })
+
 export type TypeInput = z.input<typeof typeSchema>
 
 /** A priced extra for the request form. */
@@ -92,6 +94,7 @@ export const addonSchema = z.object({
   /** Ids of the types it is for; none means all of them. */
   types: z.array(z.number().int().positive()).max(100).optional(),
 })
+
 export type AddonInput = z.input<typeof addonSchema>
 
 export const receiptNoteSchema = z.object({ note: paragraphs(600) })

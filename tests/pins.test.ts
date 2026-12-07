@@ -18,6 +18,7 @@ const ask = async () =>
       }),
     )
   ).updates[0]
+
 const answer = (updateId: number, json: ApprovalInput) =>
   track.updates[':updateId'].approval.$post({ param: { code, updateId: String(updateId) }, json })
 const tick = (browser: typeof artist, pinId: number, done: boolean) =>
@@ -31,11 +32,14 @@ describe('pins', () => {
       { imageId, x: 0.25, y: 0.5, note: 'Longer ear' },
       { imageId, x: 1, y: 0, note: 'Blue sky' },
     ]
+
     const answered = await ok(answer(update.id, { decision: 'changes', pins }))
+
     expect(answered.updates[0].pins.map((pin) => [pin.number, pin.x, pin.note, pin.done])).toEqual([
       [1, 0.25, 'Longer ear', false],
       [2, 1, 'Blue sky', false],
     ])
+
     expect(answered.revisionsUsed).toBe(1)
   })
 
@@ -49,6 +53,7 @@ describe('pins', () => {
       { imageId: first.images[0].id, x: 0.5, y: 0.5, note: 'Here' },
     ])
       await refused(answer(update.id, { decision: 'changes', pins: [pin] }), 400)
+
     expect((await page()).updates[0].approval).toBe('pending')
   })
 
@@ -62,6 +67,7 @@ describe('pins', () => {
     const pulse = async () => (await ok(track.pulse.$get({ param: { code } }))).pulse
     const [pin] = (await page()).updates[1].pins
     const before = await pulse()
+
     await refused(tick(client, pin.id, true), 401)
     await ok(tick(artist, pin.id, true))
     expect((await page()).updates[1].pins[0].done).toBe(true)

@@ -4,9 +4,13 @@ import { Button, FormError } from '../ui'
 
 const isAddress = (value: string) =>
   /^(?:https?:\/\/|mailto:)\S+$/i.test(value) || /^\{(?:link|unsubscribe)\}$/.test(value)
+
 /** "mia.art" is meant as "https://mia.art", "me@mia.art" as an email address. */
-const complete = (value: string) =>
-  isAddress(value) ? value : /^\S+@\S+\.\S+$/.test(value) ? `mailto:${value}` : `https://${value}`
+function complete(value: string): string {
+  if (isAddress(value)) return value
+
+  return /^\S+@\S+\.\S+$/.test(value) ? `mailto:${value}` : `https://${value}`
+}
 
 /** Where the selected words lead. Opens under the toolbar. */
 export function LinkBar({ editor, onClose }: { editor: Editor; onClose: () => void }) {
@@ -26,8 +30,10 @@ export function LinkBar({ editor, onClose }: { editor: Editor; onClose: () => vo
         // The cursor goes behind the link, so typing on does not replace it.
         .command(({ tr, commands }) => commands.setTextSelection(tr.selection.to))
         .run()
+
     onClose()
   }
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault()

@@ -10,6 +10,7 @@ export const STATUSES = [
   'declined',
   'cancelled',
 ] as const
+
 export type Status = (typeof STATUSES)[number]
 
 /** The happy path, in order. */
@@ -23,6 +24,7 @@ export const PIPELINE: Status[] = [
   'finishing',
   'completed',
 ]
+
 /** Accepted and not finished yet. */
 export const ACTIVE: Status[] = ['queued', 'sketch', 'in_progress', 'refining', 'detailing', 'finishing']
 

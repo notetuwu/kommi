@@ -3,13 +3,13 @@ import { ArrowRight, CalendarClock, HandCoins } from 'lucide-react'
 import { Link } from 'react-router'
 import { ACTIVE } from '../../../shared/types'
 import { queries } from '../../api/queries'
-import { BarList, ChartCard, DataTable, TrendChart } from '../../charts'
 import { money, owed } from '../../lib'
 import { useSite } from '../../site'
 import { DueTag, Loader, StatusBadge } from '../../ui'
+import { BarList, ChartCard, DataTable, TrendChart } from '../../ui/charts'
 import { GettingStarted } from './GettingStarted'
 import { IncomeCard } from './Income'
-import { OverviewStats } from './OverviewStats'
+import { OverviewStats } from './overview/OverviewStats'
 
 const MAX_TYPES = 6
 

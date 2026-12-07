@@ -5,6 +5,7 @@ import { ok, startSite } from './helpers'
 
 const site = await startSite()
 const artist = site.browser()
+
 await artist.login()
 const { admin } = artist.api
 const settings = async () => (await ok(artist.api.public.site.$get())).settings
@@ -29,11 +30,13 @@ describe('sets of stages', () => {
       { id: 'model', name: '3D', types: [3, 4, 4], steps: model },
       { id: 'model', name: 'Again', types: [3, 5, -1, 'x'], steps: model },
     ])
+
     expect(processes.map((p) => [p.id, p.types])).toEqual([
       ['main', []],
       ['model', [3, 4]],
       ['model-2', [5]],
     ])
+
     expect(processOf(processes, 3).id).toBe('model')
     expect(processOf(processes, 9).id).toBe('main')
     expect(processOf(processes, null).id).toBe('main')
@@ -43,6 +46,7 @@ describe('sets of stages', () => {
 
   it('use the spare stages only where they are switched on', () => {
     expect(pipelineOf(DEFAULT_STEPS)).not.toContain('refining')
+
     expect(pipelineOf(model)).toEqual([
       'requested',
       'queued',
@@ -52,6 +56,7 @@ describe('sets of stages', () => {
       'finishing',
       'completed',
     ])
+
     // A commission in a stage that was switched off keeps it.
     expect(pipelineOf(DEFAULT_STEPS, 'detailing')).toContain('detailing')
   })
@@ -70,6 +75,7 @@ describe('sets of stages', () => {
         },
       }),
     )
+
     expect(saved.processes.map((p) => p.name)).toEqual(['Drawing', '3D model'])
 
     const json = { clientName: 'Kim', status: 'refining', typeName: 'Avatar' } as const
@@ -77,12 +83,15 @@ describe('sets of stages', () => {
     const other = await ok(admin.commissions.$post({ json: { clientName: 'Lee', status: 'sketch', typeName: 'Mug' } }))
     const { commissions } = await ok(admin.commissions.$get())
     const process = (id: number) => commissions.find((c) => c.id === id)?.process
+
     expect([process(made.id), process(other.id)]).toEqual(['model', 'main'])
 
     const code = commissions.find((c) => c.id === made.id)?.code ?? ''
     const track = await ok(artist.api.public.track[':code'].$get({ param: { code } }))
+
     expect([track.process, track.status]).toEqual(['model', 'refining'])
     const { queue } = await ok(artist.api.public.site.$get())
+
     expect(queue.map((item) => item.process).sort()).toEqual(['main', 'model'])
   })
 

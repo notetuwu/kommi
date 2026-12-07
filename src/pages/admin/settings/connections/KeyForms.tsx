@@ -23,7 +23,9 @@ export function PaypalForm({ paypal, onSaved }: FormProps & { paypal: Connection
     resolver: zodResolver(paypalConnectionSchema),
     defaultValues: { clientId: paypal.clientId, secret: '', sandbox: paypal.sandbox },
   })
+
   const connect = useConnect(api.savePaypal, onSaved, 'PayPal is connected')
+
   return (
     <form className="stack" onSubmit={form.handleSubmit((values) => connect.mutate(values))}>
       <Steps>
@@ -84,6 +86,7 @@ export function PaypalForm({ paypal, onSaved }: FormProps & { paypal: Connection
 export function DiscordForm({ onSaved }: FormProps) {
   const form = useForm({ resolver: zodResolver(discordConnectionSchema), defaultValues: { url: '' } })
   const connect = useConnect(api.saveDiscord, onSaved, 'Discord is connected')
+
   return (
     <form className="stack" onSubmit={form.handleSubmit(({ url }) => connect.mutate(url))}>
       <Steps>
@@ -128,7 +131,9 @@ export function CaptchaForm({ captcha, onSaved }: FormProps & { captcha: Connect
     resolver: zodResolver(captchaConnectionSchema),
     defaultValues: { siteKey: captcha.siteKey, secret: '' },
   })
+
   const connect = useConnect(api.saveCaptcha, onSaved, 'The spam check is on')
+
   return (
     <form className="stack" onSubmit={form.handleSubmit((values) => connect.mutate(values))}>
       <Steps>

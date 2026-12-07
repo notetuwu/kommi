@@ -9,6 +9,7 @@ export const newReviewSchema = z.object({
   body: paragraphs(800).refine((value) => value.length > 0, 'Write the review text.'),
   rating: rating('Pick a rating from 1 to 5.'),
 })
+
 export type NewReviewInput = z.input<typeof newReviewSchema>
 
 /** A review a client leaves from their tracking page. */
@@ -18,6 +19,7 @@ export const clientReviewSchema = z.object({
   author: line(60),
   rating: rating('Please pick a rating from 1 to 5.'),
 })
+
 export type ClientReviewInput = z.input<typeof clientReviewSchema>
 
 export const approveReviewSchema = z.object({ approved: z.boolean().optional() })
@@ -26,6 +28,7 @@ export const workTitleSchema = z.object({ title: line(120) })
 
 /** A piece of the portfolio: "w12" for a picture, "m3" for a recording or video. */
 const pieceKey = z.string().regex(/^[wm]\d{1,9}$/)
+
 /** The portfolio in its new order. */
 export const showcaseOrderSchema = z.object({ order: z.array(pieceKey).max(2000) })
 /** Starring a piece for the top of the home page, or not. */

@@ -48,6 +48,7 @@ export function useCardReturn(code: string | undefined, onPaid: (track: PublicTr
   useEffect(() => {
     if (!code || !session || done.current === session) return
     done.current = session
+
     setParams(
       (current) => {
         current.delete('stripe')
@@ -55,6 +56,7 @@ export function useCardReturn(code: string | undefined, onPaid: (track: PublicTr
       },
       { replace: true },
     )
+
     api.confirmCard(code, session).then(
       (track) => {
         const latest = [...track.payments].sort((a, b) => b.id - a.id)[0]

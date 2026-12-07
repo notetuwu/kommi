@@ -1,12 +1,12 @@
 import { serve } from '@hono/node-server'
+import { printOwnerRecoveryLink } from './accounts/recovery'
+import { needsSetup } from './accounts/users'
 import { app } from './app'
-import { BASE_URL, HOST, PORT } from './config'
-import { db, startBackups } from './db'
-import { printOwnerRecoveryLink } from './recovery'
-import { setupCode } from './secrets'
-import { startSpamCleanup } from './spam'
-import { needsSetup } from './users'
-import { startWaitlistTimer } from './waitlist'
+import { BASE_URL, HOST, PORT } from './core/config'
+import { db, startBackups } from './core/db'
+import { setupCode } from './core/secrets'
+import { startSpamCleanup } from './requests/spam'
+import { startWaitlistTimer } from './requests/waitlist'
 
 startBackups()
 startSpamCleanup()
@@ -17,6 +17,7 @@ if (process.env.RESET_OWNER === '1') printOwnerRecoveryLink()
 
 const server = serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) => {
   console.log(`[server] listening on http://${info.address}:${info.port}`)
+
   if (needsSetup()) {
     console.log(
       `\n[setup] This site has no owner yet. Finish the setup here:\n\n  ${BASE_URL || '<the address of your site>'}/setup/${setupCode()}\n`,

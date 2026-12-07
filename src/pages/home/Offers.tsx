@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Addon } from '../../../shared/types'
-import { Emotes } from '../../emotes'
+import { Emotes } from '../../chat/emotes'
 import { t } from '../../i18n'
 import { addonLabel, money } from '../../lib'
 import { useSite } from '../../site'
@@ -16,9 +16,11 @@ export function Offers() {
       .filter((type) => addon.types.includes(type.id))
       .map((type) => type.name)
       .join(', ')
+
   const extras = addons.filter((addon) => !addon.types.length || typeNames(addon))
   if (!types.length) return null
   const taking = open && !full
+
   return (
     <section className="section" id="prices">
       <div className="container">
@@ -63,6 +65,7 @@ export function Offers() {
                 </div>
               </>
             )
+
             return free ? (
               <Link key={type.id} to={`/request?type=${type.id}`} className="offer card">
                 {content}

@@ -26,6 +26,7 @@ export function ApprovalBox({ data, update }: { data: PublicTrack; update: Updat
     stores: queries.track(data.code),
     showsOwnError: true,
   })
+
   const busy = reply.isPending
   const pictures = update.images.length > 0
   const complete = pins.every((pin) => pin.note.trim()) && (pins.length > 0 || message.trim().length >= 5)

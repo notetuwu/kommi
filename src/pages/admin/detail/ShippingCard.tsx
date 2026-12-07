@@ -13,6 +13,7 @@ export function ShippingCard({ data, currency }: { data: CommissionDetail; curre
     save: (value: string) => api.markShipped(data.id, value),
     done: data.shippedAt ? 'Tracking saved' : 'Marked as sent',
   })
+
   const undo = useSaveCommission(data.id, { save: () => api.unmarkShipped(data.id), done: 'No longer marked as sent' })
   if (data.shippingFee === null && !data.shippedAt) return null
 

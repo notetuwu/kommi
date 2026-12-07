@@ -6,9 +6,9 @@ import type { SiteData, SiteSettings } from '../shared/types'
 import { queries } from './api/queries'
 import { t } from './i18n'
 import { useAddedLanguages } from './languages'
-import { applyLook, showBackdrop } from './look'
-import { PROJECT_NAME, PROJECT_URL } from './options'
-import { usePreviewLook } from './preview'
+import { applyLook, showBackdrop } from './look/look'
+import { PROJECT_NAME, PROJECT_URL } from './look/options'
+import { usePreviewLook } from './look/preview'
 import { Button, Empty, LanguagePicker, Loader, ThemeToggle } from './ui'
 
 interface SiteContextValue {
@@ -22,6 +22,7 @@ const SiteContext = createContext<SiteContextValue | null>(null)
 export function useSite(): SiteContextValue {
   const value = useContext(SiteContext)
   if (!value) throw new Error('useSite must be used inside SiteProvider')
+
   return value
 }
 
@@ -41,6 +42,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
       document.documentElement.dataset.theme = preview.mode
     } else if (settings) applyLook(settings)
   }, [settings, preview])
+
   useEffect(() => {
     if (settings) document.title = `${settings.artistName} · Commissions`
   }, [settings])
@@ -63,6 +65,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
       (current) => current && { ...current, settings: typeof next === 'function' ? next(current.settings) : next },
     )
   }
+
   return <SiteContext.Provider value={{ site, reload, setSettings }}>{children}</SiteContext.Provider>
 }
 
@@ -70,12 +73,15 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 export function PublicShell({ children, home }: { children: ReactNode; home?: boolean }) {
   const { site } = useSite()
   const { settings } = site
+
   useAddedLanguages(site.languages)
   const backdrop = !!(settings.look.backgroundImage || settings.look.backgroundImageDark)
+
   useEffect(() => {
     showBackdrop(backdrop)
     return () => showBackdrop(false)
   }, [backdrop])
+
   return (
     <>
       <header className="site-header">

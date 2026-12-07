@@ -27,6 +27,7 @@ interface SaveOptions<Input, Answer> {
 export function useSave<Answer, Input = void>(options: SaveOptions<Input, Answer>) {
   const cache = useQueryClient()
   const { save, stores, refreshes = [], done, onSaved, onFailed, showsOwnError } = options
+
   return useMutation({
     mutationFn: (input: Input) => save(input),
     onSuccess: async (answer, input) => {
@@ -35,6 +36,7 @@ export function useSave<Answer, Input = void>(options: SaveOptions<Input, Answer
         await cache.cancelQueries({ queryKey: stores.queryKey })
         cache.setQueryData<unknown>(stores.queryKey, answer)
       }
+
       for (const { queryKey } of refreshes) void cache.invalidateQueries({ queryKey })
       if (done) showToast(typeof done === 'string' ? done : done(answer, input))
       onSaved?.(answer, input)

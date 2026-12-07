@@ -24,17 +24,19 @@ export default function Invite() {
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { password: '', repeat: '' } })
   const accept = useSave({ showsOwnError: true, save: (password: string) => api.acceptInvite(token, password) })
 
+  const ready = !invite.error && username !== undefined
+
   return (
     <div className="login-wrap">
-      {invite.error ? (
+      {invite.error && (
         <div className="card login-card">
           <Empty icon={Link2Off} title="This link does not work">
             {invite.error.message}
           </Empty>
         </div>
-      ) : username === undefined ? (
-        <Loader />
-      ) : accept.isSuccess ? (
+      )}
+      {!invite.error && username === undefined && <Loader />}
+      {ready && accept.isSuccess && (
         <div className="card login-card stack">
           <div className="success-mark">
             <Check />
@@ -49,7 +51,8 @@ export default function Invite() {
             Go to login
           </Link>
         </div>
-      ) : (
+      )}
+      {ready && !accept.isSuccess && (
         <form className="card login-card stack" onSubmit={form.handleSubmit(({ password }) => accept.mutate(password))}>
           <div className="step-num" style={{ marginBottom: 0 }}>
             <KeyRound />

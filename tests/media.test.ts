@@ -19,6 +19,7 @@ describe('sound and video in updates', () => {
 
   it('posts an update with the file, which the client can play and skip through', async () => {
     const res = await upload(sound, 'name=take%201.mp3&message=First%20take&approval=1')
+
     expect(res.status).toBe(201)
     const track = await ok(client.api.public.track[':code'].$get({ param: { code } }))
     const [update] = track.updates
@@ -27,6 +28,7 @@ describe('sound and video in updates', () => {
       'pending',
       [['audio', 'take 1.mp3']],
     ])
+
     const address = `/public/track/${code}/media/${update.media[0].id}`
     const whole = await client.fetch(address)
     expect([whole.status, whole.headers.get('content-type'), (await whole.arrayBuffer()).byteLength]).toEqual([
@@ -34,7 +36,9 @@ describe('sound and video in updates', () => {
       'audio/mpeg',
       sound.length,
     ])
+
     const part = await client.fetch(address, { headers: { range: 'bytes=10-19' } })
+
     expect([part.status, part.headers.get('content-range')]).toEqual([206, `bytes 10-19/${sound.length}`])
     expect([...new Uint8Array(await part.arrayBuffer())]).toEqual([...sound.slice(10, 20)])
     // Another commission's link opens nothing.
@@ -54,11 +58,14 @@ describe('sound and video in the portfolio', () => {
       headers: { 'content-type': 'application/octet-stream' },
       body: sound,
     })
+
     expect(res.status).toBe(201)
     const visitor = site.browser()
     const [piece] = (await ok(visitor.api.public.site.$get())).media
+
     expect([piece.title, piece.kind]).toEqual(['Voice reel', 'audio'])
     const played = await visitor.fetch(`/public/showcase-media/${piece.id}`, { headers: { range: 'bytes=0-2' } })
+
     expect([played.status, new TextDecoder().decode(await played.arrayBuffer())]).toEqual([206, 'ID3'])
     await ok(artist.api.admin['showcase-media'][':id'].$delete({ param: { id: String(piece.id) } }))
     expect((await ok(visitor.api.public.site.$get())).media).toEqual([])

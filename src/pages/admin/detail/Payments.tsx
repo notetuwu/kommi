@@ -23,10 +23,12 @@ export function Payments({ data, currency }: { data: CommissionDetail; currency:
     onSaved: () => setAdding(false),
     showsOwnError: true,
   })
+
   const remove = useSaveCommission(data.id, {
     save: (paymentId: number) => api.deletePayment(data.id, paymentId),
     done: 'Payment removed',
   })
+
   const blank = { amount: '', method: METHODS[0], paidAt: today(), note: '' }
   const [adding, setAdding] = useState(false)
   const form = useForm({ resolver: zodResolver(schema), defaultValues: blank })

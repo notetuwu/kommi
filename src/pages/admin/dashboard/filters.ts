@@ -14,6 +14,7 @@ export const FILTERS: { key: Filter; label: string; match: (c: Commission) => bo
 export function initialView(): View {
   const saved = localStorage.getItem('commission-view')
   if (saved === 'board' || saved === 'list') return saved
+
   return window.matchMedia('(min-width: 900px)').matches ? 'board' : 'list'
 }
 

@@ -31,6 +31,7 @@ export function queueLines(block: StreamBlock, data: StreamData): QueueLine[] {
         const [left, ...right] = line.split('|')
         return { left: left.trim(), right: right.join('|').trim(), current: false }
       })
+
   return data.queue
     .filter((entry) => block.source === 'all' || (entry.status === 'queued') === (block.source === 'waiting'))
     .slice(0, block.count)
@@ -61,6 +62,7 @@ export function fillValues(text: string, data: StreamData): string {
     queue: String(data.queue.length),
     site: data.site.replace(/^https?:[/][/]/, ''),
   }
+
   return put(text, values)
 }
 

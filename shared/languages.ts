@@ -43,7 +43,9 @@ export function cleanTexts(input: unknown, english: Tree): { texts: Tree; filled
         if (Object.keys(branch).length) out[key] = branch
       }
     }
+
     return out
   }
+
   return { texts: walk(input, english), filled, total }
 }

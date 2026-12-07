@@ -1,5 +1,5 @@
 import { ImageMinus, MonitorUp } from 'lucide-react'
-import { IMAGE_ACCEPT } from '../../../images'
+import { IMAGE_ACCEPT } from '../../../pictures/images'
 import { Button } from '../../../ui'
 
 interface Props {
@@ -23,6 +23,7 @@ export function BackdropButton({ on, onChoose, onClear }: Props) {
         <ImageMinus />
       </Button>
     )
+
   return (
     <label className="btn ghost sm icon" title={about} aria-label={about}>
       <MonitorUp />

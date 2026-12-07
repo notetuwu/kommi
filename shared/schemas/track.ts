@@ -26,6 +26,7 @@ export const approvalSchema = z
     (value) => value.decision === 'approved' || value.pins.length > 0 || value.message.length >= 5,
     'Please say in a few words what you would like changed.',
   )
+
 export type ApprovalInput = z.input<typeof approvalSchema>
 
 export const tickPinSchema = z.object({ done: z.boolean() })

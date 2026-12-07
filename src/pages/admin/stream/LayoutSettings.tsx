@@ -3,10 +3,10 @@ import { STREAM_FORMATS, type StreamLayoutEntry } from '../../../../shared/types
 import { api } from '../../../api'
 import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
-import { useStages } from '../../../stages'
+import { useStages } from '../../../stages/stages'
 import { Button, Field } from '../../../ui'
-import { NumberField } from './fields'
-import { Section } from './Section'
+import { NumberField } from './fields/fields'
+import { Section } from './fields/Section'
 import type { Editor } from './useEditor'
 
 interface Props {
@@ -25,6 +25,7 @@ export function LayoutSettings({ editor, layout, onDeleted }: Props) {
     done: 'Layout deleted',
     onSaved: onDeleted,
   })
+
   return (
     <>
       <Section title="Name and size">

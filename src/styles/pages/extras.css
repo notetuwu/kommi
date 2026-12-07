@@ -1,0 +1,130 @@
+/* Extras, and two small pieces they share with the slots. */
+
+.chip.warn {
+  background: color-mix(in srgb, var(--warn) 16%, var(--surface));
+  color: color-mix(in srgb, var(--warn) 70%, var(--ink));
+}
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- Extras ------------------------------------------------------------------- */
+.extras {
+  margin-top: 16px;
+  padding: 6px 22px 10px;
+}
+.extras-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 14px 0 10px;
+}
+.extras-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.extras-row .tnum {
+  flex: none;
+  font-weight: 650;
+}
+.addon-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.addon-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+label.addon-option {
+  cursor: pointer;
+}
+.addon-option + .addon-option {
+  border-top: 1px solid var(--line);
+}
+.addon-option:has(input:checked),
+.addon-option.picked {
+  background: var(--accent-soft);
+}
+.terms-accept .checkbox {
+  margin-top: 2px;
+}
+.addon-option .dropdown {
+  flex: none;
+  width: 68px;
+}
+.addon-option .dropdown-field {
+  min-height: 34px;
+  padding: 3px 10px;
+}
+.addon-option .tnum {
+  flex: none;
+  font-weight: 650;
+}
+.estimate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px dashed var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+.estimate > strong {
+  flex: none;
+  font-size: 1.2rem;
+}
+
+/* Extras a client can ask for: on a narrow screen the button goes under the name. */
+.extra-offer {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.extra-offer .about {
+  flex: 1 1 130px;
+}
+.extra-offer .qty {
+  flex: none;
+  width: 72px;
+}
+.extra-offer .dropdown-field {
+  min-height: 34px;
+  padding: 3px 10px;
+}
+
+/* Which types an extra is for, in its dialog. */
+.type-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.type-choice legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.type-choice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}

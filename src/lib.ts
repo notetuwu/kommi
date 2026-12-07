@@ -25,7 +25,9 @@ export function addonLabel(addon: Addon, currency: string): string {
     addon.price > 0 ? money(addon.price, currency) : '',
     addon.percent > 0 ? t('home.offers.ofPrice', { percent: addon.percent }) : '',
   ].filter(Boolean)
+
   if (!parts.length) return ''
+
   return `+${parts.join(' + ')}${addon.multiple ? ` ${t('home.offers.each')}` : ''}`
 }
 
@@ -33,11 +35,15 @@ export function addonLabel(addon: Addon, currency: string): string {
 export function toCents(input: string): number | null {
   const cleaned = input.trim().replace(',', '.')
   if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null
+
   return Math.round(parseFloat(cleaned) * 100)
 }
 
-export const fromCents = (amount: number | null): string =>
-  amount === null ? '' : amount % 100 === 0 ? String(amount / 100) : (amount / 100).toFixed(2)
+export function fromCents(amount: number | null): string {
+  if (amount === null) return ''
+
+  return amount % 100 === 0 ? String(amount / 100) : (amount / 100).toFixed(2)
+}
 
 /** Accepts full timestamps and plain YYYY-MM-DD dates (read as local days). */
 const parse = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00` : iso)
@@ -69,6 +75,7 @@ export function timeAgo(iso: string): string {
   const days = Math.floor(seconds / 86_400)
   if (days === 1) return t('common.time.yesterday')
   if (days < 14) return t('common.time.days', { count: days })
+
   return formatDate(iso)
 }
 
@@ -77,6 +84,7 @@ export type PayState = 'none' | 'unpaid' | 'partial' | 'paid'
 export function payState(c: Pick<Commission, 'price' | 'paid'>): PayState {
   if (c.price === null) return c.paid > 0 ? 'partial' : 'none'
   if (c.paid >= c.price) return 'paid'
+
   return c.paid > 0 ? 'partial' : 'unpaid'
 }
 
@@ -97,12 +105,15 @@ export function readableOn(hex: string): string {
     const v = parseInt(hex.slice(i, i + 2), 16) / 255
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
   })
+
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+
   return luminance > 0.45 ? '#1c1820' : '#ffffff'
 }
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`
+
   return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`
 }

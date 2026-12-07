@@ -21,7 +21,7 @@ import {
   Underline,
   Undo2,
 } from 'lucide-react'
-import { IMAGE_ACCEPT } from '../images'
+import { IMAGE_ACCEPT } from '../pictures/images'
 import { ColourPicker, Dropdown } from '../ui'
 
 interface Props {
@@ -62,6 +62,7 @@ export function Toolbar({ editor, source, onSource, onLink, onPictures, uploadin
       canRedo: editor.can().redo(),
     }),
   })
+
   const run = () => editor.chain().focus()
   const tool = (Icon: LucideIcon, label: string, action: () => void, on?: boolean, disabled?: boolean) => (
     <button

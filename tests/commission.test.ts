@@ -13,6 +13,7 @@ describe('working on a commission', () => {
     const detail = await ok(commission.$get({ param: { id } }))
     const attachment = artist.api.admin.attachments[':id']
     const picture = { id: String(detail.attachments[0].id) }
+
     expect((await attachment.$get({ param: picture, query: { size: 'thumb' } })).status).toBe(200)
     expect((await attachment.$get({ param: picture, query: { download: '1' } })).status).toBe(200)
   })
@@ -38,6 +39,7 @@ describe('working on a commission', () => {
         form: { message: 'Sketch is done.', watermark: '1', images: [image()] },
       }),
     )
+
     const imageId = String(posted.updates[0].images[0].id)
     expect((await artist.api.admin['update-images'][':id'].$get({ param: { id: imageId }, query: {} })).status).toBe(
       200,
@@ -53,8 +55,10 @@ describe('working on a commission', () => {
       headers: { 'content-type': 'application/octet-stream' },
       body: new Uint8Array([1, 2, 3, 4]),
     })
+
     fileId = String(((await ok(Promise.resolve(upload))) as { files: { id: number }[] }).files[0].id)
     const download = () => track.files[':fileId'].$get({ param: { code, fileId } })
+
     await refused(download(), 403)
 
     const paid = await ok(
@@ -63,6 +67,7 @@ describe('working on a commission', () => {
         json: { amount: 5000, method: 'Cash', note: '', paidAt: '2026-01-05' },
       }),
     )
+
     expect(paid.paid).toBe(5000)
     expect((await (await download()).arrayBuffer()).byteLength).toBe(4)
     expect((await artist.api.admin.files[':id'].$get({ param: { id: fileId } })).status).toBe(200)
@@ -74,6 +79,7 @@ describe('working on a commission', () => {
       param: { id },
       json: { amount: 0, method: 'Cash', note: '', paidAt: '2026-01-05' },
     })
+
     expect(await res.json()).toEqual({ error: 'Amount must be more than zero.' })
   })
 

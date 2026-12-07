@@ -32,6 +32,7 @@ export function guess(headings: string[]): Mapping {
     mapping[key] = column
     used.add(column)
   }
+
   return mapping
 }
 
@@ -57,17 +58,23 @@ export function readRow(cells: string[], mapping: Mapping, options: Options): Re
     if (!raw) return null
     const result = read(raw)
     if (result === null) problems.push(`${label}: "${raw.slice(0, 30)}"`)
+
     return result
   }
+
   const date = (raw: string) => readDate(raw, options.monthFirst)
   const price = value('price', 'Price', readMoney)
   // Some lists only say whether it was paid.
   const paidWord = text('paid').toLowerCase()
-  const paid = /^(yes|y|true|x|paid|full|ja|✓|✔)$/.test(paidWord)
-    ? price
-    : /^(no|n|false|unpaid|nein|-)$/.test(paidWord)
-      ? null
-      : value('paid', 'Paid', readMoney)
+  const readPaid = () => {
+    if (/^(yes|y|true|x|paid|full|ja|✓|✔)$/.test(paidWord)) return price
+    if (/^(no|n|false|unpaid|nein|-)$/.test(paidWord)) return null
+
+    return value('paid', 'Paid', readMoney)
+  }
+
+  const paid = readPaid()
+
   const row: ImportRow = {
     clientName: text('clientName'),
     clientContact: text('clientContact'),
@@ -81,6 +88,8 @@ export function readRow(cells: string[], mapping: Mapping, options: Options): Re
     dueDate: value('dueDate', 'Due date', date),
     date: value('date', 'Date', date),
   }
+
   if (!row.clientName) problems.push('No client name')
+
   return { row, problems, broken: !row.clientName }
 }

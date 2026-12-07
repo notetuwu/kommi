@@ -2,7 +2,7 @@ import { Star } from 'lucide-react'
 import { type DragEvent, useState } from 'react'
 import { api } from '../../../api'
 import { useSaveShowcase } from '../../../api/save'
-import { isFeatured, type Piece, pieceKey } from '../../../pieces'
+import { isFeatured, type Piece, pieceKey } from '../../../pictures/pieces'
 import { MediaCard } from './MediaCard'
 import { WorkCard } from './WorkCard'
 
@@ -25,6 +25,7 @@ export function PieceGrid({ pieces, onOpen, onTitle, onDelete }: Props) {
     onSaved: () => setMoved(null),
     onFailed: () => setMoved(null),
   })
+
   const star = useSaveShowcase({ save: api.featurePiece })
 
   const keys = moved ?? pieces.map(pieceKey)
@@ -38,6 +39,7 @@ export function PieceGrid({ pieces, onOpen, onTitle, onDelete }: Props) {
     const next = keys.filter((key) => key !== dragging)
     // Dropped on a later piece it goes after it, on an earlier one before it.
     const at = next.indexOf(target) + (keys.indexOf(dragging) < keys.indexOf(target) ? 1 : 0)
+
     next.splice(at, 0, dragging)
     setMoved(next)
     reorder.mutate(next)
@@ -49,6 +51,7 @@ export function PieceGrid({ pieces, onOpen, onTitle, onDelete }: Props) {
         const key = pieceKey(piece)
         const featured = isFeatured(piece)
         const index = pieces.findIndex((p) => pieceKey(p) === key)
+
         return (
           // biome-ignore lint/a11y/noStaticElementInteractions: dragging is a shortcut for the mouse; everything on the tile works by keyboard
           <div

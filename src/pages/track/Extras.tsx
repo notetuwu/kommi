@@ -26,6 +26,7 @@ function Offer({ addon, code, currency, onAsked }: OfferProps) {
     onSaved: onAsked,
     showsOwnError: true,
   })
+
   return (
     <div className="line-item extra-offer">
       <span className="about">
@@ -67,6 +68,7 @@ export function Extras({ data, currency }: { data: PublicTrack; currency: string
   const [adding, setAdding] = useState(false)
   const offers = data.extrasOffered
   if (!offers.length && !data.extraRequests.length) return null
+
   return (
     <div className="track-extras">
       <Sparkles className="icon" />

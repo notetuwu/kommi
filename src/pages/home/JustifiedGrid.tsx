@@ -1,14 +1,17 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { t } from '../../i18n'
-import { type Piece, pieceKey, pieceTitle } from '../../pieces'
+import { type Piece, pieceKey, pieceTitle } from '../../pictures/pieces'
 import { justifyRows } from './justify'
 import { PieceTile } from './PieceTile'
 
 const GAP = 14
 
 /** How wide a piece is for its height: a picture's own shape, a video 16:9, a recording 4:3. */
-const aspectOf = (piece: Piece) =>
-  piece.kind === 'image' ? piece.work.width / Math.max(1, piece.work.height) : piece.kind === 'video' ? 16 / 9 : 4 / 3
+function aspectOf(piece: Piece): number {
+  if (piece.kind === 'image') return piece.work.width / Math.max(1, piece.work.height)
+
+  return piece.kind === 'video' ? 16 / 9 : 4 / 3
+}
 
 /** The portfolio as rows that fill the width with no gaps (see justify.ts). */
 export function JustifiedGrid({ pieces, onOpen }: { pieces: Piece[]; onOpen: (index: number) => void }) {
@@ -18,9 +21,12 @@ export function JustifiedGrid({ pieces, onOpen }: { pieces: Piece[]; onOpen: (in
     const el = box.current
     if (!el) return
     const watch = new ResizeObserver(() => setWidth(el.clientWidth))
+
     watch.observe(el)
+
     return () => watch.disconnect()
   }, [])
+
   const aspects = pieces.map(aspectOf)
   // Rows are a little lower on a phone, so more than one piece fits in a row.
   const target = width < 600 ? 170 : 280
@@ -39,6 +45,7 @@ export function JustifiedGrid({ pieces, onOpen }: { pieces: Piece[]; onOpen: (in
               const size: CSSProperties = stretched
                 ? { flex: `${aspects[i]} 1 0`, aspectRatio: String(aspects[i]) }
                 : { width: aspects[i] * target, height: target, flex: 'none' }
+
               return (
                 <button
                   key={pieceKey(piece)}

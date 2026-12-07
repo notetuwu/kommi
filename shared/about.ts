@@ -16,6 +16,7 @@ export function cleanAbout(input: unknown, current: AboutLayout): AboutLayout {
   const data = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
   const oneOf = <T extends string>(value: unknown, options: readonly T[], fallback: T): T =>
     options.includes(value as T) ? (value as T) : fallback
+
   return {
     place: oneOf(data.place, ['hero', 'below', 'end'] as const, current.place),
     width: oneOf(data.width, ['narrow', 'wide'] as const, current.width),

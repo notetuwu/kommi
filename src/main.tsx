@@ -7,7 +7,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { queryClient } from './api/query'
-import { EmoteSuggest } from './emote-suggest'
+import { EmoteSuggest } from './chat/emote-suggest'
 import { useLanguage } from './i18n'
 import AdminLayout from './pages/admin/AdminLayout'
 import Dashboard from './pages/admin/Dashboard'
@@ -46,6 +46,7 @@ function Pages() {
       </Routes>
     )
   }
+
   return (
     <Routes>
       <Route path="/" element={<Home />} />

@@ -3,6 +3,7 @@ import { image, ok, refused, startSite } from './helpers'
 
 const site = await startSite()
 const artist = site.browser()
+
 await artist.login()
 const { admin } = artist.api
 const settings = async () => (await ok(artist.api.public.site.$get())).settings
@@ -15,6 +16,7 @@ describe('settings', () => {
         json: { ...(await settings()), artistName: 'Smoke Test', paypalMe: 'https://paypal.me/smoke' },
       }),
     )
+
     expect([saved.artistName, saved.paypalMe]).toEqual(['Smoke Test', 'smoke'])
   })
 
@@ -30,6 +32,7 @@ describe('settings', () => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ bio: null }),
     })
+
     expect([res.status, await res.json()]).toEqual([400, { error: 'Invalid request.' }])
   })
 
@@ -46,6 +49,7 @@ describe('settings', () => {
         }),
       )
     ).find((entry) => entry.name === 'Bust')
+
     expect([edited?.description, edited?.price]).toEqual(['Head and shoulders', 3500])
     expect((await ok(admin.types[':id'].$delete({ param: { id } }))).map((entry) => entry.name)).not.toContain('Bust')
   })
@@ -75,6 +79,7 @@ describe('appearance', () => {
       buttons: 'match',
       veil: 500,
     }
+
     const saved = await ok(admin.settings.$put({ json: { ...current, heroTitle: 'Hello', look } }))
     expect([
       saved.look.scheme,
@@ -85,6 +90,7 @@ describe('appearance', () => {
       saved.look.veil,
       saved.heroTitle,
     ]).toEqual(['auto', 'custom', '#ffffff', '#abcdef', 'match', 95, 'Hello'])
+
     expect(saved.look.dark).toEqual({
       background: '#101010',
       surface: '#1e1a23',
@@ -99,14 +105,17 @@ describe('appearance', () => {
   it('keeps one background picture per mode', async () => {
     const light = (await ok(admin.background.$post({ query: {}, form: upload() }))).look.backgroundImage
     const both = (await ok(admin.background.$post({ query: { mode: 'dark' }, form: upload() }))).look
+
     expect(light).toMatch(/^[a-f0-9]{16}$/)
     expect(both.backgroundImageDark).toMatch(/^[a-f0-9]{16}$/)
     expect(both.backgroundImage).toBe(light)
     const picture = (key: string) => artist.api.public.background[':key'].$get({ param: { key } })
+
     expect((await picture(light)).status).toBe(200)
 
     // Removing one leaves the other alone.
     const withoutLight = (await ok(admin.background.$delete({ query: {} }))).look
+
     expect([withoutLight.backgroundImage, withoutLight.backgroundImageDark]).toEqual(['', both.backgroundImageDark])
     await refused(picture(light), 404)
     expect((await picture(both.backgroundImageDark)).status).toBe(200)
@@ -116,11 +125,14 @@ describe('appearance', () => {
   it('keeps the app icon through other changes', async () => {
     const withIcon = await ok(admin.icon.$post({ form: upload() }))
     const key = withIcon.look.icon
+
     expect(key).toMatch(/^[a-f0-9]{16}$/)
     // Saving the settings cannot change it: only uploading and removing can.
     const saved = await ok(admin.settings.$put({ json: { ...withIcon, look: { ...withIcon.look, icon: '' } } }))
+
     expect(saved.look.icon).toBe(key)
     const icon = () => artist.api.public.icon[':key'].$get({ param: { key } })
+
     expect((await icon()).status).toBe(200)
     expect((await ok(admin.icon.$delete())).look.icon).toBe('')
     await refused(icon(), 404)

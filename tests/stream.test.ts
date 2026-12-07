@@ -23,6 +23,7 @@ describe('the stream view', () => {
       '#ffffff',
       '',
     ])
+
     await refused(admin.stream.$post({ json: layout('') }), 400)
     await refused(client.api.admin.stream.$get(), 401)
     await refused(view('x'.repeat(43)), 404)
@@ -30,10 +31,12 @@ describe('the stream view', () => {
 
   it('hides names, titles and pictures until the artist allows them', async () => {
     const [{ token }] = await list()
+
     await ok(one.$patch({ param: { id }, json: { status: 'sketch', title: 'Mochi the cat' } }))
     const form = { message: 'Sketch', images: [image()] }
     const imageId = (await ok(one.updates.$post({ param: { id }, form }))).updates[0].images[0].id
     const hidden = await ok(view(token))
+
     expect(hidden.data.current?.title).toBe('Commission')
     expect(JSON.stringify(hidden)).not.toMatch(/Mochi|Alex/)
     expect((await ok(admin.stream.$get())).preview).toBe('hidden')
@@ -41,6 +44,7 @@ describe('the stream view', () => {
 
     await ok(one.stream.$put({ param: { id }, json: { show: true } }))
     const { current } = (await ok(view(token))).data
+
     expect([current?.title, current?.client, current?.previewId]).toEqual(['Mochi the cat', 'Alex', imageId])
     expect((await preview(token, imageId)).status).toBe(200)
     expect((await ok(admin.stream.$get())).preview).toBe('ok')
@@ -51,9 +55,11 @@ describe('the stream view', () => {
     const [{ token }] = await list()
     const json = { clientName: 'Sam', status: 'queued', typeName: 'Full render' } as const
     const other = (await ok(admin.commissions.$post({ json }))).id
+
     expect((await ok(view(token))).data.current?.title).toBe('Mochi the cat')
     await ok(admin['stream-current'].$put({ json: { commissionId: other } }))
     const { current, queue } = (await ok(view(token))).data
+
     expect([current?.title, queue.map((entry) => entry.client)]).toEqual(['Full render', ['Alex', 'Full render']])
   })
 
@@ -63,6 +69,7 @@ describe('the stream view', () => {
     const all = (await ok(admin.commissions.$get())).commissions
     const sam = all.find((c) => c.clientName === 'Sam')?.id ?? 0
     const queue = (json: { order: number[]; hidden: number[] }) => ok(admin['stream-queue'].$put({ json }))
+
     await queue({ order: [sam, Number(id)], hidden: [] })
     expect(await clients()).toEqual(['Full render', 'Alex'])
     await queue({ order: [], hidden: [sam] })
@@ -75,10 +82,12 @@ describe('the stream view', () => {
     const json = { clientName: 'Kim', status: 'queued', typeName: 'Icon' } as const
     const kim = await ok(admin.commissions.$post({ json }))
     const showing = async () => (await ok(admin.stream.$get())).showing?.id
+
     expect(await showing()).toBe(Number(id))
     await ok(one.$patch({ param: { id: String(kim.id) }, json: { status: 'sketch' } }))
     expect(await showing()).toBe(kim.id)
     const { code } = await ok(one.$get({ param: { id } }))
+
     await ok(open.track[':code'].messages.$post({ param: { code }, form: { message: 'How is it going?' } }))
     expect(await showing()).toBe(kim.id)
   })
@@ -92,9 +101,11 @@ describe('the stream view', () => {
 
   it('stops an old address', async () => {
     const [{ id: layoutId, token }] = await list()
+
     await ok(admin.stream[':id'].renew.$post({ param: { id: String(layoutId) } }))
     await refused(view(token), 404)
     const [fresh] = await list()
+
     await ok(view(fresh.token))
     await ok(admin.stream[':id'].$delete({ param: { id: String(layoutId) } }))
     await refused(view(fresh.token), 404)

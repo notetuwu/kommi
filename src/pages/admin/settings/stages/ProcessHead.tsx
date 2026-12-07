@@ -22,6 +22,7 @@ export function ProcessHead({ processes, index, onName, onType }: Props) {
       0,
       processes.findIndex((p) => p.types.includes(type)),
     )
+
   const rest = types.filter((type) => holder(type.id) === 0)
 
   return (
@@ -52,6 +53,7 @@ export function ProcessHead({ processes, index, onName, onType }: Props) {
           {types.map((type) => {
             const now = holder(type.id)
             const elsewhere = now !== index && now !== 0
+
             return (
               <label key={type.id} title={elsewhere ? `Now in ${processName(processes[now], now)}` : undefined}>
                 <Checkbox

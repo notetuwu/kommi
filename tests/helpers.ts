@@ -7,6 +7,7 @@ import { expect } from 'vitest'
 import type { AppType } from '../server/api-type'
 
 const ORIGIN = 'http://localhost'
+
 export const OWNER = { username: 'owner', password: 'correct horse battery' }
 
 /**
@@ -21,7 +22,9 @@ export const OWNER = { username: 'owner', password: 'correct horse battery' }
  */
 export async function startSite(options: { email?: boolean } = {}) {
   const dataDir = fs.mkdtempSync(path.join(process.env.KOMMI_TEST_DIR ?? os.tmpdir(), 'site-'))
+
   Object.assign(process.env, { DATA_DIR: dataDir, CONFIG_DIR: path.join(dataDir, 'config') })
+
   // Nothing listens at this address; it only has to look set up.
   if (options.email)
     Object.assign(process.env, {
@@ -30,6 +33,7 @@ export async function startSite(options: { email?: boolean } = {}) {
       MAIL_FROM: 'Test Artist <artist@example.com>',
       NOTIFY_EMAIL: 'artist@example.com',
     })
+
   // Imported only now, because the app reads the settings above the moment it loads.
   const { app } = await import('../server/app')
 
@@ -48,9 +52,12 @@ export async function startSite(options: { email?: boolean } = {}) {
       const res = await app.request(input as string | URL, { ...init, headers, body: empty ? '{}' : init?.body })
       const fresh = res.headers.get('set-cookie')
       if (fresh) cookie = fresh.split(';')[0]
+
       return res
     }
+
     const api = hc<AppType>(`${ORIGIN}/api`, { fetch: send })
+
     return {
       api,
       /** For the few requests the typed client cannot make, such as a raw file upload or a forged one. */
@@ -64,9 +71,11 @@ export async function startSite(options: { email?: boolean } = {}) {
       },
     }
   }
+
   /** A logged-in artist and a client whose request has just come in, with one picture. */
   async function withRequest() {
     const artist = browser()
+
     await artist.login()
     const client = browser()
     const form = {
@@ -75,10 +84,13 @@ export async function startSite(options: { email?: boolean } = {}) {
       description: 'A portrait of my cat, please.',
       images: [image()],
     }
+
     const answer = await ok(client.api.public.requests.$post({ form }))
     const overview = await ok(artist.api.admin.commissions.$get())
+
     return { artist, client, code: 'code' in answer ? answer.code : '', id: String(overview.commissions[0].id) }
   }
+
   return { browser, withRequest }
 }
 
@@ -89,6 +101,7 @@ type Answer = { ok: boolean; status: number; json(): Promise<unknown>; text(): P
 export async function ok<Res extends Answer>(call: Promise<Res>): Promise<Awaited<ReturnType<Res['json']>>> {
   const res = await call
   if (!res.ok) throw new Error(`Expected the call to work, but got ${res.status}: ${await res.text()}`)
+
   return (await res.json()) as Awaited<ReturnType<Res['json']>>
 }
 

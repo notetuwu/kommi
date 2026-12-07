@@ -15,13 +15,16 @@ export default function Rights() {
 
   useEffect(() => {
     const meta = document.createElement('meta')
+
     meta.name = 'robots'
     meta.content = 'noindex, nofollow'
     document.head.appendChild(meta)
+
     return () => meta.remove()
   }, [])
 
   if (!data && !isError) return <Loader />
+
   const row = (label: string, value: string | null) =>
     value && (
       <div className="kv">
@@ -29,6 +32,7 @@ export default function Rights() {
         <span>{value}</span>
       </div>
     )
+
   return (
     <PublicShell>
       <div className="page container narrow">

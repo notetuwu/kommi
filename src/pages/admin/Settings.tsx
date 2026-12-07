@@ -4,40 +4,40 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
-import { applyLook } from '../../look'
+import { applyLook } from '../../look/look'
 import { useSite } from '../../site'
 import { Button } from '../../ui'
 import AccountsCard from './Accounts'
 import EmailsCard from './Emails'
-import { SettingsTabs, useSettingsTab } from './SettingsTabs'
 import SpamCard from './Spam'
-import { AboutLayoutCard } from './settings/AboutLayout'
-import { AddonsCard } from './settings/Addons'
-import { AppearanceCards } from './settings/Appearance'
-import { AwayCard } from './settings/Away'
-import { BackdropCard } from './settings/Backdrop'
-import { BadgeCard } from './settings/Badge'
-import { CalendarCard } from './settings/Calendar'
 import { AvailabilityCard, EmailCard, type Flip, SessionsCard, type Toggle } from './settings/Cards'
-import { ChangelogCards } from './settings/Changelog'
-import { ConnectionCards } from './settings/Connections'
-import { DataCard } from './settings/DataCard'
-import { DemoCardSettings } from './settings/DemoCardSettings'
-import { EmotesCard } from './settings/Emotes'
-import { IconCard } from './settings/Icon'
-import { ImportCard } from './settings/Import'
-import { LanguagesCard } from './settings/Languages'
-import { LicencesCard } from './settings/Licences'
+import { ConnectionCards } from './settings/connections/Connections'
+import { DataCard } from './settings/data/DataCard'
+import { ImportCard } from './settings/data/Import'
+import { AwayCard } from './settings/general/Away'
+import { CalendarCard } from './settings/general/Calendar'
+import { SlotsCard } from './settings/general/Slots'
+import { WorkflowCard } from './settings/general/Workflow'
+import { AppearanceCards } from './settings/look/Appearance'
+import { BackdropCard } from './settings/look/Backdrop'
+import { IconCard } from './settings/look/Icon'
 import { LookPreview } from './settings/look/Preview'
-import { PageForm } from './settings/PageForm'
-import { QuestionsCard } from './settings/Questions'
-import { SlotsCard } from './settings/Slots'
+import { ChangelogCards } from './settings/news/Changelog'
+import { AddonsCard } from './settings/offers/Addons'
+import { QuestionsCard } from './settings/offers/Questions'
+import { TypesCard } from './settings/offers/Types'
+import { WorkKindCard } from './settings/offers/WorkKind'
+import { AboutLayoutCard } from './settings/page/AboutLayout'
+import { BadgeCard } from './settings/page/Badge'
+import { DemoCardSettings } from './settings/page/DemoCardSettings'
+import { EmotesCard } from './settings/page/Emotes'
+import { LanguagesCard } from './settings/page/Languages'
+import { LicencesCard } from './settings/page/Licences'
+import { PageForm } from './settings/page/PageForm'
+import { SettingsTabs, useSettingsTab } from './settings/SettingsTabs'
 import { StagesCard } from './settings/stages/StagesCard'
-import { TypesCard } from './settings/Types'
 import { TABS } from './settings/tabs'
 import { useSettingsForm } from './settings/useSettingsForm'
-import { WorkflowCard } from './settings/Workflow'
-import { WorkKindCard } from './settings/WorkKind'
 import TwoFactorCard from './TwoFactor'
 
 export default function Settings() {
@@ -52,8 +52,10 @@ export default function Settings() {
 
   // Appearance changes show at once while editing; leaving without saving puts the saved look back.
   const saved = useRef(site.settings)
+
   saved.current = site.settings
   const { accent, look } = form
+
   useEffect(() => applyLook({ accent, look }), [accent, look])
   useEffect(() => () => applyLook(saved.current), [])
 
@@ -67,6 +69,7 @@ export default function Settings() {
       setForm(next)
     },
   })
+
   const save = () => mutate(form)
 
   const flip = useSave({
@@ -76,6 +79,7 @@ export default function Settings() {
     onSaved: setSettings,
     onFailed: (_error, { key, value }) => setForm((f) => ({ ...f, [key]: !value })),
   })
+
   const toggle: Toggle = (key, value, message) => {
     setForm((f) => ({ ...f, [key]: value }))
     flip.mutate({ key, value, message })

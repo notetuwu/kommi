@@ -9,18 +9,18 @@ import { useSite } from '../../../site'
 import { withSample } from '../../../stream/values'
 import { Button } from '../../../ui'
 import { BackdropButton } from './BackdropButton'
-import { BoxContents } from './BoxContents'
-import { GroupPanel, InGroup } from './GroupPanel'
+import { Stage } from './canvas/Stage'
+import { useKeys } from './canvas/useKeys'
 import { Inspector } from './Inspector'
-import { LayerList } from './LayerList'
 import { LayoutLink } from './LayoutLink'
 import { LayoutSettings } from './LayoutSettings'
-import { blockName, groupName, KIND_ICON, KIND_LABEL, makeBlock } from './presets'
-import { SelectionTools } from './SelectionTools'
-import { Stage } from './Stage'
+import { BoxContents } from './layers/BoxContents'
+import { GroupPanel, InGroup } from './layers/GroupPanel'
+import { LayerList } from './layers/LayerList'
+import { SelectionTools } from './layers/SelectionTools'
+import { blockName, groupName, KIND_ICON, KIND_LABEL, makeBlock } from './templates/presets'
 import { useBackdrop } from './useBackdrop'
 import { useEditor } from './useEditor'
-import { useKeys } from './useKeys'
 
 interface Props {
   layout: StreamLayoutEntry
@@ -38,7 +38,9 @@ export function LayoutEditor({ layout, stream, onDeleted, onDirty }: Props) {
   const { backdrop, choose, clear } = useBackdrop(layout.id)
   const [playing, setPlaying] = useState<{ id: string; round: number } | null>(null)
   const [linking, setLinking] = useState(false)
+
   useKeys(editor)
+
   // The movement is shown for a moment; after that the block stands still again.
   useEffect(() => {
     const stop = playing && setTimeout(() => setPlaying(null), 4500)
@@ -46,20 +48,19 @@ export function LayoutEditor({ layout, stream, onDeleted, onDirty }: Props) {
       if (stop) clearTimeout(stop)
     }
   }, [playing])
+
   useEffect(() => onDirty(dirty), [dirty, onDirty])
+
   const save = useSave({
     save: (input: StreamLayoutInput) => api.saveStream(layout.id, input),
     stores: queries.streamAdmin(),
     done: 'Layout saved',
     onSaved: ({ layouts }, sent) => editor.saved(sent, layouts),
   })
+
   const group = blocks.length > 1 && blocks[0].group
-  const title =
-    blocks.length === 1
-      ? blockName(blocks[0])
-      : group && blocks.every((b) => b.group === group)
-        ? groupName(draft, group)
-        : `${blocks.length} selected`
+  const oneGroup = group && blocks.every((b) => b.group === group) ? groupName(draft, group) : null
+  const title = blocks.length === 1 ? blockName(blocks[0]) : (oneGroup ?? `${blocks.length} selected`)
 
   return (
     <div className="stream-editor">
@@ -145,7 +146,7 @@ export function LayoutEditor({ layout, stream, onDeleted, onDirty }: Props) {
             </div>
           </div>
         )}
-        {blocks.length === 1 ? (
+        {blocks.length === 1 && (
           <>
             <InGroup editor={editor} block={blocks[0]} />
             <BoxContents editor={editor} box={blocks[0]} />
@@ -157,11 +158,9 @@ export function LayoutEditor({ layout, stream, onDeleted, onDirty }: Props) {
               onPlay={() => setPlaying((was) => ({ id: blocks[0].id, round: (was?.round ?? 0) + 1 }))}
             />
           </>
-        ) : blocks.length > 1 ? (
-          <GroupPanel editor={editor} />
-        ) : (
-          <LayoutSettings editor={editor} layout={layout} onDeleted={onDeleted} />
         )}
+        {blocks.length > 1 && <GroupPanel editor={editor} />}
+        {blocks.length === 0 && <LayoutSettings editor={editor} layout={layout} onDeleted={onDeleted} />}
       </div>
       {linking && <LayoutLink layout={layout} dirty={dirty} onClose={() => setLinking(false)} />}
     </div>

@@ -26,6 +26,7 @@ describe('the waitlist', () => {
   it('takes an address once, however often it is sent', async () => {
     for (const email of ['Fan@Example.com', ' fan@example.com '])
       await ok(visitor.api.public.waitlist.$post({ json: { email } }))
+
     const list = await entries()
     expect(list.map((entry) => entry.email)).toEqual(['fan@example.com'])
     expect(list[0].notifiedAt).toBeNull()

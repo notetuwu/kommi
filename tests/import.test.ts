@@ -12,6 +12,7 @@ describe('reading a spreadsheet', () => {
       ['Sam; B', 'said "hi"\nand left'],
       ['Kim', 'x'],
     ])
+
     expect(decode(new Uint8Array([0x4a, 0xfc]).buffer)).toBe('Jü')
   })
 
@@ -43,9 +44,11 @@ describe('reading a spreadsheet', () => {
 
   it('matches columns and names what it could not read', () => {
     const mapping = guess(['Client', 'E-mail', 'Price', 'Paid?', 'Deadline', 'Status'])
+
     expect(FIELDS.filter(({ key }) => mapping[key] >= 0)).toHaveLength(6)
     const options = { monthFirst: false, status: 'completed' } as const
     const good = readRow(['Sam', 'sam@example.com', '50', 'yes', '2026-03-04', 'weird'], mapping, options)
+
     expect([good.row.paid, good.row.status, good.problems]).toEqual([5000, 'completed', ['Status: "weird"']])
     expect(readRow(['', '', '', '', '', ''], mapping, options).broken).toBe(true)
   })
@@ -54,6 +57,7 @@ describe('reading a spreadsheet', () => {
 describe('importing', async () => {
   const site = await startSite()
   const artist = site.browser()
+
   await artist.login()
   const { admin } = artist.api
   const row = {
@@ -79,6 +83,7 @@ describe('importing', async () => {
       '2025-05-06',
       'old list',
     ])
+
     expect((await ok(admin.income.$get({ query: { year: '2025' } }))).total).toBe(5000)
   })
 

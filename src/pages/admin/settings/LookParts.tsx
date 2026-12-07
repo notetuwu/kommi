@@ -2,7 +2,7 @@ import { Check } from 'lucide-react'
 import { type CSSProperties, type Dispatch, type SetStateAction, useId } from 'react'
 import type { Palette as PaletteColours } from '../../../../shared/look'
 import type { SiteSettings } from '../../../../shared/types'
-import type { Preset } from '../../../options'
+import type { Preset } from '../../../look/options'
 import { ColourPicker, Slider } from '../../../ui'
 
 /* The small pieces the Appearance settings are built from. */

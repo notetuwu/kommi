@@ -7,7 +7,7 @@ import { api } from '../../api'
 import { useSave } from '../../api/save'
 import { firstError } from '../../forms'
 import { t } from '../../i18n'
-import { StarInput } from '../../images'
+import { StarInput } from '../../pictures/images'
 import { Button, Field, FormError } from '../../ui'
 
 /** Shown once a commission is finished. The review stays hidden until the artist approves it. */
@@ -16,6 +16,7 @@ export function ReviewForm({ code, name }: { code: string; name: string }) {
     resolver: zodResolver(clientReviewSchema),
     defaultValues: { author: name, body: '', rating: 5 },
   })
+
   const send = useSave({ showsOwnError: true, save: (input: ClientReviewInput) => api.submitReview(code, input) })
   const [open, setOpen] = useState(false)
 

@@ -14,11 +14,13 @@ export function LicenceCard({ data }: { data: CommissionDetail }) {
     save: (licenceId: number | null) => api.pickLicence(data.id, licenceId),
     done: (next) => (next.licence ? `Usage rights: ${next.licence.name}` : 'No usage rights page'),
   })
+
   const { licence } = data
   // Artists who give everyone the same rights in their terms never need this.
   if (!licences || (!licences.length && !licence)) return null
   const current = licences.find((one) => one.name === licence?.name && one.body === licence?.body)
   const granted = data.status === 'completed' && owed(data) === 0
+
   return (
     <div className="card pad stack">
       <div className="card-head" style={{ marginBottom: 0 }}>

@@ -9,11 +9,13 @@ const range = (min: number, max: number, standard: number) =>
     .number()
     .catch(standard)
     .transform((value) => Math.min(max, Math.max(min, Math.round(value))))
+
 const colour = (standard: string) =>
   z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
     .catch(standard)
+
 const flag = z.boolean().catch(false)
 
 const blockSchema = z.object({
@@ -76,9 +78,11 @@ export const streamLayoutSchema = z.object({
   css: paragraphs(8000),
   words: z.partialRecord(z.enum(STATUSES), line(40)).default({}),
 })
+
 export type StreamLayoutInput = z.input<typeof streamLayoutSchema>
 
 const ids = z.array(z.number().int().positive()).max(500)
+
 export const streamQueueSchema = z.object({ order: ids, hidden: ids })
 export const streamCurrentSchema = z.object({ commissionId: z.number().int().positive().nullable() })
 export const streamShowSchema = z.object({ show: z.boolean() })

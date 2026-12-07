@@ -1,12 +1,12 @@
 import type { StreamAdmin, StreamBlock } from '../../../../shared/types'
 import { useSite } from '../../../site'
 import { Button, Switch } from '../../../ui'
-import { ContentFields } from './ContentFields'
-import { FontField } from './FontField'
-import { ColourField, NumberField, PickField, SliderField } from './fields'
-import { looks } from './looks'
-import { MovementField } from './MovementField'
-import { Section } from './Section'
+import { ContentFields } from './fields/ContentFields'
+import { FontField } from './fields/FontField'
+import { ColourField, NumberField, PickField, SliderField } from './fields/fields'
+import { MovementField } from './fields/MovementField'
+import { Section } from './fields/Section'
+import { looks } from './templates/looks'
 
 interface Props {
   block: StreamBlock
@@ -21,6 +21,7 @@ export function Inspector({ block: b, onChange, onPlay, stream }: Props) {
   const { accent } = useSite().site.settings
   const lettered = b.kind === 'text' || b.kind === 'queue' || (b.kind === 'progress' && b.steps)
   const image = b.kind === 'preview' || b.kind === 'picture'
+
   return (
     <>
       {b.kind !== 'box' && (

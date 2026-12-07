@@ -17,6 +17,7 @@ export function toHsv(hex: string): Hsv {
     else if (v === g) h = (b - r) / span + 2
     else h = (r - g) / span + 4
   }
+
   return { h: (h * 60 + 360) % 360, s: v ? span / v : 0, v }
 }
 
@@ -34,5 +35,6 @@ export function toHex({ h, s, v }: Hsv): string {
 export function readHex(text: string): string | null {
   const raw = text.trim().replace(/^#/, '').toLowerCase()
   const full = /^[0-9a-f]{3}$/.test(raw) ? [...raw].map((sign) => sign + sign).join('') : raw
+
   return isHex(`#${full}`) ? `#${full}` : null
 }

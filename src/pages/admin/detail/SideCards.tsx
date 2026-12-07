@@ -41,6 +41,7 @@ export function TrackingLink({ data }: { data: CommissionDetail }) {
 export function AgreedCard({ data }: { data: CommissionDetail }) {
   const [showTerms, setShowTerms] = useState(false)
   if (!data.termsAcceptedAt) return null
+
   return (
     <div className="card pad">
       <div className="card-head">

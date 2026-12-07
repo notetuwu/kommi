@@ -9,6 +9,7 @@ import { StepCard } from './StepCard'
 const schema = z
   .object({ username: setupSchema.shape.username, password: setupSchema.shape.password, repeat: z.string() })
   .refine((form) => form.password === form.repeat, { message: 'The two passwords do not match.', path: ['repeat'] })
+
 export type AccountValues = z.output<typeof schema>
 
 /** The login the artist will use for the dashboard. */

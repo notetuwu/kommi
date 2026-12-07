@@ -194,5 +194,6 @@ export const workKind = (key: string): WorkKind | undefined => WORK_KINDS.find((
 export function kindSteps(kind: WorkKind): Steps {
   const steps = { ...DEFAULT_STEPS }
   for (const stage of WORK_STAGES) steps[stage] = { ...DEFAULT_STEPS[stage], ...kind.steps[stage] }
+
   return steps
 }

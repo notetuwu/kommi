@@ -31,6 +31,7 @@ export const requestSchema = z.object({
   /** Spam trap: people never see this field, so anything in it comes from a bot. */
   website: line(200),
 })
+
 export type RequestInput = z.input<typeof requestSchema>
 
 /** A client's reply on their tracking page. */

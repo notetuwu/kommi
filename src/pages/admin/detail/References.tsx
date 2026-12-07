@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { CommissionDetail } from '../../../../shared/types'
 import { api, attachmentDownloadUrl, attachmentUrl } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
-import { Lightbox, UploadButton } from '../../../images'
+import { Lightbox, UploadButton } from '../../../pictures/images'
 
 /** The pictures the client sent along, or the artist added. */
 export function References({ data }: { data: CommissionDetail }) {
@@ -14,6 +14,7 @@ export function References({ data }: { data: CommissionDetail }) {
     save: (files: File[]) => api.addAttachments(data.id, files),
     done: (_data, files) => (files.length === 1 ? 'Image added' : `${files.length} images added`),
   })
+
   const remove = useSaveCommission(data.id, { save: api.deleteAttachment, done: 'Image deleted' })
 
   return (

@@ -10,7 +10,7 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
-import type { SettingsTab } from '../SettingsTabs'
+import type { SettingsTab } from './SettingsTabs'
 
 /** The tabs of the Settings page, in order. */
 export const TABS: SettingsTab[] = [

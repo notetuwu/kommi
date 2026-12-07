@@ -33,12 +33,15 @@ export function StagesCard({ form, setForm }: LookProps) {
     setAll([...processes, { id: newId(), name: '', types: [], steps: DEFAULT_STEPS }])
     setPicked(processes.length)
   }
+
   const remove = () => {
     if (!window.confirm(`Remove "${processName(process, index)}"? Its types go through the first set of stages again.`))
       return
+
     setAll(processes.filter((_, i) => i !== index))
     setPicked(index - 1)
   }
+
   const giveType = (type: number, on: boolean) =>
     setForm((f) => ({
       ...f,
@@ -47,6 +50,7 @@ export function StagesCard({ form, setForm }: LookProps) {
         types: [...p.types.filter((id) => id !== type), ...(on && i === index ? [type] : [])],
       })),
     }))
+
   const fillFrom = (key: string) => {
     const kind = WORK_KINDS.find((k) => k.key === key)
     if (!kind) return

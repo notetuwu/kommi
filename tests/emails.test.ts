@@ -4,9 +4,10 @@ import { image, ok, refused, startSite } from './helpers'
 
 const site = await startSite()
 const artist = site.browser()
+
 await artist.login()
 const { admin } = artist.api
-const { cleanHtml, renderEmail } = await import('../server/email-html')
+const { cleanHtml, renderEmail } = await import('../server/mail/email-html')
 
 const values = {
   name: 'Al<b>ex',
@@ -69,9 +70,11 @@ describe('saving', () => {
     const saved = await ok(
       admin.emails.$put({ json: { update: { subject: 'News', body: '<p><b>Hi</b><script>x</script></p>' } } }),
     )
+
     expect(saved.update).toEqual({ subject: 'News', body: '<p><strong>Hi</strong></p>' })
     const { EMAIL_TEMPLATES } = await import('../shared/emails')
     const all = Object.fromEntries(EMAIL_TEMPLATES.map((t) => [t.key, { subject: t.subject, body: asHtml(t.body) }]))
+
     expect(await ok(admin.emails.$put({ json: all }))).toEqual({})
   })
 
@@ -79,12 +82,13 @@ describe('saving', () => {
     const { EMAIL_TEMPLATES } = await import('../shared/emails')
     const long = `<p>${'a'.repeat(18_000)}</p>`
     const all = Object.fromEntries(EMAIL_TEMPLATES.map((t) => [t.key, { subject: 'S', body: long }]))
+
     expect(Object.keys(await ok(admin.emails.$put({ json: all })))).toHaveLength(EMAIL_TEMPLATES.length)
     await refused(admin.emails.$put({ json: { update: { subject: 'S', body: 'a'.repeat(20_001) } } }), 400)
   })
 
   it('turns texts from before the editor into HTML', async () => {
-    const { db } = await import('../server/db')
+    const { db } = await import('../server/core/db')
     db.prepare("UPDATE settings SET value = ? WHERE key = 'emails'").run(
       JSON.stringify({ update: { subject: 'Old', body: 'Hi {name} & co,\n\nline\n{link}' } }),
     )
@@ -95,9 +99,11 @@ describe('saving', () => {
 describe('pictures', () => {
   it('are stored by the artist and shown to everyone', async () => {
     const { src, width } = await ok(admin['email-images'].$post({ form: { images: [image()] } }))
+
     expect(src).toMatch(/^\/api\/public\/email-images\/[a-f0-9]{32}\.jpg$/)
     expect(width).toBe(40)
     const res = await site.browser().fetch(src.replace('/api', ''))
+
     expect([res.status, res.headers.get('cross-origin-resource-policy')]).toEqual([200, 'cross-origin'])
     expect(renderEmail({ subject: '', body: `<p><img src="${src}" width="40"></p>` }, values).html).toContain(
       `src="https://art.example${src}"`,

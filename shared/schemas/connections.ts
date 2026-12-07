@@ -11,6 +11,7 @@ export const emailConnectionSchema = z.object({
   from: line(200),
   notify: line(160),
 })
+
 export type EmailConnectionInput = z.input<typeof emailConnectionSchema>
 
 export const paypalConnectionSchema = z.object({
@@ -18,6 +19,7 @@ export const paypalConnectionSchema = z.object({
   secret: line(200),
   sandbox: z.boolean().optional(),
 })
+
 export type PaypalConnectionInput = z.input<typeof paypalConnectionSchema>
 
 export const captchaConnectionSchema = z.object({ siteKey: line(200), secret: line(200) })

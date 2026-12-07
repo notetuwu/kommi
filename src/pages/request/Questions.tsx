@@ -29,6 +29,7 @@ export function Questions({ questions, answers, onAnswer }: Props) {
             </div>
           )
         }
+
         if (q.kind === 'choice') {
           return (
             <fieldset key={q.id} className="field full question-choice">
@@ -56,6 +57,7 @@ export function Questions({ questions, answers, onAnswer }: Props) {
             </fieldset>
           )
         }
+
         return (
           <Field key={q.id} label={q.label} optional={!q.required} hint={q.hint || undefined} className="full">
             {q.kind === 'long' ? (

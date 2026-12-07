@@ -35,6 +35,7 @@ export function MediaTool({
       </span>
     )
   }
+
   return (
     <>
       <button
@@ -54,6 +55,7 @@ export function MediaTool({
         tabIndex={-1}
         onChange={(e) => {
           const picked = e.target.files?.[0]
+
           e.target.value = ''
           if (!picked) return
           if (picked.size > MAX_MEDIA_BYTES) return toast('Files can be up to 500 MB.', 'error')

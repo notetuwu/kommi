@@ -1,7 +1,7 @@
 import { MessageSquareText, PackageCheck, Send } from 'lucide-react'
-import { Emotes } from '../../emotes'
+import { Emotes } from '../../chat/emotes'
 import { t } from '../../i18n'
-import { Stars } from '../../images'
+import { Stars } from '../../pictures/images'
 import { useSite } from '../../site'
 import { StatusBadge } from '../../ui'
 
@@ -46,6 +46,7 @@ export function Steps() {
 export function Reviews() {
   const { reviews } = useSite().site
   if (!reviews.length) return null
+
   return (
     <section className="section" id="reviews">
       <div className="container">

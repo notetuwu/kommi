@@ -12,6 +12,7 @@ export function Checkbox({ partial = false, className = '', ref, ...rest }: Prop
   useEffect(() => {
     if (box.current) box.current.indeterminate = partial
   }, [partial])
+
   return (
     <span className={`checkbox ${className}`}>
       <input
@@ -19,6 +20,7 @@ export function Checkbox({ partial = false, className = '', ref, ...rest }: Prop
         type="checkbox"
         ref={(element) => {
           box.current = element
+
           if (typeof ref === 'function') ref(element)
           else if (ref) ref.current = element
         }}

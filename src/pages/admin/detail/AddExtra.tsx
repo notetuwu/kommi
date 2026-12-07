@@ -34,12 +34,14 @@ export function AddExtra({ data, currency, onClose }: Props) {
     resolver: zodResolver(schema),
     defaultValues: { addonId: 0, qty: 1, name: '', amount: '', tell: true },
   })
+
   const add = useSaveCommission(data.id, {
     save: (input: AddExtraInput) => api.addExtra(data.id, input),
     done: 'Extra added',
     onSaved: onClose,
     showsOwnError: true,
   })
+
   const chosen = offers.find((offer) => offer.id === form.watch('addonId'))
 
   return (

@@ -21,6 +21,7 @@ function TrackForm() {
     const code = extractCode(link)
     if (code) navigate(`/track/${code}`)
   })
+
   return (
     <form className="track-form" onSubmit={submit}>
       <input
@@ -36,6 +37,7 @@ function TrackForm() {
     </form>
   )
 }
+
 /** Where a returning client types their tracking code. */
 export function TrackBox() {
   return (

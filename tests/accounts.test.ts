@@ -28,7 +28,9 @@ describe('spam tools and email texts', () => {
 describe('connections', () => {
   it('start switched off, and refuse keys that do not work', async () => {
     const connections = await ok(admin.connections.$get())
+
     expect([connections.email.on, connections.paypal.on, connections.captcha.on]).toEqual([false, false, false])
+
     const email = {
       provider: 'smtp' as const,
       port: 587,
@@ -37,6 +39,7 @@ describe('connections', () => {
       from: 'a@example.com',
       notify: 'a@example.com',
     }
+
     await refused(admin.connections.email.$put({ json: { ...email, host: '' } }), 400)
     await refused(admin.connections.email.$put({ json: { ...email, host: '127.0.0.1', port: 9 } }), 400)
     await refused(admin.connections.paypal.$put({ json: { clientId: '', secret: '' } }), 400)
@@ -63,6 +66,7 @@ describe('accounts', () => {
   it('invites a second person, who chooses their own password', async () => {
     const { inviteToken } = await ok(admin.users.$post({ json: { username: 'helper' } }))
     const invite = helper.api.public.invite[':token']
+
     expect((await ok(invite.$get({ param: { token: inviteToken } }))).username).toBe('helper')
     await refused(invite.$post({ param: { token: inviteToken }, json: { password: 'short' } }), 400)
     await ok(invite.$post({ param: { token: inviteToken }, json: { password } }))
@@ -82,6 +86,7 @@ describe('accounts', () => {
 
   it('lets an owner make someone else an owner, and take it back', async () => {
     const owner = site.browser()
+
     await ok(owner.api.admin.login.$post({ json: { ...OWNER, password: `${OWNER.password}!` } }))
     const list = await ok(owner.api.admin.users.$get())
     const param = { id: String(list.find((a) => a.username === 'helper')?.id) }

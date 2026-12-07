@@ -10,13 +10,39 @@ import {
   uploadUpdateMedia,
 } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
-import { Composer } from '../../../composer'
-import { PinsButton } from '../../../pins'
+import { Composer } from '../../../chat/composer'
+import { Thread } from '../../../chat/thread'
+import { PinsButton } from '../../../pictures/pins'
 import { useSite } from '../../../site'
-import { Thread } from '../../../thread'
 import { MediaTool } from './MediaTool'
 
 /** The conversation with the client, and the box for posting a new update. */
+/** Where a preview stands with the client: waiting, approved, or sent back. */
+function ApprovalNote({ approval, first }: { approval: string; first: string }) {
+  if (approval === 'pending')
+    return (
+      <>
+        <Hourglass />
+        {`Waiting for ${first} to approve`}
+      </>
+    )
+
+  if (approval === 'approved')
+    return (
+      <>
+        <Check />
+        {`${first} approved this`}
+      </>
+    )
+
+  return (
+    <>
+      <PencilLine />
+      {`${first} asked for changes`}
+    </>
+  )
+}
+
 export function Updates({ data }: { data: CommissionDetail }) {
   const { site } = useSite()
   const [message, setMessage] = useState('')
@@ -44,6 +70,7 @@ export function Updates({ data }: { data: CommissionDetail }) {
     },
     onFailed: () => setProgress(null),
   })
+
   const tick = useSaveCommission(data.id, {
     save: ({ id, done }: { id: number; done: boolean }) => api.tickPin(data.id, id, done),
   })
@@ -82,12 +109,7 @@ export function Updates({ data }: { data: CommissionDetail }) {
               u.approval && (
                 <>
                   <span className={`approval-state ${u.approval}`}>
-                    {u.approval === 'pending' ? <Hourglass /> : u.approval === 'approved' ? <Check /> : <PencilLine />}
-                    {u.approval === 'pending'
-                      ? `Waiting for ${first} to approve`
-                      : u.approval === 'approved'
-                        ? `${first} approved this`
-                        : `${first} asked for changes`}
+                    <ApprovalNote approval={u.approval} first={first} />
                   </span>
                   <PinsButton
                     update={u}

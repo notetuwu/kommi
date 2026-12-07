@@ -8,7 +8,7 @@ import { PIPELINE, STATUS_LABEL, type Status } from './status'
 export const WORK_STAGES = ['sketch', 'in_progress', 'refining', 'detailing', 'finishing'] as const
 export type WorkStage = (typeof WORK_STAGES)[number]
 
-/** The icons a stage can have; the pictures for them are in src/stage-icons.ts. */
+/** The icons a stage can have; the pictures for them are in src/stages/stage-icons.ts. */
 export const STAGE_ICON_NAMES = [
   'pencil',
   'paintbrush',
@@ -34,6 +34,7 @@ export const STAGE_ICON_NAMES = [
   'box',
   'package',
 ] as const
+
 export type StageIcon = (typeof STAGE_ICON_NAMES)[number]
 
 export interface Step {
@@ -46,6 +47,7 @@ export interface Step {
   /** '' uses the standard icon of the stage. */
   icon: StageIcon | ''
 }
+
 export type Steps = Record<WorkStage, Step>
 
 const STANDARD: Step = { name: '', about: '', on: true, icon: '' }
@@ -60,6 +62,10 @@ export const DEFAULT_STEPS: Steps = {
 
 const isWork = (status: Status): status is WorkStage => (WORK_STAGES as readonly string[]).includes(status)
 
+/** One of the icons on offer, or '' for none. */
+const isIcon = (value: unknown): value is StageIcon | '' =>
+  value === '' || (STAGE_ICON_NAMES as readonly unknown[]).includes(value)
+
 /** Whatever was sent, as valid steps; anything odd keeps the value it had. */
 export function cleanSteps(input: unknown, current: Steps = DEFAULT_STEPS): Steps {
   const data = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
@@ -72,14 +78,10 @@ export function cleanSteps(input: unknown, current: Steps = DEFAULT_STEPS): Step
       name: text(step.name, 30, current[stage].name),
       about: text(step.about, 200, current[stage].about),
       on: stage === 'in_progress' || (typeof step.on === 'boolean' ? step.on : current[stage].on),
-      icon:
-        step.icon === ''
-          ? ''
-          : (STAGE_ICON_NAMES as readonly string[]).includes(step.icon as string)
-            ? (step.icon as StageIcon)
-            : current[stage].icon,
+      icon: isIcon(step.icon) ? step.icon : current[stage].icon,
     }
   }
+
   return steps
 }
 

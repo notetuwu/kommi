@@ -18,6 +18,7 @@ function place(panel: HTMLElement, anchor: DOMRect) {
   const below = window.innerHeight - anchor.bottom
   const upwards = below < panel.offsetHeight + gap && anchor.top > below
   const top = upwards ? anchor.top - gap - panel.offsetHeight : anchor.bottom + gap
+
   panel.style.top = `${Math.max(gap, Math.min(top, window.innerHeight - panel.offsetHeight - gap))}px`
   panel.style.left = `${Math.max(gap, Math.min(anchor.left, window.innerWidth - panel.offsetWidth - gap))}px`
 }
@@ -35,14 +36,17 @@ export function ColourPicker({ label, value, onChange, children, className = 'co
     if (!open || !box || !anchor) return
     box.showPopover()
     const follow = () => place(box, anchor.getBoundingClientRect())
+
     follow()
     const onPointer = (e: globalThis.PointerEvent) => {
       const at = e.target as Node
       if (!box.contains(at) && !anchor.contains(at)) setOpen(false)
     }
+
     document.addEventListener('pointerdown', onPointer)
     window.addEventListener('scroll', follow, true)
     window.addEventListener('resize', follow)
+
     return () => {
       document.removeEventListener('pointerdown', onPointer)
       window.removeEventListener('scroll', follow, true)
@@ -151,6 +155,7 @@ interface EyeDropperApi {
 export function EyeDropper({ onPick }: { onPick: (hex: string) => void }) {
   const Api = (window as { EyeDropper?: new () => EyeDropperApi }).EyeDropper
   if (!Api) return null
+
   return (
     <button
       type="button"

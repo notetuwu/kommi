@@ -4,12 +4,13 @@ import type { z } from 'zod'
 import { setupSchema } from '../../../shared/schemas/account'
 import { workKind } from '../../../shared/types'
 import { firstError } from '../../forms'
-import { ACCENTS, CURRENCIES } from '../../options'
+import { ACCENTS, CURRENCIES } from '../../look/options'
 import { ColourPicker, Dropdown, Field } from '../../ui'
 import { KindPicker } from './KindPicker'
 import { StepCard } from './StepCard'
 
 const schema = setupSchema.pick({ artistName: true, tagline: true, currency: true, accent: true, kind: true })
+
 export type PageValues = z.output<typeof schema>
 
 interface Props {
@@ -25,6 +26,7 @@ export function PageStep({ values, saving, error, onBack, onDone }: Props) {
   const form = useForm({ resolver: zodResolver(schema), defaultValues: values })
   const accent = form.watch('accent') ?? values.accent
   const kind = form.watch('kind') ?? ''
+
   return (
     <StepCard
       number={3}

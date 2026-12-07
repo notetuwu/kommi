@@ -18,6 +18,7 @@ export function Modal({ title, onClose, wide, children }: ModalProps) {
     const dialog = ref.current
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
+
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: a click beside the window closes it; on the keyboard, the browser does that with Escape
     <dialog

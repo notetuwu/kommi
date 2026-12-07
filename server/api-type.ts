@@ -1,40 +1,43 @@
 import type { Hono } from 'hono'
-import { accountApi } from './routes/accounts'
-import { approvalPublicApi, pinApi } from './routes/approval'
-import { authApi, authPublicApi } from './routes/auth'
-import { awayApi } from './routes/away'
-import { badgeApi } from './routes/badge'
-import { blockApi } from './routes/blocks'
-import { calendarApi, calendarPublicApi } from './routes/calendar'
-import { changelogApi } from './routes/changelog'
-import { commissionApi } from './routes/commissions'
-import { confirmApi } from './routes/confirm'
-import { connectionApi } from './routes/connections'
-import { emailApi, emailImageApi } from './routes/emails'
-import { emoteApi, emotePublicApi } from './routes/emotes'
-import { extraApi, extraPublicApi } from './routes/extras'
-import { importApi } from './routes/import'
-import { incomeApi } from './routes/income'
-import { languageApi, languagePublicApi } from './routes/languages'
-import { licenceApi, licencePublicApi } from './routes/licences'
-import { backdropApi, lookApi } from './routes/look'
-import { paypalApi } from './routes/paypal'
-import { progressApi } from './routes/progress'
-import { requestApi } from './routes/requests'
-import { settingsApi } from './routes/settings'
-import { setupApi } from './routes/setup'
-import { shippingApi } from './routes/shipping'
-import { showcaseApi } from './routes/showcase'
-import { siteApi } from './routes/site'
-import { streamApi, streamPublicApi } from './routes/stream'
-import { stripeApi } from './routes/stripe'
-import { trackApi } from './routes/track'
-import { uploadApi } from './routes/uploads'
-import { waitlistAdminApi, waitlistPublicApi } from './routes/waitlist'
+import { accountApi } from './accounts/accounts.routes'
+import { authApi, authPublicApi } from './accounts/auth.routes'
+import { setupApi } from './accounts/setup.routes'
+import { commissionClientApi } from './commissions/clients.routes'
+import { commissionApi } from './commissions/commissions.routes'
+import { importApi } from './commissions/import.routes'
+import { progressApi } from './commissions/progress.routes'
+import { shippingApi } from './commissions/shipping.routes'
+import { uploadApi } from './commissions/uploads.routes'
+import { emoteApi, emotePublicApi } from './look/emotes.routes'
+import { backdropApi, lookApi } from './look/look.routes'
+import { showcaseApi } from './look/showcase.routes'
+import { emailApi, emailImageApi } from './mail/emails.routes'
+import { incomeApi } from './payments/income.routes'
+import { paypalApi } from './payments/paypal.routes'
+import { stripeApi } from './payments/stripe.routes'
+import { awayApi } from './requests/away.routes'
+import { badgeApi } from './requests/badge.routes'
+import { blockApi } from './requests/blocks.routes'
+import { confirmApi } from './requests/confirm.routes'
+import { requestApi } from './requests/requests.routes'
+import { waitlistAdminApi, waitlistPublicApi } from './requests/waitlist.routes'
+import { calendarApi, calendarPublicApi } from './site/calendar.routes'
+import { changelogApi } from './site/changelog.routes'
+import { connectionApi } from './site/connections.routes'
+import { languageApi, languagePublicApi } from './site/languages.routes'
+import { settingsApi } from './site/settings.routes'
+import { siteApi } from './site/site.routes'
+import { streamApi, streamPublicApi } from './stream/stream.routes'
+import { approvalPublicApi, pinApi } from './tracking/approval.routes'
+import { extraApi, extraPublicApi } from './tracking/extras.routes'
+import { findApi } from './tracking/find.routes'
+import { licenceApi, licencePublicApi } from './tracking/licences.routes'
+import { trackApi } from './tracking/track.routes'
 
 /** Open to everyone. */
 export const publicRoutes = [
   siteApi,
+  findApi,
   backdropApi,
   badgeApi,
   calendarPublicApi,
@@ -60,6 +63,7 @@ export const adminRoutes = [
   authApi,
   accountApi,
   commissionApi,
+  commissionClientApi,
   blockApi,
   emailApi,
   emoteApi,

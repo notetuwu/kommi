@@ -1,7 +1,7 @@
 import { STATUS_LABEL, type Step, type Steps, WORK_STAGES, type WorkStage } from '../../../../../shared/types'
 import { t } from '../../../../i18n'
 import { Switch } from '../../../../ui'
-import { StageIconPick } from '../StageIconPick'
+import { StageIconPick } from './StageIconPick'
 
 /** The five working stages of one process: icon, name, what clients read, and whether it is used. */
 export function StageRows({ steps, onChange }: { steps: Steps; onChange: (steps: Steps) => void }) {

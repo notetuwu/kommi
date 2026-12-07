@@ -5,6 +5,7 @@ export const licenceSchema = z.object({
   name: requiredLine(80, 'Give the licence a name.'),
   body: paragraphs(3000).refine((value) => value.length > 0, 'Write what the client may do.'),
 })
+
 export type LicenceInput = z.input<typeof licenceSchema>
 
 /** Which licence a commission gets; null for none. */

@@ -115,6 +115,7 @@ export function CopyButton({ text, label = 'Copy link' }: { text: string; label?
       toast('Could not copy - select the link and copy it by hand.', 'error')
     }
   }
+
   return (
     <Button variant="secondary" size="sm" onClick={copy}>
       {copied ? <Check /> : <Copy />}

@@ -21,6 +21,7 @@ export function DetailsForm({ data }: { data: CommissionDetail }) {
     values: toForm(data),
     resetOptions: { keepDirtyValues: true },
   })
+
   const save = useSaveCommission(data.id, {
     save: (input: EditCommissionInput) => api.updateCommission(data.id, input),
     // The home page shows the queue.
@@ -29,6 +30,7 @@ export function DetailsForm({ data }: { data: CommissionDetail }) {
     onSaved: (next) => form.reset(toForm(next)),
     showsOwnError: true,
   })
+
   const dirty = form.formState.isDirty
   const refLinks = linksIn(form.watch('refs') ?? '')
   const error = firstError(form.formState.errors, save.error)

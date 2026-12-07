@@ -10,7 +10,9 @@ export function LanguagePicker({ added = [] }: { added?: LanguageInfo[] }) {
     ...Object.entries(LANGUAGES).map(([code, name]) => ({ value: code, name, lang: code })),
     ...added.map(({ code, name }) => ({ value: code, name, lang: code })),
   ]
+
   if (options.length < 2) return null
+
   return (
     <Dropdown
       label={t('common.nav.language')}

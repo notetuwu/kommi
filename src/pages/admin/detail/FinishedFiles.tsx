@@ -7,6 +7,14 @@ import { formatBytes, timeAgo } from '../../../lib'
 import { Button, Switch, useToast } from '../../../ui'
 
 /** Final artwork and source files for the client to download from their tracking page. */
+/** What holding the files means for the client right now. */
+function holdNote(held: boolean, paidUp: boolean): string {
+  if (!held) return 'The client can download these files right now.'
+  if (paidUp) return 'Paid in full - the client can download these files.'
+
+  return 'The client sees that files are waiting, and can download them once nothing is owed.'
+}
+
 export function FinishedFiles({ data }: { data: CommissionDetail }) {
   const toast = useToast()
   const [uploading, setUploading] = useState<{ name: string; fraction: number } | null>(null)
@@ -18,6 +26,7 @@ export function FinishedFiles({ data }: { data: CommissionDetail }) {
     save: (holdFiles: boolean) => api.updateCommission(data.id, { holdFiles }),
     done: (_data, holdFiles) => (holdFiles ? 'Files held until paid' : 'Files available to the client'),
   })
+
   const paidUp = data.price !== null && data.paid >= data.price
 
   const upload = async (files: File[]) => {
@@ -26,7 +35,9 @@ export function FinishedFiles({ data }: { data: CommissionDetail }) {
         toast(`"${file.name}" is larger than ${formatBytes(MAX_FILE_BYTES)}.`, 'error')
         continue
       }
+
       setUploading({ name: file.name, fraction: 0 })
+
       try {
         await send.mutateAsync(file)
       } catch {
@@ -34,6 +45,7 @@ export function FinishedFiles({ data }: { data: CommissionDetail }) {
         break
       }
     }
+
     setUploading(null)
   }
 
@@ -128,13 +140,7 @@ export function FinishedFiles({ data }: { data: CommissionDetail }) {
         checked={data.holdFiles}
         onChange={(holdFiles) => hold.mutate(holdFiles)}
         title="Hold until paid in full"
-        description={
-          !data.holdFiles
-            ? 'The client can download these files right now.'
-            : paidUp
-              ? 'Paid in full - the client can download these files.'
-              : 'The client sees that files are waiting, and can download them once nothing is owed.'
-        }
+        description={holdNote(data.holdFiles, paidUp)}
       />
     </div>
   )

@@ -20,6 +20,7 @@ describe('usage rights', () => {
     await ok(one.$patch({ param: { id }, json: { status: 'completed', price: 5000 } }))
     await refused(page(rights), 404)
     const payment = { amount: 5000, method: 'Cash', note: '', paidAt: '2026-03-02' }
+
     await ok(one.payments.$post({ param: { id }, json: payment }))
     expect((await track()).rights?.code).toBe(rights)
     expect((await ok(page(rights))).body).toBe('Not for sale.')
@@ -28,8 +29,10 @@ describe('usage rights', () => {
   it('name the client only if they agree', async () => {
     expect(JSON.stringify(await ok(page(rights)))).not.toContain('Alex')
     const names = (show: boolean) => ok(open.track[':code'].rights.$post({ param: { code }, json: { show } }))
+
     await names(true)
     const shown = await ok(page(rights))
+
     expect([shown.clientName, shown.title]).toEqual(['Alex', 'Commission for Alex Example'])
     await names(false)
     expect((await ok(page(rights))).clientName).toBeNull()

@@ -4,6 +4,7 @@ import { ok, refused, startSite } from './helpers'
 const site = await startSite()
 const artist = site.browser()
 const client = site.browser()
+
 await artist.login()
 const { admin } = artist.api
 const open = client.api.public
@@ -15,6 +16,7 @@ const order = (extra: { terms?: string } = {}, addons = '{}') => ({
   addons,
   ...extra,
 })
+
 let portraitId = ''
 let code = ''
 let id = ''
@@ -27,10 +29,12 @@ describe('slots, extras and terms', () => {
         json: { ...current, terms: 'No refunds after the sketch.', depositPercent: 50, revisionRounds: 1 },
       }),
     )
+
     expect([deal.depositPercent, deal.revisionRounds, deal.slots]).toEqual([50, 1, 0])
     const portrait = (
       await ok(admin.types.$post({ json: { name: 'Portrait', description: '', price: 4000, slots: 1 } }))
     ).find((type) => type.name === 'Portrait')
+
     expect([portrait?.slots, portrait?.slotsLeft]).toEqual([1, 1])
     portraitId = String(portrait?.id)
     await ok(admin.addons.$post({ json: { name: 'Extra character', price: 1000, multiple: true } }))
@@ -41,8 +45,10 @@ describe('slots, extras and terms', () => {
     const [character, commercial] = await ok(admin.addons.$get())
     // Two extra characters, commercial use (never more than one), and an extra that does not exist.
     const picked = JSON.stringify({ [character.id]: 2, [commercial.id]: 7, 999: 1 })
+
     await refused(open.requests.$post({ form: order({}, picked) }), 400)
     const answer = await ok(open.requests.$post({ form: order({ terms: '1' }, picked) }))
+
     code = 'code' in answer ? answer.code : ''
     await refused(open.requests.$post({ form: order({ terms: '1' }) }), 403)
 
@@ -53,6 +59,7 @@ describe('slots, extras and terms', () => {
       0,
       2,
     ])
+
     expect(await (await open['badge.svg'].$get()).text()).toMatch(/commissions: open</)
   })
 
@@ -63,6 +70,7 @@ describe('slots, extras and terms', () => {
       { name: 'Extra character', qty: 2, amount: 2000 },
       { name: 'Commercial use', qty: 1, amount: 2000 },
     ])
+
     expect([ordered.price, ordered.deposit, ordered.revisions, ordered.termsText]).toEqual([
       8000,
       4000,
@@ -73,6 +81,7 @@ describe('slots, extras and terms', () => {
 
   it('shows the deposit once the request is accepted', async () => {
     const track = () => ok(open.track[':code'].$get({ param: { code } }))
+
     expect((await track()).deposit).toBe(0)
     await ok(admin.commissions[':id'].$patch({ param: { id }, json: { status: 'queued', deposit: 1500 } }))
     const waiting = await track()
@@ -92,14 +101,18 @@ describe('approvals and live updates', () => {
         form: { message: 'Here is the sketch.', approval: '1' },
       }),
     )
+
     expect(asked.updates[0].approval).toBe('pending')
+
     const answer = (json: { decision: 'approved' | 'changes'; message?: string }) =>
       open.track[':code'].updates[':updateId'].approval.$post({
         param: { code, updateId: String(asked.updates[0].id) },
         json,
       })
+
     await refused(answer({ decision: 'changes', message: '' }), 400)
     const answered = await ok(answer({ decision: 'changes', message: 'Please make the ears bigger.' }))
+
     expect([answered.revisionsUsed, answered.updates.length, answered.updates[1].approval]).toEqual([1, 2, 'changes'])
     await refused(answer({ decision: 'approved' }), 400)
   })
@@ -108,6 +121,7 @@ describe('approvals and live updates', () => {
     const clientPulse = async () => (await ok(open.track[':code'].pulse.$get({ param: { code } }))).pulse
     const artistPulse = async () => (await ok(admin.commissions[':id'].pulse.$get({ param: { id } }))).pulse
     const quiet = await clientPulse()
+
     expect([await clientPulse(), await artistPulse()]).toEqual([quiet, quiet])
     await ok(open.track[':code'].messages.$post({ param: { code }, form: { message: 'Thank you!' } }))
     expect(await artistPulse()).not.toBe(quiet)
@@ -123,6 +137,7 @@ describe('income and receipts', () => {
         json: { amount: 1500, method: 'Cash', note: '=1+1', paidAt: '2026-03-02' },
       }),
     )
+
     const income = await ok(admin.income.$get({ query: { year: '2026' } }))
     expect([income.total, income.count, income.months[2].total, income.clients[0].name]).toEqual([
       1500,
@@ -130,7 +145,9 @@ describe('income and receipts', () => {
       1500,
       'Robin Example',
     ])
+
     const sheet = await (await admin.income.export.$get({ query: { year: '2026' } })).text()
+
     expect(sheet).toMatch(/"2026-03-02","Robin Example"/)
     expect(sheet).toMatch(/"'=1\+1"/)
   })

@@ -18,6 +18,7 @@ export function cleanDemo(input: unknown, current: DemoCard = DEFAULT_DEMO): Dem
   const data = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
   const text = (value: unknown, max: number, fallback: string) =>
     typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : fallback
+
   return {
     status: PIPELINE.includes(data.status as Status) ? (data.status as Status) : current.status,
     tag: text(data.tag, 30, current.tag),

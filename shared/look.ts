@@ -68,8 +68,9 @@ export interface Look {
   panelBlur: boolean
 }
 
-/** The built-in colours (the same values as in src/styles/tokens.css), where custom colours start from. */
+/** The built-in colours (the same values as in src/styles/base/tokens.css), where custom colours start from. */
 const WORKED_OUT = { link: '', muted: '', line: '', glow: '' }
+
 export const STANDARD_LIGHT: Palette = { background: '#faf7f3', surface: '#ffffff', ink: '#1f1a24', ...WORKED_OUT }
 export const STANDARD_DARK: Palette = { background: '#151218', surface: '#1e1a23', ink: '#f2edf5', ...WORKED_OUT }
 
@@ -174,7 +175,9 @@ export function storedLook(stored: unknown): Look {
     const mode: Mode = isDark(old.background) ? 'dark' : 'light'
     data = { ...data, scheme: mode, colours: 'custom', [mode]: old }
   }
+
   const key = (value: unknown) => (typeof value === 'string' && KEY.test(value) ? value : '')
+
   return {
     ...cleanLook(data, DEFAULT_LOOK),
     backgroundImage: key(data.backgroundImage),
