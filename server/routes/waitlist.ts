@@ -8,6 +8,7 @@ import { mailEnabled } from '../mail'
 import { newToken, overLimit } from '../security'
 import { getSettings } from '../settings'
 import { availability } from '../slots'
+import { isBlocked } from '../spam'
 import { validate } from '../validate'
 import { advanceWaitlist, entries, heldTurn, notifyWaitlist } from '../waitlist'
 
@@ -25,8 +26,9 @@ export const waitlistPublicApi = new Hono()
       if (!type) return fail(404, 'That commission type is not offered.')
       if (type.slotsLeft !== 0) return fail(400, 'There is room for this one right now: you can send a request.')
     }
-    // Honeypot, as on the request form: answered like a success, and nothing is stored.
-    if (website) return c.json({ ok: true, place: 1 }, 201)
+    // Honeypot, as on the request form, and blocked senders: answered like a success, and nothing is stored.
+    // Someone blocked would otherwise hold up a slot in the queue that their request could never use.
+    if (website || isBlocked(email, clientIp(c))) return c.json({ ok: true, place: 1 }, 201)
     const count = (db.prepare('SELECT COUNT(*) AS n FROM waitlist').get() as Row).n as number
     if (count < MAX_ENTRIES)
       db.prepare('INSERT OR IGNORE INTO waitlist (email, token, type_id, created_at) VALUES (?, ?, ?, ?)').run(

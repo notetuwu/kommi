@@ -50,4 +50,10 @@ describe('the waitlist', () => {
   it('will not email an empty list', async () => {
     await refused(artist.api.admin.waitlist.notify.$post(), 400)
   })
+
+  it('seems to take a blocked sender, but never puts them on it', async () => {
+    await ok(artist.api.admin.blocks.$post({ json: { value: 'pest@example.com' } }))
+    await ok(visitor.api.public.waitlist.$post({ json: { email: 'pest@example.com' } }))
+    expect(await entries()).toEqual([])
+  })
 })
