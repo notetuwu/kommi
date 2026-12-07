@@ -1,11 +1,13 @@
-import { Download, Image, Moon, Sun, Trash2 } from 'lucide-react'
+﻿import { Download, Image, Moon, Sun, Trash2, Wand2 } from 'lucide-react'
+import { useState } from 'react'
 import type { Look, Mode } from '../../../../shared/look'
 import { api } from '../../../api'
 import { useSave } from '../../../api/save'
 import { UploadButton } from '../../../images'
 import { backdropUrl } from '../../../look'
+import { coloursFromPictures } from '../../../picture-colours'
 import { useSite } from '../../../site'
-import { Button } from '../../../ui'
+import { Button, useToast } from '../../../ui'
 import { BackdropOptions } from './BackdropOptions'
 import type { LookProps } from './LookParts'
 import type { PreviewProps } from './look/Preview'
@@ -30,6 +32,30 @@ export function BackdropCard({ form, setForm, preview, onPreview }: LookProps & 
   const busy = upload.isPending || remove.isPending
 
   const any = !!(look.backgroundImage || look.backgroundImageDark)
+  const toast = useToast()
+  const [matching, setMatching] = useState(false)
+  /** Light and dark colours taken from the pictures; they show at once and are kept when settings are saved. */
+  const matchColours = async () => {
+    setMatching(true)
+    try {
+      const url = (key: string) => backdropUrl(key)
+      const found = await coloursFromPictures(
+        url(look.backgroundImage || look.backgroundImageDark),
+        url(look.backgroundImageDark || look.backgroundImage),
+        form.accent,
+      )
+      setForm((f) => ({
+        ...f,
+        accent: found.accent,
+        look: { ...f.look, colours: 'custom', light: found.light, dark: found.dark, accentDark: found.accentDark },
+      }))
+      toast('Colours set from the picture. Fine-tune them under Colours, or save them as a theme.')
+    } catch {
+      toast('That picture could not be read.', 'error')
+    } finally {
+      setMatching(false)
+    }
+  }
 
   /** One of the two pictures: what is there now, and the buttons to change it. */
   const slot = (mode: Mode) => {
@@ -96,6 +122,14 @@ export function BackdropCard({ form, setForm, preview, onPreview }: LookProps & 
       <p className="muted small">
         A bright picture rarely suits dark mode, so each mode can have its own. One picture alone is used for both.
       </p>
+      {any && (
+        <div className="row wrap" style={{ gap: 10 }}>
+          <Button variant="secondary" size="sm" loading={matching} onClick={matchColours}>
+            {!matching && <Wand2 />} Colours from the picture
+          </Button>
+          <span className="muted small">Light and dark colours picked to go with your pictures, kept readable.</span>
+        </div>
+      )}
 
       {any && <BackdropOptions look={look} setLook={setLook} preview={preview} onPreview={onPreview} />}
     </div>
