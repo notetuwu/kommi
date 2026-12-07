@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.5.0
+
+Requesting a commission is rebuilt from the ground up, each commission type has a page of its own, and the whole site is made for phones.
+
+**For visitors and clients**
+
+- **A request in two steps.** First pick a type, see examples of it and how you can pay, and accept the terms. Then write the request, with what you picked, the extras and the estimate always in view beside the form
+- Commission types show an example of the work on the home page and on the request form
+- Questions can come with a picture, and answers and tick boxes can cost extra; the estimate adds them up
+- An extra can ask for details, such as who the extra characters are
+- **Usage rights** can be chosen while requesting, free or at a price
+- Contact details are an email address, plus Discord, Twitter, Instagram, Twitch and YouTube if you like
+- The terms open in a window of their own, and can be read from the footer of every page
+- **Tips**: a tip can be added while requesting, next to the estimate, and when paying by card or PayPal on the tracking page
+- **Phones**: the pages work like an app on a small screen, with lists in place of tiles, larger fields and nothing cut off at the edge
+- Highlights at the top of the home page open large, and react when you point at them
+- A GIF keeps moving everywhere: portfolio, examples, references, updates and the background
+
+**For artists**
+
+- **A page for each commission type** (Settings -> What you offer, click a type): its details, examples, questions, extras and stages in one place, with what is shared between types marked as such
+- Example pictures for each type; drag them into order, the first is the preview
+- Answers of a question are edited as rows with a price each; a tick box can have a price too
+- Extras and questions have simpler dialogs, with the rarely used parts under "More options"
+- **Clients confirm before requesting**: your own boxes they have to tick, such as "a request may be declined"
+- Usage rights: switch on "Clients choose it when requesting", give it a price or a share of the price, and put them in order
+- **Highlights and past work are separate** in Showcase: up to three highlights with their own upload, and they are not repeated in the gallery
+- Background picture: a zoom, and a **template made for your layout** that marks what stays visible on a computer and on a phone
+- Colours from the picture: the light colours go better with the picture
+- Dashboard on a phone: tabs along the bottom, and commissions as a list
+- "Are you sure?" questions open in a window of the page, not the browser's
+- Clients can add a tip (Settings -> General), on by default
+- No more limits on how many questions, answers, extras, examples or sets of stages you have
+
+**Fixed**
+
+- The request and tracking pages had no room above their title on phones
+- Several dashboard pages were wider than a phone's screen
+- A highlighted row no longer pokes out of the rounded corners of its list
+
+**Good to know when updating**
+
+- **An email address is now required to send a request.** Before, a client could give only a Discord name unless requests were confirmed by email.
+- The terms are no longer printed at the bottom of the home page. They are read in the first step of a request and from the "Terms" link in the footer.
+- Pieces you had starred in Showcase are your highlights now, and no longer appear in the gallery below. To have one in both, upload it to both.
+- Types, extras and questions for a single type are found on that type's page; the boxes on the overview list what several types share.
+- GIFs uploaded before this version were stored as a still picture. Upload them again to see them move.
+
 ## 1.4.1
 
 - Block a sender from any commission: the block card was only on new requests and on declined or cancelled commissions

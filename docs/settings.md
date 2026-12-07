@@ -6,7 +6,11 @@
 
 ## How you take commissions
 
-**Settings → What you offer** holds your commission types, extras, questions for the request form and stages:
+**Settings → What you offer** holds your commission types, extras, questions for the request form and stages. Click a type to open its own page: its details, example pictures, the questions and extras a request of this type gets, and its stages. What is shared between types stays on the overview.
+
+- **Examples.** Finished pieces of a type. The first is its preview on your home page and on the request form; clients see all of them when they pick the type.
+- **Questions.** A question can be a short or long answer, a pick from answers, or a box to tick. It can come with a picture, and an answer or a ticked box can cost extra.
+- **Extras** can ask for details: a client who adds one gets a box to write in, under your question.
 
 - **Stages.** The steps a commission goes through between the queue and done, named after how you work, with a line clients read at each and an icon. Up to five can be used. If you offer different kinds of work, such as drawings and 3D models, give some types a set of stages of their own: each commission then shows the stages of its type, on the board, on the client's tracking page and in the emails. **Start from a kind of work** can add such a kind for you, with example types, stages and questions.
 
@@ -15,13 +19,14 @@
 - **Slots and waitlist.** Set how many commissions you take at once, over the whole site or per type. When the slots are taken the site says so and stops taking requests, and opens again by itself as you finish or decline. While you are closed or full, visitors can leave their email address and are told when you open again (this needs the email connection). A type that is full has its own waitlist, so someone who wants a 3D model can wait for that one. When one of its slots frees up, you choose what happens: **first come, first served** emails everyone waiting at once, and **queue** emails the first in line and holds the slot for them for as many hours as you set, then passes it to the next.
 - **Time off.** Visitors see when you are away, requests can be closed for that time, and due dates are moved back after you have looked at the list.
 - **Extras** (under What you offer). Things clients can add for a set price or a share of the price: an extra character, a background, commercial use. Each one is for all types or only for some. The request form adds them up into an estimate. Clients can also ask for extras while you are working (you accept or decline, and it can be switched off), and you can add them yourself.
-- **Terms.** Write them under **Settings → Your page**. Clients must accept them to send a request, and each commission keeps a copy exactly as they read at that moment.
+- **Terms.** Write them under **Settings → Your page**. Clients accept them in the first step of a request, before they write anything, and each commission keeps a copy exactly as they read at that moment. Under them you can add boxes of your own that a client has to tick, such as that a request may be declined.
+- **Tips.** Clients can add a tip when they pay by card or PayPal on their tracking page. It is listed with the commission's extras. Switch it off under **Settings → General**.
 - **Deposit and rounds of changes.** A share of the price that is due before you start, shown on the client's tracking page. When you post an update you can ask the client to approve it; each "ask for changes" counts as one of the included rounds. If the update has pictures, the client can mark spots on them and write what should change at each; you tick them off one by one.
 - **Receipts and income.** Clients can open a receipt for every payment. The dashboard shows what you received per year and offers every payment as a spreadsheet for your own records.
 - **Import.** Under **Settings → Your data** you can bring in commissions from a spreadsheet saved as CSV. You see everything before it is saved, and no client is emailed.
 - **Stream.** On the **Stream** page you arrange layouts for OBS: the piece you are drawing, its progress, your queue, a QR code, your own texts and pictures. Start from a template or from nothing, then move, resize and group everything freely. You can make several layouts; each has its own link to paste into OBS as a browser source. Clients are not named unless you allow it for their commission.
 - **Calendar link.** A private link that shows your due dates in your phone or Google calendar.
-- **Usage rights.** Write what clients may do with your art under **Settings → Your page**, then pick one on each commission. Once it is completed and paid, the client gets a page they can show to others. Their name is only on it if they agree.
+- **Usage rights.** Write what clients may do with your art under **Settings → Your page**. Switch on "Clients choose it when requesting" to offer one on the request form, free or at a price; the others you give out yourself on a commission. Once it is completed and paid, the client gets a page they can show to others. Their name is only on it if they agree.
 
 ## Keeping spam out
 

@@ -4,6 +4,10 @@ A commission website for artists that you host yourself. Clients send requests a
 
 ![The public page of a sample artist](docs/public.png)
 
+![Commission types, each with examples of the work and a starting price](docs/offers.png)
+
+![The request form: contact details and the idea on the left, the chosen type, extras, usage rights and the estimate on the right](docs/request.png)
+
 ![A client's tracking page: the stages, a sketch to approve, and what is paid](docs/tracking.png)
 
 ![The dashboard: new requests on top, commissions by stage below](docs/dashboard.png)
@@ -12,29 +16,32 @@ A commission website for artists that you host yourself. Clients send requests a
 
 **For your clients**
 
-- Request form with your commission types, priced extras, your own questions and your terms
+- A request in two steps: pick a type and see examples of it, accept the terms, then write the request
+- Request form with priced extras, your own questions (with pictures and answers that cost extra), usage rights to choose from, and an estimate that adds it all up
 - Fixed starting prices, or "price on request" for work you agree on together
 - Private tracking page for each commission: stages, previews, messages, payments and finished files
 - Change requests pinned on the picture: clients mark the spot and write what should change
 - Extras that clients can ask for even after you have started
-- Pay by card (Stripe) or PayPal right on the tracking page
+- Pay by card (Stripe) or PayPal right on the tracking page, with a tip if they like
 - A waitlist for each full type: everyone hears at once, or the first in line gets the slot held for them
 - Your page in their language: English and German built in, more languages by uploading a file
+- Made for phones: on a small screen the pages work like an app
 
 **For you**
 
 - Board of all commissions, with due dates and what has been paid
+- A page for each commission type with everything that belongs to it: examples, questions, extras and stages
 - Stages named after how you work, with a set of their own for each kind of work (drawings and 3D models, say)
 - Starting points for illustration, VTuber art, voice acting, music, writing, crafts and 3D
 - Slots per type and for the whole site, and time off that closes requests and moves due dates back
 - Deposits, rounds of changes, receipts and a yearly income export
 - Physical items with shipping, an address on the request and a tracking number
-- Usage rights page that shows what a client may do with the finished art
+- Usage rights that clients choose when requesting, free or at a price, and a page that shows what they may do with the finished art
 - Calendar link that shows your due dates in your own calendar
 - Stream layouts for OBS that you design yourself: current piece, progress, queue and more
 - Import of commissions you kept in a spreadsheet
-- Portfolio of pictures, recordings and videos, with reviews
-- Your own colours (or ones picked from your background picture), fonts, background, icon and 7TV emotes
+- Portfolio of pictures, recordings and videos, with reviews and up to three highlights at the top of your page; GIFs keep moving
+- Your own colours (or ones picked from your background picture), fonts, a background picture with a template made for your layout, icon and 7TV emotes
 - Link previews when your page is shared on Discord and elsewhere
 - Optional: email, Stripe, PayPal, spam check, Discord notifications
 
