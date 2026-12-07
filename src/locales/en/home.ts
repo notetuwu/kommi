@@ -41,6 +41,14 @@ export const home = {
     email: 'Email address',
     button: 'Tell me',
     done: 'You are on the list. An email is on its way to you as soon as commissions open.',
+    typeButton: 'Join the waitlist',
+    typeTitle: 'Waitlist for {{type}}',
+    typeText: 'Leave your email address and you get one message as soon as a slot for {{type}} opens.',
+    typeTextQueue:
+      'Get in line: when a slot opens, the first in line gets an email and has it held for {{hours}} hours, then it goes to the next.',
+    typeDone: 'You are on the list. You get an email as soon as a slot for {{type}} opens.',
+    typeDoneQueue:
+      'You are number {{place}} in line for {{type}}. When it is your turn, you get an email and the slot is held for you for {{hours}} hours.',
     leaveTitle: 'Leave the waitlist',
     leaveText: 'You will no longer get an email when commissions open.',
     leaveButton: 'Take me off the list',

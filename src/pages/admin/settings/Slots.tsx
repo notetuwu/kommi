@@ -4,10 +4,11 @@ import { useState } from 'react'
 import { api } from '../../../api'
 import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
-import { formatDate } from '../../../lib'
+import { formatDate, formatDateTime } from '../../../lib'
 import { useSite } from '../../../site'
 import { Button, Field, Switch } from '../../../ui'
 import type { LookProps } from './Appearance'
+import { Choice } from './LookParts'
 
 /** A whole number typed into a field; empty or anything else counts as zero. */
 export const wholeNumber = (value: string, max: number): number => {
@@ -68,8 +69,43 @@ export function SlotsCard({ form, setForm }: LookProps) {
         checked={form.waitlistAuto}
         onChange={(waitlistAuto) => setForm((f) => ({ ...f, waitlistAuto }))}
         title="Email the waitlist when I open commissions"
-        description="Goes out by itself when you switch commissions from closed to open. Slots that free up one by one do not send anything: use the button for those."
+        description="Goes out by itself when you switch commissions from closed to open, and to those waiting for any type when the site has room again."
       />
+      <div>
+        <span className="label">When a slot frees up</span>
+        <div style={{ marginTop: 8 }}>
+          <Choice
+            label="When a slot frees up"
+            value={form.waitlistMode}
+            onPick={(waitlistMode) => setForm((f) => ({ ...f, waitlistMode }))}
+            options={[
+              ['first', 'First come, first served'],
+              ['queue', 'Queue'],
+            ]}
+          />
+        </div>
+        <p className="muted small" style={{ marginTop: 8 }}>
+          {form.waitlistMode === 'queue'
+            ? 'The first in line gets an email, and the slot is held for them for the time below. If they do not request in time, it goes to the next person.'
+            : 'Everyone waiting for that type gets an email at once, and whoever requests first gets the slot.'}{' '}
+          Visitors can join the waitlist of a full type from your page.
+        </p>
+      </div>
+      {form.waitlistMode === 'queue' && (
+        <Field
+          label="Hold a slot for"
+          hint="Hours, from 1 to 168 (a week). During that time the slot shows as full to everyone else."
+        >
+          <input
+            className="input"
+            style={{ maxWidth: 160 }}
+            value={form.turnHours || ''}
+            onChange={(e) => setForm((f) => ({ ...f, turnHours: wholeNumber(e.target.value, 168) || 24 }))}
+            inputMode="numeric"
+            placeholder="24"
+          />
+        </Field>
+      )}
       <div>
         <span className="label">Waitlist</span>
         {!site.waitlist ? (
@@ -84,8 +120,9 @@ export function SlotsCard({ form, setForm }: LookProps) {
         ) : (
           <>
             <p className="muted small" style={{ margin: '4px 0 6px' }}>
-              {entries.length} {entries.length === 1 ? 'person is' : 'people are'} waiting. They stay on the list until
-              they leave it with the link in each email.
+              {entries.length} {entries.length === 1 ? 'person is' : 'people are'} waiting. Those waiting for any type
+              stay until they leave with the link in each email; those waiting for one type come off once they had their
+              chance.
             </p>
             {shown.map((entry) => (
               <div key={entry.id} className="line-item">
@@ -94,9 +131,15 @@ export function SlotsCard({ form, setForm }: LookProps) {
                     {entry.email}
                   </strong>
                   <div className="muted small">
-                    Joined {formatDate(entry.createdAt)}
-                    {entry.notifiedAt && ` · last emailed ${formatDate(entry.notifiedAt)}`}
+                    {entry.typeId ? `Waits for ${entry.typeName || 'a removed type'}` : 'Any type'} · joined{' '}
+                    {formatDate(entry.createdAt)}
+                    {entry.notifiedAt && !entry.turnUntil && ` · last emailed ${formatDate(entry.notifiedAt)}`}
                   </div>
+                  {entry.turnUntil && (
+                    <span className="chip" style={{ marginTop: 4 }}>
+                      Slot held until {formatDateTime(entry.turnUntil)}
+                    </span>
+                  )}
                 </div>
                 <Button
                   variant="ghost"

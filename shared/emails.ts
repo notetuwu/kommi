@@ -1,3 +1,5 @@
+import { WAITLIST_EMAILS } from './emails-waitlist'
+
 // The emails clients receive. Each has a default text; the artist can replace any of them in Settings.
 
 export interface EmailText {
@@ -31,6 +33,8 @@ export const EXTRA_PLACEHOLDERS: Record<string, string> = {
   to: 'the last day of your time off',
   due: 'a sentence with the new due date, if there is one',
   unsubscribe: 'the link to leave the waitlist',
+  type: 'the commission type that has a free slot',
+  until: 'until when the slot is held for them',
   stage: 'the name of the stage the commission is in, as you named it for its kind of work',
 }
 
@@ -142,14 +146,7 @@ export const EMAIL_TEMPLATES = [
     subject: 'Your commissions - {artist}',
     body: 'Hi {name},\n\nHere is your personal page with all your commissions:\n{link}\n\nKeep this link private - anyone who has it can see your commissions.\n\n{artist}',
   },
-  {
-    key: 'waitlist',
-    label: 'Waitlist: commissions are open',
-    when: 'To everyone on the waitlist, when you open commissions again or press "Email the waitlist".',
-    subject: 'Commissions are open - {artist}',
-    body: 'Hi,\n\nYou asked to hear when my commissions open again: they are open now.\n\n{link}\n\nSlots can fill up quickly.\n\n{artist}\n\nYou are getting this because you joined the waitlist. To leave it: {unsubscribe}',
-    extra: ['unsubscribe'],
-  },
+  ...WAITLIST_EMAILS,
 ] as const satisfies readonly EmailTemplate[]
 
 export type EmailKey = (typeof EMAIL_TEMPLATES)[number]['key']

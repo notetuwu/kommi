@@ -16,6 +16,7 @@ import { mapCommission } from '../model'
 import { getSettings, notifyClient } from '../settings'
 import { blockSender } from '../spam'
 import { validate } from '../validate'
+import { advanceWaitlist } from '../waitlist'
 
 /** The dashboard: listing, creating, editing and deleting commissions. */
 export const commissionApi = new Hono<AdminEnv>()
@@ -115,7 +116,11 @@ export const commissionApi = new Hono<AdminEnv>()
       if (!result.changes) return fail(404, 'Commission not found.')
     }
     const after = getDetail(id)
-    if (after.status !== before.status) worked(id)
+    if (after.status !== before.status) {
+      worked(id)
+      // Finished, declined or cancelled frees a slot for whoever waits for one.
+      advanceWaitlist(c)
+    }
     const news =
       after.status !== before.status ? EMAIL_TEMPLATES.find((t) => t.key === `status_${after.status}`) : undefined
     // A request that is accepted with a deposit still to pay gets the email that says so.
@@ -129,6 +134,7 @@ export const commissionApi = new Hono<AdminEnv>()
 
   .delete('/admin/commissions/:id', (c) => {
     if (!deleteCommission(idParam(c))) return fail(404, 'Commission not found.')
+    advanceWaitlist(c)
     return c.json({ ok: true })
   })
 
@@ -145,6 +151,7 @@ export const commissionApi = new Hono<AdminEnv>()
       }
       if (deleteCommission(id)) deleted++
     }
+    advanceWaitlist(c)
     return c.json({ deleted })
   })
 

@@ -17,8 +17,8 @@ import { mapAddon } from '../model'
 import { getSettings } from '../settings'
 import { availability } from '../slots'
 import { validate } from '../validate'
+import { advanceWaitlist, notifyWaitlist } from '../waitlist'
 import { applyWorkKind, roomForKind } from '../work-kinds'
-import { notifyWaitlist } from './waitlist'
 
 /** Accepts "name", "@name" or a pasted paypal.me link; anything that is not a plain handle is dropped. */
 function paypalHandle(value: string): string {
@@ -82,6 +82,8 @@ export const settingsApi = new Hono<AdminEnv>()
     ).run(JSON.stringify(next))
     // Opening commissions again is what the waitlist has been waiting for.
     if (next.open && !current.open && next.waitlistAuto && !availability(next).full) notifyWaitlist(c)
+    // More slots, or the queue switched on, can let someone in.
+    else advanceWaitlist(c)
     return c.json(next)
   })
 
@@ -119,11 +121,14 @@ export const settingsApi = new Hono<AdminEnv>()
       )
       .run(...typeRow(data), data.slots, idParam(c))
     if (!result.changes) return fail(404, 'Type not found.')
+    advanceWaitlist(c)
     return c.json(allTypes())
   })
 
   .delete('/admin/types/:id', (c) => {
     db.prepare('DELETE FROM commission_types WHERE id = ?').run(idParam(c))
+    // Nobody can get a slot for a type that is gone.
+    db.prepare('DELETE FROM waitlist WHERE type_id = ?').run(idParam(c))
     return c.json(allTypes())
   })
 

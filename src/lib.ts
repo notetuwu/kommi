@@ -45,6 +45,10 @@ const parse = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00` : iso
 export const formatDate = (iso: string): string =>
   parse(iso).toLocaleDateString(language(), { day: 'numeric', month: 'short', year: 'numeric' })
 
+/** A day with its time, such as "9 Dec, 18:00". */
+export const formatDateTime = (iso: string): string =>
+  parse(iso).toLocaleString(language(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
 export const formatShortDate = (iso: string): string =>
   parse(iso).toLocaleDateString(language(), { day: 'numeric', month: 'short' })
 

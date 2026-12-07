@@ -31,6 +31,12 @@ export interface SiteSettings {
   slots: number
   /** Email the waitlist by itself whenever commissions are switched from closed to open. */
   waitlistAuto: boolean
+  /**
+   * When a slot frees up for people on the waitlist. first: everyone waiting is told at once, and whoever
+   * is quickest gets it. queue: the first in line gets the slot held for them for `turnHours`, then the next.
+   */
+  waitlistMode: 'first' | 'queue'
+  turnHours: number
   /** Share of the price due as a deposit before work starts, in percent. 0 means no deposit. */
   depositPercent: number
   /** Rounds of changes included in a commission. 0 means they are not counted. */
@@ -67,6 +73,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   showCredit: true,
   slots: 0,
   waitlistAuto: true,
+  waitlistMode: 'first',
+  turnHours: 24,
   depositPercent: 0,
   revisionRounds: 0,
   lateExtras: true,

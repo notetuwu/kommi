@@ -16,6 +16,8 @@ export const requestSchema = z.object({
   refs: paragraphs(2000),
   /** The id of the chosen commission type; empty for "something else". */
   typeId: line(20),
+  /** The link from a "your turn" email: the slot held for this person in the queue. */
+  turn: line(80).optional(),
   /** How many of each extra are wanted, as JSON: { [extra id]: quantity }. */
   addons: line(2000),
   /** Where to send it, for a type that ships a physical item. */

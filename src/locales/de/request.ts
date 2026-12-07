@@ -18,6 +18,8 @@ export const request: Locale['request'] = {
   what: 'Was hättest du gern?',
   from: 'ab {{price}}',
   onRequest: 'Preis auf Anfrage',
+  turnHeld: 'Dieser Platz ist bis {{until}} für dich freigehalten. Schick deine Anfrage bis dahin.',
+  turnGone: 'Der für dich freigehaltene Platz ist abgelaufen und ging an die nächste Person in der Reihe.',
   agreed: 'Preis',
   agreedHint: 'Wir besprechen die Details und vereinbaren einen Preis, bevor die Arbeit beginnt.',
   agreedValue: 'Nach Absprache',

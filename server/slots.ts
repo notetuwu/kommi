@@ -8,16 +8,20 @@ import {
   type SiteSettings,
 } from '../shared/types'
 import { db } from './db'
-import type { Row } from './http'
+import { now, type Row } from './http'
 import { mapAddon, mapType } from './model'
 
 /** A request takes its slot from the moment it arrives, and gives it back when it is finished, declined or cancelled. */
 const HOLDING = ['requested', ...ACTIVE]
 
-/** The types on offer with their free slots, and what is free over the whole site. */
+/**
+ * The types on offer with their free slots, and what is free over the whole site. A slot held for someone
+ * in the waitlist queue counts as taken, except for that person: pass the id of their place in `except`.
+ */
 export function availability(
   settings: SiteSettings,
   activeOnly = true,
+  except = 0,
 ): { types: CommissionType[]; slotsLeft: number | null; full: boolean } {
   const rows = db
     .prepare(
@@ -25,7 +29,11 @@ export function availability(
     )
     .all(...HOLDING) as Row[]
   const taken = new Map(rows.map((r) => [r.type_name as string, r.n as number]))
-  const total = rows.reduce((sum, r) => sum + (r.n as number), 0)
+  const held = db
+    .prepare('SELECT type_id, COUNT(*) AS n FROM waitlist WHERE turn_until > ? AND id != ? GROUP BY type_id')
+    .all(now(), except) as Row[]
+  const heldFor = new Map(held.map((r) => [r.type_id as number | null, r.n as number]))
+  const total = [...rows, ...held].reduce((sum, r) => sum + (r.n as number), 0)
 
   const types = (
     db
@@ -33,7 +41,8 @@ export function availability(
       .all() as Row[]
   ).map((r) => {
     const type = mapType(r)
-    return { ...type, slotsLeft: type.slots === null ? null : Math.max(0, type.slots - (taken.get(type.name) ?? 0)) }
+    const used = (taken.get(type.name) ?? 0) + (heldFor.get(type.id) ?? 0)
+    return { ...type, slotsLeft: type.slots === null ? null : Math.max(0, type.slots - used) }
   })
   const slotsLeft = settings.slots > 0 ? Math.max(0, settings.slots - total) : null
   const offered = types.filter((t) => t.active)

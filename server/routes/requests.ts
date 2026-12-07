@@ -11,11 +11,12 @@ import { fail } from '../errors'
 import { clientIp, fileName, now, type Row, readUpload, siteUrl } from '../http'
 import { removeImage, storeReference, withUploadSlot } from '../images'
 import { looksLikeEmail, mailEnabled } from '../mail'
-import { hit, isLimited, newToken, newTrackingCode, sha256 } from '../security'
+import { hit, isLimited, newTrackingCode } from '../security'
 import { firstName, getSettings, sendTemplate } from '../settings'
 import { availability, priceAddons } from '../slots'
-import { announceRequest, isBlocked, type PendingPayload } from '../spam'
+import { announceRequest, isBlocked, storePending } from '../spam'
 import { check, takesUpload } from '../validate'
+import { heldTurn, turnUsed } from '../waitlist'
 
 /** The request form, and the confirmation link from its email. */
 export const requestApi = new Hono().post('/public/requests', takesUpload(requestSchema), async (c) => {
@@ -43,7 +44,14 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     if (confirm && !looksLikeEmail(clientContact))
       return fail(400, 'Please enter your email address - you will get a link there to confirm your request.')
 
-    const open = availability(settings)
+    // A slot held for this person in the waitlist queue is theirs: it does not count as taken for them.
+    const turn = data.turn ? heldTurn(data.turn) : null
+    if (data.turn && !turn)
+      return fail(
+        403,
+        'The slot held for you has run out and went to the next person in line. You can join the waitlist again.',
+      )
+    const open = availability(settings, true, turn?.id)
     if (open.full) return fail(403, 'All slots are taken right now. Please check back soon.')
     let typeName = ''
     let typeId: number | null = null
@@ -136,36 +144,8 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
 
     if (confirm) {
       hit(`confirm-to:${contactKey}`, 24 * 60 * MIN)
-      const token = newToken()
-      const payload: PendingPayload = {
-        clientName,
-        clientContact,
-        typeName,
-        price,
-        title,
-        description,
-        refs,
-        images: stored,
-        addons,
-        terms,
-        answers,
-        shipping,
-      }
-      try {
-        db.prepare(
-          'INSERT INTO pending_requests (token_hash, contact, ip, payload, size, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-        ).run(
-          sha256(token),
-          contactKey,
-          ip,
-          JSON.stringify(payload),
-          stored.reduce((sum, image) => sum + image.size, 0),
-          now(),
-        )
-      } catch (err) {
-        for (const image of stored) removeImage('refs', image.key, image.ext)
-        throw err
-      }
+      const about = { clientName, clientContact, typeName, price, title, description, refs, addons, terms, answers }
+      const token = storePending({ ...about, images: stored, shipping, turn: data.turn || undefined }, contactKey, ip)
       sendTemplate(clientContact, 'confirm', {
         name: firstName(clientName),
         title,
@@ -192,6 +172,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
       shipping,
     })
     insertAttachments(id, stored)
+    if (data.turn) turnUsed(data.turn)
     announceRequest(c, id, { clientName, clientContact, title, description, images: stored, addons, answers, shipping })
     return c.json({ code }, 201)
   })

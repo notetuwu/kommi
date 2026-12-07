@@ -28,8 +28,13 @@ a.offer:hover {
   margin-top: auto;
   padding-top: 10px;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
+  gap: 8px 12px;
+}
+.offer .price strong {
+  white-space: nowrap;
 }
 .offer .price strong {
   font-size: 1.35rem;

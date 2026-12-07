@@ -7,6 +7,7 @@ import { clientIp, type Row, siteUrl } from '../http'
 import { overLimit, sha256 } from '../security'
 import { firstName, getSettings, sendTemplate } from '../settings'
 import { announceRequest, type PendingPayload } from '../spam'
+import { turnUsed } from '../waitlist'
 
 /** The link from the confirmation email: turns the waiting request into a real one. */
 export const confirmApi = new Hono().post('/public/requests/confirm/:token', (c) => {
@@ -38,6 +39,7 @@ export const confirmApi = new Hono().post('/public/requests/confirm/:token', (c)
       shipping: p.shipping,
     })
     insertAttachments(commission.id, p.images)
+    if (p.turn) turnUsed(p.turn)
     db.prepare("UPDATE pending_requests SET confirmed_code = ?, payload = '', size = 0 WHERE id = ?").run(
       commission.code,
       row.id,

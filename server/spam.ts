@@ -7,6 +7,7 @@ import { db } from './db'
 import { now, type Row, siteUrl } from './http'
 import { removeImage } from './images'
 import { tellArtist } from './notify'
+import { newToken, sha256 } from './security'
 
 export const mapBlock = (r: Row): Block => ({
   id: r.id,
@@ -59,6 +60,8 @@ export interface PendingPayload {
   answers?: Answer[]
   /** Where it ships to and what shipping costs, for a type that ships a physical item. */
   shipping?: { address: string; fee: number }
+  /** The slot held for them in the waitlist queue, given up once the request is confirmed. */
+  turn?: string
 }
 
 function cleanUpSpamData() {
@@ -110,4 +113,25 @@ export function announceRequest(
     `${p.clientName} (${p.clientContact}) asked for: ${p.title}\n\n${p.description}${answers}${extras}${ships}\n\n${p.images.length} reference image(s) attached.`,
     `${siteUrl(c)}/admin/c/${id}`,
   )
+}
+
+/** Keeps a request until its sender confirms it from their inbox. Returns the token for the link. */
+export function storePending(payload: PendingPayload, contactKey: string, ip: string): string {
+  const token = newToken()
+  try {
+    db.prepare(
+      'INSERT INTO pending_requests (token_hash, contact, ip, payload, size, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    ).run(
+      sha256(token),
+      contactKey,
+      ip,
+      JSON.stringify(payload),
+      payload.images.reduce((sum, image) => sum + image.size, 0),
+      now(),
+    )
+  } catch (err) {
+    for (const image of payload.images) removeImage('refs', image.key, image.ext)
+    throw err
+  }
+  return token
 }

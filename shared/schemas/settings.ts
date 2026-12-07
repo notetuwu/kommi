@@ -29,6 +29,8 @@ export const settingsSchema = z.object({
   showCredit: keep,
   slots: keepNumber(0, 999),
   waitlistAuto: keep,
+  waitlistMode: z.enum(['first', 'queue']).optional().catch(undefined),
+  turnHours: keepNumber(1, 168),
   depositPercent: keepNumber(0, 100),
   revisionRounds: keepNumber(0, 20),
   lateExtras: keep,

@@ -2,7 +2,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { api } from './index'
 
 /** For pages that show a loading problem themselves; all others get a toast (see query.ts). */
-const showsOwnError = { showsOwnError: true }
+export const showsOwnError = { showsOwnError: true }
 /** Loaded once and never again by itself. */
 const once = { staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false, retry: false }
 

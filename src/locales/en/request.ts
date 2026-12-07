@@ -17,6 +17,8 @@ export const request = {
   what: 'What would you like?',
   from: 'from {{price}}',
   onRequest: 'Price on request',
+  turnHeld: 'This slot is held for you until {{until}}. Send your request before then.',
+  turnGone: 'The slot held for you has run out and went to the next person in line.',
   agreed: 'Price',
   agreedHint: 'We talk the details through and agree on a price before any work begins.',
   agreedValue: 'By agreement',

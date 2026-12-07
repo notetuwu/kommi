@@ -5,6 +5,7 @@ import { Emotes } from '../../emotes'
 import { t } from '../../i18n'
 import { addonLabel, money } from '../../lib'
 import { useSite } from '../../site'
+import { TypeWaitlist } from './TypeWaitlist'
 
 /** The commission types on offer, with their starting prices and free slots, and the extras below them. */
 export function Offers() {
@@ -58,6 +59,7 @@ export function Offers() {
                       {t('home.offers.request')} <ArrowRight />
                     </span>
                   )}
+                  {open && type.slotsLeft === 0 && <TypeWaitlist type={type} />}
                 </div>
               </>
             )

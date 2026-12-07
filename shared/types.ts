@@ -82,8 +82,13 @@ export interface ChosenAddon {
 export interface WaitlistEntry {
   id: number
   email: string
+  /** The type they wait for; null for any, when the whole site was closed or full. */
+  typeId: number | null
+  typeName: string
   createdAt: string
   notifiedAt: string | null
+  /** In the queue: a slot is held for them until then. */
+  turnUntil: string | null
 }
 
 export interface Payment {

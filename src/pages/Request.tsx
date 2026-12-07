@@ -3,8 +3,6 @@ import { Send } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router'
-import { z } from 'zod'
-import { requestSchema } from '../../shared/schemas/request'
 import { questionsFor } from '../../shared/types'
 import { api } from '../api'
 import { useSave } from '../api/save'
@@ -18,19 +16,23 @@ import { Choices } from './request/Choices'
 import { ContactFields } from './request/Contact'
 import { AwaitingConfirm, Closed, Sent } from './request/Outcomes'
 import { Questions } from './request/Questions'
+import { schema } from './request/schema'
+import { TurnNotice } from './request/TurnNotice'
+import { useHeldTurn } from './request/turn'
 
-const schema = requestSchema.omit({ addons: true, terms: true, captcha: true, answers: true }).extend({
-  typeId: z.string(),
-  /** How many of each extra are wanted, by its id. */
-  picked: z.record(z.string(), z.number()),
-  accepted: z.boolean(),
-})
-
+/** The request form, once it is known whether a slot is held for this visitor. */
 export default function Request() {
+  const turn = useHeldTurn()
+  return turn.loading ? null : <RequestForm turn={turn} />
+}
+
+function RequestForm({ turn }: { turn: ReturnType<typeof useHeldTurn> }) {
   const { site, reload } = useSite()
   const { settings, types } = site
   const [params] = useSearchParams()
-  const preselected = types.find((type) => type.id === Number(params.get('type')) && type.slotsLeft !== 0)
+  const preselected = types.find(
+    (type) => type.id === Number(params.get('type')) && (type.slotsLeft !== 0 || type.id === turn.held),
+  )
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -74,6 +76,7 @@ export default function Request() {
       terms: accepted ? '1' : '',
       captcha,
       images,
+      turn: turn.token,
     }),
   )
 
@@ -83,7 +86,8 @@ export default function Request() {
     return 'code' in send.data ? <Sent code={send.data.code} form={sender} /> : <AwaitingConfirm form={sender} />
   }
   if (!site.taking) return <Closed />
-  if (site.full) return <Closed full />
+  // A slot held for this visitor is theirs, even while everything else is taken.
+  if (site.full && turn.held === undefined) return <Closed full />
 
   return (
     <PublicShell>
@@ -92,6 +96,7 @@ export default function Request() {
         <p className="muted" style={{ marginBottom: 28 }}>
           {t('request.intro')}
         </p>
+        <TurnNotice until={turn.until} gone={turn.gone} />
 
         <form className="card pad stack" onSubmit={submit} style={{ gap: 22 }}>
           <Choices
@@ -99,6 +104,7 @@ export default function Request() {
             onType={(id) => form.setValue('typeId', id)}
             picked={form.watch('picked')}
             onPick={(id, qty) => form.setValue('picked', { ...form.getValues('picked'), [id]: qty })}
+            held={turn.held}
           />
 
           <div className="form-grid">

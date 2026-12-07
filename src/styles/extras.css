@@ -33,7 +33,15 @@
 }
 .type-option.full {
   cursor: not-allowed;
+}
+/* The text fades; the button for the waitlist stays as clear as any other. */
+.type-option.full > :not(.btn) {
   opacity: 0.55;
+}
+.type-option > .btn {
+  align-self: flex-start;
+  margin-top: 6px;
+  cursor: pointer;
 }
 .type-option.full:hover {
   border-color: var(--line);
@@ -194,4 +202,18 @@ label.addon-option {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+}
+
+/* Above the request form: the slot held for this visitor in the waitlist queue. */
+.turn-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.turn-notice svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--accent-ink);
 }

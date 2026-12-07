@@ -6,9 +6,11 @@ import { printOwnerRecoveryLink } from './recovery'
 import { setupCode } from './secrets'
 import { startSpamCleanup } from './spam'
 import { needsSetup } from './users'
+import { startWaitlistTimer } from './waitlist'
 
 startBackups()
 startSpamCleanup()
+startWaitlistTimer()
 
 // For a forgotten owner password on a host without a command line: start once with RESET_OWNER=1.
 if (process.env.RESET_OWNER === '1') printOwnerRecoveryLink()

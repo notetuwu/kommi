@@ -42,6 +42,15 @@ export const home: Locale['home'] = {
     email: 'E-Mail-Adresse',
     button: 'Sag mir Bescheid',
     done: 'Du stehst auf der Liste. Sobald Aufträge wieder offen sind, bekommst du eine E-Mail.',
+    typeButton: 'Auf die Warteliste',
+    typeTitle: 'Warteliste für {{type}}',
+    typeText:
+      'Hinterlass deine E-Mail-Adresse, und du bekommst eine Nachricht, sobald ein Platz für {{type}} frei wird.',
+    typeTextQueue:
+      'Stell dich an: Wird ein Platz frei, bekommt die erste Person in der Reihe eine E-Mail und der Platz wird {{hours}} Stunden für sie freigehalten, danach ist die nächste dran.',
+    typeDone: 'Du stehst auf der Liste. Du bekommst eine E-Mail, sobald ein Platz für {{type}} frei wird.',
+    typeDoneQueue:
+      'Du bist Nummer {{place}} in der Reihe für {{type}}. Wenn du dran bist, bekommst du eine E-Mail und der Platz wird {{hours}} Stunden für dich freigehalten.',
     leaveTitle: 'Von der Liste abmelden',
     leaveText: 'Du bekommst dann keine E-Mail mehr, wenn Aufträge wieder offen sind.',
     leaveButton: 'Von der Liste streichen',
