@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+- Block a sender from any commission: the block card was only on new requests and on declined or cancelled commissions
+- The cards on the board have tick boxes, like the rows of the list, for deleting or blocking several at once
+- Fixed: the highlight of the last row in the list poked out of the rounded corners
+
 ## 1.4.0
 
 Different kinds of work side by side, a waitlist for each type, and a lot more against spam.
