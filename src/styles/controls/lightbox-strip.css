@@ -1,11 +1,11 @@
 .lightbox-strip {
   position: absolute;
-  bottom: 14px;
+  bottom: calc(6px + env(safe-area-inset-bottom));
   left: 50%;
   display: flex;
-  gap: 6px;
-  max-width: min(92vw, 1100px);
-  padding: 6px;
+  gap: 4px;
+  max-width: calc(100vw - 16px);
+  padding: 4px;
   border-radius: 12px;
   background: rgb(20 20 20 / 0.85);
   overflow-x: auto;
@@ -17,8 +17,8 @@
   all: unset;
   flex: none;
   box-sizing: border-box;
-  width: 74px;
-  height: 56px;
+  width: 54px;
+  height: 42px;
   border-radius: 7px;
   outline: 2px solid transparent;
   outline-offset: -2px;
@@ -40,42 +40,45 @@
   height: 100%;
   object-fit: cover;
 }
-@media (max-width: 700px) {
+/* A wider screen: arrows to click, and more room around the picture. */
+@media (min-width: 700px) {
   .lightbox-nav {
-    display: none;
+    display: grid;
   }
   .lightbox-stage img {
-    max-width: 100vw;
-    border-radius: 0;
+    max-width: 92vw;
+    border-radius: 12px;
   }
   .lightbox.gallery .lightbox-stage img {
-    max-height: calc(100dvh - 190px);
+    max-height: 68vh;
   }
   .lightbox-x {
-    top: calc(10px + env(safe-area-inset-top));
-    right: 10px;
-    z-index: 3;
-    background: rgb(0 0 0 / 0.55);
+    top: 18px;
+    right: 18px;
+    z-index: 2;
+    background: rgb(255 255 255 / 0.15);
+  }
+  .lightbox-x:hover {
+    background: rgb(255 255 255 / 0.3);
   }
   .lightbox-bar {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 8px;
-    width: max-content;
-    max-width: calc(100vw - 16px);
+    flex-wrap: nowrap;
+    gap: 12px;
+    width: auto;
+    max-width: 92vw;
   }
   .lightbox.gallery .lightbox-bar {
-    bottom: calc(66px + env(safe-area-inset-bottom));
+    bottom: 104px;
   }
   .lightbox-strip {
-    bottom: calc(6px + env(safe-area-inset-bottom));
-    gap: 4px;
-    max-width: calc(100vw - 16px);
-    padding: 4px;
+    bottom: 14px;
+    gap: 6px;
+    max-width: min(92vw, 1100px);
+    padding: 6px;
   }
   .lightbox-strip button {
-    width: 54px;
-    height: 42px;
+    width: 74px;
+    height: 56px;
   }
 }
 /* A recording or a video in the strip: its kind as an icon. */

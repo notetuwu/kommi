@@ -12,6 +12,7 @@ export * from './emotes'
 export * from './languages'
 export * from './licences'
 export * from './look'
+export * from './offer'
 export * from './processes'
 export * from './public'
 export * from './questions'
@@ -24,28 +25,13 @@ export * from './themes'
 export * from './updates'
 export * from './work-kinds'
 
-export interface CommissionType {
-  id: number
-  name: string
-  description: string
-  price: number
-  /** The price is agreed with each client after their request; no starting price is shown. */
-  onRequest: boolean
-  active: boolean
-  sort: number
-  /** How many can be open at once. null means no limit. */
-  slots: number | null
-  /** It ships a physical item, for this fee in cents. null: nothing is shipped. */
-  shipping: number | null
-  /** How many of those are still free. null when there is no limit. */
-  slotsLeft: number | null
-}
-
 /** A priced extra a client can add to a request. */
 export interface Addon {
   id: number
   name: string
   description: string
+  /** What a client is asked to write when they add it, such as who the extra characters are. '' for nothing. */
+  prompt: string
   /** A fixed amount in cents. */
   price: number
   /** A share of the type's starting price, in percent, added on top of the fixed amount. */
@@ -75,6 +61,8 @@ export interface ExtraRequest {
 /** An extra as it was chosen and priced on a request. */
 export interface ChosenAddon {
   name: string
+  /** What the client wrote about it, where the extra asks for details. */
+  note?: string
   qty: number
   /** For all of them together, in cents. */
   amount: number

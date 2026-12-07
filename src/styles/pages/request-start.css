@@ -1,0 +1,153 @@
+/* The two steps of a request: picking a type with its examples and terms, then the form. */
+
+/* The first step of a request: what the picked type is, with examples of it. */
+.type-about {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.type-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+.type-examples button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+/* The same pictures beside the form, smaller. */
+.type-examples.small {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+}
+.type-examples img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.terms-text {
+  max-height: 260px;
+  overflow-y: auto;
+}
+/* The second step: what was picked, with a way back to change it. */
+.request-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.request-choice > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+@media (min-width: 600px) {
+  .type-examples {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+/* A picture that explains one of the artist's questions. */
+.question-image {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: var(--radius-sm);
+}
+/* Usage rights to choose from: a row each, with what it allows folded away and what it costs at the end. */
+.rights-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.rights-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.rights-option + .rights-option {
+  border-top: 1px solid var(--line);
+}
+.rights-option.picked {
+  background: var(--accent-soft);
+}
+.rights-option summary {
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.rights-option .tnum {
+  flex: none;
+  font-weight: 650;
+}
+/* Room for three large tiles in a row. */
+@media (min-width: 900px) {
+  .type-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .type-option {
+    padding: 16px 18px;
+  }
+  .type-option strong {
+    font-size: 1.05rem;
+  }
+  .type-cover {
+    margin: -16px -18px 10px;
+  }
+}
+/* How a commission is paid for, before the request is written. */
+.pay-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pay-preview .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pay-preview .chip svg {
+  width: 14px;
+  height: 14px;
+}
+/* The end of the first step: the terms, what is confirmed and the way on. On a screen with room it stays
+   at the bottom of the window, so a type with many examples does not push it out of sight. */
+.start-foot {
+  gap: 14px;
+}
+@media (min-width: 600px) {
+  .start-foot {
+    position: sticky;
+    bottom: 12px;
+    z-index: 2;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+  }
+  .start-foot .terms-accept {
+    padding: 0;
+    border: 0;
+  }
+}
+/* The whole terms, in their own window: a comfortable line length and room to scroll. */
+.terms-full {
+  max-width: 68ch;
+  max-height: 62dvh;
+  overflow-y: auto;
+  line-height: 1.65;
+}

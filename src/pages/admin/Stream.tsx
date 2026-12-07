@@ -6,7 +6,7 @@ import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
 import { useSite } from '../../site'
-import { Button, Dropdown, Loader } from '../../ui'
+import { ask, Button, Dropdown, Loader } from '../../ui'
 import { LayoutEditor } from './stream/LayoutEditor'
 import { PieceCard } from './stream/PieceCard'
 import { fromParts } from './stream/templates/presets'
@@ -31,8 +31,8 @@ export default function Stream() {
   if (!data) return <Loader />
 
   const layout = openId === 'new' ? undefined : (data.layouts.find((one) => one.id === openId) ?? data.layouts[0])
-  const open = (id: number | 'new') => {
-    if (dirty.current && !window.confirm('Leave this layout without saving your changes?')) return
+  const open = async (id: number | 'new') => {
+    if (dirty.current && !(await ask('Leave this layout without saving your changes?'))) return
     dirty.current = false
     setOpenId(id)
   }

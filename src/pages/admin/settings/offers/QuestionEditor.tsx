@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import type { Question } from '../../../../../shared/types'
+import { fromCents, toCents } from '../../../../lib'
+import { useSite } from '../../../../site'
 import { Button, Field, Modal, Switch } from '../../../../ui'
 import { Choice } from '../LookParts'
+import { AnswerRows, answerRows, QuestionPicture, readAnswers } from './QuestionParts'
 import { TypeChoice } from './TypeChoice'
 
 const KINDS: [Question['kind'], string][] = [
@@ -11,7 +14,10 @@ const KINDS: [Question['kind'], string][] = [
   ['check', 'Tick box'],
 ]
 
-/** Writing or changing one of your own questions on the request form. */
+/**
+ * Writing or changing one of your own questions on the request form. What every question needs comes
+ * first; help text, a picture and which types it is for are under "More options".
+ */
 export function QuestionEditor({
   question,
   onSave,
@@ -21,15 +27,18 @@ export function QuestionEditor({
   onSave: (question: Question) => void
   onClose: () => void
 }) {
+  const { currency } = useSite().site.settings
   const [draft, setDraft] = useState(question)
-  const [options, setOptions] = useState(question.options.join('\n'))
+  const [rows, setRows] = useState(() => {
+    const stored = answerRows(question)
+    return stored.length ? stored : [{ name: '', price: '' }]
+  })
   const set = (change: Partial<Question>) => setDraft((d) => ({ ...d, ...change }))
-  const list = options
-    .split('\n')
-    .map((o) => o.trim())
-    .filter(Boolean)
-
-  const ready = draft.label.trim() && (draft.kind !== 'choice' || list.length > 0)
+  const [tickPrice, setTickPrice] = useState(question.kind === 'check' ? fromCents(question.prices[0] || null) : '')
+  const answers = draft.kind === 'check' ? { options: [], prices: [toCents(tickPrice || '0') ?? 0] } : readAnswers(rows)
+  const ready = draft.label.trim() && (draft.kind !== 'choice' || answers.options.length > 0)
+  /** Open from the start when something in there is already filled in on a question that exists. */
+  const more = !!(question.hint || question.image) || (!!question.label && question.types.length > 0)
 
   return (
     <Modal title={question.label ? 'Change the question' : 'Add a question'} onClose={onClose}>
@@ -37,7 +46,7 @@ export function QuestionEditor({
         className="stack"
         onSubmit={(e) => {
           e.preventDefault()
-          if (ready) onSave({ ...draft, label: draft.label.trim(), hint: draft.hint.trim(), options: list })
+          if (ready) onSave({ ...draft, label: draft.label.trim(), hint: draft.hint.trim(), ...answers })
         }}
       >
         <Field label="Question">
@@ -56,21 +65,19 @@ export function QuestionEditor({
             <Choice label="Kind of answer" value={draft.kind} onPick={(kind) => set({ kind })} options={KINDS} />
           </div>
         </div>
-        {draft.kind === 'choice' && (
-          <Field label="Answers to pick from" hint="One per line.">
-            <textarea
+        {draft.kind === 'choice' && <AnswerRows rows={rows} currency={currency} onChange={setRows} />}
+        {draft.kind === 'check' && (
+          <Field label={`Costs extra (${currency})`} optional hint="Added to the price when the client ticks the box.">
+            <input
               className="input"
-              value={options}
-              onChange={(e) => setOptions(e.target.value)}
-              rows={4}
-              placeholder={'Bust\nHalf body\nFull body'}
+              style={{ maxWidth: 160 }}
+              value={tickPrice}
+              onChange={(e) => setTickPrice(e.target.value)}
+              inputMode="decimal"
+              placeholder="0"
             />
           </Field>
         )}
-        <Field label="Help text" optional hint="Shown under the question.">
-          <input className="input" value={draft.hint} onChange={(e) => set({ hint: e.target.value })} maxLength={200} />
-        </Field>
-        <TypeChoice value={draft.types} onChange={(types) => set({ types })} />
         <Switch
           checked={draft.required}
           onChange={(required) => set({ required })}
@@ -81,6 +88,21 @@ export function QuestionEditor({
               : 'The request cannot be sent without an answer.'
           }
         />
+        <details className="more-options" open={more}>
+          <summary>More options</summary>
+          <div className="stack">
+            <Field label="Help text" optional hint="Shown under the question.">
+              <input
+                className="input"
+                value={draft.hint}
+                onChange={(e) => set({ hint: e.target.value })}
+                maxLength={200}
+              />
+            </Field>
+            <QuestionPicture image={draft.image} onChange={(image) => set({ image })} />
+            <TypeChoice value={draft.types} onChange={(types) => set({ types })} />
+          </div>
+        </details>
         <div className="modal-actions" style={{ marginTop: 4 }}>
           <Button variant="ghost" onClick={onClose}>
             Cancel

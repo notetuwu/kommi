@@ -88,3 +88,23 @@
     transform: rotate(360deg);
   }
 }
+/* A button that reads as a link in running text. */
+.text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* The same, where the words are a name and not a sentence: bold, underlined only when pointed at. */
+.text-link.plain {
+  font-weight: 650;
+  text-align: left;
+  text-decoration: none;
+}
+.text-link.plain:hover {
+  text-decoration: underline;
+}

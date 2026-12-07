@@ -9,7 +9,7 @@ import { api } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
 import { firstError, moneyText } from '../../../forms'
 import { formatDate, fromCents, money, owed, today } from '../../../lib'
-import { Button, Dropdown, Field, FormError, PayBar } from '../../../ui'
+import { ask, Button, Dropdown, Field, FormError, PayBar } from '../../../ui'
 
 const METHODS = ['PayPal', 'Ko-fi', 'Bank transfer', 'Cash', 'Other']
 
@@ -153,8 +153,8 @@ export function Payments({ data, currency }: { data: CommissionDetail; currency:
               variant="ghost"
               size="icon"
               aria-label="Delete payment"
-              onClick={() => {
-                if (window.confirm(`Remove the ${money(p.amount, currency)} payment?`)) {
+              onClick={async () => {
+                if (await ask(`Remove the ${money(p.amount, currency)} payment?`)) {
                   remove.mutate(p.id)
                 }
               }}

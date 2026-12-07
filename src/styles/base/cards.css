@@ -5,13 +5,19 @@
   box-shadow: var(--card-shadow, var(--shadow-sm));
 }
 .card.pad {
-  padding: 22px;
+  padding: 18px;
+}
+@media (min-width: 600px) {
+  .card.pad {
+    padding: 22px;
+  }
 }
 .card-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   margin-bottom: 16px;
 }
 .card-head h3 {
@@ -29,4 +35,27 @@
   background: var(--line);
   border: 0;
   margin: 18px 0;
+}
+
+/* A sheet is a panel on a wider screen. On a phone its contents lie straight on the page, the way a
+   screen of an app does, so a form gets the full width. */
+:root[data-column='none'] body.has-backdrop .sheet {
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--panel, var(--surface));
+}
+@media (min-width: 600px) {
+  .sheet,
+  :root[data-column='none'] body.has-backdrop .sheet {
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--card-shadow, var(--shadow-sm));
+  }
+  body.has-backdrop .sheet,
+  :root[data-column='none'] body.has-backdrop .sheet {
+    background: var(--panel, var(--surface));
+    backdrop-filter: var(--panel-blur, none);
+  }
 }

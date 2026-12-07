@@ -26,6 +26,7 @@
 }
 .type-option > .btn {
   align-self: flex-start;
+  justify-self: start;
   margin-top: 6px;
   cursor: pointer;
 }
@@ -43,6 +44,7 @@
 /* ---- The waitlist ------------------------------------------------------------- */
 .waitlist {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
   gap: 16px;
   max-width: 34rem;
@@ -52,6 +54,11 @@
 .page .waitlist {
   max-width: none;
   margin-top: 16px;
+}
+@media (min-width: 700px) {
+  .waitlist {
+    flex-direction: row;
+  }
 }
 .waitlist-icon {
   display: grid;

@@ -1,8 +1,10 @@
 import { ArrowRight } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { Emotes } from '../../chat/emotes'
 import { t } from '../../i18n'
-import { isFeatured, pieceKey, piecesOf } from '../../pictures/pieces'
+import { Lightbox } from '../../pictures/images'
+import { isFeatured, pieceKey, piecesOf, pieceTitle, toLightbox } from '../../pictures/pieces'
 import { useSite } from '../../site'
 import { StatusBadge, Stepper } from '../../ui'
 import { About } from './About'
@@ -13,8 +15,9 @@ import { WaitlistBox } from './Waitlist'
 /** The top of the home page: who this is, whether commissions are open, and a few pieces. */
 export function Hero() {
   const { settings, works, media, full, slotsLeft, taking: open } = useSite().site
-  // The pieces starred in Showcase; without any, the example card is shown instead.
+  // The highlights starred in Showcase; without any, the example card is shown instead.
   const featured = piecesOf(works, media).filter(isFeatured).slice(0, 3)
+  const [viewing, setViewing] = useState<number | null>(null)
   /** Open, and there is a slot to take. */
   const taking = open && !full
   const notTaking = open ? 'home.hero.full' : 'home.hero.closed'
@@ -68,11 +71,17 @@ export function Hero() {
         </div>
 
         {featured.length > 0 ? (
-          <div className={`hero-collage n${featured.length}`} aria-hidden="true">
-            {featured.map((piece) => (
-              <span key={pieceKey(piece)} className={`collage-piece ${piece.kind}`}>
+          <div className={`hero-collage n${featured.length}`}>
+            {featured.map((piece, index) => (
+              <button
+                key={pieceKey(piece)}
+                type="button"
+                className={`collage-piece ${piece.kind}`}
+                aria-label={pieceTitle(piece) || t('home.gallery.title')}
+                onClick={() => setViewing(index)}
+              >
                 <PieceTile piece={piece} />
-              </span>
+              </button>
             ))}
           </div>
         ) : (
@@ -86,6 +95,14 @@ export function Hero() {
           </div>
         )}
       </div>
+      {viewing !== null && (
+        <Lightbox
+          items={featured.map(toLightbox)}
+          index={viewing}
+          onIndex={setViewing}
+          onClose={() => setViewing(null)}
+        />
+      )}
     </section>
   )
 }

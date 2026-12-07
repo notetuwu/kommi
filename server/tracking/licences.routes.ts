@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { licenceNamesSchema, licenceSchema, pickLicenceSchema } from '../../shared/schemas/licences'
+import { licenceNamesSchema, licenceOrderSchema, licenceSchema, pickLicenceSchema } from '../../shared/schemas/licences'
 import { COMMISSION_SELECT, commissionByCode, getDetail, publicTrack, touch } from '../commissions/commissions'
 import { mapCommission } from '../commissions/model'
 import { MIN } from '../core/config'
@@ -38,17 +38,38 @@ export const licenceApi = new Hono<AdminEnv>()
   .get('/admin/licences', (c) => c.json(allLicences()))
 
   .post('/admin/licences', validate('json', licenceSchema), (c) => {
-    if (allLicences().length >= 20) return fail(400, 'There can be up to 20 licences.')
-    const { name, body } = c.req.valid('json')
-    db.prepare('INSERT INTO licences (name, body) VALUES (?, ?)').run(name, body)
+    const { name, body, price = 0, percent = 0, offered = false } = c.req.valid('json')
+    const last = ((db.prepare('SELECT MAX(sort) AS s FROM licences').get() as Row).s as number | null) ?? 0
+    db.prepare('INSERT INTO licences (name, body, price, percent, offered, sort) VALUES (?, ?, ?, ?, ?, ?)').run(
+      name,
+      body,
+      price,
+      percent,
+      Number(offered),
+      last + 1,
+    )
 
     return c.json(allLicences(), 201)
   })
 
   .patch('/admin/licences/:id', validate('json', licenceSchema), (c) => {
-    const { name, body } = c.req.valid('json')
-    const result = db.prepare('UPDATE licences SET name = ?, body = ? WHERE id = ?').run(name, body, idParam(c))
+    const { name, body, price = 0, percent = 0, offered = false } = c.req.valid('json')
+    const result = db
+      .prepare('UPDATE licences SET name = ?, body = ?, price = ?, percent = ?, offered = ? WHERE id = ?')
+      .run(name, body, price, percent, Number(offered), idParam(c))
     if (!result.changes) return fail(404, 'Licence not found.')
+
+    return c.json(allLicences())
+  })
+
+  /** The order of the usage rights, as their ids. */
+  .put('/admin/licences/order', validate('json', licenceOrderSchema), (c) => {
+    const place = db.prepare('UPDATE licences SET sort = ? WHERE id = ?')
+    db.transaction(() => {
+      c.req.valid('json').order.forEach((id, at) => {
+        place.run(at, id)
+      })
+    })()
 
     return c.json(allLicences())
   })

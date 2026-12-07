@@ -5,7 +5,7 @@ import { MAX_LANGUAGES } from '../../../../../shared/types'
 import { api } from '../../../../api'
 import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
-import { Button, FormError, useToast } from '../../../../ui'
+import { ask, Button, FormError, useToast } from '../../../../ui'
 import { downloadLanguage, type LanguageFile, readLanguage, STARTS } from './languageFile'
 
 /** Languages for your public pages beyond the ones built in: download the texts, translate them, upload them. */
@@ -137,7 +137,7 @@ export function LanguagesCard() {
             variant="ghost"
             size="icon"
             aria-label={`Remove ${language.name}`}
-            onClick={() => window.confirm(`Remove ${language.name} from your site?`) && remove.mutate(language.code)}
+            onClick={async () => (await ask(`Remove ${language.name} from your site?`)) && remove.mutate(language.code)}
           >
             <Trash2 />
           </Button>

@@ -1,8 +1,7 @@
-import { Star } from 'lucide-react'
 import { type DragEvent, useState } from 'react'
 import { api } from '../../../api'
 import { useSaveShowcase } from '../../../api/save'
-import { isFeatured, type Piece, pieceKey } from '../../../pictures/pieces'
+import { type Piece, pieceKey } from '../../../pictures/pieces'
 import { MediaCard } from './MediaCard'
 import { WorkCard } from './WorkCard'
 
@@ -13,7 +12,7 @@ interface Props {
   onDelete: (workId: number) => void
 }
 
-/** The portfolio in Showcase: drag a piece to move it, and star up to three for the top of the home page. */
+/** A section of Showcase, highlights or past work: drag a piece to move it within its section. */
 export function PieceGrid({ pieces, onOpen, onTitle, onDelete }: Props) {
   const [dragging, setDragging] = useState<string | null>(null)
   const [over, setOver] = useState<string | null>(null)
@@ -25,8 +24,6 @@ export function PieceGrid({ pieces, onOpen, onTitle, onDelete }: Props) {
     onSaved: () => setMoved(null),
     onFailed: () => setMoved(null),
   })
-
-  const star = useSaveShowcase({ save: api.featurePiece })
 
   const keys = moved ?? pieces.map(pieceKey)
   const byKey = new Map(pieces.map((piece) => [pieceKey(piece), piece]))
@@ -49,7 +46,6 @@ export function PieceGrid({ pieces, onOpen, onTitle, onDelete }: Props) {
     <div className="work-grid">
       {shown.map((piece) => {
         const key = pieceKey(piece)
-        const featured = isFeatured(piece)
         const index = pieces.findIndex((p) => pieceKey(p) === key)
 
         return (
@@ -82,20 +78,6 @@ export function PieceGrid({ pieces, onOpen, onTitle, onDelete }: Props) {
             ) : (
               <MediaCard media={piece.media} onOpen={() => onOpen(index)} />
             )}
-            <button
-              type="button"
-              className={`piece-star ${featured ? 'on' : ''}`}
-              aria-pressed={featured}
-              aria-label={featured ? 'Take it off the top of your home page' : 'Show it at the top of your home page'}
-              title={
-                featured
-                  ? 'At the top of your home page. Click to take it off.'
-                  : 'Show it at the top of your home page'
-              }
-              onClick={() => star.mutate({ key, featured: !featured })}
-            >
-              <Star fill={featured ? 'currentColor' : 'none'} />
-            </button>
           </div>
         )
       })}

@@ -16,6 +16,9 @@ import { removeImage, storeWork, withUploadSlot } from '../files/images'
 import { sniffMedia } from '../files/media'
 import { firstPlace, showcase } from './showcase'
 
+const lastExample = (type: number) =>
+  ((db.prepare('SELECT MAX(sort) AS s FROM works WHERE example_of = ?').get(type) as Row).s as number | null) ?? 0
+
 /** The gallery and the reviews. */
 export const showcaseApi = new Hono<AdminEnv>()
   .get('/admin/showcase', (c) => c.json(showcase()))
@@ -24,14 +27,21 @@ export const showcaseApi = new Hono<AdminEnv>()
     withUploadSlot(async () => {
       const { texts, files } = await readUpload(c)
       if (!files.length) return fail(400, 'Choose at least one image.')
-      const { title } = check(workSchema, texts)
+      const { title, exampleOf } = check(workSchema, texts)
+      const type = exampleOf ? Number(exampleOf) : null
+      if (type !== null) {
+        if (!db.prepare('SELECT 1 FROM commission_types WHERE id = ?').get(type)) return fail(404, 'Type not found.')
+      }
+
       const insert = db.prepare(
-        'INSERT INTO works (file_key, title, width, height, size, created_at, sort) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO works (file_key, title, width, height, size, created_at, sort, example_of) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       )
 
       for (const file of files) {
         const image = await storeWork(file)
-        insert.run(image.key, title, image.width, image.height, image.size, now(), firstPlace())
+        // A piece of the portfolio goes first; an example goes after the type's other examples.
+        const place = type === null ? firstPlace() : lastExample(type) + 1
+        insert.run(image.key, title, image.width, image.height, image.size, now(), place, type)
       }
 
       return c.json(showcase(), 201)

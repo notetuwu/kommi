@@ -59,6 +59,10 @@ textarea {
 ::selection {
   background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
+/* Hidden means hidden, also for elements whose class gives them a layout. */
+[hidden] {
+  display: none !important;
+}
 .muted {
   color: var(--muted);
 }
@@ -72,8 +76,17 @@ textarea {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.show-sm {
+/* Words that only fit on a wider screen, and the short ones that stand in for them on a phone. */
+.hide-sm {
   display: none;
+}
+@media (min-width: 600px) {
+  .hide-sm {
+    display: inline;
+  }
+  .show-sm {
+    display: none;
+  }
 }
 .sr-only {
   position: absolute;
@@ -87,7 +100,12 @@ textarea {
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 16px;
+}
+@media (min-width: 600px) {
+  .container {
+    padding: 0 24px;
+  }
 }
 .container.narrow {
   max-width: 720px;
@@ -99,6 +117,10 @@ textarea {
 }
 .row.wrap {
   flex-wrap: wrap;
+}
+/* Text beside buttons keeps a readable width; the buttons go underneath before it is squeezed. */
+.row.wrap > .grow {
+  flex-basis: 11rem;
 }
 .row.between {
   justify-content: space-between;

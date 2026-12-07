@@ -86,7 +86,7 @@ describe('the rules against spam', () => {
     await save({ requestLimit: 1 })
     const one = site.browser('10.8.8.8').api.public
     await ok(one.requests.$post({ form: form('eager') }))
-    await refused(one.requests.$post({ form: form('eager again') }), 429)
+    await refused(one.requests.$post({ form: form('eager-again') }), 429)
     // By contact too, from another network.
     await refused(sender().requests.$post({ form: form('other', { contact: 'eager@example.com' }) }), 429)
     await save({ requestLimit: 0 })

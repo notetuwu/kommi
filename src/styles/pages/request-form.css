@@ -1,0 +1,86 @@
+/* The second step of a request: the fields, and beside them what was picked, the estimate and the button. */
+
+/* The form itself. On a phone what was picked comes first and the fields follow; on a wide screen the
+   fields are on the left and what was picked stays in view on the right, with the estimate. */
+.request-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.request-layout > .stack {
+  gap: 22px;
+}
+/* On a phone the estimate and the button that sends the request come last, after the fields: the column
+   they belong to on a wide screen gives its two panels to the page, and they are put in that order. */
+.request-side {
+  display: contents;
+}
+.request-layout > .sheet {
+  order: 2;
+}
+.request-send {
+  order: 3;
+}
+@media (min-width: 900px) {
+  .request-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .request-layout > .sheet {
+    order: 1;
+    align-self: start;
+  }
+  /* The column is as tall as the form, so the estimate and the button can stay in view all the way down. */
+  .request-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    order: 2;
+  }
+  .request-send {
+    position: sticky;
+    bottom: 16px;
+    box-shadow: var(--shadow-lg);
+  }
+  body.has-backdrop .request-send {
+    background: var(--surface);
+  }
+}
+/* A contact field with what it is for at its start: an icon, and the start of the address where there is one. */
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: text;
+}
+.contact-row + .contact-row {
+  margin-top: 2px;
+}
+.contact-row:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.contact-row svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+}
+.contact-lead {
+  flex: none;
+  color: var(--muted);
+}
+.contact-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+}
+/* The tip in the panel with the estimate: it is the first thing there, so it needs no line above it. */
+.request-send .tip {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

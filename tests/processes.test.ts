@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EMAIL_TEMPLATES, type EmailTemplate } from '../shared/emails'
-import { cleanProcesses, DEFAULT_STEPS, MAX_PROCESSES, pipelineOf, processOf } from '../shared/types'
+import { cleanProcesses, DEFAULT_STEPS, pipelineOf, processOf } from '../shared/types'
 import { ok, startSite } from './helpers'
 
 const site = await startSite()
@@ -40,7 +40,7 @@ describe('sets of stages', () => {
     expect(processOf(processes, 3).id).toBe('model')
     expect(processOf(processes, 9).id).toBe('main')
     expect(processOf(processes, null).id).toBe('main')
-    expect(cleanProcesses(Array.from({ length: 10 }, () => ({}))).length).toBe(MAX_PROCESSES)
+    expect(cleanProcesses(Array.from({ length: 10 }, () => ({}))).length).toBe(10)
     expect(cleanProcesses([]).length).toBe(1)
   })
 

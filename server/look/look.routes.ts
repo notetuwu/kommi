@@ -13,15 +13,19 @@ import { fail } from '../core/errors'
 import { type AdminEnv, type Row, readUpload } from '../core/http'
 import { takesUpload, validate } from '../core/validate'
 import { withUploadSlot } from '../files/images'
+import { getSettings } from '../site/settings'
 import {
   backdropMode,
   backdropPath,
+  dropUnusedQuestionImages,
   iconPath,
   movingIconPath,
+  questionImagePath,
   removeBackdrop,
   removeIcon,
   storeBackdrop,
   storeIcon,
+  storeQuestionImage,
 } from './backdrop'
 
 const RESTORE_NOTE = `This is a full copy of a Kommi site.
@@ -65,6 +69,17 @@ export const lookApi = new Hono<AdminEnv>()
       if (!files.length) return fail(400, 'Choose an image.')
 
       return c.json(await storeBackdrop(files[0], backdropMode(c.req.valid('query').mode)), 201)
+    }),
+  )
+
+  /** A picture for one of the questions on the request form. Answers with its key. */
+  .post('/admin/question-image', takesUpload(imagesSchema), async (c) =>
+    withUploadSlot(async () => {
+      const { files } = await readUpload(c)
+      if (!files.length) return fail(400, 'Choose an image.')
+      dropUnusedQuestionImages(getSettings().questions.map((question) => question.image))
+
+      return c.json({ key: await storeQuestionImage(files[0]) }, 201)
     }),
   )
 
@@ -115,6 +130,16 @@ export const backdropApi = new Hono()
     if (!/^[a-f0-9]{16}$/.test(key) || !fs.existsSync(backdropPath(key))) return fail(404, 'Not found.')
 
     return c.body(await readFile(backdropPath(key)), 200, {
+      'Content-Type': 'image/webp',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+    })
+  })
+
+  .get('/public/question-image/:key', async (c) => {
+    const key = c.req.param('key')
+    if (!/^[a-f0-9]{16}$/.test(key) || !fs.existsSync(questionImagePath(key))) return fail(404, 'Not found.')
+
+    return c.body(await readFile(questionImagePath(key)), 200, {
       'Content-Type': 'image/webp',
       'Cache-Control': 'public, max-age=31536000, immutable',
     })

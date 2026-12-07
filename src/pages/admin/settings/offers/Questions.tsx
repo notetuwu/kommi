@@ -1,25 +1,27 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, MessageCircleQuestion, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { MAX_QUESTIONS, type Question } from '../../../../../shared/types'
+import type { Question } from '../../../../../shared/types'
 import { queries } from '../../../../api/queries'
 import { Button } from '../../../../ui'
 import type { LookProps } from '../LookParts'
 import { QuestionEditor } from './QuestionEditor'
 
-const KIND_NAME: Record<Question['kind'], string> = {
+export const KIND_NAME: Record<Question['kind'], string> = {
   text: 'Short answer',
   long: 'Long answer',
   choice: 'Pick one',
   check: 'Tick box',
 }
 
-const blank = (): Question => ({
+export const blankQuestion = (): Question => ({
   id: Math.random().toString(36).slice(2, 10),
   label: '',
   hint: '',
   kind: 'text',
   options: [],
+  prices: [],
+  image: '',
   required: false,
   types: [],
 })
@@ -30,10 +32,15 @@ export function QuestionsCard({ form, setForm }: LookProps) {
   const { data: types = [] } = useQuery(queries.types())
   const questions = form.questions
   const save = (next: Question[]) => setForm((f) => ({ ...f, questions: next }))
-  const move = (index: number, by: number) => {
+  // A question for one type alone is on that type's page; here are the ones several types share.
+  const shared = questions.map((q, index) => ({ q, index })).filter(({ q }) => q.types.length !== 1)
+  const elsewhere = questions.length - shared.length
+  /** Swaps a shared question with its neighbour in this list, wherever the two are among all questions. */
+  const move = (place: number, by: number) => {
     const next = [...questions]
-    const [question] = next.splice(index, 1)
-    next.splice(index + by, 0, question)
+    const [from, to] = [shared[place].index, shared[place + by].index]
+
+    ;[next[from], next[to]] = [next[to], next[from]]
     save(next)
   }
 
@@ -41,26 +48,24 @@ export function QuestionsCard({ form, setForm }: LookProps) {
     <div className="card pad stack">
       <div className="card-head" style={{ marginBottom: 0 }}>
         <h3>
-          <MessageCircleQuestion /> Your questions
+          <MessageCircleQuestion /> Shared questions
         </h3>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={questions.length >= MAX_QUESTIONS}
-          onClick={() => setEditing(blank())}
-        >
+        <Button variant="secondary" size="sm" onClick={() => setEditing(blankQuestion())}>
           <Plus /> Add question
         </Button>
       </div>
       <p className="muted small">
-        Asked on the request form after the client describes their idea: sizes, which character, a deadline, whether
-        they are over 18. A question can be just for some of your commission types. Their answers show on the commission
-        and in the email about the request.
+        Asked for every type, or for several of them. A question for one type alone is added on that type's page.
+        Answers show on the commission and in the email about the request.
       </p>
-      {questions.length === 0 && (
-        <p className="muted small">No questions yet. The form asks only the standard things.</p>
+      {shared.length === 0 && <p className="muted small">No questions are shared between your types.</p>}
+      {elsewhere > 0 && (
+        <p className="muted small">
+          {elsewhere} more {elsewhere === 1 ? 'belongs' : 'belong'} to a single type. Open that type to see{' '}
+          {elsewhere === 1 ? 'it' : 'them'}.
+        </p>
       )}
-      {questions.map((q, index) => (
+      {shared.map(({ q }, index) => (
         <div key={q.id} className="line-item">
           <div className="grow">
             <strong>{q.label}</strong>
@@ -85,7 +90,7 @@ export function QuestionsCard({ form, setForm }: LookProps) {
             variant="ghost"
             size="icon"
             aria-label="Move down"
-            disabled={index === questions.length - 1}
+            disabled={index === shared.length - 1}
             onClick={() => move(index, 1)}
           >
             <ArrowDown />

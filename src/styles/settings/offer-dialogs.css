@@ -1,0 +1,52 @@
+/* Settings -> What you offer: rows that open a type, and the dialogs for questions and extras. */
+
+/* A list in Settings whose rows open something: the whole row is the button, and lights up as one. */
+.line-item.opens {
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.line-item.opens:hover {
+  background: var(--ink-wash);
+}
+.line-item.opens .text-link.plain:hover {
+  text-decoration: none;
+}
+
+/* One row per answer of a question: what it says, what it costs on top, and a way to remove it. */
+.answer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px auto;
+  gap: 8px;
+  align-items: center;
+}
+.answer-row.one {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+/* A price with its unit beside it. */
+.price-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.price-kind .input {
+  flex: 1 1 120px;
+  max-width: 180px;
+}
+/* What a dialog needs only now and then, folded away. */
+.more-options {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.more-options > summary {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.more-options[open] > summary {
+  margin-bottom: 14px;
+}

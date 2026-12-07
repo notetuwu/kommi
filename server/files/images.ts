@@ -2,10 +2,12 @@ import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+import { PROD } from '../core/config'
 import { DATA_DIR, db } from '../core/db'
 import { fail } from '../core/errors'
 
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
+/** On a real site a picture can be up to 10 MB. While developing there is no limit worth the name. */
+export const MAX_IMAGE_BYTES = (PROD ? 10 : 2000) * 1024 * 1024
 export const MAX_IMAGES_PER_UPLOAD = 8
 export const MAX_IMAGES_PER_COMMISSION = 24
 const MAX_PIXELS = 60_000_000
@@ -69,14 +71,18 @@ export function checkQuota(extraBytes: number) {
     return fail(413, 'File storage is full. Remove some older files, or use links instead.')
 }
 
-const pipeline = (input: Buffer) => sharp(input, { limitInputPixels: MAX_PIXELS }).rotate()
+/** A moving picture (a GIF or an animated WebP) is read with all its frames, so it may hold more in total. */
+export const MAX_FRAME_PIXELS = MAX_PIXELS * 8
+
+/** Opens an upload for storing. Every frame of a moving picture is kept, so it still moves afterwards. */
+export const pipeline = (input: Buffer) => sharp(input, { animated: true, limitInputPixels: MAX_FRAME_PIXELS }).rotate()
 
 // Long edge of a stored reference image. Plenty to zoom into details, a fraction of a camera original.
 const REFERENCE_MAX_EDGE = 2560
 
 /**
  * Reference image: stored as WebP, scaled down if it is very large. That is typically several times
- * smaller than the upload and drops location data and other metadata. Animated GIFs keep their first frame.
+ * smaller than the upload and drops location data and other metadata. A moving GIF keeps moving.
  */
 export async function storeReference(file: File) {
   const { input } = await decode(file)
@@ -102,66 +108,15 @@ export async function storeReference(file: File) {
  * A stored image converted for download into a format every art program opens:
  * PNG when it has transparency, JPEG otherwise.
  */
-export async function forDownload(data: Buffer): Promise<{ data: Buffer; ext: 'png' | 'jpg'; mime: string }> {
+export async function forDownload(data: Buffer): Promise<{ data: Buffer; ext: 'png' | 'jpg' | 'webp'; mime: string }> {
   const image = sharp(data, { limitInputPixels: MAX_PIXELS })
-  const { hasAlpha } = await image.metadata()
+  const { hasAlpha, pages = 1 } = await image.metadata()
+  // A moving picture stays as it is: neither PNG nor JPEG can move.
+  if (pages > 1) return { data, ext: 'webp', mime: 'image/webp' }
 
   return hasAlpha
     ? { data: await image.png().toBuffer(), ext: 'png', mime: 'image/png' }
     : { data: await image.jpeg({ quality: 92 }).toBuffer(), ext: 'jpg', mime: 'image/jpeg' }
-}
-
-const escapeXml = (value: string) => value.replace(/[<>&'"]/g, (ch) => `&#${ch.charCodeAt(0)};`)
-
-/** The watermark text repeated diagonally over the whole picture, as a transparent overlay. */
-function watermarkOverlay(width: number, height: number, label: string): Buffer {
-  const size = Math.max(16, Math.round(Math.min(width, height) / 13))
-  const tileWidth = Math.round(label.length * size * 0.62 + size * 2.4)
-  const tileHeight = Math.round(size * 2.7)
-
-  return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-      <defs>
-        <pattern id="w" width="${tileWidth}" height="${tileHeight}" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
-          <text x="${Math.round(size * 0.4)}" y="${Math.round(size * 1.3)}" font-family="DejaVu Sans, Arial, Helvetica, sans-serif"
-            font-size="${size}" font-weight="700" fill="#ffffff" fill-opacity="0.36" stroke="#000000" stroke-opacity="0.3"
-            stroke-width="${(size / 24).toFixed(1)}">${escapeXml(label)}</text>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#w)"/>
-    </svg>`,
-  )
-}
-
-/**
- * Preview image attached to an update. It is scaled down and, when a watermark is asked for, stamped
- * all over; only that version is kept, so a clean copy of unfinished work never reaches the client.
- */
-export async function storeUpdateImage(file: File, watermark: string | null) {
-  const { input } = await decode(file)
-  const base = await pipeline(input)
-    .resize(1600, 1600, { fit: 'inside', withoutEnlargement: true })
-    .png({ compressionLevel: 1 })
-    .toBuffer({ resolveWithObject: true })
-
-  const { width, height } = base.info
-  const label = watermark?.trim().slice(0, 40)
-  const stamped = label
-    ? sharp(base.data).composite([{ input: watermarkOverlay(width, height, label) }])
-    : sharp(base.data)
-  const full = await stamped.webp({ quality: 84 }).toBuffer()
-
-  checkQuota(full.length)
-  const key = randomBytes(16).toString('hex')
-  const thumb = await sharp(full)
-    .resize(600, 600, { fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 78 })
-    .toBuffer()
-
-  fs.writeFileSync(imagePath('updates', key, 'full'), full)
-  fs.writeFileSync(imagePath('updates', key, 'thumb'), thumb)
-
-  return { key, width, height, size: full.length }
 }
 
 /** Gallery image: re-encoded for the web, which also drops location data and other metadata. */
@@ -182,7 +137,8 @@ export async function storeWork(file: File) {
   fs.writeFileSync(imagePath('works', key, 'full'), full.data)
   fs.writeFileSync(imagePath('works', key, 'thumb'), thumb)
 
-  return { key, width: full.info.width, height: full.info.height, size: full.data.length }
+  // A moving picture reports the height of all its frames stacked; one frame is what is shown.
+  return { key, width: full.info.width, height: full.info.pageHeight ?? full.info.height, size: full.data.length }
 }
 
 // Uploads are read into memory, so only a few are handled at once.

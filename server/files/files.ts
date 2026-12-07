@@ -5,11 +5,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { PROD } from '../core/config'
 import { DATA_DIR } from '../core/db'
 import { fail, HttpError } from '../core/errors'
 import { checkQuota } from './images'
 
-export const MAX_FILE_BYTES = Number(process.env.MAX_FILE_MB ?? 500) * 1024 * 1024
+/** 500 MB on a real site unless MAX_FILE_MB says otherwise; while developing, as good as no limit. */
+export const MAX_FILE_BYTES = Number(process.env.MAX_FILE_MB ?? (PROD ? 500 : 100_000)) * 1024 * 1024
 
 const DIR = path.join(DATA_DIR, 'uploads', 'files')
 

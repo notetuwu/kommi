@@ -4,7 +4,7 @@ import { DEFAULT_STEPS, type Step, type Steps, WORK_STAGES, type WorkStage } fro
 /* Starting points for different kinds of work: commission types, questions for the request form, names
    for the stages and a heading for the home page. Picked during setup, or later in Settings. */
 
-type Starter = Omit<Question, 'id' | 'hint' | 'types'> & { hint?: string }
+type Starter = Omit<Question, 'id' | 'hint' | 'types' | 'prices' | 'image'> & { hint?: string }
 
 export interface WorkKind {
   key: string

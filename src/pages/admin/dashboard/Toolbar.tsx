@@ -6,7 +6,8 @@ interface Props {
   query: string
   setQuery: (query: string) => void
   view: View
-  changeView: (view: View) => void
+  /** Left out where there is no room for the board, and with it the switch. */
+  changeView?: (view: View) => void
   filter: Filter
   setFilter: (filter: Filter) => void
   searched: Commission[]
@@ -37,16 +38,18 @@ export function Toolbar({ query, setQuery, view, changeView, filter, setFilter, 
           ))}
         </fieldset>
       )}
-      <fieldset className="segmented" aria-label="View" style={{ marginLeft: 'auto' }}>
-        <button type="button" aria-pressed={view === 'board'} onClick={() => changeView('board')}>
-          <Columns3 />
-          Board
-        </button>
-        <button type="button" aria-pressed={view === 'list'} onClick={() => changeView('list')}>
-          <List />
-          List
-        </button>
-      </fieldset>
+      {changeView && (
+        <fieldset className="segmented" aria-label="View" style={{ marginLeft: 'auto' }}>
+          <button type="button" aria-pressed={view === 'board'} onClick={() => changeView('board')}>
+            <Columns3 />
+            Board
+          </button>
+          <button type="button" aria-pressed={view === 'list'} onClick={() => changeView('list')}>
+            <List />
+            List
+          </button>
+        </fieldset>
+      )}
     </div>
   )
 }

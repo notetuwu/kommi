@@ -1,14 +1,7 @@
 import { ListOrdered, Plus, Trash2, Wand2 } from 'lucide-react'
 import { useState } from 'react'
-import {
-  DEFAULT_STEPS,
-  kindSteps,
-  MAX_PROCESSES,
-  type Process,
-  processName,
-  WORK_KINDS,
-} from '../../../../../shared/types'
-import { Button, Dropdown } from '../../../../ui'
+import { DEFAULT_STEPS, kindSteps, type Process, processName, WORK_KINDS } from '../../../../../shared/types'
+import { ask, Button, Dropdown } from '../../../../ui'
 import type { LookProps } from '../LookParts'
 import { ProcessHead } from './ProcessHead'
 import { StageRows } from './StageRows'
@@ -34,8 +27,8 @@ export function StagesCard({ form, setForm }: LookProps) {
     setPicked(processes.length)
   }
 
-  const remove = () => {
-    if (!window.confirm(`Remove "${processName(process, index)}"? Its types go through the first set of stages again.`))
+  const remove = async () => {
+    if (!(await ask(`Remove "${processName(process, index)}"? Its types go through the first set of stages again.`)))
       return
 
     setAll(processes.filter((_, i) => i !== index))
@@ -51,11 +44,11 @@ export function StagesCard({ form, setForm }: LookProps) {
       })),
     }))
 
-  const fillFrom = (key: string) => {
+  const fillFrom = async (key: string) => {
     const kind = WORK_KINDS.find((k) => k.key === key)
     if (!kind) return
     const named = Object.values(process.steps).some((step) => step.name || step.about)
-    if (named && !window.confirm(`Replace these stages with the ones for ${kind.name}?`)) return
+    if (named && !(await ask(`Replace these stages with the ones for ${kind.name}?`))) return
     change(index, { steps: kindSteps(kind), name: process.name || kind.name })
   }
 
@@ -93,11 +86,9 @@ export function StagesCard({ form, setForm }: LookProps) {
               </button>
             ))}
           </fieldset>
-          {processes.length < MAX_PROCESSES && (
-            <Button variant="ghost" size="sm" onClick={add}>
-              <Plus /> Add a set
-            </Button>
-          )}
+          <Button variant="ghost" size="sm" onClick={add}>
+            <Plus /> Add a set
+          </Button>
         </div>
       )}
       {several && (

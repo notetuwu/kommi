@@ -2,7 +2,7 @@ import { Check, Inbox, TriangleAlert, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { type Commission, FLAGS, type Status } from '../../../../shared/types'
 import { timeAgo } from '../../../lib'
-import { Button, Checkbox } from '../../../ui'
+import { ask, Button, Checkbox } from '../../../ui'
 import type { Select } from './filters'
 
 interface Props {
@@ -61,8 +61,8 @@ export function Requests({ requests, selected, select, setStatus }: Props) {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => {
-              if (window.confirm(`Decline the request from ${c.clientName}?`)) void setStatus(c.id, 'declined')
+            onClick={async () => {
+              if (await ask(`Decline the request from ${c.clientName}?`)) void setStatus(c.id, 'declined')
             }}
           >
             <X />

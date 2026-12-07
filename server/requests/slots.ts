@@ -10,6 +10,7 @@ import {
 import { mapAddon, mapType } from '../commissions/model'
 import { db } from '../core/db'
 import { now, type Row } from '../core/http'
+import { examplesByType } from '../look/showcase'
 import { guardOn } from './guard'
 
 /**
@@ -49,11 +50,14 @@ export function availability(
   const typeRows = db
     .prepare(`SELECT * FROM commission_types ${activeOnly ? 'WHERE active = 1' : ''} ORDER BY sort, id`)
     .all() as Row[]
+  const examples = examplesByType()
   const types = typeRows.map((r) => {
     const type = mapType(r)
     const used = (taken.get(type.name) ?? 0) + (heldFor.get(type.id) ?? 0)
 
-    return { ...type, slotsLeft: type.slots === null ? null : Math.max(0, type.slots - used) }
+    const slotsLeft = type.slots === null ? null : Math.max(0, type.slots - used)
+
+    return { ...type, slotsLeft, examples: examples.get(type.id) ?? [] }
   })
 
   const slotsLeft = settings.slots > 0 ? Math.max(0, settings.slots - total) : null
@@ -74,7 +78,7 @@ export const addonAmount = (addon: Addon, base: number) => addon.price + Math.ro
  * Prices the extras picked on the request form. `picked` is what the form sent: { "<id>": quantity }.
  * Anything unknown, switched off, malformed or not for this type is left out.
  */
-export function priceAddons(picked: string, base: number, typeId: number | null): ChosenAddon[] {
+export function priceAddons(picked: string, base: number, typeId: number | null, written = ''): ChosenAddon[] {
   let wanted: Record<string, unknown> = {}
   try {
     const parsed: unknown = JSON.parse(picked || '{}')
@@ -83,12 +87,21 @@ export function priceAddons(picked: string, base: number, typeId: number | null)
     return []
   }
 
+  let notes: Record<string, unknown> = {}
+  try {
+    notes = (JSON.parse(written || '{}') ?? {}) as Record<string, unknown>
+  } catch {
+    // Without readable notes the extras are still taken.
+  }
+
   const chosen: ChosenAddon[] = []
   for (const addon of activeAddons()) {
     const asked = Number(wanted[String(addon.id)])
     if (!Number.isInteger(asked) || asked < 1 || !addonFits(addon, typeId)) continue
     const qty = addon.multiple ? Math.min(asked, 10) : 1
-    chosen.push({ name: addon.name, qty, amount: addonAmount(addon, base) * qty })
+    const said =
+      addon.prompt && typeof notes[addon.id] === 'string' ? String(notes[addon.id]).trim().slice(0, 1000) : ''
+    chosen.push({ name: addon.name, qty, amount: addonAmount(addon, base) * qty, ...(said ? { note: said } : {}) })
   }
 
   return chosen

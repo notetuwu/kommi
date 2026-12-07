@@ -4,7 +4,7 @@ import { type CommissionDetail, FLAGS } from '../../../../shared/types'
 import { api } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
 import { formatDate, trackUrl } from '../../../lib'
-import { Button, CopyButton, Modal } from '../../../ui'
+import { ask, Button, CopyButton, Modal } from '../../../ui'
 
 /** The link the client follows their commission with. */
 export function TrackingLink({ data }: { data: CommissionDetail }) {
@@ -92,9 +92,9 @@ export function BlockCard({ data }: { data: CommissionDetail }) {
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => {
+          onClick={async () => {
             if (
-              window.confirm(
+              await ask(
                 `Block ${data.clientContact || data.clientName}? New requests from them will be dropped without a trace.`,
               )
             ) {

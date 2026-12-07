@@ -7,7 +7,7 @@ import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
 import { addonLabel } from '../../../../lib'
 import { useSite } from '../../../../site'
-import { Button, Loader, Switch } from '../../../../ui'
+import { ask, Button, Loader, Switch } from '../../../../ui'
 import type { Toggle } from '../Cards'
 import { AddonEditor } from './AddonEditor'
 
@@ -32,11 +32,14 @@ export function AddonsCard({ lateExtras, toggle }: { lateExtras: boolean; toggle
           .join(', ') || 'a deleted type'
       : ''
 
+  // An extra for one type alone is on that type's page; here are the ones several types share.
+  const shared = (addons ?? []).filter((addon) => addon.types.length !== 1)
+  const own = (addons?.length ?? 0) - shared.length
+
   const [editing, setEditing] = useState<Addon | 'new' | null>(null)
 
-  const remove = (addon: Addon) => {
-    if (window.confirm(`Delete "${addon.name}"? Commissions that already include it keep it.`))
-      removeAddon.mutate(addon.id)
+  const remove = async (addon: Addon) => {
+    if (await ask(`Delete "${addon.name}"? Commissions that already include it keep it.`)) removeAddon.mutate(addon.id)
   }
 
   return (
@@ -44,7 +47,7 @@ export function AddonsCard({ lateExtras, toggle }: { lateExtras: boolean; toggle
       <div className="card pad">
         <div className="card-head">
           <h3>
-            <Sparkles /> Extras
+            <Sparkles /> Shared extras
           </h3>
           <Button variant="secondary" size="sm" onClick={() => setEditing('new')}>
             <Plus />
@@ -58,7 +61,13 @@ export function AddonsCard({ lateExtras, toggle }: { lateExtras: boolean; toggle
             request form adds them up and shows an estimate.
           </p>
         )}
-        {addons?.map((addon) => (
+        {own > 0 && (
+          <p className="muted small" style={{ marginBottom: 6 }}>
+            {own} more {own === 1 ? 'belongs' : 'belong'} to a single type. Open that type to see{' '}
+            {own === 1 ? 'it' : 'them'}.
+          </p>
+        )}
+        {shared.map((addon) => (
           <div key={addon.id} className="line-item">
             <div className="grow">
               <strong>{addon.name}</strong>

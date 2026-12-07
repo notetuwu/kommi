@@ -5,7 +5,7 @@ import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
 import { formatDate } from '../../../../lib'
 import { useSite } from '../../../../site'
-import { Button } from '../../../../ui'
+import { ask, Button } from '../../../../ui'
 import { AwayEditor } from './AwayEditor'
 
 /** Time off: planning it, and ending it early. */
@@ -25,8 +25,9 @@ export function AwayCard() {
             variant="secondary"
             size="sm"
             loading={end.isPending}
-            onClick={() => {
-              if (window.confirm('End your time off? Due dates that were moved stay where they are.')) end.mutate()
+            onClick={async () => {
+              if (await ask('End your time off? Due dates that were moved stay where they are.', 'End time off'))
+                end.mutate()
             }}
           >
             End it

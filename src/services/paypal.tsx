@@ -55,8 +55,11 @@ export function PayPalCheckout({
   currency,
   remaining,
   suggested = remaining,
+  tip = 0,
   onPaid,
 }: {
+  /** A tip on top of what is paid, in cents. */
+  tip?: number
   code: string
   clientId: string
   currency: string
@@ -68,7 +71,12 @@ export function PayPalCheckout({
   const [amount, setAmount] = useState(fromCents(suggested))
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
-  const create = useSave({ save: (cents: number) => api.paypalCreate(code, cents), showsOwnError: true })
+  const tipNow = useRef(tip)
+  tipNow.current = tip
+  const create = useSave({
+    save: (cents: number) => api.paypalCreate(code, cents, tipNow.current),
+    showsOwnError: true,
+  })
   const capture = useSave({ save: (orderId: string) => api.paypalCapture(code, orderId), showsOwnError: true })
   const busy = capture.isPending
   const holder = useRef<HTMLDivElement>(null)

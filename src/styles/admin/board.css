@@ -2,11 +2,16 @@
   display: grid;
   /* One column per stage in use. */
   grid-auto-flow: column;
-  grid-auto-columns: minmax(230px, 1fr);
+  grid-auto-columns: minmax(250px, 78vw);
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 12px;
   scroll-snap-type: x proximity;
+}
+@media (min-width: 900px) {
+  .board {
+    grid-auto-columns: minmax(230px, 1fr);
+  }
 }
 .col {
   display: flex;
@@ -137,7 +142,7 @@ table.table {
   font-size: 0.92rem;
 }
 .table th {
-  padding: 12px 16px;
+  padding: 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.78rem;
@@ -148,9 +153,26 @@ table.table {
   white-space: nowrap;
 }
 .table td {
-  padding: 13px 16px;
+  padding: 12px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
+}
+/* A phone shows what a commission is and where it stands; the other columns need a wider screen. */
+.table th:nth-child(n + 4),
+.table td:nth-child(n + 4) {
+  display: none;
+}
+@media (min-width: 600px) {
+  .table th {
+    padding: 12px 16px;
+  }
+  .table td {
+    padding: 13px 16px;
+  }
+  .table th:nth-child(n + 4),
+  .table td:nth-child(n + 4) {
+    display: table-cell;
+  }
 }
 .table tr:last-child td {
   border-bottom: 0;

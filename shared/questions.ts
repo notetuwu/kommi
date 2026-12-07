@@ -8,6 +8,13 @@ export interface Question {
   /** text: one line. long: several lines. choice: one of `options`. check: a box to tick. */
   kind: 'text' | 'long' | 'choice' | 'check'
   options: string[]
+  /**
+   * What each option adds to the price, in cents, in the order of `options`. 0: nothing. For a box to
+   * tick, the one entry is what ticking it adds.
+   */
+  prices: number[]
+  /** The key of a picture shown with the question, to explain what is asked. '' for none. */
+  image: string
   required: boolean
   /** The commission types it is asked for, by id. None: asked for every request. */
   types: number[]
@@ -19,7 +26,6 @@ export interface Answer {
   answer: string
 }
 
-export const MAX_QUESTIONS = 12
 const KINDS = ['text', 'long', 'choice', 'check'] as const
 const LIMIT = { text: 200, long: 2000, choice: 100, check: 3 }
 
@@ -27,13 +33,26 @@ const record = (value: unknown) => (value && typeof value === 'object' ? value :
 const tidy = (value: unknown, max: number) =>
   typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : ''
 
+/** A price in cents as it was sent: a whole number above nothing, or 0. */
+const cost = (value: unknown): number => {
+  const cents = Number(value)
+  return Number.isInteger(cents) && cents > 0 ? Math.min(cents, 10_000_000) : 0
+}
+
 /** Whatever was sent, as a valid list of questions. Questions without wording, and choices without options, are dropped. */
 export function cleanQuestions(input: unknown): Question[] {
   const questions: Question[] = []
   for (const entry of Array.isArray(input) ? input : []) {
     const data = record(entry)
     const kind = KINDS.includes(data.kind as Question['kind']) ? (data.kind as Question['kind']) : 'text'
-    const options = kind === 'choice' && Array.isArray(data.options) ? data.options.map((o) => tidy(o, 80)) : []
+    const sent = kind === 'choice' && Array.isArray(data.options) ? data.options.map((o) => tidy(o, 80)) : []
+    const costs = Array.isArray(data.prices) ? data.prices : []
+    // An option and its price belong together, also once doubles and empty lines are gone.
+    const priced = new Map<string, number>()
+    sent.forEach((option, at) => {
+      if (option && !priced.has(option)) priced.set(option, cost(costs[at]))
+    })
+    const options = [...priced.keys()]
     const question: Question = {
       id:
         typeof data.id === 'string' && /^[a-z0-9]{4,16}$/.test(data.id)
@@ -42,7 +61,9 @@ export function cleanQuestions(input: unknown): Question[] {
       label: tidy(data.label, 120),
       hint: tidy(data.hint, 200),
       kind,
-      options: [...new Set(options.filter(Boolean))].slice(0, 20),
+      options,
+      prices: kind === 'check' ? [cost(costs[0])] : options.map((option) => priced.get(option) ?? 0),
+      image: typeof data.image === 'string' && /^[a-f0-9]{16}$/.test(data.image) ? data.image : '',
       required: data.required === true,
       types: Array.isArray(data.types)
         ? [...new Set(data.types.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, 100)
@@ -57,7 +78,7 @@ export function cleanQuestions(input: unknown): Question[] {
       questions.push(question)
   }
 
-  return questions.slice(0, MAX_QUESTIONS)
+  return questions
 }
 
 /** The questions asked for a request of this type (null: "something else", which gets the ones for every type). */
@@ -97,6 +118,24 @@ export function readAnswers(questions: Question[], sent: unknown): { answers: An
   }
 
   return { answers }
+}
+
+/** What the picked options add to the price: one entry per priced answer, named after question and answer. */
+export function answerExtras(questions: Question[], sent: unknown): { name: string; qty: number; amount: number }[] {
+  const given = record(sent)
+
+  return questions.flatMap((question) => {
+    // A ticked box that costs extra is named after the question alone.
+    if (question.kind === 'check') {
+      const amount = given[question.id] === 'yes' ? (question.prices[0] ?? 0) : 0
+      return amount > 0 ? [{ name: question.label, qty: 1, amount }] : []
+    }
+
+    const at = question.kind === 'choice' ? question.options.indexOf(String(given[question.id] ?? '')) : -1
+    const amount = at < 0 ? 0 : (question.prices[at] ?? 0)
+
+    return amount > 0 ? [{ name: `${question.label}: ${question.options[at]}`, qty: 1, amount }] : []
+  })
 }
 
 /** Answers as they were stored; anything unreadable is left out. */

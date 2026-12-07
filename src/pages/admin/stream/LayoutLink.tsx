@@ -3,7 +3,7 @@ import type { StreamLayoutEntry } from '../../../../shared/types'
 import { api } from '../../../api'
 import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
-import { Button, CopyButton, Modal } from '../../../ui'
+import { ask, Button, CopyButton, Modal } from '../../../ui'
 
 interface Props {
   layout: StreamLayoutEntry
@@ -53,8 +53,8 @@ export function LayoutLink({ layout, dirty, onClose }: Props) {
             variant="ghost"
             size="sm"
             loading={renew.isPending}
-            onClick={() => {
-              if (window.confirm('Make a new link? OBS stops showing this layout until you paste the new one.'))
+            onClick={async () => {
+              if (await ask('Make a new link? OBS stops showing this layout until you paste the new one.', 'New link'))
                 renew.mutate()
             }}
           >

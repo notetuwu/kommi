@@ -1,0 +1,95 @@
+/* The row of stages on a tracking page and on a commission in the dashboard. */
+.stepper {
+  display: grid;
+  /* One column per step: a site can leave stages out. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.stepper .s {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+/* On a phone only the current stage is named; the others are their icons. */
+.stepper .s:not(.current) span {
+  display: none;
+}
+.stepper .s::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+}
+.stepper .s:first-child::before {
+  display: none;
+}
+.stepper .s .node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  transition: all 0.2s ease;
+}
+.stepper .s .node svg {
+  width: 17px;
+  height: 17px;
+}
+.stepper .s.done::before,
+.stepper .s.current::before {
+  background: var(--accent);
+}
+.stepper .s.done .node {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.stepper .s.current {
+  color: var(--ink);
+}
+.stepper .s.current .node {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.stepper.compact .s span {
+  display: none;
+}
+button.s {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+button.s:hover .node {
+  border-color: var(--accent);
+}
+@media (min-width: 600px) {
+  .stepper .s {
+    font-size: 0.78rem;
+  }
+  .stepper .s:not(.current) span {
+    display: inline;
+  }
+  .stepper .s::before {
+    top: 18px;
+  }
+  .stepper .s .node {
+    width: 38px;
+    height: 38px;
+  }
+}

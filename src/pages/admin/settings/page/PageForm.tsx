@@ -8,6 +8,7 @@ import { Emotes } from '../../../../chat/emotes'
 import { CURRENCIES } from '../../../../look/options'
 import { useSite } from '../../../../site'
 import { Button, Dropdown, Field, Switch } from '../../../../ui'
+import { Confirmations } from './Confirmations'
 
 interface Props {
   form: UseFormReturn<SiteSettings>
@@ -87,6 +88,10 @@ export function PageForm({ form, saving, dirty, onSave }: Props) {
         >
           <textarea className="input" {...form.register('terms')} maxLength={6000} rows={5} />
         </Field>
+        <Confirmations
+          value={form.watch('confirmations')}
+          onChange={(value) => form.setValue('confirmations', value, { shouldDirty: true })}
+        />
         <Field
           label="Watermark text"
           optional

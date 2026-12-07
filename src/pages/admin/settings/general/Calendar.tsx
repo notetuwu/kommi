@@ -3,7 +3,7 @@ import { CalendarDays, CalendarPlus, RefreshCw, X } from 'lucide-react'
 import { api } from '../../../../api'
 import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
-import { Button, CopyButton } from '../../../../ui'
+import { ask, Button, CopyButton } from '../../../../ui'
 
 /** A private address that shows due dates in the artist's own calendar app. */
 export function CalendarCard() {
@@ -51,8 +51,8 @@ export function CalendarCard() {
               variant="ghost"
               size="sm"
               loading={renew.isPending}
-              onClick={() => {
-                if (window.confirm('Make a new link? Calendars using the old one stop updating.')) renew.mutate()
+              onClick={async () => {
+                if (await ask('Make a new link? Calendars using the old one stop updating.', 'New link')) renew.mutate()
               }}
             >
               <RefreshCw />

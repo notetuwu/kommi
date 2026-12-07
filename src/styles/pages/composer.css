@@ -30,11 +30,18 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  font-size: 0.92rem;
-  line-height: 20px;
+  /* Phones zoom into a field whose text is smaller than 16px. */
+  font-size: 16px;
+  line-height: 22px;
   resize: none;
   overflow-y: auto;
   outline: none;
+}
+@media (min-width: 600px) {
+  .composer textarea {
+    font-size: 0.92rem;
+    line-height: 20px;
+  }
 }
 .composer textarea::placeholder {
   color: color-mix(in srgb, var(--muted) 75%, transparent);

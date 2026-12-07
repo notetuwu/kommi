@@ -8,7 +8,7 @@ import { useSave, useSaveCommission } from '../../api/save'
 import { formatDate, timeAgo } from '../../lib'
 import { useLive } from '../../live'
 import { useSite } from '../../site'
-import { Loader, PayBadge, StatusBadge } from '../../ui'
+import { ask, Loader, PayBadge, StatusBadge } from '../../ui'
 import { AnswersCard } from './detail/AnswersCard'
 import { ClientCard } from './detail/ClientCard'
 import { DetailsForm } from './detail/DetailsForm'
@@ -58,9 +58,8 @@ export default function Detail() {
     if (status !== data.status) move.mutate(status)
   }
 
-  const askDelete = () => {
-    if (window.confirm('Delete this commission and its payment history for good? This cannot be undone.'))
-      remove.mutate()
+  const askDelete = async () => {
+    if (await ask('Delete this commission and its payment history for good? This cannot be undone.')) remove.mutate()
   }
 
   return (

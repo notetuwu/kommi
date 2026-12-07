@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { requestSchema } from '../../shared/schemas/request'
-import { questionsFor, readAnswers } from '../../shared/types'
+import { answerExtras, confirmationLines, questionsFor, readAnswers } from '../../shared/types'
 import { normContact } from '../commissions/clients'
 import { insertAttachments, insertCommission, type StoredReference } from '../commissions/commissions'
 import { MIN } from '../core/config'
@@ -15,7 +15,7 @@ import { firstName, getSettings, sendTemplate } from '../site/settings'
 import { takesRequests } from './away'
 import { captchaSiteKey, checkCaptcha } from './captcha'
 import { guardOn, noteArrival } from './guard'
-import { pickedType } from './picked'
+import { chosenRights, pickedType } from './picked'
 import { availability } from './slots'
 import { announceRequest, isBlocked, storePending } from './spam'
 import { inspectRequest, openRequests } from './suspicion'
@@ -47,8 +47,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
 
     const data = check(requestSchema, texts)
     const { name: clientName, contact: clientContact, description, refs } = data
-    if (confirm && !looksLikeEmail(clientContact))
-      return fail(400, 'Please enter your email address - you will get a link there to confirm your request.')
+    if (!looksLikeEmail(clientContact)) return fail(400, 'Please enter your email address, so I can reply to you.')
 
     // A slot held for this person in the waitlist queue is theirs: it does not count as taken for them.
     const turn = data.turn ? heldTurn(data.turn) : null
@@ -61,7 +60,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     const open = availability(settings, true, turn?.id)
     if (open.full) return fail(403, 'All slots are taken right now. Please check back soon.')
     const picked = pickedType(open.types, data)
-    const { typeName, typeId, price, shipping, addons } = picked
+    const { typeName, typeId, shipping } = picked
 
     // Answers are checked against the questions as they are now, and kept with their wording.
     let sentAnswers: unknown = {}
@@ -72,15 +71,39 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     }
 
     // Only the questions for the chosen type count; answers to others, from switching types, are left out.
-    const read = readAnswers(questionsFor(settings.questions, typeId), sentAnswers)
+    const asked = questionsFor(settings.questions, typeId)
+    const read = readAnswers(asked, sentAnswers)
     if ('error' in read) return fail(400, read.error)
     const { answers } = read
+    // Other ways to reach them are kept with the answers, where the artist reads everything about the request.
+    if (data.handles) answers.push({ question: 'Also reachable at', answer: data.handles })
+
+    // Answers that cost extra are priced here, like the extras, and listed with them.
+    const priced = answerExtras(asked, sentAnswers)
+    const type = open.types.find((one) => one.id === typeId)
+    const agreedLater = type?.onRequest ?? false
+
+    // Usage rights the client chose: one of those on offer, priced from the type's starting price.
+    const rights = chosenRights(data.licence, agreedLater ? 0 : (type?.price ?? 0))
+    if ('error' in rights) return fail(400, rights.error)
+    if (rights.extra) priced.push(rights.extra)
+
+    // A tip, where the artist takes them: listed with the extras, and part of the price.
+    const tip = settings.tips ? Math.min(Math.max(0, Math.round(Number(data.tip) || 0)), 10_000_000) : 0
+    if (tip > 0) priced.push({ name: 'Tip', qty: 1, amount: tip })
+
+    const more = priced.reduce((sum, extra) => sum + extra.amount, 0)
+    const addons = [...picked.addons, ...priced]
+    const price = agreedLater || more === 0 ? picked.price : (picked.price ?? 0) + more
 
     // The terms are kept exactly as they read at this moment, so later edits never change what was agreed.
     let terms: { text: string; acceptedAt: string } | null = null
-    if (settings.terms.trim()) {
+    const confirmed = confirmationLines(settings.confirmations)
+    if (settings.terms.trim() || confirmed.length) {
       if (data.terms !== '1') return fail(400, 'Please read and accept the terms.')
-      terms = { text: settings.terms, acceptedAt: now() }
+      // What was ticked is part of the record.
+      const ticked = confirmed.length ? `Confirmed:\n${confirmed.map((line) => `- ${line}`).join('\n')}` : ''
+      terms = { text: [settings.terms.trim(), ticked].filter(Boolean).join('\n\n'), acceptedAt: now() }
     }
 
     if (captchaSiteKey()) {
@@ -134,7 +157,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     if (confirm) {
       hit(`confirm-to:${contactKey}`, 24 * 60 * MIN)
       const about = { clientName, clientContact, typeName, price, title, description, refs, addons, terms, answers }
-      const more = { images: stored, shipping, turn: data.turn || undefined, flags }
+      const more = { images: stored, shipping, turn: data.turn || undefined, flags, licence: rights.licence }
       const token = storePending({ ...about, ...more }, contactKey, ip)
       noteArrival(c, settings)
       sendTemplate(clientContact, 'confirm', {
@@ -163,6 +186,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
       answers,
       shipping,
       flags,
+      licence: rights.licence,
     })
 
     insertAttachments(id, stored)

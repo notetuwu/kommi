@@ -4,7 +4,7 @@ import type { CommissionDetail } from '../../../../shared/types'
 import { api } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
 import { money } from '../../../lib'
-import { Button } from '../../../ui'
+import { ask, Button } from '../../../ui'
 import { AddExtra } from './AddExtra'
 
 const title = (extra: { name: string; qty: number }) => (extra.qty > 1 ? `${extra.qty} × ${extra.name}` : extra.name)
@@ -62,16 +62,21 @@ export function ExtrasCard({ data, currency }: { data: CommissionDetail; currenc
       {data.addons.map((addon, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a list without ids, and two extras may share a name
         <div key={index} className="line-item">
-          <strong className="grow" style={{ fontWeight: 600 }}>
-            {title(addon)}
-          </strong>
+          <span className="grow">
+            <strong style={{ fontWeight: 600 }}>{title(addon)}</strong>
+            {addon.note && (
+              <span className="muted small prewrap" style={{ display: 'block' }}>
+                {addon.note}
+              </span>
+            )}
+          </span>
           <span className="tnum small">+{money(addon.amount, currency)}</span>
           <Button
             variant="ghost"
             size="icon"
             aria-label={`Remove ${addon.name}`}
-            onClick={() => {
-              if (window.confirm(`Remove "${addon.name}"? ${money(addon.amount, currency)} is taken off the price.`))
+            onClick={async () => {
+              if (await ask(`Remove "${addon.name}"? ${money(addon.amount, currency)} is taken off the price.`))
                 remove.mutate({ index, name: addon.name })
             }}
           >

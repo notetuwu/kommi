@@ -11,8 +11,9 @@ import { clientIp, idParam, now, type Row, readUpload, siteUrl } from '../core/h
 import { hit, isLimited, overLimit } from '../core/security'
 import { check, takesUpload, validate } from '../core/validate'
 import { downloadResponse } from '../files/files'
-import { imagePath, removeImage, storeUpdateImage, withUploadSlot } from '../files/images'
+import { imagePath, removeImage, withUploadSlot } from '../files/images'
 import { mediaResponse } from '../files/media'
+import { storeUpdateImage } from '../files/update-images'
 import { tellArtist } from '../mail/notify'
 
 const MAX_REPLY_IMAGES = 4

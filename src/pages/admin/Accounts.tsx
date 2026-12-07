@@ -6,7 +6,7 @@ import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
 import { timeAgo } from '../../lib'
-import { Button, CopyButton, Loader, Modal, useToast } from '../../ui'
+import { ask, Button, CopyButton, Loader, Modal, useToast } from '../../ui'
 import { AddAccount, ChangePassword } from './accounts/Dialogs'
 
 const inviteUrl = (token: string) => `${window.location.origin}/admin/invite/${token}`
@@ -90,11 +90,12 @@ export default function AccountsCard() {
                   ? 'They keep their account, but can no longer change the connections or download the data'
                   : 'Owners can change the connections, download the data and choose other owners'
               }
-              onClick={() => {
+              onClick={async () => {
                 const question = account.isOwner
                   ? `Take the owner role away from ${account.username}?`
                   : `Make ${account.username} an owner? They can then change the connections, download all data and remove your owner role.`
-                if (window.confirm(question)) setOwner.mutate({ userId: account.id, owner: !account.isOwner })
+                if (await ask(question, account.isOwner ? 'Take away' : 'Make owner'))
+                  setOwner.mutate({ userId: account.id, owner: !account.isOwner })
               }}
             >
               <Crown />
@@ -117,10 +118,11 @@ export default function AccountsCard() {
                   variant="ghost"
                   size="sm"
                   title="For a lost phone: switches their two-step login off"
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      window.confirm(
+                      await ask(
                         `Switch off two-step login for ${account.username}? Only do this if they asked you to.`,
+                        'Switch off',
                       )
                     ) {
                       resetTwoFactor.mutate(account.id)
@@ -136,10 +138,8 @@ export default function AccountsCard() {
                 size="icon"
                 style={{ opacity: 1 }}
                 aria-label={`Remove ${account.username}`}
-                onClick={() => {
-                  if (
-                    window.confirm(`Remove the account "${account.username}"? They will be logged out straight away.`)
-                  ) {
+                onClick={async () => {
+                  if (await ask(`Remove the account "${account.username}"? They will be logged out straight away.`)) {
                     remove.mutate(account.id)
                   }
                 }}

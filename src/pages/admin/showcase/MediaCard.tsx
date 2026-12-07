@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import type { ShowcaseMedia } from '../../../../shared/types'
 import { api, uploadShowcaseMedia } from '../../../api'
 import { useSaveShowcase } from '../../../api/save'
-import { Button } from '../../../ui'
+import { ask, Button } from '../../../ui'
 import { PieceTile } from '../../home/PieceTile'
 
 /** Adds a recording or a video to the portfolio, with how far the upload is. */
@@ -67,7 +67,7 @@ export function MediaCard({ media, onOpen }: { media: ShowcaseMedia; onOpen: () 
           type="button"
           className="remove"
           aria-label="Remove"
-          onClick={() => window.confirm('Remove this from your portfolio?') && remove.mutate()}
+          onClick={async () => (await ask('Remove this from your portfolio?')) && remove.mutate()}
         >
           <Trash2 />
         </button>

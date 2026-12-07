@@ -38,6 +38,8 @@ export function BackdropOptions({ look, setLook, preview, onPreview }: Props) {
   }
 
   const column = Math.max(look.veil, Math.min(90, look.panelOpacity - 6))
+  const place = fills ? `${look.backgroundX}% ${look.backgroundY}%` : 'center top'
+  const moved = look.backgroundX !== 50 || look.backgroundY !== 0 || look.backgroundZoom !== 100
 
   return (
     <>
@@ -50,17 +52,22 @@ export function BackdropOptions({ look, setLook, preview, onPreview }: Props) {
       </div>
       <div
         className={`backdrop-preview ${fills ? 'movable' : ''}`}
-        style={{
-          backgroundSize: fills ? 'cover' : '25%',
-          backgroundRepeat: fills ? 'no-repeat' : 'repeat',
-          backgroundPosition: fills ? `${look.backgroundX}% ${look.backgroundY}%` : 'center top',
-        }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={() => {
           drag.current = null
         }}
       >
+        <span
+          className="backdrop-picture"
+          style={{
+            backgroundSize: fills ? 'cover' : '25%',
+            backgroundRepeat: fills ? 'no-repeat' : 'repeat',
+            backgroundPosition: place,
+            transform: fills ? `scale(${look.backgroundZoom / 100})` : undefined,
+            transformOrigin: place,
+          }}
+        />
         <div
           className={`backdrop-column ${look.column} line-${look.columnLine}`}
           style={{ background: `color-mix(in srgb, var(--bg) ${column}%, transparent)` }}
@@ -94,13 +101,27 @@ export function BackdropOptions({ look, setLook, preview, onPreview }: Props) {
               ['tile', 'Repeat as a pattern'],
             ]}
           />
-          {fills && (look.backgroundX !== 50 || look.backgroundY !== 0) && (
-            <Button variant="ghost" size="sm" onClick={() => setLook({ backgroundX: 50, backgroundY: 0 })}>
+          {fills && moved && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLook({ backgroundX: 50, backgroundY: 0, backgroundZoom: 100 })}
+            >
               Put the picture back
             </Button>
           )}
         </div>
       </div>
+      {fills && (
+        <Range
+          label="Zoom"
+          hint="Brings the picture closer. Drag the small picture above to choose the part that stays in view."
+          value={look.backgroundZoom}
+          min={100}
+          max={300}
+          onChange={(backgroundZoom) => setLook({ backgroundZoom })}
+        />
+      )}
       <div className="form-grid">
         <Range
           label="Soften the picture"

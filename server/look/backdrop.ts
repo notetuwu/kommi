@@ -6,7 +6,7 @@ import path from 'node:path'
 import sharp from 'sharp'
 import type { Look, Mode, SiteSettings } from '../../shared/types'
 import { DATA_DIR, db } from '../core/db'
-import { decode } from '../files/images'
+import { decode, pipeline } from '../files/images'
 import { getSettings } from '../site/settings'
 
 const DIR = path.join(DATA_DIR, 'uploads', 'site')
@@ -51,7 +51,8 @@ function saveKey(
     `icon-${look.icon}.gif`,
   ]
 
-  for (const file of fs.readdirSync(DIR)) if (!kept.includes(file)) fs.rmSync(path.join(DIR, file), { force: true })
+  for (const file of fs.readdirSync(DIR))
+    if (!kept.includes(file) && !file.startsWith('question-')) fs.rmSync(path.join(DIR, file), { force: true })
 
   return next
 }
@@ -59,8 +60,8 @@ function saveKey(
 /** Stores a new background picture for one mode (re-encoded, which also drops location data) and returns the settings. */
 export async function storeBackdrop(file: File, mode: Mode): Promise<SiteSettings> {
   const { input } = await decode(file)
-  const image = await sharp(input, { limitInputPixels: 60_000_000 })
-    .rotate()
+  // A moving picture keeps moving.
+  const image = await pipeline(input)
     .resize(MAX_EDGE, MAX_EDGE, { fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 84 })
     .toBuffer()
@@ -111,3 +112,30 @@ export async function storeIcon(file: File): Promise<SiteSettings> {
 }
 
 export const removeIcon = (): SiteSettings => saveKey('icon', '', { iconAnimated: false })
+
+/** A picture that goes with one of the artist's questions on the request form. */
+export const questionImagePath = (key: string) => path.join(DIR, `question-${key}.webp`)
+
+/** Stores a picture for a question and returns its key; the question keeps it once the settings are saved. */
+export async function storeQuestionImage(file: File): Promise<string> {
+  const { input } = await decode(file)
+  const image = await pipeline(input)
+    .resize(1200, 1200, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 84 })
+    .toBuffer()
+
+  const key = randomBytes(8).toString('hex')
+  fs.writeFileSync(questionImagePath(key), image)
+
+  return key
+}
+
+/** Deletes the question pictures no question uses any more. One just uploaded is left alone: its question may not be saved yet. */
+export function dropUnusedQuestionImages(inUse: string[]) {
+  const kept = inUse.map((key) => `question-${key}.webp`)
+  for (const file of fs.readdirSync(DIR)) {
+    if (!file.startsWith('question-') || kept.includes(file)) continue
+    const full = path.join(DIR, file)
+    if (Date.now() - fs.statSync(full).mtimeMs > 24 * 60 * 60 * 1000) fs.rmSync(full, { force: true })
+  }
+}

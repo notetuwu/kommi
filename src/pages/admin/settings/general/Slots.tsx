@@ -5,7 +5,7 @@ import { api } from '../../../../api'
 import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
 import { useSite } from '../../../../site'
-import { Button, Field, Switch } from '../../../../ui'
+import { ask, Button, Field, Switch } from '../../../../ui'
 import { Choice } from '../LookParts'
 import type { LookProps } from '../look/Appearance'
 import { WaitlistRow } from './WaitlistRow'
@@ -30,10 +30,10 @@ export function SlotsCard({ form, setForm }: LookProps) {
   const [showAll, setShowAll] = useState(false)
   const sending = notifyAll.isPending
 
-  const notify = () => {
+  const notify = async () => {
     if (!entries?.length) return
     const who = entries.length === 1 ? 'the one person' : `all ${entries.length} people`
-    if (!window.confirm(`Email ${who} on the waitlist that commissions are open?`)) return
+    if (!(await ask(`Email ${who} on the waitlist that commissions are open?`))) return
     notifyAll.mutate()
   }
 

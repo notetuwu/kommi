@@ -14,6 +14,34 @@
     box-shadow 0.16s ease,
     border-color 0.16s ease;
 }
+/* An example of the type, across the top of its card: what to expect, before anything is read. */
+.offer-cover {
+  position: relative;
+  display: block;
+  margin: -22px -22px 6px;
+  aspect-ratio: 16 / 10;
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.offer-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* How many more examples there are; they all show once the type is picked. */
+.offer-more {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
 a.offer:hover {
   transform: translateY(-3px);
   border-color: var(--accent-line);
@@ -60,8 +88,13 @@ a.offer:hover .go svg {
 
 .steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+@media (min-width: 900px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .step {
   padding: 22px;
@@ -123,16 +156,26 @@ a.offer:hover .go svg {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 26px 28px;
+  padding: 20px;
   background: var(--accent-soft);
   border-color: var(--accent-line);
 }
+@media (min-width: 600px) {
+  .track-box {
+    padding: 26px 28px;
+  }
+}
+/* The button goes under the field when the field would get too short to read. */
 .track-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
+.track-form .btn {
+  flex: 1 0 auto;
+}
 .track-form .input {
-  flex: 1;
+  flex: 999 1 200px;
   min-width: 0;
 }
 .track-form .btn {

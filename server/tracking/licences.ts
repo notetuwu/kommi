@@ -5,7 +5,15 @@ import type { Row } from '../core/http'
 import { newTrackingCode } from '../core/security'
 import { firstName, getSettings } from '../site/settings'
 
-export const allLicences = (): Licence[] => db.prepare('SELECT * FROM licences ORDER BY id').all() as Licence[]
+export const allLicences = (): Licence[] =>
+  (db.prepare('SELECT * FROM licences ORDER BY sort, id').all() as Row[]).map((r) => ({
+    id: r.id,
+    name: r.name,
+    body: r.body,
+    price: r.price,
+    percent: r.percent,
+    offered: !!r.offered,
+  }))
 
 export function licenceOn(commissionId: number): LicenceOnCommission | null {
   const row = db
@@ -21,7 +29,7 @@ export const rightsGranted = (cm: Pick<Commission, 'status' | 'price' | 'paid'>)
   cm.status === 'completed' && (cm.price === null || cm.paid >= cm.price)
 
 /** Gives a commission a licence, or takes it away. A change keeps the address of the page. */
-export function setLicence(commissionId: number, licence: Licence | null) {
+export function setLicence(commissionId: number, licence: Pick<Licence, 'name' | 'body'> | null) {
   db.prepare(
     'UPDATE commissions SET licence_name = ?, licence_body = ?, licence_code = ?, licence_names = ? WHERE id = ?',
   ).run(

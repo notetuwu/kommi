@@ -1,10 +1,11 @@
 /* Settings -> Appearance: the site itself, shown beside the settings with the colours being edited. */
 .look-preview {
-  --preview-width: clamp(380px, 40vw, 780px);
+  --preview-width: min(100vw, 560px);
   position: fixed;
-  top: 63px;
+  /* Between the bar at the top and, on a phone, the tabs at the bottom. */
+  top: 53px;
   right: 0;
-  bottom: 0;
+  bottom: var(--tabs, 0px);
   z-index: 15;
   display: flex;
   flex-direction: column;
@@ -13,10 +14,7 @@
   background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
-/* The settings make room for it, so nothing lies underneath. */
-body.previewing .admin-main {
-  padding-right: clamp(380px, 40vw, 780px);
-}
+/* Without room for both side by side, the preview lies over the settings until it is closed. */
 .look-preview-bar {
   display: flex;
   align-items: center;
@@ -42,12 +40,17 @@ body.previewing .admin-main {
   padding: 8px 12px;
   border-top: 1px solid var(--line);
 }
-/* Too narrow for both side by side: the preview lies over the settings until it is closed. */
-@media (max-width: 1100px) {
+/* A wide screen: the settings make room for it, so nothing lies underneath. */
+@media (min-width: 700px) {
   .look-preview {
-    width: min(100vw, 560px);
+    top: 63px;
+  }
+}
+@media (min-width: 1100px) {
+  .look-preview {
+    --preview-width: clamp(380px, 40vw, 780px);
   }
   body.previewing .admin-main {
-    padding-right: 0;
+    padding-right: clamp(380px, 40vw, 780px);
   }
 }

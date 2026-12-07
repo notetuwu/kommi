@@ -3,7 +3,7 @@ import { type ReactNode, useState } from 'react'
 import type { Connections } from '../../../../../shared/types'
 import { api } from '../../../../api'
 import { useSave } from '../../../../api/save'
-import { Button } from '../../../../ui'
+import { ask, Button } from '../../../../ui'
 
 export interface FormProps {
   /** Called with the fresh state once the keys were checked and saved. */
@@ -29,8 +29,8 @@ interface Props {
 export function ConnectionCard({ icon: Icon, title, about, name, state, summary, isOwner, onChange, form }: Props) {
   const [open, setOpen] = useState(false)
   const disconnect = useSave({ save: () => api.disconnect(name), done: 'Disconnected', onSaved: onChange })
-  const askDisconnect = () => {
-    if (window.confirm(`Disconnect ${title.toLowerCase()}? The saved keys are deleted.`)) disconnect.mutate()
+  const askDisconnect = async () => {
+    if (await ask(`Disconnect ${title.toLowerCase()}? The saved keys are deleted.`)) disconnect.mutate()
   }
 
   return (

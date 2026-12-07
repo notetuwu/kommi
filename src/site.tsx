@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, CloudOff } from 'lucide-react'
-import { createContext, type ReactNode, useContext, useEffect, useMemo } from 'react'
+import { createContext, type MouseEvent, type ReactNode, useContext, useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import type { SiteData, SiteSettings } from '../shared/types'
 import { queries } from './api/queries'
@@ -9,6 +9,7 @@ import { useAddedLanguages } from './languages'
 import { applyLook, showBackdrop } from './look/look'
 import { PROJECT_NAME, PROJECT_URL } from './look/options'
 import { usePreviewLook } from './look/preview'
+import { TermsLink } from './pages/request/Terms'
 import { Button, Empty, LanguagePicker, Loader, ThemeToggle } from './ui'
 
 interface SiteContextValue {
@@ -69,6 +70,24 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   return <SiteContext.Provider value={{ site, reload, setSettings }}>{children}</SiteContext.Provider>
 }
 
+/** A link in the header to a section of the home page. It scrolls there itself and loads nothing. */
+function SectionLink({ id, children }: { id: string; children: ReactNode }) {
+  const go = (event: MouseEvent) => {
+    const section = document.getElementById(id)
+    if (!section) return
+
+    event.preventDefault()
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    history.replaceState(history.state, '', `#${id}`)
+  }
+
+  return (
+    <a className="section-link" href={`#${id}`} onClick={go}>
+      {children}
+    </a>
+  )
+}
+
 /** Header and footer shared by the pages clients see. */
 export function PublicShell({ children, home }: { children: ReactNode; home?: boolean }) {
   const { site } = useSite()
@@ -76,6 +95,8 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
 
   useAddedLanguages(site.languages)
   const backdrop = !!(settings.look.backgroundImage || settings.look.backgroundImageDark)
+  // Highlights are at the top of the home page; the gallery holds the rest.
+  const hasGallery = [...site.works, ...site.media].some((piece) => !piece.featured)
 
   useEffect(() => {
     showBackdrop(backdrop)
@@ -89,10 +110,11 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
           <nav className="site-nav" aria-label="Main">
             {home ? (
               <>
-                {site.works.length > 0 && <a href="#work">{t('common.nav.work')}</a>}
-                <a href="#prices">{t('common.nav.prices')}</a>
-                {settings.showQueue && <a href="#queue">{t('common.nav.queue')}</a>}
-                <a href="#track">{t('common.nav.track')}</a>
+                <span className="site-name">{settings.artistName}</span>
+                {hasGallery && <SectionLink id="work">{t('common.nav.work')}</SectionLink>}
+                <SectionLink id="prices">{t('common.nav.prices')}</SectionLink>
+                {settings.showQueue && <SectionLink id="queue">{t('common.nav.queue')}</SectionLink>}
+                <SectionLink id="track">{t('common.nav.track')}</SectionLink>
               </>
             ) : (
               <Link to="/">
@@ -120,6 +142,7 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
             <span>
               © {new Date().getFullYear()} {settings.artistName}
               {settings.contact && <> · {settings.contact}</>}
+              <TermsLink terms={settings.terms} />
             </span>
             {settings.showCredit && (
               <span className="credit">

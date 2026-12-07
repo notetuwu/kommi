@@ -1,7 +1,7 @@
 /* Arranging a stream layout in the dashboard. */
 .stream-editor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 16px;
 }
@@ -151,8 +151,8 @@
   margin: 0;
   padding-left: 20px;
 }
-@media (max-width: 1000px) {
+@media (min-width: 1000px) {
   .stream-editor {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 310px;
   }
 }

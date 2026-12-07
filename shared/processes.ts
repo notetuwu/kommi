@@ -14,7 +14,6 @@ export interface Process {
   steps: Steps
 }
 
-export const MAX_PROCESSES = 6
 export const MAIN_PROCESS = 'main'
 
 export const DEFAULT_PROCESSES: Process[] = [{ id: MAIN_PROCESS, name: '', types: [], steps: DEFAULT_STEPS }]
@@ -31,7 +30,7 @@ export function cleanProcesses(input: unknown, steps?: unknown): Process[] {
   const taken = new Set<number>()
   const ids = new Set<string>()
   const processes: Process[] = []
-  for (const raw of list.slice(0, MAX_PROCESSES)) {
+  for (const raw of list) {
     const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
     let id = typeof data.id === 'string' && ID.test(data.id) ? data.id : `p${processes.length + 1}`
     while (ids.has(id)) id = `${id}-2`

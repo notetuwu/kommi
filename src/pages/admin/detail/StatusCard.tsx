@@ -1,7 +1,7 @@
 import { Ban, RotateCcw } from 'lucide-react'
 import type { CommissionDetail, Status } from '../../../../shared/types'
 import { useStages } from '../../../stages/stages'
-import { Button, Stepper } from '../../../ui'
+import { ask, Button, Stepper } from '../../../ui'
 
 /** The row of steps for moving a commission along, or the way back for one that was stopped. */
 export function StatusCard({ data, setStatus }: { data: CommissionDetail; setStatus: (status: Status) => void }) {
@@ -26,9 +26,9 @@ export function StatusCard({ data, setStatus }: { data: CommissionDetail; setSta
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => {
+              onClick={async () => {
                 const next: Status = data.status === 'requested' ? 'declined' : 'cancelled'
-                if (window.confirm(`Mark this commission as ${stages.label(next).toLowerCase()}?`)) setStatus(next)
+                if (await ask(`Mark this commission as ${stages.label(next).toLowerCase()}?`)) setStatus(next)
               }}
             >
               <Ban />

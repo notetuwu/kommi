@@ -6,10 +6,10 @@ import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
 import { useSite } from '../../site'
-import { Button, Loader } from '../../ui'
+import { ask, Button, Loader } from '../../ui'
 import { Board } from './dashboard/Board'
 import { BulkBar } from './dashboard/BulkBar'
-import { FILTERS, type Filter, initialView, type Select, type View } from './dashboard/filters'
+import { FILTERS, type Filter, initialView, type Select, useRoomForBoard, type View } from './dashboard/filters'
 import { ListTable } from './dashboard/ListTable'
 import { NewCommission } from './dashboard/NewCommission'
 import { Requests } from './dashboard/Requests'
@@ -23,7 +23,9 @@ export default function Dashboard() {
   const cache = useQueryClient()
   const { data } = useQuery(queries.overview())
   const { queryKey } = queries.overview()
-  const [view, setView] = useState<View>(initialView)
+  const [chosenView, setView] = useState<View>(initialView)
+  const roomForBoard = useRoomForBoard()
+  const view = roomForBoard ? chosenView : 'list'
   const [filter, setFilter] = useState<Filter>('active')
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
@@ -71,7 +73,7 @@ export default function Dashboard() {
     onSaved: () => setSelected(new Set()),
   })
 
-  const deleteSelected = (block: boolean) => {
+  const deleteSelected = async (block: boolean) => {
     const chosen = (data?.commissions ?? []).filter((c) => selected.has(c.id))
     if (!chosen.length) return
     const paid = chosen.filter((c) => c.paid > 0).length
@@ -82,7 +84,7 @@ export default function Dashboard() {
         ? `\n\nCareful: ${paid} of them ${paid === 1 ? 'has' : 'have'} payments recorded, which will be deleted too.`
         : '')
 
-    if (window.confirm(question)) removeMany.mutate({ ids: chosen.map((c) => c.id), block })
+    if (await ask(question)) removeMany.mutate({ ids: chosen.map((c) => c.id), block })
   }
 
   const commissions = data?.commissions ?? []
@@ -120,7 +122,7 @@ export default function Dashboard() {
         query={query}
         setQuery={setQuery}
         view={view}
-        changeView={changeView}
+        changeView={roomForBoard ? changeView : undefined}
         filter={filter}
         setFilter={setFilter}
         searched={searched}

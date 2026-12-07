@@ -140,6 +140,15 @@
   font-weight: 650;
   white-space: nowrap;
 }
+/* Every second month is named on a phone, so the names do not run into each other. */
+.trend-bands li:nth-child(even) .trend-label {
+  visibility: hidden;
+}
+@media (min-width: 600px) {
+  .trend-bands li:nth-child(even) .trend-label {
+    visibility: visible;
+  }
+}
 .trend-label {
   flex: none;
   height: 24px;

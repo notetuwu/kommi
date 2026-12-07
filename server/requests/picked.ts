@@ -1,6 +1,7 @@
 // What a request asks for: the type picked on the form, its extras and shipping, and the price they come to.
-import type { ChosenAddon, CommissionType } from '../../shared/types'
+import { type ChosenAddon, type CommissionType, type Licence, licenceAmount } from '../../shared/types'
 import { fail } from '../core/errors'
+import { allLicences } from '../tracking/licences'
 import { priceAddons } from './slots'
 
 interface Picked {
@@ -16,7 +17,10 @@ interface Picked {
  * Reads the type, extras and address a request picked, against what is on offer right now, and prices
  * them here: an amount sent by the form is never trusted. Refuses a type that is gone or full.
  */
-export function pickedType(types: CommissionType[], data: { typeId: string; addons: string; address: string }): Picked {
+export function pickedType(
+  types: CommissionType[],
+  data: { typeId: string; addons: string; addonNotes: string; address: string },
+): Picked {
   const type = data.typeId ? types.find((t) => t.id === Number(data.typeId)) : null
   if (data.typeId && !type) return fail(400, 'That commission type is not available.')
 
@@ -27,7 +31,7 @@ export function pickedType(types: CommissionType[], data: { typeId: string; addo
   const onRequest = type?.onRequest ?? false
   let price = type && !onRequest ? type.price : null
 
-  const addons = priceAddons(data.addons, price ?? 0, type?.id ?? null)
+  const addons = priceAddons(data.addons, price ?? 0, type?.id ?? null, data.addonNotes)
   const extras = addons.reduce((sum, addon) => sum + addon.amount, 0)
   if (extras > 0 || price !== null) price = (price ?? 0) + extras
 
@@ -46,4 +50,21 @@ export function pickedType(types: CommissionType[], data: { typeId: string; addo
     shipping: fee === null ? undefined : { address: data.address, fee },
     addons,
   }
+}
+
+type Rights = { error: string } | { licence: Licence | null; extra: ChosenAddon | null }
+
+/**
+ * The usage rights picked on the form: one of those the artist offers, and what it adds to a type that
+ * starts at `base` cents. Where a choice is offered, one has to be made.
+ */
+export function chosenRights(sent: string, base: number): Rights {
+  const offered = allLicences().filter((licence) => licence.offered)
+  if (!offered.length) return { licence: null, extra: null }
+
+  const licence = offered.find((one) => one.id === Number(sent))
+  if (!licence) return { error: 'Please choose how you will use the piece.' }
+  const amount = licenceAmount(licence, base)
+
+  return { licence, extra: amount > 0 ? { name: `Usage rights: ${licence.name}`, qty: 1, amount } : null }
 }

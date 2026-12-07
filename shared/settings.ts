@@ -9,6 +9,8 @@ export interface SiteSettings {
   bio: string
   contact: string
   terms: string
+  /** Things a client confirms with a tick before they can write their request, one per line. */
+  confirmations: string
   open: boolean
   showQueue: boolean
   currency: string
@@ -45,6 +47,8 @@ export interface SiteSettings {
   autoGuard: boolean
   /** Share of the price due as a deposit before work starts, in percent. 0 means no deposit. */
   depositPercent: number
+  /** Clients can add a tip when they pay online. */
+  tips: boolean
   /** Rounds of changes included in a commission. 0 means they are not counted. */
   revisionRounds: number
   /** Clients can ask for extras while their commission is running. */
@@ -60,12 +64,20 @@ export interface SiteSettings {
   look: Look
 }
 
+/** The lines of `confirmations` that say something. */
+export const confirmationLines = (text: string): string[] =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
 export const DEFAULT_SETTINGS: SiteSettings = {
   artistName: 'Your name',
   tagline: 'Custom illustrations, drawn with care.',
   bio: '',
   contact: '',
   terms: '',
+  confirmations: '',
   open: true,
   showQueue: true,
   currency: 'USD',
@@ -85,6 +97,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   requestLimit: 0,
   autoGuard: false,
   depositPercent: 0,
+  tips: true,
   revisionRounds: 0,
   lateExtras: true,
   emoteSuggest: true,

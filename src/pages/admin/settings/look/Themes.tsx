@@ -6,7 +6,7 @@ import { api } from '../../../../api'
 import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
 import { PRESETS } from '../../../../look/options'
-import { Button, Field, FormError, Modal } from '../../../../ui'
+import { ask, Button, Field, FormError, Modal } from '../../../../ui'
 import { type LookProps, LookTile } from '../LookParts'
 
 const coloursOf = ({ accent, look }: Pick<Theme, 'accent' | 'look'>) =>
@@ -74,8 +74,8 @@ export function Themes({ form, setForm }: LookProps) {
               className="look-remove"
               aria-label={`Delete the theme ${theme.name}`}
               title="Delete this saved theme"
-              onClick={() => {
-                if (window.confirm(`Delete your saved theme "${theme.name}"? The site keeps the colours it has now.`))
+              onClick={async () => {
+                if (await ask(`Delete your saved theme "${theme.name}"? The site keeps the colours it has now.`))
                   store.mutate(saved.filter((other) => other !== theme))
               }}
             >

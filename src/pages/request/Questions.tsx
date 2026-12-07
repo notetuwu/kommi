@@ -1,5 +1,8 @@
 import type { Question } from '../../../shared/types'
+import { questionImageUrl } from '../../api'
 import { t } from '../../i18n'
+import { money } from '../../lib'
+import { useSite } from '../../site'
 import { Checkbox, Field } from '../../ui'
 
 interface Props {
@@ -10,6 +13,11 @@ interface Props {
 
 /** The artist's own questions on the request form. Required ones are checked by the browser, and again by the server. */
 export function Questions({ questions, answers, onAnswer }: Props) {
+  const { currency } = useSite().site.settings
+  /** The picture that explains a question, shown above its answers. */
+  const picture = (q: Question) =>
+    q.image && <img className="question-image" src={questionImageUrl(q.image)} alt="" loading="lazy" />
+
   return (
     <>
       {questions.map((q) => {
@@ -17,13 +25,17 @@ export function Questions({ questions, answers, onAnswer }: Props) {
         if (q.kind === 'check') {
           return (
             <div key={q.id} className="field full">
+              {picture(q)}
               <label className="row" style={{ alignItems: 'flex-start' }}>
                 <Checkbox
                   checked={value === 'yes'}
                   onChange={(e) => onAnswer(q.id, e.target.checked ? 'yes' : '')}
                   required={q.required}
                 />
-                <span>{q.label}</span>
+                <span>
+                  {q.label}
+                  {q.prices[0] > 0 && <span className="tnum muted"> +{money(q.prices[0], currency)}</span>}
+                </span>
               </label>
               {q.hint && <span className="hint">{q.hint}</span>}
             </div>
@@ -37,8 +49,9 @@ export function Questions({ questions, answers, onAnswer }: Props) {
                 {q.label}
                 {!q.required && <span className="optional">{t('common.optional')}</span>}
               </legend>
+              {picture(q)}
               <div className="question-options">
-                {q.options.map((option) => (
+                {q.options.map((option, at) => (
                   <label key={option} className={`question-option ${value === option ? 'picked' : ''}`}>
                     <input
                       type="radio"
@@ -50,6 +63,7 @@ export function Questions({ questions, answers, onAnswer }: Props) {
                       required={q.required}
                     />
                     {option}
+                    {q.prices[at] > 0 && <span className="tnum muted">+{money(q.prices[at], currency)}</span>}
                   </label>
                 ))}
               </div>
@@ -60,6 +74,7 @@ export function Questions({ questions, answers, onAnswer }: Props) {
 
         return (
           <Field key={q.id} label={q.label} optional={!q.required} hint={q.hint || undefined} className="full">
+            {picture(q)}
             {q.kind === 'long' ? (
               <textarea
                 className="input"

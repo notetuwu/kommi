@@ -10,16 +10,19 @@ import { Button, useToast } from '../../ui'
 export function CardPayButton({
   code,
   amount,
+  tip = 0,
   label,
   primary,
 }: {
   code: string
   amount: number
+  /** A tip on top, in cents. */
+  tip?: number
   label: string
   primary: boolean
 }) {
   const start = useSave({
-    save: () => api.payByCard(code, amount),
+    save: () => api.payByCard(code, amount, tip),
     onSaved: ({ url }) => window.location.assign(url),
   })
   return (

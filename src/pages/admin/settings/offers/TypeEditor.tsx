@@ -26,7 +26,8 @@ interface Props {
   type: CommissionType | null
   currency: string
   onClose: () => void
-  onSaved: () => void
+  /** Called with all the types as they are after saving. */
+  onSaved: (types: CommissionType[]) => void
 }
 
 /** The dialog for adding or changing a commission type. */
@@ -85,6 +86,7 @@ export function TypeEditor({ type, currency, onClose, onSaved }: Props) {
             <textarea className="input" data-emotes {...form.register('description')} maxLength={400} rows={3} />
           </Field>
         </div>
+        {!type && <p className="muted small">Next you get its page, for examples, questions and extras of its own.</p>}
         <Controller
           control={form.control}
           name="onRequest"

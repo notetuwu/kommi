@@ -4,6 +4,7 @@ import type { CommissionDetail } from '../../../../shared/types'
 import { api, attachmentDownloadUrl, attachmentUrl } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
 import { Lightbox, UploadButton } from '../../../pictures/images'
+import { ask } from '../../../ui'
 
 /** The pictures the client sent along, or the artist added. */
 export function References({ data }: { data: CommissionDetail }) {
@@ -45,8 +46,8 @@ export function References({ data }: { data: CommissionDetail }) {
                 type="button"
                 className="remove"
                 aria-label={`Delete ${image.name}`}
-                onClick={() => {
-                  if (window.confirm(`Delete "${image.name}"?`)) remove.mutate(image.id)
+                onClick={async () => {
+                  if (await ask(`Delete "${image.name}"?`)) remove.mutate(image.id)
                 }}
               >
                 <Trash2 />

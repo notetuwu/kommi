@@ -29,12 +29,14 @@ export const mapType = (r: Row): CommissionType => ({
   shipping: r.shipping ?? null,
   // Filled in where the open commissions are counted (slots.ts).
   slotsLeft: null,
+  examples: [],
 })
 
 export const mapAddon = (r: Row): Addon => ({
   id: r.id,
   name: r.name,
   description: r.description,
+  prompt: r.prompt ?? '',
   price: r.price,
   percent: r.percent,
   multiple: !!r.multiple,

@@ -8,7 +8,7 @@ import { useSaveShowcase } from '../../../api/save'
 import { firstError } from '../../../forms'
 import { formatDate } from '../../../lib'
 import { StarInput, Stars } from '../../../pictures/images'
-import { Button, Field, FormError, Modal } from '../../../ui'
+import { ask, Button, Field, FormError, Modal } from '../../../ui'
 
 export function ReviewRow({ review }: { review: Review }) {
   const approve = useSaveShowcase({
@@ -47,8 +47,8 @@ export function ReviewRow({ review }: { review: Review }) {
         size="icon"
         style={{ opacity: 1 }}
         aria-label="Delete review"
-        onClick={() => {
-          if (window.confirm('Delete this review for good?')) remove.mutate()
+        onClick={async () => {
+          if (await ask('Delete this review for good?')) remove.mutate()
         }}
       >
         <Trash2 />

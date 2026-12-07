@@ -39,6 +39,7 @@ export const confirmApi = new Hono().post('/public/requests/confirm/:token', (c)
       answers: p.answers,
       shipping: p.shipping,
       flags: p.flags,
+      licence: p.licence,
     })
 
     insertAttachments(commission.id, p.images)

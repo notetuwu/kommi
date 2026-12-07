@@ -14,6 +14,7 @@ import { Composer } from '../../../chat/composer'
 import { Thread } from '../../../chat/thread'
 import { PinsButton } from '../../../pictures/pins'
 import { useSite } from '../../../site'
+import { ask } from '../../../ui'
 import { MediaTool } from './MediaTool'
 
 /** The conversation with the client, and the box for posting a new update. */
@@ -119,10 +120,8 @@ export function Updates({ data }: { data: CommissionDetail }) {
                 </>
               )
             }
-            onDelete={(u) => {
-              if (
-                window.confirm(u.author === 'client' ? `Delete this message from ${first}?` : 'Delete this update?')
-              ) {
+            onDelete={async (u) => {
+              if (await ask(u.author === 'client' ? `Delete this message from ${first}?` : 'Delete this update?')) {
                 remove.mutate(u.id)
               }
             }}

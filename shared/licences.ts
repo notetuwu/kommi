@@ -3,7 +3,17 @@ export interface Licence {
   id: number
   name: string
   body: string
+  /** What it costs on top, as a fixed amount in cents. */
+  price: number
+  /** What it costs on top, as a share of the type's starting price, in percent. */
+  percent: number
+  /** Clients choose it themselves on the request form. Without this, only the artist gives it out. */
+  offered: boolean
 }
+
+/** What a licence adds to a commission whose type starts at `base` cents. */
+export const licenceAmount = (licence: Pick<Licence, 'price' | 'percent'>, base: number): number =>
+  licence.price + Math.round((base * licence.percent) / 100)
 
 /** The licence a commission has, as it read when it was picked. */
 export interface LicenceOnCommission {

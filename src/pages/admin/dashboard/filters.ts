@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { ACTIVE, type Commission } from '../../../../shared/types'
 
 export type View = 'board' | 'list'
@@ -16,6 +17,21 @@ export function initialView(): View {
   if (saved === 'board' || saved === 'list') return saved
 
   return window.matchMedia('(min-width: 900px)').matches ? 'board' : 'list'
+}
+
+/** The board's columns need room side by side. A phone has none, so it shows the list only. */
+const ROOM_FOR_BOARD = '(min-width: 700px)'
+
+export function useRoomForBoard(): boolean {
+  return useSyncExternalStore(
+    (changed) => {
+      const screen = window.matchMedia(ROOM_FOR_BOARD)
+
+      screen.addEventListener('change', changed)
+      return () => screen.removeEventListener('change', changed)
+    },
+    () => window.matchMedia(ROOM_FOR_BOARD).matches,
+  )
 }
 
 /** Ticks or unticks commissions for the bulk actions. */

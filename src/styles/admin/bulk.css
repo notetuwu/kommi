@@ -1,7 +1,7 @@
 /* Ticking several commissions, and the bar that acts on them */
 .bulk-bar {
   position: sticky;
-  bottom: 16px;
+  bottom: calc(16px + var(--tabs, 0px));
   z-index: 5;
   display: flex;
   flex-wrap: wrap;

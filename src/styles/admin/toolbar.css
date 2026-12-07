@@ -7,9 +7,14 @@
 }
 .search {
   position: relative;
-  flex: 1;
+  flex: 1 1 100%;
   min-width: 180px;
-  max-width: 320px;
+}
+@media (min-width: 600px) {
+  .search {
+    flex: 1;
+    max-width: 320px;
+  }
 }
 .search svg {
   position: absolute;
@@ -31,10 +36,10 @@
   margin: 0;
   border: 0;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+  /* Choices that do not fit on one line go onto a second one; one line still reads as a pill. */
+  flex-wrap: wrap;
   padding: 3px;
-  border-radius: var(--pill, 999px);
+  border-radius: min(var(--pill, 999px), 20px);
   background: var(--surface-2);
 }
 .segmented button {
@@ -86,13 +91,23 @@
 }
 .request-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   padding: 13px 20px;
   border-top: 1px solid color-mix(in srgb, #c27a12 18%, var(--line));
 }
 .request-row a.grow {
+  flex-basis: calc(100% - 50px);
   text-decoration: none;
+}
+@media (min-width: 600px) {
+  .request-row {
+    flex-wrap: nowrap;
+  }
+  .request-row a.grow {
+    flex-basis: 0%;
+  }
 }
 .request-row .title {
   font-weight: 600;

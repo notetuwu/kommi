@@ -19,6 +19,7 @@ export const siteApi = {
   uploadBackground: (image: File, mode: Mode) =>
     send(admin.background.$post({ query: { mode }, form: { images: [image] } })),
   removeBackground: (mode: Mode) => send(admin.background.$delete({ query: { mode } })),
+  uploadQuestionImage: (image: File) => send(admin['question-image'].$post({ form: { images: [image] } })),
   uploadIcon: (image: File) => send(admin.icon.$post({ form: { images: [image] } })),
   removeIcon: () => send(admin.icon.$delete()),
   languages: () => send(admin.languages.$get()),
@@ -49,6 +50,7 @@ export const siteApi = {
   createLicence: (input: LicenceInput) => send(admin.licences.$post({ json: input })),
   updateLicence: (licenceId: number, input: LicenceInput) =>
     send(admin.licences[':id'].$patch({ param: id(licenceId), json: input })),
+  orderLicences: (order: number[]) => send(admin.licences.order.$put({ json: { order } })),
   deleteLicence: (licenceId: number) => send(admin.licences[':id'].$delete({ param: id(licenceId) })),
 
   changelog: () => send(admin.changelog.$get()),
@@ -80,6 +82,8 @@ export const siteApi = {
     send(admin['showcase-media'][':id'].$patch({ param: id(mediaId), json: { title } })),
   deleteShowcaseMedia: (mediaId: number) => send(admin['showcase-media'][':id'].$delete({ param: id(mediaId) })),
   addWorks: (images: File[]) => send(admin.works.$post({ form: { images } })),
+  addExamples: (typeId: number, images: File[]) =>
+    send(admin.works.$post({ form: { images, exampleOf: String(typeId) } })),
   updateWork: (workId: number, title: string) =>
     send(admin.works[':id'].$patch({ param: id(workId), json: { title } })),
   deleteWork: (workId: number) => send(admin.works[':id'].$delete({ param: id(workId) })),

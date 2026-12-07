@@ -1,4 +1,3 @@
-import { t } from '../i18n'
 import { PublicShell, useSite } from '../site'
 import { About } from './home/About'
 import { Gallery } from './home/Gallery'
@@ -21,21 +20,6 @@ export default function Home() {
       {settings.showQueue && <Queue />}
       <About at="end" />
       <TrackBox />
-      {settings.terms && (
-        <section className="section">
-          <div className="container narrow">
-            <div className="section-head">
-              <div>
-                <span className="eyebrow">{t('home.terms.eyebrow')}</span>
-                <h2>{t('home.terms.title')}</h2>
-              </div>
-            </div>
-            <div className="card pad">
-              <p className="prewrap muted">{settings.terms}</p>
-            </div>
-          </div>
-        </section>
-      )}
     </PublicShell>
   )
 }

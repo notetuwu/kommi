@@ -3,9 +3,9 @@ import '@fontsource-variable/fraunces'
 import '@fontsource-variable/fraunces/wght-italic.css'
 import '@fontsource-variable/fredoka'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { StrictMode } from 'react'
+import { StrictMode, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { queryClient } from './api/query'
 import { EmoteSuggest } from './chat/emote-suggest'
 import { useLanguage } from './i18n'
@@ -32,12 +32,24 @@ import Track from './pages/Track'
 import WaitlistConfirm from './pages/WaitlistConfirm'
 import { SiteProvider, useSite } from './site'
 import './styles/index.css'
-import { ToastProvider } from './ui'
+import { ConfirmHost, ToastProvider } from './ui'
+
+/** A page opened from a link starts at its top. Going back keeps the place the browser remembers. */
+function useTopOfPage(pathname: string) {
+  const arrived = useNavigationType()
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the page that was opened is what counts, not how
+  useLayoutEffect(() => {
+    if (arrived !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
+}
 
 /** A site nobody has set up yet shows only the setup page. */
 function Pages() {
+  const { pathname } = useLocation()
   // Texts are read with a plain t(), so the pages are drawn again when the language changes.
-  useLanguage(useLocation().pathname)
+  useLanguage(pathname)
+  useTopOfPage(pathname)
   const { site } = useSite()
   if (site.needsSetup) {
     return (
@@ -87,6 +99,7 @@ createRoot(root).render(
           <SiteProvider>
             <Pages />
             <EmoteSuggest />
+            <ConfirmHost />
           </SiteProvider>
         </ToastProvider>
       </BrowserRouter>

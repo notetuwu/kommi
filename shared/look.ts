@@ -49,6 +49,8 @@ export interface Look {
   /** Which part of a picture that fills the screen is kept in view, in percent from its left and from its top. */
   backgroundX: number
   backgroundY: number
+  /** How far a picture that fills the screen is zoomed in, in percent: 100 shows as much of it as fits. */
+  backgroundZoom: number
   /**
    * The column of page colour down the middle, which the page's contents sit on. soft: fades out at its
    * sides. straight: clean edges from top to bottom. floating: a rounded panel with room around it.
@@ -92,6 +94,7 @@ export const DEFAULT_LOOK: Look = {
   backgroundFit: 'cover',
   backgroundX: 50,
   backgroundY: 0,
+  backgroundZoom: 100,
   column: 'soft',
   columnLine: 'none',
   backgroundFixed: true,
@@ -148,6 +151,7 @@ export function cleanLook(input: unknown, current: Look): Look {
     backgroundFit: oneOf(data.backgroundFit, ['cover', 'tile'] as const, current.backgroundFit),
     backgroundX: percent(data.backgroundX, 0, 100, current.backgroundX),
     backgroundY: percent(data.backgroundY, 0, 100, current.backgroundY),
+    backgroundZoom: percent(data.backgroundZoom, 100, 300, current.backgroundZoom),
     column: oneOf(data.column, ['soft', 'straight', 'floating', 'none'] as const, current.column),
     columnLine: oneOf(data.columnLine, ['none', 'sides', 'around'] as const, current.columnLine),
     backgroundFixed: flag(data.backgroundFixed, current.backgroundFixed),

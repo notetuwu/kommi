@@ -1,5 +1,10 @@
 .page {
-  padding: 40px 0 0;
+  padding-top: 28px;
+}
+@media (min-width: 600px) {
+  .page {
+    padding-top: 40px;
+  }
 }
 .page-title {
   font-size: clamp(2rem, 4.5vw, 2.8rem);
@@ -24,15 +29,18 @@
 }
 .type-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
+  /* A list of rows on a phone, tiles where there is room. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 .type-option {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 13px 15px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 56px;
+  padding: 9px 15px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -60,9 +68,62 @@
 .type-option strong {
   font-size: 0.95rem;
 }
+/* Price and slots: at the right of the row on a phone, under the name on a tile. */
+.type-facts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
 .type-option span {
   color: var(--muted);
   font-size: 0.85rem;
+}
+.type-option strong {
+  flex: 1;
+  min-width: 0;
+}
+/* An example of the type: a small square in a row on a phone, across the top of a tile. */
+.type-cover {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+/* Joining a full type's waitlist gets a line of its own. */
+.type-option > .btn {
+  flex-basis: 100%;
+}
+@media (min-width: 600px) {
+  .type-picker {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .type-option {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 2px;
+    min-height: 0;
+    padding: 13px 15px;
+    overflow: hidden;
+  }
+  .type-option strong {
+    flex: none;
+  }
+  .type-cover {
+    width: auto;
+    height: 150px;
+    margin: -13px -15px 8px;
+    border-radius: 0;
+  }
+  .type-option > .btn {
+    flex-basis: auto;
+  }
+  .type-facts {
+    display: contents;
+  }
 }
 .hp {
   position: absolute;

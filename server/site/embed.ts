@@ -19,9 +19,9 @@ export function withPreview(page: string, origin: string): string {
   const settings = getSettings()
   const title = `${settings.artistName} · Commissions`
   const description = [settings.tagline.trim(), `Commissions: ${openState(settings).state}.`].filter(Boolean).join(' ')
-  const work = db.prepare('SELECT id, title, width, height FROM works ORDER BY id DESC LIMIT 1').get() as
-    | Row
-    | undefined
+  const work = db
+    .prepare('SELECT id, title, width, height FROM works WHERE example_of IS NULL ORDER BY id DESC LIMIT 1')
+    .get() as Row | undefined
 
   const tags = [
     meta('name', 'description', description),

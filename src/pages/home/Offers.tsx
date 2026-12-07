@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Addon } from '../../../shared/types'
+import { workUrl } from '../../api'
 import { Emotes } from '../../chat/emotes'
 import { t } from '../../i18n'
 import { addonLabel, money } from '../../lib'
@@ -33,8 +34,15 @@ export function Offers() {
         <div className="offer-grid">
           {types.map((type) => {
             const free = taking && type.slotsLeft !== 0
+            const [cover, ...more] = type.examples
             const content = (
               <>
+                {cover && (
+                  <span className="offer-cover">
+                    <img src={workUrl(cover.id, 'thumb')} alt="" loading="lazy" />
+                    {more.length > 0 && <span className="offer-more">+{more.length}</span>}
+                  </span>
+                )}
                 <h3>
                   {type.name}
                   {/* Free slots of a type only mean something while the site as a whole still has room. */}

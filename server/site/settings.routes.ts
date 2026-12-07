@@ -1,24 +1,17 @@
 import { Hono } from 'hono'
 import type { z } from 'zod'
 import { addonSchema, settingsSchema, typeSchema, workKindSchema } from '../../shared/schemas/settings'
-import {
-  cleanDemo,
-  cleanLook,
-  cleanProcesses,
-  cleanQuestions,
-  MAX_PROCESSES,
-  type SiteSettings,
-  workKind,
-} from '../../shared/types'
+import { cleanDemo, cleanLook, cleanProcesses, cleanQuestions, type SiteSettings, workKind } from '../../shared/types'
 import { mapAddon } from '../commissions/model'
 import { db } from '../core/db'
 import { fail } from '../core/errors'
 import { type AdminEnv, idParam, type Row } from '../core/http'
 import { validate } from '../core/validate'
+import { removeImage } from '../files/images'
 import { availability } from '../requests/slots'
 import { advanceWaitlist, notifyWaitlist } from '../requests/waitlist'
 import { getSettings } from './settings'
-import { applyWorkKind, roomForKind } from './work-kinds'
+import { applyWorkKind } from './work-kinds'
 
 /** Accepts "name", "@name" or a pasted paypal.me link; anything that is not a plain handle is dropped. */
 function paypalHandle(value: string): string {
@@ -45,6 +38,7 @@ const addonRow = (data: z.infer<typeof addonSchema>) =>
     Number(data.multiple === true),
     Number(data.active !== false),
     JSON.stringify(data.types ?? []),
+    data.prompt,
   ] as const
 
 const typeRow = (data: z.infer<typeof typeSchema>) =>
@@ -96,9 +90,6 @@ export const settingsApi = new Hono<AdminEnv>()
     const kind = workKind(key)
     if (!kind) return fail(404, 'That kind of work is not known.')
     const current = getSettings()
-    if (mode === 'add' && !roomForKind(current, kind))
-      return fail(400, `There can be up to ${MAX_PROCESSES} sets of stages. Remove one under Stages first.`)
-
     const next = applyWorkKind(current, kind, mode)
 
     db.prepare(
@@ -136,6 +127,10 @@ export const settingsApi = new Hono<AdminEnv>()
 
   .delete('/admin/types/:id', (c) => {
     db.prepare('DELETE FROM commission_types WHERE id = ?').run(idParam(c))
+    // Its example pictures go with it.
+    const examples = db.prepare('SELECT id, file_key FROM works WHERE example_of = ?').all(idParam(c)) as Row[]
+    for (const example of examples) removeImage('works', example.file_key)
+    db.prepare('DELETE FROM works WHERE example_of = ?').run(idParam(c))
     // Nobody can get a slot for a type that is gone.
     db.prepare('DELETE FROM waitlist WHERE type_id = ?').run(idParam(c))
 
@@ -146,11 +141,10 @@ export const settingsApi = new Hono<AdminEnv>()
 
   .post('/admin/addons', validate('json', addonSchema), (c) => {
     const input = addonRow(c.req.valid('json'))
-    if (allAddons().length >= 30) return fail(400, 'There can be up to 30 extras.')
     const sort = ((db.prepare('SELECT COALESCE(MAX(sort), 0) AS s FROM addons').get() as Row).s as number) + 1
 
     db.prepare(
-      'INSERT INTO addons (name, description, price, percent, multiple, active, types, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO addons (name, description, price, percent, multiple, active, types, prompt, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
     ).run(...input, sort)
 
     return c.json(allAddons(), 201)
@@ -159,7 +153,7 @@ export const settingsApi = new Hono<AdminEnv>()
   .patch('/admin/addons/:id', validate('json', addonSchema), (c) => {
     const result = db
       .prepare(
-        'UPDATE addons SET name = ?, description = ?, price = ?, percent = ?, multiple = ?, active = ?, types = ? WHERE id = ?',
+        'UPDATE addons SET name = ?, description = ?, price = ?, percent = ?, multiple = ?, active = ?, types = ?, prompt = ? WHERE id = ?',
       )
       .run(...addonRow(c.req.valid('json')), idParam(c))
 

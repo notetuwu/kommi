@@ -19,6 +19,7 @@ import { captchaSiteKey } from '../requests/captcha'
 import { guardOn } from '../requests/guard'
 import { activeAddons, availability } from '../requests/slots'
 import { newStamp } from '../requests/suspicion'
+import { allLicences } from '../tracking/licences'
 import { languageNames } from './languages'
 import { getSettings } from './settings'
 
@@ -61,6 +62,7 @@ export const siteApi = new Hono()
       media: allShowcaseMedia(),
       reviews,
       addons: activeAddons(),
+      licences: allLicences().filter((licence) => licence.offered),
       taking: takesRequests(settings),
       away: awayNow(),
       full,

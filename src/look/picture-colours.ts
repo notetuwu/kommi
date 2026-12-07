@@ -81,13 +81,24 @@ async function readPicture(url: string): Promise<PictureColours> {
   return { tint, vivid: vivid.map(toHex) }
 }
 
+/**
+ * Yellows and yellow-greens turn to mud when they are made deep enough for a light page. Gold is
+ * moved towards rust and yellow-green towards leaf green, which stay clear colours when dark.
+ */
+function clearHue(hue: number): number {
+  if (hue >= 35 && hue < 60) return 22 + (hue - 35) * 0.5
+  if (hue >= 60 && hue <= 90) return 95 + (hue - 60) / 3
+
+  return hue
+}
+
 /** The accent made to show up on this mode's panels: deep enough on light ones, bright enough on dark ones. */
 function fitAccent(colour: string, surface: string, mode: Mode): string {
   const { h, s, v } = toHsv(colour)
   let shade: Hsv =
     mode === 'dark'
       ? { h, s: Math.min(0.75, Math.max(0.45, s)), v: Math.max(0.85, v) }
-      : { h, s: Math.max(0.55, s), v: Math.min(0.66, v) }
+      : { h: clearHue(h), s: Math.min(0.85, Math.max(0.62, s * 1.2)), v: Math.min(0.62, Math.max(0.56, v)) }
 
   for (let step = 0; step < 12 && contrast(toHex(shade), surface) < 3; step++)
     shade = mode === 'dark' ? { ...shade, s: shade.s * 0.88 } : { ...shade, v: shade.v * 0.92 }
@@ -95,10 +106,25 @@ function fitAccent(colour: string, surface: string, mode: Mode): string {
   return toHex(shade)
 }
 
+/**
+ * The page for light mode. It carries more of the picture's colour than a page made from an accent
+ * does: next to a picture, plain white looks cut out of it.
+ */
+function lightPage(tint: string): Pick<Palette, 'background' | 'surface' | 'ink'> {
+  const { h, s } = toHsv(tint)
+  const strength = Math.min(1, s * 2.5)
+
+  return {
+    background: toHex({ h, s: 0.03 + 0.11 * strength, v: 0.95 }),
+    surface: toHex({ h, s: 0.01 + 0.04 * strength, v: 0.99 }),
+    ink: toHex({ h, s: 0.45 * strength, v: 0.17 }),
+  }
+}
+
 /** A palette and accent for one mode, taken from the picture shown in that mode. */
 async function modeFrom(url: string, mode: Mode, fallbackAccent: string) {
   const picture = await readPicture(url)
-  const page = paletteFrom(picture.tint, mode)
+  const page = mode === 'light' ? lightPage(picture.tint) : paletteFrom(picture.tint, mode)
   const [first, second] = picture.vivid
   const accent = fitAccent(first ?? fallbackAccent, page.surface, mode)
   const glow = second ? fitAccent(second, page.background, mode) : ''

@@ -1,7 +1,12 @@
 .work-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   gap: 12px;
+}
+@media (min-width: 600px) {
+  .work-grid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
 }
 .work-card {
   display: flex;
@@ -106,7 +111,7 @@
   object-fit: cover;
 }
 
-/* Showcase: a piece can be dragged to a new place, and starred for the top of the home page. */
+/* Showcase: a piece can be dragged to a new place within its section. */
 .piece-slot {
   position: relative;
   border-radius: 12px;
@@ -118,27 +123,4 @@
 .piece-slot.over {
   outline: 2px dashed var(--accent);
   outline-offset: 4px;
-}
-.piece-star {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.5);
-  color: #fff;
-  cursor: pointer;
-}
-.piece-star svg {
-  width: 16px;
-  height: 16px;
-}
-.piece-star.on {
-  background: var(--accent);
-  color: var(--on-accent);
 }

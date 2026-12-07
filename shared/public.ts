@@ -1,6 +1,6 @@
 import type { Away } from './away'
 import type { LanguageInfo } from './languages'
-import type { LicenceOnCommission } from './licences'
+import type { Licence, LicenceOnCommission } from './licences'
 import type { SiteSettings } from './settings'
 import type { Status } from './status'
 import type { Addon, ChosenAddon, CommissionType, ExtraRequest, FinishedFile, Payment, Update } from './types'
@@ -20,6 +20,13 @@ export interface ClientPage {
     paid: number
     createdAt: string
   }[]
+}
+
+/** An example picture of a commission type. Its picture is served like a piece of the portfolio. */
+export interface TypeExample {
+  id: number
+  width: number
+  height: number
 }
 
 export interface Work {
@@ -82,6 +89,8 @@ export interface SiteData {
   reviews: PublicReview[]
   /** Extras clients can add on the request form. */
   addons: Addon[]
+  /** The usage rights a client chooses from on the request form. */
+  licences: Licence[]
   /** Requests are taken right now, slots aside: commissions are open and the artist is not away. */
   taking: boolean
   /** Time off that is planned or running. */

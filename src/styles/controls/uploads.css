@@ -118,3 +118,39 @@
   color: inherit;
   cursor: pointer;
 }
+
+/* An example picture of a commission type: it can be dragged, and the first one is marked as the preview. */
+.thumb.example {
+  cursor: grab;
+}
+.thumb.example.dragging {
+  opacity: 0.4;
+}
+.example-preview,
+.example-first {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  color: #fff;
+}
+.example-preview {
+  padding: 1px 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.example-first {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+}
+.example-first svg {
+  width: 14px;
+  height: 14px;
+}

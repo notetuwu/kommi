@@ -1,6 +1,7 @@
 import type { CommissionDetail, Showcase } from '../../shared/types'
 import { ApiError } from './http'
 
+export const questionImageUrl = (key: string) => `/api/public/question-image/${key}`
 export const workUrl = (id: number, size: 'thumb' | 'full' = 'full') => `/api/public/works/${id}/image?size=${size}`
 export const attachmentUrl = (id: number, size: 'thumb' | 'full' = 'full') =>
   `/api/admin/attachments/${id}?size=${size}`
@@ -20,7 +21,7 @@ export const streamPreviewUrl = (token: string, id: number) => `/api/public/stre
 export const incomeExportUrl = (year: number) => `/api/admin/income/export?year=${year}`
 export const BADGE_PATH = '/api/public/badge.svg'
 
-export const MAX_FILE_BYTES = 500 * 1024 * 1024
+export const MAX_FILE_BYTES = import.meta.env.DEV ? Number.POSITIVE_INFINITY : 500 * 1024 * 1024
 
 /** Sends one file as the raw request body, reporting progress from 0 to 1. fetch cannot report upload progress. */
 function sendRaw<Answer = CommissionDetail>(

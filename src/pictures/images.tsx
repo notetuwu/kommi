@@ -3,7 +3,7 @@ import { type DragEvent, useEffect, useId, useMemo, useState } from 'react'
 import { t } from '../i18n'
 import { useToast } from '../ui'
 
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
+export const MAX_IMAGE_BYTES = import.meta.env.DEV ? Number.POSITIVE_INFINITY : 10 * 1024 * 1024
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
 
 export const IMAGE_ACCEPT = ACCEPT

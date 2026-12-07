@@ -61,7 +61,8 @@ export const paymentSchema = z.object({
 export type PaymentInput = z.input<typeof paymentSchema>
 
 /** What a client pays through PayPal on their tracking page. */
-export const payAmountSchema = z.object({ amount: cents('Amount') })
+/** What is paid towards the price, and a tip on top of it, if the client adds one. */
+export const payAmountSchema = z.object({ amount: cents('Amount'), tip: cents('Tip').optional() })
 
 /** Marking a physical item as sent: its tracking number or link, which may be left empty. */
 export const shippedSchema = z.object({ tracking: line(300) })

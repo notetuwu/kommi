@@ -8,6 +8,7 @@ import { PayPalCheckout } from '../../services/paypal'
 import { useSite } from '../../site'
 import { Button, PayBar } from '../../ui'
 import { CardPayButton } from './CardPay'
+import { Tip } from './Tip'
 
 interface Props {
   data: PublicTrack
@@ -30,6 +31,9 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
   /** What is left to pay; nothing while no price is set. */
   const owed = remaining ?? 0
   const toPay = depositOwing || owed
+  const [tip, setTip] = useState(0)
+  /** A tip can be added where money is taken on this page and the artist takes tips. */
+  const takesTips = site.settings.tips && (!!site.paypalClientId || site.stripe) && owed > 0 && !stopped
 
   return (
     <div className="card pad">
@@ -87,9 +91,10 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
               </span>
             </div>
           )}
+          {takesTips && <Tip amount={toPay} currency={currency} value={tip} onChange={setTip} />}
           {site.paypalClientId && owed > 0 && !stopped && !paying && (
             <Button block style={{ marginTop: 16 }} onClick={() => setPaying(true)}>
-              {t('track.payment.pay', { amount: money(toPay, currency) })}
+              {t('track.payment.pay', { amount: money(toPay + tip, currency) })}
             </Button>
           )}
           {site.paypalClientId && owed > 0 && !stopped && paying && (
@@ -99,6 +104,7 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
               currency={currency}
               remaining={owed}
               suggested={toPay}
+              tip={tip}
               onPaid={(track, amount) => {
                 setPaying(false)
                 onPaid(track, amount)
@@ -109,7 +115,8 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
             <CardPayButton
               code={data.code}
               amount={toPay}
-              label={t('track.payment.card', { amount: money(toPay, currency) })}
+              tip={tip}
+              label={t('track.payment.card', { amount: money(toPay + tip, currency) })}
               primary={!site.paypalClientId}
             />
           )}

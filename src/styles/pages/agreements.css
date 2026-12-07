@@ -86,7 +86,7 @@
   padding-bottom: 40px;
 }
 .receipt {
-  padding: 34px;
+  padding: 22px;
 }
 .receipt h1 {
   font-size: 1.9rem;
@@ -130,7 +130,7 @@
 /* ---- Income records ----------------------------------------------------------- */
 .income-tables {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px 24px;
 }
 .income-table {
@@ -156,14 +156,11 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-@media (max-width: 700px) {
+@media (min-width: 700px) {
   .income-tables {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .waitlist {
-    flex-direction: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .receipt {
-    padding: 22px;
+    padding: 34px;
   }
 }

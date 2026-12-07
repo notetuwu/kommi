@@ -86,6 +86,15 @@ function store(cm: Commission, addons: ChosenAddon[], change: number) {
 
 export const addExtra = (cm: Commission, extra: ChosenAddon) => store(cm, [...cm.addons, extra], extra.amount)
 
+/**
+ * A tip that came with a payment: it is listed with the extras and raises the price by as much, so
+ * what is still owed stays what it was before the tip.
+ */
+export function addTip(cm: Commission, tip: unknown) {
+  const amount = Number(tip)
+  if (Number.isInteger(amount) && amount > 0) addExtra(cm, { name: 'Tip', qty: 1, amount })
+}
+
 export const removeExtra = (cm: Commission, index: number) =>
   store(
     cm,

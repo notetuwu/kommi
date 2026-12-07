@@ -130,6 +130,10 @@ export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'
   set('--d-backdrop', picture(look.backgroundImageDark || look.backgroundImage))
   set('--backdrop-size', look.backgroundFit === 'tile' ? 'auto' : 'cover')
   set('--backdrop-position', look.backgroundFit === 'tile' ? null : `${look.backgroundX}% ${look.backgroundY}%`)
+  set(
+    '--backdrop-zoom',
+    look.backgroundFit === 'tile' || look.backgroundZoom === 100 ? null : String(look.backgroundZoom / 100),
+  )
   root.dataset.column = look.column
   root.dataset.columnLine = look.columnLine
   set('--backdrop-repeat', look.backgroundFit === 'tile' ? 'repeat' : 'no-repeat')

@@ -4,7 +4,7 @@ import type { SiteSettings } from '../../../../shared/types'
 import { api } from '../../../api'
 import { forgetAccount } from '../../../api/query'
 import { useSave } from '../../../api/save'
-import { Button, Switch } from '../../../ui'
+import { ask, Button, Switch } from '../../../ui'
 
 export interface Flip {
   key: 'open' | 'showQueue' | 'notifyClients' | 'confirmRequests' | 'lateExtras' | 'emoteSuggest'
@@ -91,8 +91,8 @@ export function SessionsCard() {
   }
 
   const logoutAll = useSave({ save: api.logoutAll, showsOwnError: true, onSaved: leave, onFailed: leave })
-  const askLogout = () => {
-    if (window.confirm('Log out on every device, including this one?')) logoutAll.mutate()
+  const askLogout = async () => {
+    if (await ask('Log out on every device, including this one?', 'Log out')) logoutAll.mutate()
   }
 
   return (

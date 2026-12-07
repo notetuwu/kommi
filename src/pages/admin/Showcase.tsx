@@ -1,24 +1,41 @@
 import { useQuery } from '@tanstack/react-query'
-import { Images, MessageSquareHeart, Plus } from 'lucide-react'
+import { ImagePlus, Images, MessageSquareHeart, Plus, Star } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSaveShowcase } from '../../api/save'
 import { Lightbox, UploadButton } from '../../pictures/images'
-import { piecesOf, toLightbox } from '../../pictures/pieces'
-import { Button, Empty, Loader } from '../../ui'
+import { isFeatured, type Piece, pieceKey, piecesOf, toLightbox } from '../../pictures/pieces'
+import { ask, Button, Empty, Loader } from '../../ui'
 import { MediaUploadButton } from './showcase/MediaCard'
 import { PieceGrid } from './showcase/PieceGrid'
 import { ReviewEditor, ReviewRow } from './showcase/Reviews'
 
+/** How many pieces fit at the top of the home page. The server holds to the same number. */
+const MAX_HIGHLIGHTS = 3
+
 export default function Showcase() {
   const { data } = useQuery(queries.showcase())
+  const room = MAX_HIGHLIGHTS - piecesOf(data?.works ?? [], data?.media ?? []).filter(isFeatured).length
   const [viewing, setViewing] = useState<number | null>(null)
   const [addingReview, setAddingReview] = useState(false)
 
   const upload = useSaveShowcase({
     save: api.addWorks,
     done: (_data, files: File[]) => (files.length === 1 ? 'Image added' : `${files.length} images added`),
+  })
+
+  /** Pictures added straight to the highlights: stored like any other, then starred, as far as there is room. */
+  const uploadHighlights = useSaveShowcase({
+    save: async (files: File[]) => {
+      const before = new Set((data?.works ?? []).map((work) => work.id))
+      let showcase = await api.addWorks(files)
+      const added = showcase.works.filter((work) => !before.has(work.id)).slice(0, room)
+
+      for (const work of added) showcase = await api.featurePiece({ key: `w${work.id}`, featured: true })
+      return showcase
+    },
+    done: 'Added to your highlights',
   })
 
   const rename = useSaveShowcase({
@@ -30,6 +47,20 @@ export default function Showcase() {
 
   if (!data) return <Loader />
   const pieces = piecesOf(data.works, data.media)
+  const highlights = pieces.filter(isFeatured)
+  const pastWork = pieces.filter((piece) => !isFeatured(piece))
+  /** A grid counts within its own section; the viewer goes through everything. */
+  const view = (piece: Piece) => setViewing(pieces.findIndex((other) => pieceKey(other) === pieceKey(piece)))
+  const grid = (section: Piece[]) => (
+    <PieceGrid
+      pieces={section}
+      onOpen={(index) => view(section[index])}
+      onTitle={(id, title) => rename.mutate({ id, title })}
+      onDelete={async (id) => {
+        if (await ask('Remove this image from your showcase?')) remove.mutate(id)
+      }}
+    />
+  )
 
   const pending = data.reviews.filter((r) => !r.approved)
   const published = data.reviews.filter((r) => r.approved)
@@ -46,6 +77,32 @@ export default function Showcase() {
       <div className="card pad">
         <div className="card-head">
           <h3>
+            <Star /> Highlights
+          </h3>
+          {room > 0 ? (
+            <UploadButton
+              onFiles={(files) => uploadHighlights.mutate(files)}
+              busy={uploadHighlights.isPending}
+              label="Add highlight"
+              room={room}
+            />
+          ) : (
+            <Button variant="secondary" size="sm" disabled title="Remove a highlight to add another">
+              <ImagePlus />
+              All {MAX_HIGHLIGHTS} in use
+            </Button>
+          )}
+        </div>
+        <p className="muted small" style={{ marginBottom: 12 }}>
+          Up to {MAX_HIGHLIGHTS} pictures for the top of your home page. They are separate from your past work: add them
+          here, and they are not shown again in the gallery. Without any, the example card is shown instead.
+        </p>
+        {highlights.length > 0 && grid(highlights)}
+      </div>
+
+      <div className="card pad">
+        <div className="card-head">
+          <h3>
             <Images /> Past work
           </h3>
           <div className="row">
@@ -53,25 +110,16 @@ export default function Showcase() {
             <UploadButton onFiles={(files) => upload.mutate(files)} busy={upload.isPending} label="Add images" />
           </div>
         </div>
-        {pieces.length === 0 ? (
+        {pastWork.length === 0 ? (
           <Empty icon={Images} title="No artwork yet">
-            Add a few finished pieces: pictures, or recordings and videos. The newest three pictures also appear at the
-            top of your home page.
+            Add finished pieces: pictures, or recordings and videos. They make up the gallery on your home page.
           </Empty>
         ) : (
           <>
             <p className="muted small" style={{ marginBottom: 12 }}>
-              Drag a piece to move it. Star up to three to show them at the top of your home page; without any stars,
-              the example card is shown there instead.
+              The gallery on your home page. Drag a piece to move it.
             </p>
-            <PieceGrid
-              pieces={pieces}
-              onOpen={setViewing}
-              onTitle={(id, title) => rename.mutate({ id, title })}
-              onDelete={(id) => {
-                if (window.confirm('Remove this image from your gallery?')) remove.mutate(id)
-              }}
-            />
+            {grid(pastWork)}
           </>
         )}
       </div>

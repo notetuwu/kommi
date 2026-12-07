@@ -3,7 +3,6 @@ import {
   cleanQuestions,
   kindSteps,
   MAIN_PROCESS,
-  MAX_PROCESSES,
   type Process,
   type SiteSettings,
   type WorkKind,
@@ -34,10 +33,6 @@ function addTypes(kind: WorkKind, fresh: boolean): number[] {
     })
   })()
 }
-
-/** Whether another process can be added for a kind, without going over the limit. */
-export const roomForKind = (settings: SiteSettings, kind: WorkKind) =>
-  settings.processes.some((process) => process.id === kind.key) || settings.processes.length < MAX_PROCESSES
 
 /** Applies a kind of work: its commission types, questions, stages and, unless added, its heading. */
 export function applyWorkKind(settings: SiteSettings, kind: WorkKind, mode: KindMode): SiteSettings {

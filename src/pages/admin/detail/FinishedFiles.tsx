@@ -4,7 +4,7 @@ import type { CommissionDetail } from '../../../../shared/types'
 import { adminFileUrl, api, MAX_FILE_BYTES, uploadFinishedFile } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
 import { formatBytes, timeAgo } from '../../../lib'
-import { Button, Switch, useToast } from '../../../ui'
+import { ask, Button, Switch, useToast } from '../../../ui'
 
 /** Final artwork and source files for the client to download from their tracking page. */
 /** What holding the files means for the client right now. */
@@ -123,8 +123,8 @@ export function FinishedFiles({ data }: { data: CommissionDetail }) {
               variant="ghost"
               size="icon"
               aria-label={`Delete ${file.name}`}
-              onClick={() => {
-                if (window.confirm(`Delete "${file.name}"? The client will no longer be able to download it.`)) {
+              onClick={async () => {
+                if (await ask(`Delete "${file.name}"? The client will no longer be able to download it.`)) {
                   remove.mutate(file.id)
                 }
               }}

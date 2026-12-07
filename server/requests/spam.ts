@@ -66,6 +66,8 @@ export interface PendingPayload {
   turn?: string
   /** Why it looked suspicious when it was sent. */
   flags?: Flag[]
+  /** The usage rights the client chose, as they read then. */
+  licence?: { name: string; body: string } | null
 }
 
 function cleanUpSpamData() {

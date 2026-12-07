@@ -2,37 +2,94 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(12px);
+  /* Solid on a phone: a blurred bar would hold the tabs, which are fixed to the bottom, inside itself. */
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .admin-bar .container {
   display: flex;
   align-items: center;
-  gap: 20px;
-  height: 62px;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 52px;
   max-width: 1320px;
 }
+/* On a phone the pages are tabs along the bottom of the screen, within reach of a thumb. */
 .admin-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
   display: flex;
-  gap: 2px;
-  margin-right: auto;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
 }
 .admin-nav a {
-  display: inline-flex;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 9px;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  height: 48px;
+  border-radius: 12px;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.66rem;
   font-weight: 600;
   text-decoration: none;
 }
 .admin-nav a svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
+}
+/* While something is being typed the tabs step aside: a phone would float them above its keyboard. */
+body:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea):focus) .admin-nav {
+  display: none;
+}
+/* Room below the page for the tabs, and for anything that sticks to the bottom of the screen. */
+body:has(.admin-nav) {
+  --tabs: calc(61px + env(safe-area-inset-bottom));
+}
+@media (min-width: 700px) {
+  .admin-bar {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .admin-bar .container {
+    justify-content: flex-start;
+    gap: 20px;
+    height: 62px;
+  }
+  .admin-nav,
+  body:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea):focus)
+    .admin-nav {
+    display: flex;
+  }
+  .admin-nav {
+    position: static;
+    gap: 2px;
+    margin-right: auto;
+    padding: 0;
+    border-top: 0;
+    background: none;
+  }
+  .admin-nav a {
+    flex: none;
+    flex-direction: row;
+    gap: 7px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 9px;
+    font-size: 0.9rem;
+  }
+  .admin-nav a svg {
+    width: 16px;
+    height: 16px;
+  }
+  body:has(.admin-nav) {
+    --tabs: 0px;
+  }
 }
 .admin-nav a:hover {
   color: var(--ink);
@@ -43,7 +100,12 @@
   background: var(--accent-soft);
 }
 .admin-main {
-  padding: 28px 0 80px;
+  padding: 20px 0 calc(40px + var(--tabs, 0px));
+}
+@media (min-width: 700px) {
+  .admin-main {
+    padding: 28px 0 80px;
+  }
 }
 .admin-main .container {
   max-width: 1320px;
@@ -54,7 +116,7 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin: 22px 0 26px;
 }
@@ -75,7 +137,7 @@
 }
 .stat .stat-value {
   margin-top: 6px;
-  font-size: 1.75rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -99,9 +161,22 @@ a.stat:hover {
 }
 .dash-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+}
+@media (min-width: 600px) {
+  .stat .stat-value {
+    font-size: 1.75rem;
+  }
+}
+@media (min-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .dash-grid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
 }
 .dash-col {
   display: flex;

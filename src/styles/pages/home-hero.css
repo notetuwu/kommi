@@ -1,5 +1,5 @@
 .hero {
-  padding: 64px 0 36px;
+  padding: 44px 0 52px;
   background:
     radial-gradient(
       620px 440px at 88% 8%,
@@ -14,9 +14,19 @@
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 56px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
   align-items: center;
+}
+/* Room for the heading and the pictures side by side. */
+@media (min-width: 900px) {
+  .hero {
+    padding: 64px 0 36px;
+  }
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 56px;
+  }
 }
 .hero h1 {
   font-size: clamp(2.6rem, 6vw, 4.4rem);
@@ -78,6 +88,7 @@
   }
 }
 .hero-demo {
+  display: none;
   position: relative;
   padding: 24px;
   border-radius: 22px;
@@ -89,69 +100,4 @@
   font-size: 1.3rem;
   font-weight: 600;
   margin: 10px 0 18px;
-}
-/* Up to three of the artist's pieces, laid out like prints on a desk. */
-.hero-collage {
-  position: relative;
-  height: 430px;
-}
-.hero-collage > * {
-  position: absolute;
-  overflow: hidden;
-  border: 6px solid var(--surface);
-  border-radius: 10px;
-  box-shadow: var(--shadow-lg);
-}
-.hero-collage > :nth-child(1) {
-  z-index: 2;
-  top: 2%;
-  left: 2%;
-  width: 60%;
-  height: 76%;
-  transform: rotate(-5deg);
-}
-.hero-collage > :nth-child(2) {
-  z-index: 1;
-  top: 12%;
-  right: 0;
-  width: 50%;
-  height: 60%;
-  transform: rotate(6deg);
-}
-.hero-collage > :nth-child(3) {
-  z-index: 3;
-  bottom: 0;
-  left: 32%;
-  width: 44%;
-  height: 46%;
-  transform: rotate(2deg);
-}
-.hero-collage.n1 > * {
-  top: 4%;
-  left: 14%;
-  width: 72%;
-  height: 92%;
-  transform: rotate(3deg);
-}
-.hero-collage.n2 > :nth-child(1) {
-  height: 84%;
-}
-.hero-collage.n2 > :nth-child(2) {
-  top: 20%;
-  height: 72%;
-}
-/* Each piece fills its frame: a picture, a video's first frame, or a recording's tile. */
-.collage-piece > img,
-.collage-piece .piece-video,
-.collage-piece .piece-video video {
-  display: block;
-}
-.collage-piece > img,
-.collage-piece .piece-video,
-.collage-piece .piece-video video,
-.collage-piece .piece-audio {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  object-fit: cover;
 }

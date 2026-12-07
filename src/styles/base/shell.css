@@ -12,10 +12,16 @@ body.has-backdrop .site-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   height: 64px;
+}
+.site-header .container > .row {
+  flex: none;
 }
 .site-nav {
   display: flex;
+  flex: 1;
+  min-width: 0;
   gap: 2px;
   margin-left: -12px;
 }
@@ -23,6 +29,7 @@ body.has-backdrop .site-footer {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: none;
   height: 36px;
   padding: 0 12px;
   border-radius: 999px;
@@ -30,6 +37,30 @@ body.has-backdrop .site-footer {
   font-size: 0.92rem;
   font-weight: 600;
   text-decoration: none;
+}
+/* A phone's header is the artist's name and the buttons. The links to the sections of the home page
+   need a wider screen; on a phone the sections are a swipe away. */
+.site-nav a.section-link {
+  display: none;
+}
+.site-name {
+  min-width: 0;
+  padding-left: 12px;
+  overflow: hidden;
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 36px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 600px) {
+  .site-nav a.section-link {
+    display: inline-flex;
+  }
+  .site-name {
+    display: none;
+  }
 }
 .site-nav a:hover {
   color: var(--ink);

@@ -2,7 +2,7 @@ import { UserRound } from 'lucide-react'
 import type { CommissionDetail } from '../../../../shared/types'
 import { api } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
-import { Button, CopyButton } from '../../../ui'
+import { ask, Button, CopyButton } from '../../../ui'
 
 /** Groups this commission with the client's others behind one private page. */
 export function ClientCard({ data }: { data: CommissionDetail }) {
@@ -30,8 +30,8 @@ export function ClientCard({ data }: { data: CommissionDetail }) {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => {
-              if (window.confirm('Take this commission off the client page?')) unlink.mutate()
+            onClick={async () => {
+              if (await ask('Take this commission off the client page?', 'Take it off')) unlink.mutate()
             }}
           >
             Remove

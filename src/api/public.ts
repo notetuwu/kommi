@@ -38,12 +38,13 @@ export const publicApi = {
   rights: (code: string) => send(open.rights[':code'].$get({ param: { code } })),
   showNames: (code: string, show: boolean) => send(track.rights.$post({ param: { code }, json: { show } })),
   submitReview: (code: string, input: ClientReviewInput) => send(track.review.$post({ param: { code }, json: input })),
-  paypalCreate: (code: string, amount: number) =>
-    send(track.paypal.orders.$post({ param: { code }, json: { amount } })),
+  paypalCreate: (code: string, amount: number, tip = 0) =>
+    send(track.paypal.orders.$post({ param: { code }, json: { amount, tip } })),
   paypalCapture: (code: string, orderId: string) =>
     send(track.paypal.orders[':orderId'].capture.$post({ param: { code, orderId } })),
   /** Starts a card payment; the answer says where to send the client. */
-  payByCard: (code: string, amount: number) => send(track.stripe.$post({ param: { code }, json: { amount } })),
+  payByCard: (code: string, amount: number, tip = 0) =>
+    send(track.stripe.$post({ param: { code }, json: { amount, tip } })),
   confirmCard: (code: string, sessionId: string) =>
     send(track.stripe[':sessionId'].$post({ param: { code, sessionId } })),
 }

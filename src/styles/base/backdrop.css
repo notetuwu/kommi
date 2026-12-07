@@ -1,24 +1,29 @@
 /* The picture behind the public pages, and the column and panels that lie on it. Values come from src/look/look.ts. */
 
-/* The background picture, behind everything, with the page colour laid over it as a veil. */
-body.has-backdrop::before,
-body.has-backdrop::after {
+/* The background picture, behind everything, with the page colour laid over it as a veil. Both belong to
+   #root, which cuts off what a zoomed picture would otherwise add to the page's width and length. */
+body.has-backdrop #root::before,
+body.has-backdrop #root::after {
   content: '';
   position: var(--backdrop-attachment, fixed);
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
-body.has-backdrop {
+body.has-backdrop #root {
   position: relative;
+  overflow: clip;
 }
-body.has-backdrop::before {
+body.has-backdrop #root::before {
   background-image: var(--backdrop);
   background-size: var(--backdrop-size, cover);
   background-repeat: var(--backdrop-repeat, no-repeat);
   background-position: var(--backdrop-position, center top);
+  /* Zoomed in towards the part of the picture that is kept in view. */
+  transform: scale(var(--backdrop-zoom, 1));
+  transform-origin: var(--backdrop-position, center top);
 }
-body.has-backdrop::after {
+body.has-backdrop #root::after {
   background: var(--bg);
   opacity: var(--veil, 0);
 }
@@ -54,15 +59,32 @@ body.has-backdrop .site-footer {
     mask-image: linear-gradient(90deg, transparent, #000 120px, #000 calc(100% - 120px), transparent);
   }
 }
-/* Floating: a rounded panel of its own, clear of the header and the footer. */
+/* Floating: a rounded panel of its own, clear of the header and the footer. On a phone it keeps close to
+   the screen's edge, so the picture frames the page without taking its width. */
 :root[data-column='floating'] body.has-backdrop #root > main {
-  width: calc(100% - 32px);
-  margin: 28px auto;
-  padding-bottom: 56px;
+  /* As tall as what is on it: a short page is a short panel, not a tall empty one. */
+  flex: 0 0 auto;
+  width: calc(100% - 16px);
+  margin: 12px auto;
+  padding-bottom: 40px;
+}
+:root[data-column='floating'] body.has-backdrop .site-footer {
+  margin-top: auto;
 }
 :root[data-column='floating'] body.has-backdrop #root > main::before {
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
+}
+/* The glow at the top of the home page follows the panel's rounded corners instead of poking out of them. */
+:root[data-column='floating'] body.has-backdrop .hero {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+@media (min-width: 600px) {
+  :root[data-column='floating'] body.has-backdrop #root > main {
+    width: calc(100% - 32px);
+    margin: 28px auto;
+    padding-bottom: 56px;
+  }
 }
 /* None: the picture runs behind everything, and only the panels cover it. */
 :root[data-column='none'] body.has-backdrop #root > main::before {

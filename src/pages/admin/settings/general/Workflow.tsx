@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { api } from '../../../../api'
 import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
-import { Button, Field } from '../../../../ui'
+import { Button, Field, Switch } from '../../../../ui'
 import type { LookProps } from '../look/Appearance'
 import { wholeNumber } from './Slots'
 
@@ -71,6 +71,12 @@ export function WorkflowCard({ form, setForm }: LookProps) {
           </Button>
         </div>
       )}
+      <Switch
+        checked={form.tips}
+        onChange={(tips) => setForm((f) => ({ ...f, tips }))}
+        title="Clients can add a tip"
+        description="When they pay by card or PayPal on their tracking page. A tip is listed with the extras of the commission."
+      />
     </div>
   )
 }

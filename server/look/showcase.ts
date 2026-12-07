@@ -1,5 +1,5 @@
 // The portfolio and the reviews, as the pages are sent them.
-import type { Review, Showcase, ShowcaseMedia, Work } from '../../shared/types'
+import type { Review, Showcase, ShowcaseMedia, TypeExample, Work } from '../../shared/types'
 import { db } from '../core/db'
 import type { Row } from '../core/http'
 
@@ -25,7 +25,7 @@ export const mapReview = (r: Row): Review => ({
 
 export const allWorks = () =>
   db
-    .prepare('SELECT * FROM works ORDER BY sort, id DESC')
+    .prepare('SELECT * FROM works WHERE example_of IS NULL ORDER BY sort, id DESC')
     .all()
     .map((r) => mapWork(r as Row))
 
@@ -38,6 +38,16 @@ export const allShowcaseMedia = (): ShowcaseMedia[] =>
     sort: r.sort ?? 0,
     featured: !!r.featured,
   }))
+
+/** The example pictures of every commission type, by the type's id, oldest first. */
+export function examplesByType(): Map<number, TypeExample[]> {
+  const rows = db.prepare('SELECT * FROM works WHERE example_of IS NOT NULL ORDER BY sort, id').all() as Row[]
+  const byType = new Map<number, TypeExample[]>()
+  for (const r of rows)
+    byType.set(r.example_of, [...(byType.get(r.example_of) ?? []), { id: r.id, width: r.width, height: r.height }])
+
+  return byType
+}
 
 /** The place for a new piece: before everything else. */
 export const firstPlace = () =>

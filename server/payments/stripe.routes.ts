@@ -9,6 +9,7 @@ import { overLimit } from '../core/security'
 import { validate } from '../core/validate'
 import { tellArtist } from '../mail/notify'
 import { getSettings } from '../site/settings'
+import { addTip } from '../tracking/extras'
 import { checkoutResult, createCheckout, stripeOn } from './stripe'
 
 /** Card payments on the tracking page, through Stripe Checkout. */
@@ -26,16 +27,18 @@ export const stripeApi = new Hono()
 
     const remaining = cm.price - cm.paid
     if (remaining <= 0) return fail(400, 'This commission is already paid in full.')
-    const { amount } = c.req.valid('json')
+    const { amount, tip: offered = 0 } = c.req.valid('json')
     if (amount < 100) return fail(400, 'The amount is too small to pay by card.')
     if (amount > remaining) return fail(400, 'That is more than what is left to pay.')
 
     const settings = getSettings()
+    // A tip is charged with the payment, and only where the artist takes tips.
+    const tip = settings.tips ? offered : 0
     const page = `${siteUrl(c)}/track/${cm.code}`
     let session: { id: string; url: string }
     try {
       session = await createCheckout({
-        cents: amount,
+        cents: amount + tip,
         currency: settings.currency,
         title: cm.title,
         brand: settings.artistName,
@@ -52,8 +55,8 @@ export const stripeApi = new Hono()
     }
 
     db.prepare(
-      'INSERT INTO stripe_sessions (session_id, commission_id, amount, currency, created_at) VALUES (?, ?, ?, ?, ?)',
-    ).run(session.id, cm.id, amount, settings.currency, now())
+      'INSERT INTO stripe_sessions (session_id, commission_id, amount, currency, created_at, tip) VALUES (?, ?, ?, ?, ?, ?)',
+    ).run(session.id, cm.id, amount + tip, settings.currency, now(), tip)
 
     return c.json({ url: session.url }, 201)
   })
@@ -105,6 +108,7 @@ export const stripeApi = new Hono()
           .prepare('UPDATE stripe_sessions SET payment_id = ? WHERE session_id = ? AND payment_id IS NULL')
           .run(Number(payment.lastInsertRowid), sessionId)
         if (!claimed.changes) db.prepare('DELETE FROM payments WHERE id = ?').run(payment.lastInsertRowid)
+        else addTip(cm, session.tip)
 
         return claimed.changes > 0
       })()

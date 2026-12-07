@@ -1,85 +1,10 @@
-/* Settings -> Appearance: the preview, the background pictures, the icon and the ready-made looks. */
-
-/* The small preview in Settings. */
-.backdrop-preview {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  overflow: hidden;
-  background: var(--bg) var(--backdrop) center top / cover no-repeat;
-  display: grid;
-  place-items: center;
-}
-.backdrop-preview::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-  opacity: var(--veil, 0);
-}
-.backdrop-preview.movable {
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-.backdrop-preview.movable:active {
-  cursor: grabbing;
-}
-/* The column the page lies on, in small: the same four kinds as on the real page (backdrop.css). */
-.backdrop-column {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 64%;
-  height: 100%;
-  pointer-events: none;
-}
-.backdrop-column.soft {
-  width: 76%;
-  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-}
-.backdrop-column.floating {
-  height: 84%;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
-}
-.backdrop-column.none {
-  background: none !important;
-}
-.backdrop-column.line-sides:not(.soft, .none) {
-  border-inline: 1px solid var(--line);
-}
-.backdrop-column.line-around:not(.soft, .none) {
-  border: 1px solid var(--line);
-}
-.backdrop-column .card {
-  width: 80%;
-  padding: 16px 18px;
-}
-.backdrop-move {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 0.55);
-  color: #fff;
-  font-size: 0.75rem;
-  pointer-events: none;
-}
-.backdrop-move svg {
-  width: 13px;
-  height: 13px;
-}
+/* Settings -> Appearance: the background pictures, the icon and the ready-made looks. */
 
 /* The two background pictures in Settings, one per mode. */
 .backdrop-slots {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* One under the other on a phone, side by side where both fit. */
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 14px;
 }
 .backdrop-slot {

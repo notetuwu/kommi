@@ -4,7 +4,7 @@ import { api } from '../../../api'
 import { queries } from '../../../api/queries'
 import { useSave } from '../../../api/save'
 import { useStages } from '../../../stages/stages'
-import { Button, Field } from '../../../ui'
+import { ask, Button, Field } from '../../../ui'
 import { NumberField } from './fields/fields'
 import { Section } from './fields/Section'
 import type { Editor } from './useEditor'
@@ -89,8 +89,8 @@ export function LayoutSettings({ editor, layout, onDeleted }: Props) {
             variant="danger"
             size="sm"
             loading={remove.isPending}
-            onClick={() => {
-              if (window.confirm(`Delete the layout "${layout.name}"? Its link stops working.`)) remove.mutate()
+            onClick={async () => {
+              if (await ask(`Delete the layout "${layout.name}"? Its link stops working.`)) remove.mutate()
             }}
           >
             <Trash2 />

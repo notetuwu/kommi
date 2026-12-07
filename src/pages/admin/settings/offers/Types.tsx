@@ -1,17 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { Pencil, Plus, Tags, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import type { CommissionType } from '../../../../../shared/types'
+import { addonFits, type CommissionType, processName, processOf, questionsFor } from '../../../../../shared/types'
 import { api } from '../../../../api'
 import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
 import { money } from '../../../../lib'
 import { useSite } from '../../../../site'
-import { Button, Loader } from '../../../../ui'
+import { ask, Button, Loader } from '../../../../ui'
 import { TypeEditor } from './TypeEditor'
 
 /** The kinds of commission on offer, each with a starting price. */
-export function TypesCard() {
+export function TypesCard({ onOpen }: { onOpen: (typeId: number) => void }) {
   const { site } = useSite()
   const { data: types } = useQuery(queries.types())
   const remove = useSave({
@@ -21,10 +21,24 @@ export function TypesCard() {
     done: 'Type deleted',
   })
 
-  const [editing, setEditing] = useState<CommissionType | 'new' | null>(null)
+  const [adding, setAdding] = useState(false)
 
-  const removeType = (type: CommissionType) => {
-    if (window.confirm(`Delete "${type.name}"? Existing commissions keep their type.`)) remove.mutate(type.id)
+  /** What goes with a type, in a few words; its page has the rest. */
+  const uses = (type: CommissionType): string => {
+    const { questions, processes } = site.settings
+    const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
+    const stages = processOf(processes, type.id)
+
+    return [
+      count(type.examples.length, 'example'),
+      count(questionsFor(questions, type.id).length, 'question'),
+      count(site.addons.filter((addon) => addonFits(addon, type.id)).length, 'extra'),
+      `${processName(stages, processes.indexOf(stages))} stages`,
+    ].join(' · ')
+  }
+
+  const removeType = async (type: CommissionType) => {
+    if (await ask(`Delete "${type.name}"? Existing commissions keep their type.`)) remove.mutate(type.id)
   }
 
   return (
@@ -34,23 +48,33 @@ export function TypesCard() {
           <h3>
             <Tags /> Commission types
           </h3>
-          <Button variant="secondary" size="sm" onClick={() => setEditing('new')}>
+          <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
             <Plus />
             Add type
           </Button>
         </div>
+        {types && types.length > 0 && (
+          <p className="muted small" style={{ marginBottom: 6 }}>
+            Open a type for its examples, questions, extras and stages.
+          </p>
+        )}
         {!types && <Loader />}
         {types?.length === 0 && <p className="muted small">No types yet. Add what you offer and a starting price.</p>}
         {types?.map((type) => (
-          <div key={type.id} className="line-item">
+          // biome-ignore lint/a11y/noStaticElementInteractions: the whole row opens the type for the mouse; its name is the button for the keyboard
+          // biome-ignore lint/a11y/useKeyWithClickEvents: see above
+          <div key={type.id} className="line-item opens" onClick={() => onOpen(type.id)}>
             <div className="grow">
-              <strong>{type.name}</strong>
+              <button type="button" className="text-link plain">
+                {type.name}
+              </button>
               {!type.active && (
                 <span className="chip" style={{ marginLeft: 8 }}>
                   Hidden
                 </span>
               )}
               <div className="muted small clamp1">{type.description || 'No description'}</div>
+              <div className="muted small">{uses(type)}</div>
             </div>
             {type.slots !== null && (
               <span className={`chip ${type.slotsLeft === 0 ? 'warn' : ''}`} title="Free slots of this type">
@@ -66,27 +90,33 @@ export function TypesCard() {
                 </>
               )}
             </span>
+            <Button variant="ghost" size="icon" style={{ opacity: 1 }} aria-label={`Open ${type.name}`}>
+              <Pencil />
+            </Button>
             <Button
               variant="ghost"
               size="icon"
-              style={{ opacity: 1 }}
-              aria-label={`Edit ${type.name}`}
-              onClick={() => setEditing(type)}
+              aria-label={`Delete ${type.name}`}
+              onClick={(e) => {
+                e.stopPropagation()
+                void removeType(type)
+              }}
             >
-              <Pencil />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label={`Delete ${type.name}`} onClick={() => removeType(type)}>
               <Trash2 />
             </Button>
           </div>
         ))}
       </div>
-      {editing && (
+      {adding && (
         <TypeEditor
-          type={editing === 'new' ? null : editing}
+          type={null}
           currency={site.settings.currency}
-          onClose={() => setEditing(null)}
-          onSaved={() => setEditing(null)}
+          onClose={() => setAdding(false)}
+          onSaved={(all) => {
+            setAdding(false)
+            // The new type is the one with the highest id: open it, to fill in the rest.
+            onOpen(Math.max(...all.map((one) => one.id)))
+          }}
         />
       )}
     </>

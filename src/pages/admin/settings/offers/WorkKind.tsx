@@ -4,7 +4,7 @@ import { type SiteSettings, workKind } from '../../../../../shared/types'
 import { api } from '../../../../api'
 import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
-import { Button } from '../../../../ui'
+import { ask, Button } from '../../../../ui'
 import { KindPicker } from '../../../setup/KindPicker'
 import { Choice } from '../LookParts'
 
@@ -70,9 +70,9 @@ export function WorkKindCard({ onApplied }: { onApplied: (settings: SiteSettings
               size="sm"
               disabled={!picked}
               loading={apply.isPending}
-              onClick={() => {
+              onClick={async () => {
                 const question = mode === 'add' ? `Add ${name} to what you offer?` : `Set the site up for ${name}?`
-                if (window.confirm(question)) apply.mutate({ kind: picked, mode })
+                if (await ask(question, mode === 'add' ? 'Add' : 'Set up')) apply.mutate({ kind: picked, mode })
               }}
             >
               {mode === 'add' ? 'Add' : 'Switch'}

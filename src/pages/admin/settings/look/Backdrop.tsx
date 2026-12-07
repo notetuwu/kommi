@@ -5,6 +5,7 @@ import { api } from '../../../../api'
 import { useSave } from '../../../../api/save'
 import { backdropUrl } from '../../../../look/look'
 import { coloursFromPictures } from '../../../../look/picture-colours'
+import { downloadTemplate } from '../../../../look/template'
 import { UploadButton } from '../../../../pictures/images'
 import { useSite } from '../../../../site'
 import { Button, useToast } from '../../../../ui'
@@ -62,6 +63,8 @@ export function BackdropCard({ form, setForm, preview, onPreview }: LookProps & 
     }
   }
 
+  const template = () => downloadTemplate(look).catch(() => toast('The template could not be made.', 'error'))
+
   /** One of the two pictures: what is there now, and the buttons to change it. */
   const slot = (mode: Mode) => {
     const own = mode === 'dark' ? look.backgroundImageDark : look.backgroundImage
@@ -116,10 +119,11 @@ export function BackdropCard({ form, setForm, preview, onPreview }: LookProps & 
       <p className="muted small">
         Shown behind your public pages, not in this dashboard. The page's panels sit in the middle of the screen, so the
         parts of a picture that matter belong at the sides.{' '}
-        <a href="/background-template.png" download style={{ fontWeight: 600 }}>
+        <button type="button" className="text-link" onClick={template}>
           <Download style={{ width: 13, height: 13, verticalAlign: -2 }} /> Download the template
-        </a>{' '}
-        and paint over it: it marks what stays visible. A picture 2560 pixels wide or more looks sharp on large screens.
+        </button>{' '}
+        and paint over it: it is made for the column you picked below, and marks what stays visible on a computer and on
+        a phone. A picture 2560 pixels wide or more looks sharp on large screens.
       </p>
       <div className="backdrop-slots">
         {slot('light')}

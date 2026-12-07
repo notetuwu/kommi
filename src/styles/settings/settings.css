@@ -1,10 +1,15 @@
 .type-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) 110px auto auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   align-items: center;
   padding: 10px 0;
   border-top: 1px solid var(--line);
+}
+@media (min-width: 900px) {
+  .type-row {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) 110px auto auto;
+  }
 }
 .color-field {
   display: flex;
@@ -53,17 +58,18 @@
 /* Settings: groups listed down the left, the open group on the right. */
 .settings-layout {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
   max-width: 1060px;
   margin: 0 auto;
 }
+/* On a phone the groups are a row to swipe through. */
 .settings-tabs {
-  position: sticky;
-  top: 84px;
-  display: grid;
+  display: flex;
   gap: 2px;
+  overflow-x: auto;
+  padding-bottom: 4px;
 }
 .settings-tabs button {
   display: flex;
@@ -77,6 +83,7 @@
   font: inherit;
   font-weight: 600;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
 .settings-tabs button svg {
@@ -92,18 +99,19 @@
   background: var(--accent-wash);
   color: var(--accent-ink);
 }
-@media (max-width: 800px) {
+@media (min-width: 800px) {
   .settings-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 28px;
   }
   .settings-tabs {
-    position: static;
-    display: flex;
-    overflow-x: auto;
-    padding-bottom: 4px;
+    position: sticky;
+    top: 84px;
+    display: grid;
+    overflow-x: visible;
+    padding-bottom: 0;
   }
   .settings-tabs button {
-    white-space: nowrap;
+    white-space: normal;
   }
 }

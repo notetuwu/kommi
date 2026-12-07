@@ -23,10 +23,7 @@ import { BackdropCard } from './settings/look/Backdrop'
 import { IconCard } from './settings/look/Icon'
 import { LookPreview } from './settings/look/Preview'
 import { ChangelogCards } from './settings/news/Changelog'
-import { AddonsCard } from './settings/offers/Addons'
-import { QuestionsCard } from './settings/offers/Questions'
-import { TypesCard } from './settings/offers/Types'
-import { WorkKindCard } from './settings/offers/WorkKind'
+import { OffersTab } from './settings/offers/OffersTab'
 import { AboutLayoutCard } from './settings/page/AboutLayout'
 import { BadgeCard } from './settings/page/Badge'
 import { DemoCardSettings } from './settings/page/DemoCardSettings'
@@ -36,7 +33,6 @@ import { LicencesCard } from './settings/page/Licences'
 import { PageForm } from './settings/page/PageForm'
 import { SettingsTabs, useSettingsTab } from './settings/SettingsTabs'
 import { SpamRulesCard } from './settings/spam/SpamRules'
-import { StagesCard } from './settings/stages/StagesCard'
 import { TABS } from './settings/tabs'
 import { useSettingsForm } from './settings/useSettingsForm'
 import TwoFactorCard from './TwoFactor'
@@ -104,18 +100,15 @@ export default function Settings() {
             </>
           )}
           {tab === 'offers' && (
-            <>
-              <TypesCard />
-              <AddonsCard lateExtras={form.lateExtras} toggle={toggle} />
-              <QuestionsCard form={form} setForm={setForm} />
-              <StagesCard form={form} setForm={setForm} />
-              <WorkKindCard
-                onApplied={(next) => {
-                  setSettings(next)
-                  setForm(next)
-                }}
-              />
-            </>
+            <OffersTab
+              form={form}
+              setForm={setForm}
+              toggle={toggle}
+              onApplied={(next) => {
+                setSettings(next)
+                setForm(next)
+              }}
+            />
           )}
           {tab === 'page' && (
             <>

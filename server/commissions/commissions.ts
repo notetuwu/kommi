@@ -8,7 +8,7 @@ import { removeFile } from '../files/files'
 import { removeImage, type storeReference } from '../files/images'
 import { isBlocked } from '../requests/spam'
 import { extraRequests } from '../tracking/extras'
-import { licenceOn } from '../tracking/licences'
+import { licenceOn, setLicence } from '../tracking/licences'
 import { clientByContact, clientLink, normContact } from './clients'
 import { filesOf, mapAttachment, mapCommission, mapPayment, updatesOf } from './model'
 
@@ -95,6 +95,8 @@ export function insertCommission(input: {
   shipping?: { address: string; fee: number }
   /** Why a request from the public form looks suspicious. */
   flags?: Flag[]
+  /** The usage rights the client chose on the request form. */
+  licence?: { name: string; body: string } | null
 }): { id: number; code: string } {
   const code = newTrackingCode()
   const stamp = now()
@@ -126,7 +128,10 @@ export function insertCommission(input: {
       JSON.stringify(input.flags ?? []),
     )
 
-  return { id: Number(result.lastInsertRowid), code }
+  const id = Number(result.lastInsertRowid)
+  if (input.licence) setLicence(id, input.licence)
+
+  return { id, code }
 }
 
 export type StoredReference = Awaited<ReturnType<typeof storeReference>> & { name: string }

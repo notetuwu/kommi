@@ -16,6 +16,7 @@ export const settingsSchema = z.object({
   bio: paragraphs(2000),
   contact: line(200),
   terms: paragraphs(6000),
+  confirmations: paragraphs(20000),
   open: keep,
   showQueue: keep,
   currency: line(3),
@@ -35,6 +36,7 @@ export const settingsSchema = z.object({
   requestLimit: keepNumber(0, 20),
   autoGuard: keep,
   depositPercent: keepNumber(0, 100),
+  tips: z.boolean().optional(),
   revisionRounds: keepNumber(0, 20),
   lateExtras: keep,
   emoteSuggest: keep,
@@ -90,6 +92,7 @@ export type TypeInput = z.input<typeof typeSchema>
 export const addonSchema = z.object({
   name: requiredLine(80, 'Give the extra a name.'),
   description: line(200),
+  prompt: line(120),
   price: cents('Price').optional(),
   percent: whole(0, 500, 0).optional(),
   multiple: z.boolean().optional(),

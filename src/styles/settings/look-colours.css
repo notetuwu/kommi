@@ -20,6 +20,7 @@
 .palette-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
   min-height: 34px;
@@ -27,6 +28,7 @@
 }
 .palette-head > span {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
 }
@@ -53,18 +55,13 @@
 /* Unsaved changes, pinned to the bottom of Settings. */
 .save-bar {
   position: sticky;
-  bottom: 16px;
+  bottom: calc(16px + var(--tabs, 0px));
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
   box-shadow: var(--shadow-lg);
   z-index: 5;
-}
-@media (max-width: 600px) {
-  .backdrop-slots {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* The finer colours of a mode, and what is hard to read with the ones picked. */

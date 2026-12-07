@@ -9,6 +9,7 @@ import { overLimit } from '../core/security'
 import { validate } from '../core/validate'
 import { tellArtist } from '../mail/notify'
 import { getSettings } from '../site/settings'
+import { addTip } from '../tracking/extras'
 import { captureOrder, createOrder, PaypalError, paypalClientId } from './paypal'
 
 /** PayPal Checkout on the tracking page. */
@@ -27,15 +28,17 @@ export const paypalApi = new Hono()
     // Worked out fresh each time, so a price that was raised later simply leaves more to pay.
     const remaining = cm.price - cm.paid
     if (remaining <= 0) return fail(400, 'This commission is already paid in full.')
-    const { amount } = c.req.valid('json')
+    const { amount, tip: offered = 0 } = c.req.valid('json')
     if (amount < 100) return fail(400, 'The amount is too small to pay with PayPal.')
     if (amount > remaining) return fail(400, 'That is more than what is left to pay.')
 
     const settings = getSettings()
+    // A tip is charged with the payment, and only where the artist takes tips.
+    const tip = settings.tips ? offered : 0
     let orderId: string
     try {
       orderId = await createOrder({
-        cents: amount,
+        cents: amount + tip,
         currency: settings.currency,
         description: cm.title,
         reference: `commission-${cm.id}`,
@@ -47,8 +50,8 @@ export const paypalApi = new Hono()
     }
 
     db.prepare(
-      'INSERT INTO paypal_orders (order_id, commission_id, amount, currency, created_at) VALUES (?, ?, ?, ?, ?)',
-    ).run(orderId, cm.id, amount, settings.currency, now())
+      'INSERT INTO paypal_orders (order_id, commission_id, amount, currency, created_at, tip) VALUES (?, ?, ?, ?, ?, ?)',
+    ).run(orderId, cm.id, amount + tip, settings.currency, now(), tip)
 
     return c.json({ id: orderId }, 201)
   })
@@ -129,6 +132,7 @@ export const paypalApi = new Hono()
           Number(payment.lastInsertRowid),
           orderId,
         )
+        addTip(cm, order.tip)
 
         return true
       })()

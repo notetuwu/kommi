@@ -1,81 +1,10 @@
-.stepper {
-  display: grid;
-  /* One column per step: a site can leave stages out. */
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-}
-.stepper .s {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.stepper .s::before {
-  content: '';
-  position: absolute;
-  top: 18px;
-  right: 50%;
-  width: 100%;
-  height: 2px;
-  background: var(--line);
-}
-.stepper .s:first-child::before {
-  display: none;
-}
-.stepper .s .node {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 2px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--muted);
-  transition: all 0.2s ease;
-}
-.stepper .s .node svg {
-  width: 17px;
-  height: 17px;
-}
-.stepper .s.done::before,
-.stepper .s.current::before {
-  background: var(--accent);
-}
-.stepper .s.done .node {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.stepper .s.current {
-  color: var(--ink);
-}
-.stepper .s.current .node {
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
-}
-.stepper.compact .s span {
-  display: none;
-}
-button.s {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-button.s:hover .node {
-  border-color: var(--accent);
-}
-
 .track-hero {
-  padding: 28px;
+  padding: 18px;
+}
+@media (min-width: 600px) {
+  .track-hero {
+    padding: 28px;
+  }
 }
 .track-hero h1 {
   font-size: clamp(1.7rem, 4vw, 2.3rem);
@@ -116,10 +45,15 @@ button.s:hover .node {
 }
 .track-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin-top: 16px;
   align-items: start;
+}
+@media (min-width: 900px) {
+  .track-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
 }
 .kv {
   display: flex;
@@ -178,4 +112,38 @@ button.s:hover .node {
   margin-bottom: 2px;
   color: var(--muted);
   font-size: 0.8rem;
+}
+/* A tip on top of a payment: none, a share, or an amount of the client's own. */
+.tip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.tip-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.tip-options button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tip-options button[aria-pressed='true'],
+.tip-options .input[data-on='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.tip-options .input {
+  grid-column: 1 / -1;
+  min-height: 40px;
 }

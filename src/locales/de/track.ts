@@ -30,6 +30,11 @@ export const track: Locale['track'] = {
     download: 'Herunterladen',
   },
   payment: {
+    tip: 'Trinkgeld geben?',
+    noTip: 'Kein Trinkgeld',
+    ownTip: 'Eigener Betrag ({{currency}})',
+    withTip: '{{amount}} mit Trinkgeld.',
+    tipNumber: 'Gib das Trinkgeld als Zahl ein, etwa {{example}}.',
     title: 'Bezahlung',
     noPrice: 'Der Preis erscheint hier, sobald wir die Details geklärt haben.',
     price: 'Preis',

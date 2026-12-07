@@ -27,6 +27,11 @@ export const track = {
     download: 'Download',
   },
   payment: {
+    tip: 'Add a tip?',
+    noTip: 'No tip',
+    ownTip: 'Own amount ({{currency}})',
+    withTip: '{{amount}} with the tip.',
+    tipNumber: 'Enter the tip as a number, like {{example}}.',
     title: 'Payment',
     noPrice: 'The price will appear here once we have agreed on the details.',
     price: 'Price',
