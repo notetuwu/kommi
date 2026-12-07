@@ -49,6 +49,8 @@ export interface SiteSettings {
   depositPercent: number
   /** Clients can add a tip when they pay online. */
   tips: boolean
+  /** The tracking page offers to find another way to pay, for clients none of the set up ones work for. */
+  otherWays: boolean
   /** Rounds of changes included in a commission. 0 means they are not counted. */
   revisionRounds: number
   /** Clients can ask for extras while their commission is running. */
@@ -98,6 +100,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   autoGuard: false,
   depositPercent: 0,
   tips: true,
+  otherWays: true,
   revisionRounds: 0,
   lateExtras: true,
   emoteSuggest: true,

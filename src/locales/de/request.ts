@@ -26,7 +26,6 @@ export const request: Locale['request'] = {
   required: 'Erforderlich',
   username: 'Benutzername',
   payTitle: 'So kannst du bezahlen',
-  payCard: 'Karte',
   payLater:
     'Jetzt wird nichts bezahlt. Sobald deine Anfrage angenommen ist, bezahlst du über deine private Seite zum Auftrag.',
   payDeposit: 'Vor Arbeitsbeginn ist eine Anzahlung von {{percent}} % fällig.',

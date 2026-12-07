@@ -114,14 +114,21 @@
   flex-direction: column;
   gap: 8px;
 }
-.pay-preview .chip {
-  display: inline-flex;
-  align-items: center;
+/* The ways to pay, as the marks a shop shows at its checkout: white in the light and the dark theme. */
+.pay-marks {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
-.pay-preview .chip svg {
-  width: 14px;
-  height: 14px;
+.pay-marks svg {
+  width: 46px;
+  height: 29px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.card > .pay-marks {
+  margin-top: 16px;
 }
 /* The end of the first step: the terms, what is confirmed and the way on. On a screen with room it stays
    at the bottom of the window, so a type with many examples does not push it out of sight. */

@@ -2,6 +2,7 @@ import { Send } from 'lucide-react'
 import type { CommissionType, Question } from '../../../shared/types'
 import { t } from '../../i18n'
 import { Button, FormError } from '../../ui'
+import { PayMarks } from './PayMarks'
 
 interface Filled {
   /** The form's fields as they are now. */
@@ -52,6 +53,7 @@ export function SendBlock({ ready, sending, uploading, error }: Props) {
         {sending && uploading ? t('request.uploading') : t('request.send')}
       </Button>
       <span className="muted small">{ready ? t('request.note') : t('request.fillFirst')}</span>
+      <PayMarks />
     </div>
   )
 }

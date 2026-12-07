@@ -7,6 +7,7 @@ import { formatDate, money } from '../../lib'
 import { PayPalCheckout } from '../../services/paypal'
 import { useSite } from '../../site'
 import { Button, PayBar } from '../../ui'
+import { PayMarks } from '../request/PayMarks'
 import { CardPayButton } from './CardPay'
 import { Tip } from './Tip'
 
@@ -24,7 +25,7 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
   const { site } = useSite()
   /** PayPal's buttons take up a lot of room, so they only appear once the client wants to pay. */
   const [paying, setPaying] = useState(false)
-  const { currency, paypalMe } = site.settings
+  const { currency, paypalMe, contact } = site.settings
   const stopped = data.status === 'declined' || data.status === 'cancelled'
   /** What is still missing from the deposit. While that is open, it is the amount offered to pay first. */
   const depositOwing = Math.max(0, data.deposit - data.paid)
@@ -33,6 +34,7 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
   const toPay = depositOwing || owed
   const [tip, setTip] = useState(0)
   /** A tip can be added where money is taken on this page and the artist takes tips. */
+  const payable = owed > 0 && !stopped && (!!site.paypalClientId || site.stripe || !!paypalMe)
   const takesTips = site.settings.tips && (!!site.paypalClientId || site.stripe) && owed > 0 && !stopped
 
   return (
@@ -91,6 +93,7 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
               </span>
             </div>
           )}
+          {owed > 0 && !stopped && !paying && <PayMarks />}
           {takesTips && <Tip amount={toPay} currency={currency} value={tip} onChange={setTip} />}
           {site.paypalClientId && owed > 0 && !stopped && !paying && (
             <Button block style={{ marginTop: 16 }} onClick={() => setPaying(true)}>
@@ -136,6 +139,11 @@ export function PaymentCard({ data, remaining, justPaid, onPaid }: Props) {
                 {t('track.payment.depositHint')}
               </p>
             </>
+          )}
+          {payable && contact && site.settings.otherWays && (
+            <p className="muted small" style={{ marginTop: 12 }}>
+              {t('track.payment.noneWork', { contact })}
+            </p>
           )}
         </>
       )}

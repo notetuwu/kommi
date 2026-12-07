@@ -25,7 +25,6 @@ export const request = {
   required: 'Required',
   username: 'Username',
   payTitle: 'How you can pay',
-  payCard: 'Card',
   payLater: 'Nothing is paid now. Once your request is accepted, you pay from your private tracking page.',
   payDeposit: 'A deposit of {{percent}}% is due before work starts.',
   fillFirst: 'Fill in everything that is required to send your request.',

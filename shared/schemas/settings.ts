@@ -37,6 +37,7 @@ export const settingsSchema = z.object({
   autoGuard: keep,
   depositPercent: keepNumber(0, 100),
   tips: z.boolean().optional(),
+  otherWays: z.boolean().optional(),
   revisionRounds: keepNumber(0, 20),
   lateExtras: keep,
   emoteSuggest: keep,

@@ -77,6 +77,12 @@ export function WorkflowCard({ form, setForm }: LookProps) {
         title="Clients can add a tip"
         description="When they pay by card or PayPal on their tracking page. A tip is listed with the extras of the commission."
       />
+      <Switch
+        checked={form.otherWays}
+        onChange={(otherWays) => setForm((f) => ({ ...f, otherWays }))}
+        title="Offer to find another way to pay"
+        description="Under the ways to pay on the tracking page: a line asking clients to write to you if none of them work for them, such as where PayPal or their card is not accepted. Needs a contact address."
+      />
     </div>
   )
 }
