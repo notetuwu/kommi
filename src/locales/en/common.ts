@@ -16,6 +16,8 @@ export const common = {
     queued: 'In queue',
     sketch: 'Sketch',
     in_progress: 'In progress',
+    refining: 'Refining',
+    detailing: 'Details',
     finishing: 'Final touches',
     completed: 'Completed',
     declined: 'Declined',

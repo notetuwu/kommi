@@ -11,6 +11,7 @@ export * from './emotes'
 export * from './languages'
 export * from './licences'
 export * from './look'
+export * from './processes'
 export * from './public'
 export * from './questions'
 export * from './settings'
@@ -97,6 +98,8 @@ export interface Commission {
   clientName: string
   clientContact: string
   typeName: string
+  /** Id of the process (set of stages) its type follows; see shared/processes.ts. */
+  process: string
   title: string
   description: string
   refs: string

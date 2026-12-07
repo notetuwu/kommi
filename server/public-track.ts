@@ -13,6 +13,7 @@ export function publicTrack(cm: Commission): PublicTrack {
     code: cm.code,
     clientName: cm.clientName.split(/\s+/)[0] ?? '',
     typeName: cm.typeName,
+    process: cm.process,
     title: cm.title,
     status: cm.status,
     // The starting price is only an estimate until the request has been accepted.

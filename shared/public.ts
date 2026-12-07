@@ -14,6 +14,7 @@ export interface ClientPage {
     code: string
     title: string
     typeName: string
+    process: string
     status: Status
     price: number | null
     paid: number
@@ -65,6 +66,7 @@ export interface Showcase {
 export interface QueueItem {
   label: string
   typeName: string
+  process: string
   status: Status
 }
 
@@ -106,6 +108,8 @@ export interface PublicTrack {
   code: string
   clientName: string
   typeName: string
+  /** Id of the process (set of stages) its type follows. */
+  process: string
   title: string
   status: Status
   price: number | null

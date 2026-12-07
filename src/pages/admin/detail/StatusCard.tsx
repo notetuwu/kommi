@@ -6,7 +6,7 @@ import { Button, Stepper } from '../../../ui'
 /** The row of steps for moving a commission along, or the way back for one that was stopped. */
 export function StatusCard({ data, setStatus }: { data: CommissionDetail; setStatus: (status: Status) => void }) {
   const stopped = data.status === 'declined' || data.status === 'cancelled'
-  const stages = useStages()
+  const stages = useStages(data.process)
   return (
     <div className="card pad status-card">
       {stopped ? (
@@ -19,7 +19,7 @@ export function StatusCard({ data, setStatus }: { data: CommissionDetail; setSta
         </div>
       ) : (
         <>
-          <Stepper status={data.status} onPick={(s) => setStatus(s)} />
+          <Stepper status={data.status} process={data.process} onPick={(s) => setStatus(s)} />
           <div className="row between wrap" style={{ marginTop: 18 }}>
             <span className="muted small">Click a step to update the status. The client sees it straight away.</span>
             <Button

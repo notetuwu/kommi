@@ -19,6 +19,7 @@ import { mediaResponse } from '../media'
 import { mapCommission } from '../model'
 import { tellArtist } from '../notify'
 import { paypalClientId } from '../paypal'
+import { processFor } from '../processes'
 import { overLimit } from '../security'
 import { firstName, getSettings, sendTemplate } from '../settings'
 import { allShowcaseMedia, allWorks } from '../showcase'
@@ -42,7 +43,12 @@ export const siteApi = new Hono()
           const row = r as Row
           // Only an initial is public, never the client's full name.
           const initial = [...String(row.client_name).trim()][0]?.toUpperCase() ?? '?'
-          return { label: `${initial}.`, typeName: row.type_name, status: row.status }
+          return {
+            label: `${initial}.`,
+            typeName: row.type_name,
+            process: processFor(row.type_name, settings).id,
+            status: row.status,
+          }
         })
     }
     const reviews: PublicReview[] = db
@@ -102,6 +108,7 @@ export const siteApi = new Hono()
         code: cm.code,
         title: cm.title,
         typeName: cm.typeName,
+        process: cm.process,
         status: cm.status,
         price: cm.status === 'requested' ? null : cm.price,
         paid: cm.paid,

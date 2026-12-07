@@ -59,28 +59,17 @@ export function TypeEditor({ type, currency, onClose, onSaved }: Props) {
     <Modal title={type ? 'Edit type' : 'New commission type'} onClose={onClose}>
       <form className="stack" onSubmit={form.handleSubmit((values) => save.mutate(values))}>
         <div className="form-grid">
-          <Field label="Name">
+          <Field label="Name" className="full">
             <input className="input" {...form.register('name')} maxLength={80} autoFocus placeholder="e.g. Half body" />
           </Field>
           <Field label={`Starting price (${currency})`}>
             <input className="input" {...form.register('price')} inputMode="decimal" placeholder="0" />
           </Field>
+          <Field label="Slots" optional hint="How many you take at once.">
+            <input className="input" {...form.register('slots')} inputMode="numeric" placeholder="No limit" />
+          </Field>
           <Field label="Description" optional className="full">
             <textarea className="input" data-emotes {...form.register('description')} maxLength={400} rows={3} />
-          </Field>
-          <Field
-            label="Slots"
-            optional
-            className="full"
-            hint="How many of this type you take at once. When they are taken the type shows as full until one is finished or declined. Empty means no limit."
-          >
-            <input
-              className="input"
-              style={{ maxWidth: 160 }}
-              {...form.register('slots')}
-              inputMode="numeric"
-              placeholder="No limit"
-            />
           </Field>
         </div>
         <Controller

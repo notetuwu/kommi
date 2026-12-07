@@ -1,5 +1,5 @@
 import type { Question } from './questions'
-import type { Step, WorkStage } from './steps'
+import { DEFAULT_STEPS, type Step, type Steps, WORK_STAGES, type WorkStage } from './steps'
 
 /* Starting points for different kinds of work: commission types, questions for the request form, names
    for the stages and a heading for the home page. Picked during setup, or later in Settings. */
@@ -170,11 +170,29 @@ export const WORK_KINDS: WorkKind[] = [
       },
     ],
     steps: {
-      sketch: { name: 'Blockout', icon: 'box' },
+      sketch: { name: 'Blockout', about: 'The rough shapes and proportions.', icon: 'box' },
       in_progress: { name: 'Modelling', icon: 'shapes' },
-      finishing: { name: 'Textures', icon: 'palette' },
+      refining: {
+        name: 'Retopology',
+        about: 'A clean mesh, ready to be textured and moved.',
+        icon: 'wrench',
+        on: true,
+      },
+      detailing: { name: 'Textures', icon: 'palette', on: true },
+      finishing: {
+        name: 'Rigging & export',
+        about: 'Rigged where needed, and exported in the formats asked for.',
+        icon: 'layers',
+      },
     },
   },
 ]
 
 export const workKind = (key: string): WorkKind | undefined => WORK_KINDS.find((kind) => kind.key === key)
+
+/** A kind's stages in full: what it names, on top of the standard ones. */
+export function kindSteps(kind: WorkKind): Steps {
+  const steps = { ...DEFAULT_STEPS }
+  for (const stage of WORK_STAGES) steps[stage] = { ...DEFAULT_STEPS[stage], ...kind.steps[stage] }
+  return steps
+}

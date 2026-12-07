@@ -4,10 +4,12 @@ import { type EmailKey, type EmailOverrides, type EmailText, emailTemplate } fro
 import {
   type Commission,
   cleanDemo,
+  cleanProcesses,
   cleanQuestions,
-  cleanSteps,
   DEFAULT_SETTINGS,
+  processById,
   type SiteSettings,
+  stageLabel,
   storedLook,
 } from '../shared/types'
 import { db } from './db'
@@ -19,14 +21,15 @@ export function getSettings(): SiteSettings {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'site'").get() as Row | undefined
   if (!row) return DEFAULT_SETTINGS
   try {
-    const stored = JSON.parse(row.value) as Partial<SiteSettings>
+    // Sites saved before there were processes have their stages under `steps`, which becomes the first.
+    const { steps, ...stored } = JSON.parse(row.value) as Partial<SiteSettings> & { steps?: unknown }
     // Settings added in a newer version get their standard value on sites set up before it.
     return {
       ...DEFAULT_SETTINGS,
       ...stored,
       look: storedLook(stored.look),
       questions: cleanQuestions(stored.questions),
-      steps: cleanSteps(stored.steps),
+      processes: cleanProcesses(stored.processes, steps),
       demo: cleanDemo(stored.demo),
     }
   } catch {
@@ -72,6 +75,7 @@ export function notifyClient(c: Context, cm: Commission, key: EmailKey, extra: R
     title: cm.title,
     link: `${siteUrl(c)}/track/${cm.code}`,
     artist: settings.artistName,
+    stage: stageLabel(cm.status, processById(settings.processes, cm.process).steps),
     ...extra,
   })
 }

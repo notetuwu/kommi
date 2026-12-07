@@ -1,12 +1,19 @@
 import { type DragEvent, useState } from 'react'
 import { Link } from 'react-router'
-import type { Commission, Status } from '../../../../shared/types'
+import {
+  type Commission,
+  pipelineOf,
+  processById,
+  type Status,
+  stageLabel,
+  WORK_STAGES,
+} from '../../../../shared/types'
 import { money } from '../../../lib'
-import { useStages } from '../../../stages'
-import { DueTag, PayBar, StatusBadge } from '../../../ui'
+import { useProcesses } from '../../../stages'
+import { DueTag, PayBar, StatusBadge, showToast } from '../../../ui'
 
 const COMPLETED_ON_BOARD = 6
-const ORDER: Status[] = ['queued', 'sketch', 'in_progress', 'finishing', 'completed']
+const ORDER: Status[] = ['queued', ...WORK_STAGES, 'completed']
 
 interface Props {
   searched: Commission[]
@@ -20,22 +27,38 @@ interface Props {
 export function Board({ searched, currency, setStatus, onMore }: Props) {
   const [dragId, setDragId] = useState<number | null>(null)
   const [overColumn, setOverColumn] = useState<Status | null>(null)
-  const stages = useStages()
-  // A stage that is switched off keeps its column while a commission is still in it.
-  const used = stages.pipeline()
-  const columns = ORDER.filter((status) => used.includes(status) || searched.some((c) => c.status === status))
+  const processes = useProcesses()
+  const stepsOf = (c: Commission) => processById(processes, c.process).steps
+  // A column for every stage some process uses. One switched off keeps its column while a commission is in it.
+  const columns = ORDER.filter(
+    (status) =>
+      processes.some((process) => pipelineOf(process.steps).includes(status)) ||
+      searched.some((c) => c.status === status),
+  )
+  /** A column is headed with every name its stage has, as different kinds of work call it differently. */
+  const namesOf = (status: Status) => [
+    ...new Set(
+      processes
+        .filter((process) => pipelineOf(process.steps).includes(status))
+        .map((process) => stageLabel(status, process.steps)),
+    ),
+  ]
 
   const onDrop = (e: DragEvent, status: Status) => {
     e.preventDefault()
     setOverColumn(null)
     const id = Number(e.dataTransfer.getData('text/plain'))
     const commission = searched.find((c) => c.id === id)
-    if (commission && commission.status !== status) void setStatus(id, status)
+    if (!commission || commission.status === status) return
+    if (!pipelineOf(stepsOf(commission)).includes(status))
+      return showToast(`"${commission.typeName}" does not go through this stage.`, 'error')
+    void setStatus(id, status)
   }
 
   return (
     <div className="board">
       {columns.map((status) => {
+        const names = namesOf(status)
         let cards = searched.filter((c) => c.status === status)
         let hidden = 0
         if (status === 'completed') {
@@ -48,7 +71,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
         return (
           <section
             key={status}
-            aria-label={stages.label(status)}
+            aria-label={names.join(' / ') || stageLabel(status, processes[0].steps)}
             className={`col ${overColumn === status ? 'over' : ''}`}
             onDragOver={(e) => {
               e.preventDefault()
@@ -60,7 +83,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
             onDrop={(e) => onDrop(e, status)}
           >
             <div className="col-head">
-              <StatusBadge status={status} />
+              <StatusBadge status={status} label={names.join(' / ')} />
               <span className="muted small tnum">{cards.length + hidden}</span>
             </div>
             {cards.map((c) => (
@@ -88,6 +111,7 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
                 <div className="meta">
                   <span className="clamp1">{c.clientName}</span>
                   {c.typeName && <span className="chip">{c.typeName}</span>}
+                  {names.length > 1 && <span className="chip">{stageLabel(status, stepsOf(c))}</span>}
                 </div>
                 {c.price !== null && <PayBar paid={c.paid} price={c.price} />}
                 <div className="meta">

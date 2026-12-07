@@ -14,6 +14,7 @@ import { storedAnswers } from '../shared/types'
 import { db } from './db'
 import type { Row } from './http'
 import { pinsOf } from './pins'
+import { processFor } from './processes'
 import { getSettings } from './settings'
 
 export const mapType = (r: Row): CommissionType => ({
@@ -74,6 +75,7 @@ export const mapCommission = (r: Row, settings: SiteSettings = getSettings()): C
   clientName: r.client_name,
   clientContact: r.client_contact,
   typeName: r.type_name,
+  process: processFor(r.type_name, settings).id,
   title: r.title,
   description: r.description,
   refs: r.refs,

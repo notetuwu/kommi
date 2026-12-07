@@ -5,6 +5,7 @@ import { asHtml } from '../../shared/email-html'
 import { EMAIL_TEMPLATES, type EmailOverrides } from '../../shared/emails'
 import { emailTextsSchema, testEmailSchema } from '../../shared/schemas/emails'
 import { imagesSchema } from '../../shared/schemas/request'
+import { STATUSES, type Status, stageLabel } from '../../shared/types'
 import { MIN } from '../config'
 import { db } from '../db'
 import { cleanHtml, renderEmail } from '../email-html'
@@ -17,6 +18,11 @@ import { overLimit } from '../security'
 import { emailOverrides, getSettings } from '../settings'
 import { takesUpload, validate } from '../validate'
 
+/** For a test email about a stage: that stage as the first process names it. */
+const exampleStage = (key: string) => {
+  const status = key.replace(/^status_/, '') as Status
+  return stageLabel(STATUSES.includes(status) ? status : 'sketch', getSettings().processes[0].steps)
+}
 /** The wording of the emails clients get. */
 export const emailApi = new Hono<AdminEnv>()
   .get('/admin/emails', (c) => c.json(emailOverrides()))
@@ -70,6 +76,7 @@ export const emailApi = new Hono<AdminEnv>()
       from: '1 August 2027',
       to: '14 August 2027',
       due: 'Your commission is now expected on 28 August 2027.',
+      stage: exampleStage(data.key),
       ...(data.key === 'waitlist' ? { unsubscribe: `${siteUrl(c)}/waitlist/leave/example` } : {}),
     }
     const mail = renderEmail(

@@ -5,9 +5,12 @@ import { useStages } from '../stages'
 
 export { STATUS_ICON } from '../status-icons'
 
-/** A stage as a small tag. `label` replaces its name, as on the home page's example card. */
-export function StatusBadge({ status, label }: { status: Status; label?: string }) {
-  const stages = useStages()
+/**
+ * A stage as a small tag, named as the commission's process names it. `label` replaces its name, as on the
+ * home page's example card.
+ */
+export function StatusBadge({ status, label, process }: { status: Status; label?: string; process?: string }) {
+  const stages = useStages(process)
   return (
     <span className={`badge s-${status}`}>
       <span className="dot" />
@@ -42,17 +45,19 @@ export function DueTag({ date, done }: { date: string | null; done?: boolean }) 
   )
 }
 
-/** Progress through the pipeline. Pass onPick to make the steps clickable. */
+/** Progress through the stages of a commission's process. Pass onPick to make the steps clickable. */
 export function Stepper({
   status,
+  process,
   onPick,
   compact,
 }: {
   status: Status
+  process?: string
   onPick?: (status: Status) => void
   compact?: boolean
 }) {
-  const stages = useStages()
+  const stages = useStages(process)
   const steps = stages.pipeline(status)
   const index = steps.indexOf(status)
   return (

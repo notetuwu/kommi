@@ -1,4 +1,4 @@
-/* Settings -> General: the stages, their icons, and the kinds of work to start from. */
+/* Settings -> What you offer: the stages, their icons, and the kinds of work to start from. */
 
 /* Settings -> General -> Stages: one row per working stage. */
 .step-row {
@@ -124,5 +124,36 @@
 @media (max-width: 700px) {
   .language-draft {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Settings -> What you offer -> Stages: the sets of stages as tabs, and what each is for. */
+.process-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.process-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+.process-head .type-choice label .muted {
+  margin-left: -4px;
+}
+.process-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 700px) {
+  .process-head {
+    grid-template-columns: 1fr;
   }
 }

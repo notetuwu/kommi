@@ -18,6 +18,7 @@ import { DATA_DIR, db } from './db'
 import { fail } from './errors'
 import type { Row } from './http'
 import { checkQuota, decode } from './images'
+import { processFor } from './processes'
 import { newToken } from './security'
 import { firstName, getSettings } from './settings'
 import { availability } from './slots'
@@ -156,13 +157,15 @@ export function streamData(site: string): StreamData {
   const { slotsLeft, full } = availability(settings)
   const rows = running()
   const current = pickCurrent(rows)
+  // The stages shown are those of the commission being worked on.
+  const { steps } = processFor(current?.type_name ?? '', settings)
   /** Without permission, only the type is shown. */
   const named = (r: Row) => (r.stream_show ? (r.title as string) : r.type_name || 'Commission')
   return {
     artist: settings.artistName,
-    stages: pipelineOf(settings.steps, current?.status),
+    stages: pipelineOf(steps, current?.status),
     names: Object.fromEntries(
-      WORK_STAGES.map((stage) => [stage, ownStageName(stage, settings.steps)]).filter(([, name]) => name),
+      WORK_STAGES.map((stage) => [stage, ownStageName(stage, steps)]).filter(([, name]) => name),
     ),
     open: takesRequests(settings) && !full,
     slotsLeft,

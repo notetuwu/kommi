@@ -169,7 +169,7 @@ export default function Overview() {
                     <strong className="clamp1">{c.title}</strong>
                     <span className="muted small clamp1">{c.clientName}</span>
                   </span>
-                  <StatusBadge status={c.status} />
+                  <StatusBadge status={c.status} process={c.process} />
                   <strong className="tnum" style={{ minWidth: 64, textAlign: 'right' }}>
                     {money(owed(c), currency)}
                   </strong>

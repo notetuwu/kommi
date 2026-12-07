@@ -35,8 +35,8 @@ export const settingsSchema = z.object({
   emoteSuggest: keep,
   /** Checked by `cleanQuestions` in shared/questions.ts. */
   questions: z.unknown().optional(),
-  /** Checked by `cleanSteps` in shared/steps.ts. */
-  steps: z.unknown().optional(),
+  /** Checked by `cleanProcesses` in shared/processes.ts. */
+  processes: z.unknown().optional(),
   /** Checked by `cleanDemo` in shared/demo.ts. */
   demo: z.unknown().optional(),
   /** Checked value by value by `cleanLook` in shared/look.ts. */
@@ -61,7 +61,8 @@ export const languageSchema = z.object({
 })
 
 /** A kind of work to start from (shared/work-kinds.ts). */
-export const workKindSchema = z.object({ kind: line(20) })
+/** A kind of work to take on: instead of the site's current one, or next to it (see server/work-kinds.ts). */
+export const workKindSchema = z.object({ kind: line(20), mode: z.enum(['replace', 'add']).catch('replace') })
 
 /** A commission type on offer. */
 export const typeSchema = z.object({

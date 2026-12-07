@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
-import { type Status, stageLabel } from '../../../shared/types'
+import { processById, type Status, stageLabel } from '../../../shared/types'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave, useSaveCommission } from '../../api/save'
@@ -34,7 +34,8 @@ export default function Detail() {
   const move = useSaveCommission(id, {
     save: (status: Status) => api.updateCommission(id, { status }),
     refreshes: [queries.site()],
-    done: (_data, status) => `Status: ${stageLabel(status, site.settings.steps)}`,
+    done: (answer, status) =>
+      `Status: ${stageLabel(status, processById(site.settings.processes, answer.process).steps)}`,
   })
   const remove = useSave({
     save: () => api.deleteCommission(id),
@@ -72,7 +73,7 @@ export default function Detail() {
       <div className="detail-head">
         <div className="grow">
           <div className="row wrap" style={{ marginBottom: 8 }}>
-            <StatusBadge status={data.status} />
+            <StatusBadge status={data.status} process={data.process} />
             <PayBadge commission={data} />
           </div>
           <h1 className="admin-title">{data.title}</h1>

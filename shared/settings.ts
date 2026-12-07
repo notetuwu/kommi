@@ -1,7 +1,7 @@
 import { DEFAULT_DEMO, type DemoCard } from './demo'
 import { DEFAULT_LOOK, type Look } from './look'
+import { DEFAULT_PROCESSES, type Process } from './processes'
 import type { Question } from './questions'
-import { DEFAULT_STEPS, type Steps } from './steps'
 
 export interface SiteSettings {
   artistName: string
@@ -41,8 +41,8 @@ export interface SiteSettings {
   emoteSuggest: boolean
   /** The artist's own questions on the request form. */
   questions: Question[]
-  /** What the working stages are called, and which are used. */
-  steps: Steps
+  /** The working stages: what they are called and which are used, for each kind of work offered. */
+  processes: Process[]
   /** The example card at the top of the home page. */
   demo: DemoCard
   look: Look
@@ -72,7 +72,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   lateExtras: true,
   emoteSuggest: true,
   questions: [],
-  steps: DEFAULT_STEPS,
+  processes: DEFAULT_PROCESSES,
   demo: DEFAULT_DEMO,
   look: DEFAULT_LOOK,
 }

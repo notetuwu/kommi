@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Brush, HardDriveDownload, History, Mail, Plug, Save, ShieldAlert, Store, UserRound, Users } from 'lucide-react'
+import { Save } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
@@ -9,7 +9,7 @@ import { useSite } from '../../site'
 import { Button } from '../../ui'
 import AccountsCard from './Accounts'
 import EmailsCard from './Emails'
-import { type SettingsTab, SettingsTabs, useSettingsTab } from './SettingsTabs'
+import { SettingsTabs, useSettingsTab } from './SettingsTabs'
 import SpamCard from './Spam'
 import { AboutLayoutCard } from './settings/AboutLayout'
 import { AddonsCard } from './settings/Addons'
@@ -32,24 +32,13 @@ import { LookPreview } from './settings/look/Preview'
 import { PageForm } from './settings/PageForm'
 import { QuestionsCard } from './settings/Questions'
 import { SlotsCard } from './settings/Slots'
-import { StepsCard } from './settings/Steps'
+import { StagesCard } from './settings/stages/StagesCard'
 import { TypesCard } from './settings/Types'
+import { TABS } from './settings/tabs'
 import { useSettingsForm } from './settings/useSettingsForm'
 import { WorkflowCard } from './settings/Workflow'
 import { WorkKindCard } from './settings/WorkKind'
 import TwoFactorCard from './TwoFactor'
-
-const TABS: SettingsTab[] = [
-  { key: 'general', label: 'General', icon: Store },
-  { key: 'page', label: 'Your page', icon: UserRound },
-  { key: 'appearance', label: 'Appearance', icon: Brush },
-  { key: 'connections', label: 'Connections', icon: Plug },
-  { key: 'emails', label: 'Emails', icon: Mail },
-  { key: 'spam', label: 'Spam protection', icon: ShieldAlert },
-  { key: 'accounts', label: 'Accounts', icon: Users },
-  { key: 'data', label: 'Your data', icon: HardDriveDownload },
-  { key: 'news', label: "What's new", icon: History },
-]
 
 export default function Settings() {
   const { site, setSettings, reload } = useSite()
@@ -105,12 +94,16 @@ export default function Settings() {
               <AvailabilityCard form={form} toggle={toggle} />
               <AwayCard />
               <SlotsCard form={form} setForm={setForm} />
+              <WorkflowCard form={form} setForm={setForm} />
+              <CalendarCard />
+            </>
+          )}
+          {tab === 'offers' && (
+            <>
               <TypesCard />
               <AddonsCard lateExtras={form.lateExtras} toggle={toggle} />
               <QuestionsCard form={form} setForm={setForm} />
-              <StepsCard form={form} setForm={setForm} />
-              <WorkflowCard form={form} setForm={setForm} />
-              <CalendarCard />
+              <StagesCard form={form} setForm={setForm} />
               <WorkKindCard
                 onApplied={(next) => {
                   setSettings(next)

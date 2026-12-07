@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { type AdminOverview, type Status, stageLabel } from '../../../shared/types'
+import { type AdminOverview, processById, type Status, stageLabel } from '../../../shared/types'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSave } from '../../api/save'
@@ -39,7 +39,8 @@ export default function Dashboard() {
     save: ({ id, status }: { id: number; status: Status; before: AdminOverview }) =>
       api.updateCommission(id, { status }),
     refreshes: [queries.site()],
-    done: (_answer, { status }) => `Moved to ${stageLabel(status, site.settings.steps)}`,
+    done: (answer, { status }) =>
+      `Moved to ${stageLabel(status, processById(site.settings.processes, answer.process).steps)}`,
     onFailed: (_error, { before }) => cache.setQueryData(queryKey, before),
   })
   const setStatus = async (id: number, status: Status) => {

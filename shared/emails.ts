@@ -31,6 +31,7 @@ export const EXTRA_PLACEHOLDERS: Record<string, string> = {
   to: 'the last day of your time off',
   due: 'a sentence with the new due date, if there is one',
   unsubscribe: 'the link to leave the waitlist',
+  stage: 'the name of the stage the commission is in, as you named it for its kind of work',
 }
 
 const FOLLOW = 'Follow "{title}" here:\n{link}\n\n{artist}'
@@ -40,6 +41,12 @@ const status = (key: string, label: string, news: string): EmailTemplate => ({
   when: `When you move a commission to "${label}".`,
   subject: `Your commission: ${label} - {artist}`,
   body: `Hi {name},\n\n${news}\n\n${FOLLOW}`,
+  extra: ['stage'],
+})
+/** The working stages are named by the artist, differently for each kind of work, so their emails use {stage}. */
+const workStatus = (key: string, label: string, news: string): EmailTemplate => ({
+  ...status(key, label, news),
+  subject: 'Your commission: {stage} - {artist}',
 })
 
 export const EMAIL_TEMPLATES = [
@@ -66,9 +73,11 @@ export const EMAIL_TEMPLATES = [
     body: `Hi {name},\n\nGood news - your commission has been accepted. A deposit of {amount} is due before I start; you can pay it from your tracking page.\n\n${FOLLOW}`,
     extra: ['amount'],
   },
-  status('sketch', 'Sketch', 'Work has started on your commission: the sketch is underway.'),
-  status('in_progress', 'In progress', 'Your commission is in progress - lines and colours are happening.'),
-  status('finishing', 'Final touches', 'Your commission is nearly there - just the final touches left.'),
+  workStatus('sketch', 'Sketch', 'Work has started on your commission: {stage}.'),
+  workStatus('in_progress', 'In progress', 'Your commission has moved on to the next stage: {stage}.'),
+  workStatus('refining', 'Refining', 'Your commission has moved on to the next stage: {stage}.'),
+  workStatus('detailing', 'Details', 'Your commission has moved on to the next stage: {stage}.'),
+  workStatus('finishing', 'Final touches', 'Your commission is nearly there, on its last stage: {stage}.'),
   status('completed', 'Completed', 'Your commission is finished! Thank you so much.'),
   status('declined', 'Declined', 'Thank you for your request. Unfortunately I am not able to take this one on.'),
   status('cancelled', 'Cancelled', 'Your commission has been cancelled.'),

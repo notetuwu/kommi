@@ -17,6 +17,8 @@ export const common: Locale['common'] = {
     queued: 'In der Warteliste',
     sketch: 'Skizze',
     in_progress: 'In Arbeit',
+    refining: 'Verfeinern',
+    detailing: 'Details',
     finishing: 'Feinschliff',
     completed: 'Fertig',
     declined: 'Abgelehnt',

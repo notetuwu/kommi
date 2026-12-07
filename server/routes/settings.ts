@@ -1,7 +1,15 @@
 import { Hono } from 'hono'
 import type { z } from 'zod'
 import { addonSchema, settingsSchema, typeSchema, workKindSchema } from '../../shared/schemas/settings'
-import { cleanDemo, cleanLook, cleanQuestions, cleanSteps, type SiteSettings, workKind } from '../../shared/types'
+import {
+  cleanDemo,
+  cleanLook,
+  cleanProcesses,
+  cleanQuestions,
+  MAX_PROCESSES,
+  type SiteSettings,
+  workKind,
+} from '../../shared/types'
 import { db } from '../db'
 import { fail } from '../errors'
 import { type AdminEnv, idParam, type Row } from '../http'
@@ -9,7 +17,7 @@ import { mapAddon } from '../model'
 import { getSettings } from '../settings'
 import { availability } from '../slots'
 import { validate } from '../validate'
-import { applyWorkKind } from '../work-kinds'
+import { applyWorkKind, roomForKind } from '../work-kinds'
 import { notifyWaitlist } from './waitlist'
 
 /** Accepts "name", "@name" or a pasted paypal.me link; anything that is not a plain handle is dropped. */
@@ -45,7 +53,7 @@ const typeRow = (data: z.infer<typeof typeSchema>) =>
 /** Site settings and the commission types on offer. */
 export const settingsApi = new Hono<AdminEnv>()
   .put('/admin/settings', validate('json', settingsSchema), (c) => {
-    const { look, questions, steps, demo, ...data } = c.req.valid('json')
+    const { look, questions, processes, demo, ...data } = c.req.valid('json')
     const current = getSettings()
     const currency = data.currency.toUpperCase()
     // Anything that was not sent, or makes no sense, keeps its saved value.
@@ -59,7 +67,7 @@ export const settingsApi = new Hono<AdminEnv>()
       paypalMe: paypalHandle(data.paypalMe),
       look: cleanLook(look, current.look),
       questions: questions === undefined ? current.questions : cleanQuestions(questions),
-      steps: cleanSteps(steps, current.steps),
+      processes: processes === undefined ? current.processes : cleanProcesses(processes),
       demo: cleanDemo(demo, current.demo),
     }
     db.prepare(
@@ -70,11 +78,15 @@ export const settingsApi = new Hono<AdminEnv>()
     return c.json(next)
   })
 
-  /** Questions, stage names, heading and example types for a kind of work. The site's own types stay. */
+  /** Questions, stages, heading and example types for a kind of work, instead of or next to the site's own. */
   .post('/admin/work-kind', validate('json', workKindSchema), (c) => {
-    const kind = workKind(c.req.valid('json').kind)
+    const { kind: key, mode } = c.req.valid('json')
+    const kind = workKind(key)
     if (!kind) return fail(404, 'That kind of work is not known.')
-    const next = applyWorkKind(getSettings(), kind, false)
+    const current = getSettings()
+    if (mode === 'add' && !roomForKind(current, kind))
+      return fail(400, `There can be up to ${MAX_PROCESSES} sets of stages. Remove one under Stages first.`)
+    const next = applyWorkKind(current, kind, mode)
     db.prepare(
       "INSERT INTO settings (key, value) VALUES ('site', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
     ).run(JSON.stringify(next))

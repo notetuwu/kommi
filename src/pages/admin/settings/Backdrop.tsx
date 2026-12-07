@@ -1,4 +1,4 @@
-﻿import { Download, Image, Moon, Sun, Trash2, Wand2 } from 'lucide-react'
+import { Download, Image, Moon, Sun, Trash2, Wand2 } from 'lucide-react'
 import { useState } from 'react'
 import type { Look, Mode } from '../../../../shared/look'
 import { api } from '../../../api'

@@ -95,7 +95,7 @@ export function Queue() {
                 <strong style={{ fontWeight: 600 }}>{item.typeName || t('home.queue.commission')}</strong>
                 <span className="muted"> {t('home.queue.for', { name: item.label })}</span>
               </span>
-              <StatusBadge status={item.status} />
+              <StatusBadge status={item.status} process={item.process} />
             </div>
           ))}
         </div>

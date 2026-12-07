@@ -6,11 +6,15 @@
 
 ## How you take commissions
 
+**Settings → What you offer** holds your commission types, extras, questions for the request form and stages:
+
+- **Stages.** The steps a commission goes through between the queue and done, named after how you work, with a line clients read at each and an icon. Up to five can be used. If you offer different kinds of work, such as drawings and 3D models, give some types a set of stages of their own: each commission then shows the stages of its type, on the board, on the client's tracking page and in the emails. **Start from a kind of work** can add such a kind for you, with example types, stages and questions.
+
 **Settings → General** holds the rules of your shop:
 
 - **Slots and waitlist.** Set how many commissions you take at once, over the whole site or per type. When the slots are taken the site says so and stops taking requests, and opens again by itself as you finish or decline. While you are closed or full, visitors can leave their email address and are told when you open again (this needs the email connection).
 - **Time off.** Visitors see when you are away, requests can be closed for that time, and due dates are moved back after you have looked at the list.
-- **Extras.** Things clients can add for a set price or a share of the price: an extra character, a background, commercial use. Each one is for all types or only for some. The request form adds them up into an estimate. Clients can also ask for extras while you are working (you accept or decline, and it can be switched off), and you can add them yourself.
+- **Extras** (under What you offer). Things clients can add for a set price or a share of the price: an extra character, a background, commercial use. Each one is for all types or only for some. The request form adds them up into an estimate. Clients can also ask for extras while you are working (you accept or decline, and it can be switched off), and you can add them yourself.
 - **Terms.** Write them under **Settings → Your page**. Clients must accept them to send a request, and each commission keeps a copy exactly as they read at that moment.
 - **Deposit and rounds of changes.** A share of the price that is due before you start, shown on the client's tracking page. When you post an update you can ask the client to approve it; each "ask for changes" counts as one of the included rounds. If the update has pictures, the client can mark spots on them and write what should change at each; you tick them off one by one.
 - **Receipts and income.** Clients can open a receipt for every payment. The dashboard shows what you received per year and offers every payment as a spreadsheet for your own records.

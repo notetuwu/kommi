@@ -7,6 +7,8 @@ import { STATUS_ICON } from '../../../status-icons'
 const STANDARD_ICON: Record<WorkStage, StageIcon> = {
   sketch: 'pencil',
   in_progress: 'paintbrush',
+  refining: 'layers',
+  detailing: 'wand',
   finishing: 'sparkles',
 }
 

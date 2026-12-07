@@ -90,14 +90,17 @@ describe('stages', () => {
       in_progress: { name: 'Colour', about: '', on: false, icon: 'not-an-icon' },
       finishing: { name: '', about: '', on: true, icon: '' },
     }
-    const saved = await ok(admin.settings.$put({ json: { ...(await settings()), steps } }))
-    expect(saved.steps).toEqual({
+    const processes = [{ id: 'main', name: '', types: [], steps }]
+    const saved = await ok(admin.settings.$put({ json: { ...(await settings()), processes } }))
+    expect(saved.processes[0].steps).toEqual({
       sketch: { name: 'Lineart', about: 'Clean lines first.', on: false, icon: 'pen' },
       in_progress: { name: 'Colour', about: '', on: true, icon: '' },
+      refining: { name: '', about: '', on: false, icon: '' },
+      detailing: { name: '', about: '', on: false, icon: '' },
       finishing: { name: '', about: '', on: true, icon: '' },
     })
     // Leaving the stages out keeps them as they are.
-    const { steps: _steps, ...rest } = await settings()
-    expect((await ok(admin.settings.$put({ json: rest }))).steps).toEqual(saved.steps)
+    const { processes: _processes, ...rest } = await settings()
+    expect((await ok(admin.settings.$put({ json: rest }))).processes).toEqual(saved.processes)
   })
 })

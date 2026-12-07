@@ -63,7 +63,7 @@ export default function Client() {
           {data.commissions.map((c) => (
             <Link key={c.code} to={`/track/${c.code}?c=${token}`} className="client-item card">
               <div className="row between wrap">
-                <StatusBadge status={c.status} />
+                <StatusBadge status={c.status} process={c.process} />
                 <span className="muted small">{formatDate(c.createdAt)}</span>
               </div>
               <div className="row between">

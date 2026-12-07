@@ -34,6 +34,12 @@
 .s-in_progress {
   --c: #7c5cc4;
 }
+.s-refining {
+  --c: #4f6fd0;
+}
+.s-detailing {
+  --c: #a656b8;
+}
 .s-finishing {
   --c: #c4508f;
 }

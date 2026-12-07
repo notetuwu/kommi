@@ -78,7 +78,7 @@ export function ListTable({ listed, needle, selected, select, currency }: Props)
                     </div>
                   </td>
                   <td>
-                    <StatusBadge status={c.status} />
+                    <StatusBadge status={c.status} process={c.process} />
                   </td>
                   <td>
                     <PayBadge commission={c} />

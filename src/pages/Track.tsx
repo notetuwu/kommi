@@ -27,10 +27,10 @@ export default function Track() {
   /** They just arrived from the link in their confirmation email. */
   const justConfirmed = (useLocation().state as { confirmed?: boolean } | null)?.confirmed === true
   const { site } = useSite()
-  const stages = useStages()
   const { currency, contact } = site.settings
   const cache = useQueryClient()
   const { data, error } = useQuery(queries.track(code))
+  const stages = useStages(data?.process)
   const { queryKey } = queries.track(code)
   const setData = (track: PublicTrack) => cache.setQueryData(queryKey, track)
   /** The amount just paid online on this visit, for the thank-you note. */
@@ -104,7 +104,7 @@ export default function Track() {
         )}
         <div className="card track-hero">
           <div className="row between wrap">
-            <StatusBadge status={data.status} />
+            <StatusBadge status={data.status} process={data.process} />
             <span className="muted small">{t('track.requested', { date: formatDate(data.createdAt) })}</span>
           </div>
           <h1>{data.title}</h1>
@@ -120,7 +120,7 @@ export default function Track() {
 
           {!stopped && (
             <div style={{ marginTop: 28 }}>
-              <Stepper status={data.status} />
+              <Stepper status={data.status} process={data.process} />
             </div>
           )}
 

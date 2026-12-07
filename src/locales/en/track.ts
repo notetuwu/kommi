@@ -12,6 +12,8 @@ export const track = {
     queued: 'Accepted! Your commission is waiting for its turn in the queue.',
     sketch: 'The sketch is underway - the idea is taking shape.',
     in_progress: 'Lines and colours are happening.',
+    refining: 'Being refined, step by step.',
+    detailing: 'The details are being worked in.',
     finishing: 'Nearly there - adding the final details.',
     completed: 'All done. Thank you so much for commissioning me!',
     declined: 'Sorry - I was not able to take this one on.',

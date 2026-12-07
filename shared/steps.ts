@@ -1,10 +1,11 @@
 import { PIPELINE, STATUS_LABEL, type Status } from './status'
 
 /* The working stages of a commission, in the artist's own words. The stages themselves are fixed (every
-   commission stores one); what can change is what the three working ones are called, the line clients read
-   about each, and whether a stage is used at all. */
+   commission stores one); what can change is what the five working ones are called, the line clients read
+   about each, and whether a stage is used at all. Refining and details are spare stages, off as standard,
+   for work that takes more steps. */
 
-export const WORK_STAGES = ['sketch', 'in_progress', 'finishing'] as const
+export const WORK_STAGES = ['sketch', 'in_progress', 'refining', 'detailing', 'finishing'] as const
 export type WorkStage = (typeof WORK_STAGES)[number]
 
 /** The icons a stage can have; the pictures for them are in src/stage-icons.ts. */
@@ -48,7 +49,14 @@ export interface Step {
 export type Steps = Record<WorkStage, Step>
 
 const STANDARD: Step = { name: '', about: '', on: true, icon: '' }
-export const DEFAULT_STEPS: Steps = { sketch: STANDARD, in_progress: STANDARD, finishing: STANDARD }
+const SPARE: Step = { ...STANDARD, on: false }
+export const DEFAULT_STEPS: Steps = {
+  sketch: STANDARD,
+  in_progress: STANDARD,
+  refining: SPARE,
+  detailing: SPARE,
+  finishing: STANDARD,
+}
 
 const isWork = (status: Status): status is WorkStage => (WORK_STAGES as readonly string[]).includes(status)
 

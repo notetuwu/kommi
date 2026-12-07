@@ -44,7 +44,7 @@ export const setupApi = new Hono()
       ...(/^#[0-9a-fA-F]{6}$/.test(data.accent) ? { accent: data.accent } : {}),
     }
 
-    if (kind) settings = applyWorkKind(settings, kind, true)
+    if (kind) settings = applyWorkKind(settings, kind, 'fresh')
 
     const userId = await createOwner(data.username, data.password)
     db.prepare(

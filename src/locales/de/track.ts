@@ -14,6 +14,8 @@ export const track: Locale['track'] = {
     queued: 'Angenommen! Dein Auftrag wartet in der Warteliste, bis er an der Reihe ist.',
     sketch: 'Die Skizze entsteht - die Idee nimmt Form an.',
     in_progress: 'Linien und Farben sind in Arbeit.',
+    refining: 'Wird Schritt für Schritt verfeinert.',
+    detailing: 'Die Details werden ausgearbeitet.',
     finishing: 'Fast geschafft - es fehlen nur noch die letzten Details.',
     completed: 'Fertig. Vielen Dank für deinen Auftrag!',
     declined: 'Leider konnte ich diesen Auftrag nicht annehmen.',
