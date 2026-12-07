@@ -2,6 +2,12 @@ services:
   app:
     build: .
     restart: unless-stopped
+    # What the site reports is kept up to 30 MB, so the logs can never fill the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     env_file: .env
     environment:
       TRUST_PROXY: "1" # Caddy is the only thing that can reach the app
@@ -22,6 +28,12 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    # What the site reports is kept up to 30 MB, so the logs can never fill the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "80:80"
       - "443:443"

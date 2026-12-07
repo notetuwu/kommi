@@ -82,6 +82,11 @@ done
 echo
 [ "${status:-}" = healthy ] || stop "The site did not start. Show what went wrong with:  docker compose logs --tail 50 app"
 
+# Every build leaves the previous version and its building steps behind, and over a year of updates
+# that fills a small disk. Only what nothing uses any more is removed; the site and its data stay.
+docker image prune -f >/dev/null 2>&1 || true
+docker builder prune -f >/dev/null 2>&1 || true
+
 # ---- 5. Done -----------------------------------------------------------------------
 NEEDS_SETUP=$(docker compose exec -T app node -e "fetch('http://127.0.0.1:8787/api/public/site').then(r=>r.json()).then(d=>console.log(d.needsSetup?'yes':'no'))" 2>/dev/null || echo unknown)
 if [ "$NEEDS_SETUP" = yes ] && [ -n "$SETUP_CODE" ]; then
