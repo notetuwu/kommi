@@ -40,7 +40,7 @@ export function NewCommission({ onClose }: { onClose: () => void }) {
   /** Picking a type fills in its price, unless one was typed already. */
   const fillPrice = (name: string) => {
     const type = site.types.find((t) => t.name === name)
-    if (type && !form.getValues('price')) form.setValue('price', fromCents(type.price))
+    if (type && !type.onRequest && !form.getValues('price')) form.setValue('price', fromCents(type.price))
   }
 
   return (

@@ -26,6 +26,7 @@ export const home = {
     eyebrow: 'What I offer',
     title: 'Commission types',
     from: 'from',
+    onRequest: 'Price on request',
     request: 'Request',
     full: 'Full',
     extras: 'Extras',

@@ -60,7 +60,13 @@ export function TypesCard() {
                 </span>
               )}
               <span className="tnum small" style={{ whiteSpace: 'nowrap' }}>
-                from <strong>{money(type.price, site.settings.currency)}</strong>
+                {type.onRequest ? (
+                  <strong>Price on request</strong>
+                ) : (
+                  <>
+                    from <strong>{money(type.price, site.settings.currency)}</strong>
+                  </>
+                )}
               </span>
               <Button
                 variant="ghost"

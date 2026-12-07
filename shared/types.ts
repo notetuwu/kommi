@@ -27,6 +27,8 @@ export interface CommissionType {
   name: string
   description: string
   price: number
+  /** The price is agreed with each client after their request; no starting price is shown. */
+  onRequest: boolean
   active: boolean
   sort: number
   /** How many can be open at once. null means no limit. */

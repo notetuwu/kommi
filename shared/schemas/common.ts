@@ -41,7 +41,8 @@ export const isoDate = (field: string) => {
 /** Empty text, "nothing" and left out all mean "not set". `message` is what the person is told about anything else that does not fit. */
 export const orNull = <Schema extends z.ZodType>(schema: Schema, message = 'Invalid request.') =>
   z
-    .union([schema, z.literal(''), z.null()], message)
+    // Empty and null come first: a schema that falls back to a value (`.catch`) would otherwise take them.
+    .union([z.literal(''), z.null(), schema], message)
     .optional()
     .transform((value) => (value === '' || value === undefined ? null : (value as z.output<Schema>)))
 

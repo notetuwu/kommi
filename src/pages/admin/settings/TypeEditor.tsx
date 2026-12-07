@@ -14,6 +14,7 @@ const schema = z.object({
   name: z.string().trim().min(1, 'Give the type a name.'),
   description: z.string(),
   price: moneyText(),
+  onRequest: z.boolean(),
   slots: wholeText(999, 'Enter the slots as a whole number, or leave the box empty for no limit.'),
   active: z.boolean(),
   ships: z.boolean(),
@@ -48,6 +49,7 @@ export function TypeEditor({ type, currency, onClose, onSaved }: Props) {
       name: type?.name ?? '',
       description: type?.description ?? '',
       price: type ? fromCents(type.price) : '',
+      onRequest: type?.onRequest ?? false,
       slots: type?.slots == null ? '' : String(type.slots),
       active: type?.active ?? true,
       ships: type ? type.shipping !== null : false,
@@ -63,7 +65,17 @@ export function TypeEditor({ type, currency, onClose, onSaved }: Props) {
             <input className="input" {...form.register('name')} maxLength={80} autoFocus placeholder="e.g. Half body" />
           </Field>
           <Field label={`Starting price (${currency})`}>
-            <input className="input" {...form.register('price')} inputMode="decimal" placeholder="0" />
+            {form.watch('onRequest') ? (
+              <input
+                className="input"
+                value="On request"
+                disabled
+                aria-label="Starting price"
+                style={{ opacity: 0.6 }}
+              />
+            ) : (
+              <input className="input" {...form.register('price')} inputMode="decimal" placeholder="0" />
+            )}
           </Field>
           <Field label="Slots" optional hint="How many you take at once.">
             <input className="input" {...form.register('slots')} inputMode="numeric" placeholder="No limit" />
@@ -72,6 +84,18 @@ export function TypeEditor({ type, currency, onClose, onSaved }: Props) {
             <textarea className="input" data-emotes {...form.register('description')} maxLength={400} rows={3} />
           </Field>
         </div>
+        <Controller
+          control={form.control}
+          name="onRequest"
+          render={({ field }) => (
+            <Switch
+              checked={field.value}
+              onChange={field.onChange}
+              title="Price on request"
+              description="No price is shown. You talk it through with each client and set the price on their commission."
+            />
+          )}
+        />
         <Controller
           control={form.control}
           name="ships"

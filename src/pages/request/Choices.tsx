@@ -21,10 +21,12 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
   const addons = all.filter((addon) => addonFits(addon, typeId ? Number(typeId) : null))
   // The same sum the server makes when the request arrives; this one is only for showing.
   const chosen = types.find((type) => String(type.id) === typeId)
-  const base = chosen?.price ?? null
+  // A type whose price is agreed after the request has no starting price to add up from.
+  const agreed = !!chosen?.onRequest
+  const base = agreed ? null : (chosen?.price ?? null)
   const extras = addons.reduce((sum, addon) => sum + addonAmount(addon, base ?? 0) * (picked[addon.id] ?? 0), 0)
   // Shipping is part of the estimate for a type that ships a physical item, but extras never count it.
-  const estimate = base === null && extras === 0 ? null : (base ?? 0) + extras + (chosen?.shipping ?? 0)
+  const estimate = agreed || (base === null && extras === 0) ? null : (base ?? 0) + extras + (chosen?.shipping ?? 0)
 
   return (
     <>
@@ -44,7 +46,11 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
                   disabled={type.slotsLeft === 0}
                 />
                 <strong>{type.name}</strong>
-                <span>{t('request.from', { price: money(type.price, settings.currency) })}</span>
+                <span>
+                  {type.onRequest
+                    ? t('request.onRequest')
+                    : t('request.from', { price: money(type.price, settings.currency) })}
+                </span>
                 {type.shipping !== null && (
                   <span className="muted small">
                     {t('request.shipping', { price: money(type.shipping, settings.currency) })}
@@ -72,7 +78,7 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
             {t('request.extras')}
           </legend>
           <p className="muted small" style={{ margin: '2px 0 8px' }}>
-            {t('request.extrasHint')}
+            {agreed ? t('request.extrasAgreed') : t('request.extrasHint')}
           </p>
           <div className="addon-list">
             {addons.map((addon) => {
@@ -107,6 +113,17 @@ export function Choices({ typeId, onType: setTypeId, picked, onPick: pick }: Pro
         </fieldset>
       )}
 
+      {agreed && (
+        <div className="estimate">
+          <span>
+            <strong>{t('request.agreed')}</strong>
+            <span className="muted small" style={{ display: 'block' }}>
+              {t('request.agreedHint')}
+            </span>
+          </span>
+          <strong>{t('request.agreedValue')}</strong>
+        </div>
+      )}
       {estimate !== null && (
         <div className="estimate">
           <span>

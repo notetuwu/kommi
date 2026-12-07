@@ -69,6 +69,8 @@ export const typeSchema = z.object({
   name: requiredLine(80, 'Give the type a name.'),
   description: paragraphs(400),
   price: cents('Price'),
+  /** The price is agreed after the request; the starting price is then not shown. */
+  onRequest: z.boolean().optional(),
   active: z.boolean().optional(),
   /** How many can be open at once; empty for no limit. */
   slots: orNull(whole(0, 999, 0)),

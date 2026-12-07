@@ -49,6 +49,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     let typeId: number | null = null
     let price: number | null = null
     let shippingFee: number | null = null
+    let onRequest = false
     if (data.typeId) {
       const type = open.types.find((t) => t.id === Number(data.typeId))
       if (!type) return fail(400, 'That commission type is not available.')
@@ -59,7 +60,9 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
         )
       typeName = type.name
       typeId = type.id
-      price = type.price
+      // A price agreed after the request: no starting price, so shares of it come to nothing yet.
+      onRequest = type.onRequest
+      price = onRequest ? null : type.price
       shippingFee = type.shipping
     }
 
@@ -73,6 +76,8 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
       price = (price ?? 0) + shippingFee
     }
     const shipping = shippingFee === null ? undefined : { address: data.address, fee: shippingFee }
+    // The extras and shipping chosen are kept, and the artist sets the whole price once it is agreed.
+    if (onRequest) price = null
 
     // Answers are checked against the questions as they are now, and kept with their wording.
     let sentAnswers: unknown = {}

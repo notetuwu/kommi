@@ -34,13 +34,19 @@ export const pendingExtra = (commissionId: number, id: number): ExtraRequest | n
 
 /** The type a commission was ordered as. Types can be renamed or deleted, and then there is none. */
 const typeOf = (cm: Commission) =>
-  db.prepare('SELECT id, price FROM commission_types WHERE name = ?').get(cm.typeName) as
-    | { id: number; price: number }
+  db.prepare('SELECT id, price, on_request FROM commission_types WHERE name = ?').get(cm.typeName) as
+    | { id: number; price: number; on_request: number }
     | undefined
 
-/** The price a share is worked out from: the type's starting price, or else the price without any extras. */
-const basePrice = (cm: Commission) =>
-  typeOf(cm)?.price ?? Math.max(0, (cm.price ?? 0) - cm.addons.reduce((sum, addon) => sum + addon.amount, 0))
+/**
+ * The price a share is worked out from: the type's starting price, or else (also for a type whose price is
+ * agreed with each client) the price without any extras.
+ */
+const basePrice = (cm: Commission) => {
+  const type = typeOf(cm)
+  if (type && !type.on_request) return type.price
+  return Math.max(0, (cm.price ?? 0) - cm.addons.reduce((sum, addon) => sum + addon.amount, 0))
+}
 
 export const priceExtra = (cm: Commission, addon: Addon, asked: number): ChosenAddon => {
   const qty = addon.multiple ? Math.min(Math.max(asked, 1), 10) : 1

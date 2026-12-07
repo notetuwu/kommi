@@ -27,6 +27,7 @@ export const home: Locale['home'] = {
     eyebrow: 'Was ich anbiete',
     title: 'Auftragsarten',
     from: 'ab',
+    onRequest: 'Preis auf Anfrage',
     request: 'Anfragen',
     full: 'Ausgebucht',
     extras: 'Extras',

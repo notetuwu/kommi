@@ -48,7 +48,14 @@ const addonRow = (data: z.infer<typeof addonSchema>) =>
   ] as const
 
 const typeRow = (data: z.infer<typeof typeSchema>) =>
-  [data.name, data.description, data.price, Number(data.active !== false), data.shipping] as const
+  [
+    data.name,
+    data.description,
+    data.price,
+    Number(data.onRequest === true),
+    Number(data.active !== false),
+    data.shipping,
+  ] as const
 
 /** Site settings and the commission types on offer. */
 export const settingsApi = new Hono<AdminEnv>()
@@ -99,7 +106,7 @@ export const settingsApi = new Hono<AdminEnv>()
     const data = c.req.valid('json')
     const sort = ((db.prepare('SELECT COALESCE(MAX(sort), 0) AS s FROM commission_types').get() as Row).s as number) + 1
     db.prepare(
-      'INSERT INTO commission_types (name, description, price, active, shipping, sort, slots) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO commission_types (name, description, price, on_request, active, shipping, sort, slots) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     ).run(...typeRow(data), sort, data.slots)
     return c.json(allTypes(), 201)
   })
@@ -108,7 +115,7 @@ export const settingsApi = new Hono<AdminEnv>()
     const data = c.req.valid('json')
     const result = db
       .prepare(
-        'UPDATE commission_types SET name = ?, description = ?, price = ?, active = ?, shipping = ?, slots = ? WHERE id = ?',
+        'UPDATE commission_types SET name = ?, description = ?, price = ?, on_request = ?, active = ?, shipping = ?, slots = ? WHERE id = ?',
       )
       .run(...typeRow(data), data.slots, idParam(c))
     if (!result.changes) return fail(404, 'Type not found.')

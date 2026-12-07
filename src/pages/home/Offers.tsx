@@ -45,10 +45,14 @@ export function Offers() {
                   <Emotes>{type.description}</Emotes>
                 </p>
                 <div className="price">
-                  <span>
-                    <span className="muted small">{t('home.offers.from')} </span>
-                    <strong>{money(type.price, settings.currency)}</strong>
-                  </span>
+                  {type.onRequest ? (
+                    <strong>{t('home.offers.onRequest')}</strong>
+                  ) : (
+                    <span>
+                      <span className="muted small">{t('home.offers.from')} </span>
+                      <strong>{money(type.price, settings.currency)}</strong>
+                    </span>
+                  )}
                   {free && (
                     <span className="go">
                       {t('home.offers.request')} <ArrowRight />

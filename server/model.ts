@@ -22,6 +22,7 @@ export const mapType = (r: Row): CommissionType => ({
   name: r.name,
   description: r.description,
   price: r.price,
+  onRequest: !!r.on_request,
   active: !!r.active,
   sort: r.sort,
   slots: r.slots ?? null,
