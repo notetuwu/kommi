@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.4.0
+
+Different kinds of work side by side, a waitlist for each type, and a lot more against spam.
+
+**For visitors and clients**
+
+- A full type has its own waitlist: join it from the home page or the request form, and hear when that one has room
+- In a queue, your place in line is shown, and when it is your turn the slot is held for you, with a link in your email
+- Types can say "Price on request": you send your request, and the price is agreed before any work begins
+
+**For artists**
+
+- **Stages for each kind of work.** Give some commission types a set of stages of their own (drawings and 3D models, say). Each commission shows its type's stages on the board, the tracking page, in emails and on the stream
+- Up to five working stages; the two new ones are off until you switch them on
+- **Start from a kind of work** can add a kind next to what you offer, with its own types, stages and questions
+- Settings has a **What you offer** tab for types, extras, questions and stages
+- **Price on request** for a type: no price is shown, and you set it on the commission once agreed
+- **When a slot frees up**, choose first come, first served (everyone waiting is emailed at once) or a queue (the first in line gets the slot held for as many hours as you set)
+- **Colours from the picture**: one button makes light and dark colours that go with your background pictures
+- Status emails can use `{stage}`, the stage's name as you named it
+- Updating cleans up old builds on the server, and logs can no longer fill the disk
+
+**Against spam**
+
+- New requests that look suspicious are marked with the reason, and never take a slot
+- A form sent within three seconds of being opened is dropped
+- New rules under Settings -> Spam protection: a request takes a slot only once you accept it, a limit of unanswered requests per person, and a guard that makes requests confirm by email for six hours when they pour in
+- A place on the waitlist only counts once it is confirmed from the inbox, and the spam check covers the waitlist too
+- A slot held in the queue can be passed on to the next in line
+- Blocked senders cannot join the waitlist
+
+**Fixed**
+
+- Saving a type with its slots left empty made it show as "Full". Empty means no limit again, and types saved that way are put right when you update
+
+**Good to know when updating**
+
+- Types, extras, questions and stages moved from General to the new What you offer tab.
+- Your stages become your one set of stages; nothing changes until you add a second.
+- The standard wording of the status emails for the working stages changed. Emails you wrote yourself stay as they are.
+- If requests must be confirmed by email on your site, joining the waitlist now needs confirming too. People already on it stay on it.
+
 ## 1.3.0
 
 Kommi now fits more than illustration: voice acting, music, VTuber art, writing, crafts and 3D work too.
