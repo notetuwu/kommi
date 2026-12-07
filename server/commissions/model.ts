@@ -10,7 +10,7 @@ import type {
   SiteSettings,
   Update,
 } from '../../shared/types'
-import { storedAnswers } from '../../shared/types'
+import { storedAnswers, storedFlags } from '../../shared/types'
 import { db } from '../core/db'
 import type { Row } from '../core/http'
 import { getSettings } from '../site/settings'
@@ -71,6 +71,7 @@ export const mapCommission = (r: Row, settings: SiteSettings = getSettings()): C
   tracking: r.tracking ?? '',
   shippedAt: r.shipped_at ?? null,
   streamShow: !!r.stream_show,
+  flags: storedFlags(r.flags),
   id: r.id,
   code: r.code,
   clientName: r.client_name,

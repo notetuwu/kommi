@@ -7,6 +7,8 @@ export interface AdminSession {
   emailEnabled: boolean
   /** The spam check (Cloudflare Turnstile) is set up for the request form. */
   captchaEnabled: boolean
+  /** Requests poured in, so they have to be confirmed by email until then (see SiteSettings.autoGuard). */
+  guardUntil: string | null
   /** Where the artist's own notifications go, if set. */
   notifyEmail: string
   /** Login also asks for a code from an authenticator app. */

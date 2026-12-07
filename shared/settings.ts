@@ -37,6 +37,12 @@ export interface SiteSettings {
    */
   waitlistMode: 'first' | 'queue'
   turnHours: number
+  /** A request takes its slot only once it is accepted, so fake requests cannot make the site look full. */
+  slotsOnAccept: boolean
+  /** How many unanswered requests one person (by contact or network) can have at once. 0 means no limit. */
+  requestLimit: number
+  /** When requests pour in, the site makes them confirm by email for a while by itself (server/requests/guard.ts). */
+  autoGuard: boolean
   /** Share of the price due as a deposit before work starts, in percent. 0 means no deposit. */
   depositPercent: number
   /** Rounds of changes included in a commission. 0 means they are not counted. */
@@ -75,6 +81,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   waitlistAuto: true,
   waitlistMode: 'first',
   turnHours: 24,
+  slotsOnAccept: false,
+  requestLimit: 0,
+  autoGuard: false,
   depositPercent: 0,
   revisionRounds: 0,
   lateExtras: true,

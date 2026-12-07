@@ -20,9 +20,21 @@ const bust = (await ok(admin.types.$get())).find((type) => type.name === 'Bust')
 
 const entries = () => ok(admin.waitlist.$get())
 const join = (email: string) => open.waitlist.$post({ json: { email, typeId: bust } })
+/** Each person sends from a network of their own, as real people do. */
+const networks = new Map<string, string>()
+const from = (name: string) => {
+  if (!networks.has(name)) networks.set(name, `10.0.0.${networks.size + 1}`)
+  return site.browser(networks.get(name)).api.public
+}
 const request = (name: string, turn?: string) =>
-  open.requests.$post({
-    form: { name, contact: `${name}@example.com`, description: 'A bust of my character.', typeId: String(bust), turn },
+  from(name).requests.$post({
+    form: {
+      name,
+      contact: `${name}@example.com`,
+      description: `A bust of the character ${name} plays.`,
+      typeId: String(bust),
+      turn,
+    },
   })
 
 const bustLeft = async () => (await ok(open.site.$get())).types.find((type) => type.id === bust)?.slotsLeft

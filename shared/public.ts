@@ -98,6 +98,8 @@ export interface SiteData {
   stripe: boolean
   /** Requests need an email address, and only count once the client confirms from their inbox. */
   confirmEmail: boolean
+  /** When this was sent, signed by the server; the request form sends it back, to tell how long it was open. */
+  formStamp: string
   /** Languages the artist added, for the language menu. */
   languages: LanguageInfo[]
   /** Set when the spam check is configured: the request form then shows it. */

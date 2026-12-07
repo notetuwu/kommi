@@ -18,6 +18,7 @@ export const publicApi = {
   submitRequest: (form: WithImages<RequestInput>) => send(open.requests.$post({ form })),
   confirmRequest: (token: string) => send(open.requests.confirm[':token'].$post({ param: { token } })),
   joinWaitlist: (input: JoinWaitlistInput) => send(open.waitlist.$post({ json: input })),
+  confirmWaitlist: (token: string) => send(open.waitlist.confirm[':token'].$post({ param: { token } })),
   heldTurn: (token: string) => send(open.waitlist.turn[':token'].$get({ param: { token } })),
   leaveWaitlist: (token: string) => send(open.waitlist.leave[':token'].$post({ param: { token } })),
   lookup: (contact: string) => send(open.lookup.$post({ json: { contact } })),

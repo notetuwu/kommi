@@ -128,3 +128,17 @@ label.addon-option {
   gap: 8px;
   cursor: pointer;
 }
+
+/* A request or a place on the waitlist that looks suspicious, with the reason. */
+.suspicious {
+  display: block;
+  color: color-mix(in srgb, var(--warn) 70%, var(--ink));
+  font-weight: 600;
+}
+.suspicious svg,
+.request-row .suspicious svg {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -2px;
+}

@@ -36,17 +36,23 @@ export async function startSite(options: { email?: boolean } = {}) {
 
   // Imported only now, because the app reads the settings above the moment it loads.
   const { app } = await import('../server/app')
+  const { stampAt } = await import('../server/requests/suspicion')
 
   /** A visitor or a logged-in artist. Each browser keeps its own login cookie, like a real one. */
-  function browser() {
+  function browser(ip = '127.0.0.1') {
     let cookie = ''
     const send: typeof fetch = async (input, init) => {
       const headers = new Headers(init?.headers)
       if (!headers.has('origin')) headers.set('origin', ORIGIN)
       headers.set('host', 'localhost')
-      headers.set('x-forwarded-for', '127.0.0.1')
+      headers.set('x-forwarded-for', ip)
       if (cookie) headers.set('cookie', cookie)
       // The server asks every write to be JSON, also one with nothing to send.
+      // A request comes from a form that was open for a minute, unless the test says otherwise.
+      const body = init?.body
+      if (body instanceof FormData && String(input).endsWith('/public/requests') && !body.has('stamp'))
+        body.set('stamp', stampAt(Date.now() - 60_000))
+
       const empty = !['GET', 'HEAD'].includes(init?.method ?? 'GET') && init?.body == null
       if (empty) headers.set('content-type', 'application/json')
       const res = await app.request(input as string | URL, { ...init, headers, body: empty ? '{}' : init?.body })

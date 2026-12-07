@@ -42,6 +42,12 @@ export const home: Locale['home'] = {
     email: 'E-Mail-Adresse',
     button: 'Sag mir Bescheid',
     done: 'Du stehst auf der Liste. Sobald Aufträge wieder offen sind, bekommst du eine E-Mail.',
+    checkInbox:
+      'Fast geschafft: Öffne den Link in der E-Mail, die wir dir gerade geschickt haben. Erst dann stehst du auf der Liste.',
+    confirmTitle: 'Bestätige deinen Platz auf der Warteliste',
+    confirmText: 'Ein Klick, und du stehst auf der Liste.',
+    confirmButton: 'Setz mich auf die Liste',
+    confirmedTitle: 'Du stehst auf der Liste',
     typeButton: 'Auf die Warteliste',
     typeTitle: 'Warteliste für {{type}}',
     typeText:

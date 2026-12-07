@@ -10,9 +10,23 @@ import {
 import { mapAddon, mapType } from '../commissions/model'
 import { db } from '../core/db'
 import { now, type Row } from '../core/http'
+import { guardOn } from './guard'
 
-/** A request takes its slot from the moment it arrives, and gives it back when it is finished, declined or cancelled. */
-const HOLDING = ['requested', ...ACTIVE]
+/**
+ * How many commissions of each type hold a slot. A request holds one from the moment it arrives, unless
+ * the artist has slots taken only on acceptance (or the guard is on); a request that looks suspicious
+ * never holds one, so fake requests cannot make the site look full.
+ */
+function slotsTaken(settings: SiteSettings): Row[] {
+  const marks = ACTIVE.map(() => '?').join(',')
+  const requests = settings.slotsOnAccept || guardOn(settings) ? '' : "OR (status = 'requested' AND flags = '[]')"
+
+  return db
+    .prepare(
+      `SELECT type_name, COUNT(*) AS n FROM commissions WHERE status IN (${marks}) ${requests} GROUP BY type_name`,
+    )
+    .all(...ACTIVE) as Row[]
+}
 
 /**
  * The types on offer with their free slots, and what is free over the whole site. A slot held for someone
@@ -23,11 +37,7 @@ export function availability(
   activeOnly = true,
   except = 0,
 ): { types: CommissionType[]; slotsLeft: number | null; full: boolean } {
-  const rows = db
-    .prepare(
-      `SELECT type_name, COUNT(*) AS n FROM commissions WHERE status IN (${HOLDING.map(() => '?').join(',')}) GROUP BY type_name`,
-    )
-    .all(...HOLDING) as Row[]
+  const rows = slotsTaken(settings)
 
   const taken = new Map(rows.map((r) => [r.type_name as string, r.n as number]))
   const held = db

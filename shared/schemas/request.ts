@@ -18,6 +18,8 @@ export const requestSchema = z.object({
   typeId: line(20),
   /** The link from a "your turn" email: the slot held for this person in the queue. */
   turn: line(80).optional(),
+  /** When the form was opened, signed by the server: a form sent within seconds was not filled in by a person. */
+  stamp: line(200).optional(),
   /** How many of each extra are wanted, as JSON: { [extra id]: quantity }. */
   addons: line(2000),
   /** Where to send it, for a type that ships a physical item. */

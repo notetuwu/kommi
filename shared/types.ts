@@ -1,6 +1,7 @@
 import type { LicenceOnCommission } from './licences'
 import type { Answer } from './questions'
 import type { Status } from './status'
+import type { Flag } from './suspicion'
 import type { Update } from './updates'
 
 export * from './about'
@@ -18,6 +19,7 @@ export * from './settings'
 export * from './status'
 export * from './steps'
 export * from './stream'
+export * from './suspicion'
 export * from './themes'
 export * from './updates'
 export * from './work-kinds'
@@ -89,6 +91,10 @@ export interface WaitlistEntry {
   notifiedAt: string | null
   /** In the queue: a slot is held for them until then. */
   turnUntil: string | null
+  /** They opened the link in their inbox; until then they are not in line. */
+  confirmed: boolean
+  /** Why this place looks suspicious; empty when nothing does. */
+  flags: Flag[]
 }
 
 export interface Payment {
@@ -101,6 +107,8 @@ export interface Payment {
 
 export interface Commission {
   id: number
+  /** Why the request looks suspicious; empty when nothing does. */
+  flags: Flag[]
   code: string
   clientName: string
   clientContact: string

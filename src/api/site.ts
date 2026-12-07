@@ -70,6 +70,7 @@ export const siteApi = {
   waitlist: () => send(admin.waitlist.$get()),
   removeFromWaitlist: (entryId: number) => send(admin.waitlist[':id'].$delete({ param: id(entryId) })),
   notifyWaitlist: () => send(admin.waitlist.notify.$post()),
+  passWaitlistTurn: (entryId: number) => send(admin.waitlist[':id'].pass.$post({ param: id(entryId) })),
 
   showcase: () => send(admin.showcase.$get()),
   reorderShowcase: (order: string[]) => send(admin.showcase.order.$put({ json: { order } })),

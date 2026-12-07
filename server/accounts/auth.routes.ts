@@ -12,6 +12,7 @@ import { hashPassword, hit, isLimited, overLimit, sha256, verifyPassword } from 
 import { validate } from '../core/validate'
 import { artistEmail, mailEnabled } from '../mail/mail'
 import { captchaSiteKey } from '../requests/captcha'
+import { guardUntil } from '../requests/guard'
 import { getSettings } from '../site/settings'
 import { startSession } from './sessions'
 import { newSecret, otpauthUri, verifyCode } from './totp'
@@ -114,6 +115,7 @@ export const authApi = new Hono<AdminEnv>()
       ok: true,
       emailEnabled: mailEnabled(),
       captchaEnabled: !!captchaSiteKey(),
+      guardUntil: guardUntil(getSettings()),
       notifyEmail: artistEmail(),
       twoFactor: !!twoFactorOf(user)?.enabled,
       username: user.username,

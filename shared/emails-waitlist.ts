@@ -3,6 +3,13 @@ import type { EmailTemplate } from './emails'
 /** The emails to people on the waitlist, part of EMAIL_TEMPLATES in shared/emails.ts. */
 export const WAITLIST_EMAILS = [
   {
+    key: 'waitlist_confirm',
+    label: 'Waitlist: confirm your address',
+    when: 'Right after someone joins the waitlist, when requests must be confirmed by email. They are only in line once they open the link.',
+    subject: 'Please confirm your place on the waitlist - {artist}',
+    body: 'Hi,\n\nPlease confirm that you want to be on my waitlist with this link:\n{link}\n\nThe link works for 48 hours. If this was not you, just ignore this email - nothing happens without the confirmation.\n\n{artist}',
+  },
+  {
     key: 'waitlist',
     label: 'Waitlist: commissions are open',
     when: 'To everyone on the waitlist, when you open commissions again or press "Email the waitlist".',

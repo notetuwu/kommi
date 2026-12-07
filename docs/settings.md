@@ -23,6 +23,20 @@
 - **Calendar link.** A private link that shows your due dates in your phone or Google calendar.
 - **Usage rights.** Write what clients may do with your art under **Settings → Your page**, then pick one on each commission. Once it is completed and paid, the client gets a page they can show to others. Their name is only on it if they agree.
 
+## Keeping spam out
+
+**Settings → Spam protection** holds what protects your request form and your waitlist:
+
+- **Confirming by email.** A request only reaches you once its sender has opened a link in their inbox, and a place on the waitlist only counts once it is confirmed the same way. This needs the email connection.
+- **The spam check.** With Cloudflare Turnstile connected, visitors pass an automatic check before they can send a request or join the waitlist.
+- **Suspicious requests are marked.** A new request is marked with the reason when several came from the same network within a day, when it uses a throwaway email address, has several links in its description, repeats the text of another request, or was sent within seconds of opening the form. A marked request never takes a slot. You decide: one click deletes and blocks. A form sent within three seconds is dropped outright.
+- **Blocking.** Blocking someone from their commission blocks their contact and the network their request came from. Their later requests are dropped without a trace, and they cannot join the waitlist.
+- **Slots only on acceptance.** A request normally takes its slot the moment it arrives. Switch this on and it takes one only when you accept it, so fake requests cannot make your page say "Full".
+- **A limit per person.** How many unanswered requests one person can have at a time.
+- **Protecting itself.** When more than ten requests arrive within an hour, the site can make requests confirm by email and take no slot until accepted, for six hours, and tells you.
+
+On the waitlist, a slot held for someone in the queue can be passed on to the next person with **Pass it on**, for an address that looks made up.
+
 **Settings → What's new** lists the changes in every version of Kommi and shows a dot when there is a newer one. The list comes from GitHub; your server asks for it when you open the settings, and sends nothing about your site except its IP address.
 
 **Settings → Your page** also has a small status badge ("commissions: open · 2 slots left") to paste into other websites and profiles.

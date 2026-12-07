@@ -29,6 +29,7 @@ import Rights from './pages/Rights'
 import Setup from './pages/Setup'
 import Stream from './pages/Stream'
 import Track from './pages/Track'
+import WaitlistConfirm from './pages/WaitlistConfirm'
 import { SiteProvider, useSite } from './site'
 import './styles/index.css'
 import { ToastProvider } from './ui'
@@ -57,6 +58,7 @@ function Pages() {
       <Route path="/rights/:code" element={<Rights />} />
       <Route path="/stream/:token" element={<Stream />} />
       <Route path="/waitlist/leave/:token" element={<Leave />} />
+      <Route path="/waitlist/confirm/:token" element={<WaitlistConfirm />} />
       <Route path="/client/:token" element={<Client />} />
       <Route path="/find" element={<Find />} />
       <Route path="/admin/login" element={<Login />} />

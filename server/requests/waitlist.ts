@@ -13,6 +13,7 @@ import { sendWith } from '../mail/mail'
 import { emailText, getSettings } from '../site/settings'
 import { takesRequests } from './away'
 import { availability } from './slots'
+import { waitlistFlags } from './suspicion'
 
 /** Everyone waiting, in the order they joined. */
 export function entries(): WaitlistEntry[] {
@@ -23,6 +24,7 @@ export function entries(): WaitlistEntry[] {
        ORDER BY w.id`,
     )
     .all() as Row[]
+  const flags = waitlistFlags(rows)
 
   return rows.map((r) => ({
     id: r.id,
@@ -32,6 +34,8 @@ export function entries(): WaitlistEntry[] {
     createdAt: r.created_at,
     notifiedAt: r.notified_at,
     turnUntil: r.turn_until && r.turn_until > now() ? r.turn_until : null,
+    confirmed: !!r.confirmed,
+    flags: flags.get(r.id) ?? [],
   }))
 }
 
@@ -67,6 +71,15 @@ function sendAll(rows: Row[], key: EmailKey, values: (row: Row) => Record<string
   return rows.length
 }
 
+/** How long the link for confirming a place on the waitlist works. */
+const UNCONFIRMED_HOURS = 48
+
+/** Asks someone who just joined to confirm their address: they are only in line once they open the link. */
+export function sendConfirm(c: Context, row: Row) {
+  knownBase = siteUrl(c)
+  sendAll([row], 'waitlist_confirm', () => ({ link: `${knownBase}/waitlist/confirm/${row.token}` }))
+}
+
 /**
  * Commissions are open again: everyone waiting for the whole site is told. Those waiting for one type are
  * told too with first come, first served; in the queue they get their turns as slots free up.
@@ -75,13 +88,15 @@ export function notifyWaitlist(c: Context): number {
   knownBase = siteUrl(c)
   const queue = getSettings().waitlistMode === 'queue'
   const rows = db
-    .prepare(`SELECT * FROM waitlist WHERE turn_until IS NULL ${queue ? 'AND type_id IS NULL' : ''} ORDER BY id`)
+    .prepare(
+      `SELECT * FROM waitlist WHERE confirmed = 1 AND turn_until IS NULL ${queue ? 'AND type_id IS NULL' : ''} ORDER BY id`,
+    )
     .all() as Row[]
   const sent = sendAll(rows, 'waitlist', () => ({}))
   if (sent) {
-    db.prepare('UPDATE waitlist SET notified_at = ? WHERE type_id IS NULL').run(now())
+    db.prepare('UPDATE waitlist SET notified_at = ? WHERE type_id IS NULL AND confirmed = 1').run(now())
     // Waiting for one type is a single alert: once told, they are off that list.
-    if (!queue) db.prepare('DELETE FROM waitlist WHERE type_id IS NOT NULL').run()
+    if (!queue) db.prepare('DELETE FROM waitlist WHERE type_id IS NOT NULL AND confirmed = 1').run()
   }
 
   advanceWaitlist(c)
@@ -109,12 +124,18 @@ export function advanceWaitlist(c?: Context) {
   const stamp = now()
 
   db.prepare('DELETE FROM waitlist WHERE turn_until IS NOT NULL AND turn_until <= ?').run(stamp)
+  // A place that was never confirmed from the inbox is given up after two days.
+  db.prepare('DELETE FROM waitlist WHERE confirmed = 0 AND created_at < ?').run(
+    new Date(Date.now() - UNCONFIRMED_HOURS * 60 * MIN).toISOString(),
+  )
   const settings = getSettings()
   if (!emailConfig() || !knownBase || !takesRequests(settings)) return
   const { types, slotsLeft, full } = availability(settings)
   const queue = settings.waitlistMode === 'queue'
   const until = new Date(Date.now() + settings.turnHours * 60 * MIN).toISOString()
-  const waiting = db.prepare('SELECT * FROM waitlist WHERE turn_until IS NULL ORDER BY id').all() as Row[]
+  const waiting = db
+    .prepare('SELECT * FROM waitlist WHERE confirmed = 1 AND turn_until IS NULL ORDER BY id')
+    .all() as Row[]
   const giveTurns = (rows: Row[], typeName: string) => {
     const hold = db.prepare('UPDATE waitlist SET turn_until = ?, notified_at = ? WHERE id = ?')
     for (const row of rows) hold.run(until, stamp, row.id)

@@ -16,7 +16,7 @@ import { Choices } from './request/Choices'
 import { ContactFields } from './request/Contact'
 import { AwaitingConfirm, Closed, Sent } from './request/Outcomes'
 import { Questions } from './request/Questions'
-import { schema } from './request/schema'
+import { emptyForm, schema } from './request/schema'
 import { TurnNotice } from './request/TurnNotice'
 import { useHeldTurn } from './request/turn'
 
@@ -36,23 +36,14 @@ function RequestForm({ turn }: { turn: ReturnType<typeof useHeldTurn> }) {
 
   const form = useForm({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: '',
-      contact: '',
-      title: '',
-      description: '',
-      refs: '',
-      address: '',
-      website: '',
-      typeId: preselected ? String(preselected.id) : '',
-      picked: {},
-      accepted: false,
-    },
+    defaultValues: emptyForm(preselected ? String(preselected.id) : ''),
   })
 
   const [images, setImages] = useState<File[]>([])
   /** Answers to the artist's own questions, by question id. */
   const [answers, setAnswers] = useState<Record<string, string>>({})
+  /** When the form was opened, as the server stamped it: tells it how long someone took to fill it in. */
+  const [stamp] = useState(site.formStamp)
   const [captcha, setCaptcha] = useState('')
   /** Bumped after a failed attempt, to get a fresh spam-check token: each one works once. */
   const [captchaRound, setCaptchaRound] = useState(0)
@@ -79,6 +70,7 @@ function RequestForm({ turn }: { turn: ReturnType<typeof useHeldTurn> }) {
       captcha,
       images,
       turn: turn.token,
+      stamp,
     }),
   )
 

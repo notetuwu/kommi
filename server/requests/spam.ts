@@ -1,5 +1,5 @@
 import type { Context } from 'hono'
-import type { Answer, Block, ChosenAddon } from '../../shared/types'
+import type { Answer, Block, ChosenAddon, Flag } from '../../shared/types'
 import { normContact } from '../commissions/clients'
 import type { StoredReference } from '../commissions/commissions'
 import { MIN } from '../core/config'
@@ -64,6 +64,8 @@ export interface PendingPayload {
   shipping?: { address: string; fee: number }
   /** The slot held for them in the waitlist queue, given up once the request is confirmed. */
   turn?: string
+  /** Why it looked suspicious when it was sent. */
+  flags?: Flag[]
 }
 
 function cleanUpSpamData() {

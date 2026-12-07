@@ -14,8 +14,11 @@ import { looksLikeEmail, mailEnabled } from '../mail/mail'
 import { firstName, getSettings, sendTemplate } from '../site/settings'
 import { takesRequests } from './away'
 import { captchaSiteKey, checkCaptcha } from './captcha'
-import { availability, priceAddons } from './slots'
+import { guardOn, noteArrival } from './guard'
+import { pickedType } from './picked'
+import { availability } from './slots'
 import { announceRequest, isBlocked, storePending } from './spam'
+import { inspectRequest, openRequests } from './suspicion'
 import { heldTurn, turnUsed } from './waitlist'
 
 /** The request form, and the confirmation link from its email. */
@@ -30,7 +33,8 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
   }
 
   // With email set up, a request only reaches the artist once its sender has opened a link in their inbox.
-  const confirm = mailEnabled() && settings.confirmRequests
+  // The guard asks for that too, while requests are pouring in.
+  const confirm = mailEnabled() && (settings.confirmRequests || guardOn(settings))
 
   return withUploadSlot(async () => {
     const { texts, files } = await readUpload(c)
@@ -56,43 +60,8 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
 
     const open = availability(settings, true, turn?.id)
     if (open.full) return fail(403, 'All slots are taken right now. Please check back soon.')
-    let typeName = ''
-    let typeId: number | null = null
-    let price: number | null = null
-    let shippingFee: number | null = null
-    let onRequest = false
-    if (data.typeId) {
-      const type = open.types.find((t) => t.id === Number(data.typeId))
-      if (!type) return fail(400, 'That commission type is not available.')
-
-      if (type.slotsLeft === 0)
-        return fail(
-          403,
-          `All slots for "${type.name}" are taken right now. Please pick something else or check back soon.`,
-        )
-
-      typeName = type.name
-      typeId = type.id
-      // A price agreed after the request: no starting price, so shares of it come to nothing yet.
-      onRequest = type.onRequest
-      price = onRequest ? null : type.price
-      shippingFee = type.shipping
-    }
-
-    // Extras are priced here, from what is on offer right now: an amount sent by the form is never trusted.
-    const addons = priceAddons(data.addons, price ?? 0, typeId)
-    const extras = addons.reduce((sum, addon) => sum + addon.amount, 0)
-    if (extras > 0 || price !== null) price = (price ?? 0) + extras
-
-    // A type that ships a physical item needs an address, and its shipping is part of the price.
-    if (shippingFee !== null) {
-      if (!data.address) return fail(400, 'Please add the address to send it to.')
-      price = (price ?? 0) + shippingFee
-    }
-
-    const shipping = shippingFee === null ? undefined : { address: data.address, fee: shippingFee }
-    // The extras and shipping chosen are kept, and the artist sets the whole price once it is agreed.
-    if (onRequest) price = null
+    const picked = pickedType(open.types, data)
+    const { typeName, typeId, price, shipping, addons } = picked
 
     // Answers are checked against the questions as they are now, and kept with their wording.
     let sentAnswers: unknown = {}
@@ -123,6 +92,16 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     }
 
     if (isBlocked(clientContact, ip)) return dropped()
+
+    // Sent faster than a person can fill the form in: dropped like other spam. The rest is for the artist to judge.
+    const { drop, flags } = inspectRequest({ contact: clientContact, description, ip, stamp: data.stamp })
+    if (drop) return dropped()
+
+    if (settings.requestLimit > 0 && openRequests(clientContact, ip) >= settings.requestLimit)
+      return fail(
+        429,
+        'You already have requests waiting for an answer. Please wait until the artist has replied to those.',
+      )
 
     const contactKey = normContact(clientContact)
     if (confirm) {
@@ -155,7 +134,9 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
     if (confirm) {
       hit(`confirm-to:${contactKey}`, 24 * 60 * MIN)
       const about = { clientName, clientContact, typeName, price, title, description, refs, addons, terms, answers }
-      const token = storePending({ ...about, images: stored, shipping, turn: data.turn || undefined }, contactKey, ip)
+      const more = { images: stored, shipping, turn: data.turn || undefined, flags }
+      const token = storePending({ ...about, ...more }, contactKey, ip)
+      noteArrival(c, settings)
       sendTemplate(clientContact, 'confirm', {
         name: firstName(clientName),
         title,
@@ -181,9 +162,11 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
       terms,
       answers,
       shipping,
+      flags,
     })
 
     insertAttachments(id, stored)
+    noteArrival(c, settings)
     if (data.turn) turnUsed(data.turn)
     announceRequest(c, id, { clientName, clientContact, title, description, images: stored, addons, answers, shipping })
 

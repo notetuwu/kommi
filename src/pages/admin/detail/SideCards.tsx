@@ -1,6 +1,6 @@
-import { Ban, ClipboardCheck, ExternalLink, Link2, StickyNote, Trash2 } from 'lucide-react'
+import { Ban, ClipboardCheck, ExternalLink, Link2, StickyNote, Trash2, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
-import type { CommissionDetail } from '../../../../shared/types'
+import { type CommissionDetail, FLAGS } from '../../../../shared/types'
 import { api } from '../../../api'
 import { useSaveCommission } from '../../../api/save'
 import { formatDate, trackUrl } from '../../../lib'
@@ -81,7 +81,12 @@ export function BlockCard({ data }: { data: CommissionDetail }) {
         <Ban style={{ width: 14, height: 14, verticalAlign: -2, marginRight: 6 }} />
         {data.senderBlocked
           ? 'This sender is blocked: new requests from them are dropped. Unblock in Settings.'
-          : 'Spam? Blocking drops every new request from this sender.'}
+          : 'Spam? Blocking drops every new request from this sender, by their contact and their network.'}
+        {data.flags.length > 0 && (
+          <span className="suspicious" style={{ marginTop: 6 }}>
+            <TriangleAlert /> Looks suspicious: {data.flags.map((flag) => FLAGS[flag].toLowerCase()).join('; ')}
+          </span>
+        )}
       </span>
       {!data.senderBlocked && (
         <Button

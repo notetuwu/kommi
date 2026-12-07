@@ -45,7 +45,7 @@ export default function SpamCard({
             checked={confirmRequests}
             onChange={onConfirmRequests}
             title="Requests must be confirmed by email"
-            description="The form asks for an email address and sends a confirmation link. A request only reaches you once that link is opened; unconfirmed ones disappear after 48 hours."
+            description="The form asks for an email address and sends a confirmation link. A request only reaches you once that link is opened; unconfirmed ones disappear after 48 hours. The same goes for the waitlist: a place only counts once it is confirmed from the inbox."
           />
         ) : (
           <p className="muted small">
@@ -55,10 +55,10 @@ export default function SpamCard({
         )}
         <div className="row between wrap">
           <span>
-            <strong style={{ fontWeight: 600 }}>Spam check on the request form</strong>
+            <strong style={{ fontWeight: 600 }}>Spam check on the forms</strong>
             <span className="muted small" style={{ display: 'block' }}>
               {session?.captchaEnabled
-                ? 'Visitors pass an automatic check (Cloudflare Turnstile) before they can send a request.'
+                ? 'Visitors pass an automatic check (Cloudflare Turnstile) before they can send a request or join the waitlist.'
                 : 'Not switched on yet. Set it up under Connections above.'}
             </span>
           </span>

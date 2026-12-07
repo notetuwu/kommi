@@ -35,6 +35,7 @@ import { LanguagesCard } from './settings/page/Languages'
 import { LicencesCard } from './settings/page/Licences'
 import { PageForm } from './settings/page/PageForm'
 import { SettingsTabs, useSettingsTab } from './settings/SettingsTabs'
+import { SpamRulesCard } from './settings/spam/SpamRules'
 import { StagesCard } from './settings/stages/StagesCard'
 import { TABS } from './settings/tabs'
 import { useSettingsForm } from './settings/useSettingsForm'
@@ -150,6 +151,7 @@ export default function Settings() {
               <EmailsCard session={session} />
             </>
           )}
+          {tab === 'spam' && <SpamRulesCard form={form} setForm={setForm} session={session} />}
           {tab === 'spam' && (
             <SpamCard
               session={session}

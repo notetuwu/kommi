@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { BellRing, Send, Trash2 } from 'lucide-react'
+import { BellRing, Send } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../../../../api'
 import { queries } from '../../../../api/queries'
 import { useSave } from '../../../../api/save'
-import { formatDate, formatDateTime } from '../../../../lib'
 import { useSite } from '../../../../site'
 import { Button, Field, Switch } from '../../../../ui'
 import { Choice } from '../LookParts'
 import type { LookProps } from '../look/Appearance'
+import { WaitlistRow } from './WaitlistRow'
 
 /** A whole number typed into a field; empty or anything else counts as zero. */
 export const wholeNumber = (value: string, max: number): number => {
@@ -20,7 +20,6 @@ export const wholeNumber = (value: string, max: number): number => {
 export function SlotsCard({ form, setForm }: LookProps) {
   const { site } = useSite()
   const waitlist = useQuery(queries.waitlist())
-  const removeEntry = useSave({ save: api.removeFromWaitlist, stores: queries.waitlist() })
   const notifyAll = useSave({
     save: api.notifyWaitlist,
     refreshes: [queries.waitlist()],
@@ -128,31 +127,7 @@ export function SlotsCard({ form, setForm }: LookProps) {
               chance.
             </p>
             {shown.map((entry) => (
-              <div key={entry.id} className="line-item">
-                <div className="grow">
-                  <strong className="clamp1" style={{ fontWeight: 600 }}>
-                    {entry.email}
-                  </strong>
-                  <div className="muted small">
-                    {entry.typeId ? `Waits for ${entry.typeName || 'a removed type'}` : 'Any type'} · joined{' '}
-                    {formatDate(entry.createdAt)}
-                    {entry.notifiedAt && !entry.turnUntil && ` · last emailed ${formatDate(entry.notifiedAt)}`}
-                  </div>
-                  {entry.turnUntil && (
-                    <span className="chip" style={{ marginTop: 4 }}>
-                      Slot held until {formatDateTime(entry.turnUntil)}
-                    </span>
-                  )}
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Remove ${entry.email}`}
-                  onClick={() => removeEntry.mutate(entry.id)}
-                >
-                  <Trash2 />
-                </Button>
-              </div>
+              <WaitlistRow key={entry.id} entry={entry} />
             ))}
             {entries.length > 5 && (
               <Button variant="ghost" size="sm" onClick={() => setShowAll(!showAll)}>

@@ -1,5 +1,5 @@
 import type { Context } from 'hono'
-import type { Answer, ChosenAddon, Commission, CommissionDetail, Status } from '../../shared/types'
+import type { Answer, ChosenAddon, Commission, CommissionDetail, Flag, Status } from '../../shared/types'
 import { db } from '../core/db'
 import { fail } from '../core/errors'
 import { now, type Row } from '../core/http'
@@ -93,13 +93,15 @@ export function insertCommission(input: {
   answers?: Answer[]
   /** Where it ships to, and the shipping fee included in the price. */
   shipping?: { address: string; fee: number }
+  /** Why a request from the public form looks suspicious. */
+  flags?: Flag[]
 }): { id: number; code: string } {
   const code = newTrackingCode()
   const stamp = now()
   const result = db
     .prepare(
-      `INSERT INTO commissions (code, client_name, client_contact, type_name, title, description, refs, status, price, due_date, created_at, updated_at, request_ip, addons, terms_text, terms_accepted_at, answers, shipping_address, shipping_fee)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO commissions (code, client_name, client_contact, type_name, title, description, refs, status, price, due_date, created_at, updated_at, request_ip, addons, terms_text, terms_accepted_at, answers, shipping_address, shipping_fee, flags)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       code,
@@ -121,6 +123,7 @@ export function insertCommission(input: {
       JSON.stringify(input.answers ?? []),
       input.shipping?.address ?? '',
       input.shipping?.fee ?? null,
+      JSON.stringify(input.flags ?? []),
     )
 
   return { id: Number(result.lastInsertRowid), code }

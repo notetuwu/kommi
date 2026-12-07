@@ -1,6 +1,6 @@
-import { Check, Inbox, X } from 'lucide-react'
+import { Check, Inbox, TriangleAlert, X } from 'lucide-react'
 import { Link } from 'react-router'
-import type { Commission, Status } from '../../../../shared/types'
+import { type Commission, FLAGS, type Status } from '../../../../shared/types'
 import { timeAgo } from '../../../lib'
 import { Button, Checkbox } from '../../../ui'
 import type { Select } from './filters'
@@ -48,6 +48,11 @@ export function Requests({ requests, selected, select, setStatus }: Props) {
             <div className="muted small clamp1">
               {c.clientName} · {c.typeName || 'Custom'} · {timeAgo(c.createdAt)}
             </div>
+            {c.flags.length > 0 && (
+              <div className="suspicious small">
+                <TriangleAlert /> Looks suspicious: {c.flags.map((flag) => FLAGS[flag].toLowerCase()).join('; ')}
+              </div>
+            )}
           </Link>
           <Button variant="secondary" size="sm" onClick={() => void setStatus(c.id, 'queued')}>
             <Check />

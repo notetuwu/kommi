@@ -16,7 +16,9 @@ import { paypalClientId } from '../payments/paypal'
 import { stripeOn } from '../payments/stripe'
 import { awayNow, takesRequests } from '../requests/away'
 import { captchaSiteKey } from '../requests/captcha'
+import { guardOn } from '../requests/guard'
 import { activeAddons, availability } from '../requests/slots'
+import { newStamp } from '../requests/suspicion'
 import { languageNames } from './languages'
 import { getSettings } from './settings'
 
@@ -66,7 +68,8 @@ export const siteApi = new Hono()
       waitlist: mailEnabled(),
       paypalClientId: paypalClientId(),
       stripe: stripeOn(),
-      confirmEmail: mailEnabled() && settings.confirmRequests,
+      confirmEmail: mailEnabled() && (settings.confirmRequests || guardOn(settings)),
+      formStamp: newStamp(),
       turnstileSiteKey: captchaSiteKey(),
       languages: languageNames(),
     } satisfies SiteData)
