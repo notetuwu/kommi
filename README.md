@@ -4,25 +4,39 @@ A commission website for artists that you host yourself. Clients send requests a
 
 ![The public page of a sample artist](docs/public.png)
 
+![A client's tracking page: the stages, a sketch to approve, and what is paid](docs/tracking.png)
+
 ![The dashboard: new requests on top, commissions by stage below](docs/dashboard.png)
 
 ## Features
 
-- Request form with commission types, priced extras and your terms
-- Private tracking page for each client: progress, previews, messages, finished files
+**For your clients**
+
+- Request form with your commission types, priced extras, your own questions and your terms
+- Fixed starting prices, or "price on request" for work you agree on together
+- Private tracking page for each commission: stages, previews, messages, payments and finished files
 - Change requests pinned on the picture: clients mark the spot and write what should change
 - Extras that clients can ask for even after you have started
+- Pay by card (Stripe) or PayPal right on the tracking page
+- A waitlist for each full type: everyone hears at once, or the first in line gets the slot held for them
+- Your page in their language: English and German built in, more languages by uploading a file
+
+**For you**
+
 - Board of all commissions, with due dates and what has been paid
-- Calendar link that shows your due dates in your own calendar
-- Slots, with a waitlist for when you are full
-- Time off: tells visitors, closes requests and moves due dates back
+- Stages named after how you work, with a set of their own for each kind of work (drawings and 3D models, say)
+- Starting points for illustration, VTuber art, voice acting, music, writing, crafts and 3D
+- Slots per type and for the whole site, and time off that closes requests and moves due dates back
 - Deposits, rounds of changes, receipts and a yearly income export
+- Physical items with shipping, an address on the request and a tracking number
 - Usage rights page that shows what a client may do with the finished art
+- Calendar link that shows your due dates in your own calendar
 - Stream layouts for OBS that you design yourself: current piece, progress, queue and more
 - Import of commissions you kept in a spreadsheet
-- Gallery and reviews
-- Your own colours, fonts, background and icon
-- Optional: email, PayPal, spam check, Discord notifications
+- Portfolio of pictures, recordings and videos, with reviews
+- Your own colours (or ones picked from your background picture), fonts, background, icon and 7TV emotes
+- Link previews when your page is shared on Discord and elsewhere
+- Optional: email, Stripe, PayPal, spam check, Discord notifications
 
 Kommi takes no cut of your commissions. You do not need to code to set it up. Plan about an hour, most of it waiting.
 
@@ -96,11 +110,12 @@ Set these up in **Settings → Connections**, which has instructions for each.
 | Connection | What it does | What you need |
 | --- | --- | --- |
 | Email | Tells you about requests and clients about progress. Also needed for the waitlist. | Brevo (free), Gmail or another mail service |
+| Stripe | Clients pay by card on their tracking page and the payment is recorded | A Stripe account (free; Stripe takes a fee per payment) |
 | PayPal | Clients pay on their tracking page and the payment is recorded | A PayPal Business account (free) |
 | Spam check | Blocks bots on the request form | A Cloudflare account (free) |
 | Discord | Posts news to your channel | A server where you can add a webhook |
 
-Without PayPal connected, you can still show your PayPal.me name and record payments by hand.
+Without Stripe or PayPal connected, you can still show your PayPal.me name and record payments by hand.
 
 ## Looking after your site
 
@@ -122,7 +137,7 @@ cd /opt/kommi && git fetch && git switch release && bash setup.sh
 cd /opt/kommi && docker compose cp app:/data ./data-backup
 ```
 
-Your connection keys are stored apart from this data and are not part of the copy. After restoring on a new server, connect email, PayPal and the spam check again.
+Your connection keys are stored apart from this data and are not part of the copy. After restoring on a new server, connect email, Stripe, PayPal and the spam check again.
 
 **Forgot your password, or lost the phone for two-step login?** Connect to the server and run:
 
