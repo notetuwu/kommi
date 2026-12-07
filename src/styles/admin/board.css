@@ -59,6 +59,35 @@
   border-color: var(--accent-line);
   box-shadow: var(--shadow);
 }
+/* A card on the board with its tick box, which shows while pointing at the card or once ticked. */
+.ccard-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.ccard-slot .ccard-pick {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.ccard-slot:hover .ccard-pick,
+.ccard-slot:focus-within .ccard-pick,
+.ccard-slot.picked .ccard-pick {
+  opacity: 1;
+}
+.ccard-slot.picked .ccard {
+  border-color: var(--accent);
+}
+.ccard-slot .ccard .title {
+  padding-right: 26px;
+}
+@media (hover: none) {
+  .ccard-slot .ccard-pick {
+    opacity: 1;
+  }
+}
 .ccard.dragging {
   opacity: 0.45;
 }
@@ -99,6 +128,8 @@
 
 .table-wrap {
   overflow-x: auto;
+  /* Takes the card's corners, so the highlight of a row never pokes out of them. */
+  border-radius: inherit;
 }
 table.table {
   width: 100%;

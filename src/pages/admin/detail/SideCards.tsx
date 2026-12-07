@@ -72,7 +72,7 @@ export function AgreedCard({ data }: { data: CommissionDetail }) {
   )
 }
 
-/** Shown on requests and stopped commissions: drops everything this sender sends from now on. */
+/** Blocks whoever sent this commission: everything they send from now on is dropped. */
 export function BlockCard({ data }: { data: CommissionDetail }) {
   const block = useSaveCommission(data.id, { save: () => api.blockSender(data.id), done: 'Sender blocked' })
   return (

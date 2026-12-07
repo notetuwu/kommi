@@ -54,8 +54,6 @@ export default function Detail() {
 
   if (!data) return error ? <Navigate to="/admin/commissions" replace /> : <Loader />
 
-  const stopped = data.status === 'declined' || data.status === 'cancelled'
-
   const setStatus = (status: Status) => {
     if (status !== data.status) move.mutate(status)
   }
@@ -103,7 +101,7 @@ export default function Detail() {
           <LicenceCard data={data} />
           <TrackingLink data={data} />
           <ClientCard data={data} />
-          {data.canBlock && (data.senderBlocked || data.status === 'requested' || stopped) && <BlockCard data={data} />}
+          {data.canBlock && <BlockCard data={data} />}
           <DeleteCard onDelete={askDelete} />
         </div>
       </div>

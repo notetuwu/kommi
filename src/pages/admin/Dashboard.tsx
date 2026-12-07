@@ -131,6 +131,8 @@ export default function Dashboard() {
           searched={searched}
           currency={currency}
           setStatus={setStatus}
+          selected={selected}
+          select={select}
           onMore={() => {
             setFilter('completed')
             changeView('list')

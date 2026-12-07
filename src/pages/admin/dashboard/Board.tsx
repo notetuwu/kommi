@@ -10,7 +10,8 @@ import {
 } from '../../../../shared/types'
 import { money } from '../../../lib'
 import { useProcesses } from '../../../stages/stages'
-import { DueTag, PayBar, StatusBadge, showToast } from '../../../ui'
+import { Checkbox, DueTag, PayBar, StatusBadge, showToast } from '../../../ui'
+import type { Select } from './filters'
 
 const COMPLETED_ON_BOARD = 6
 const ORDER: Status[] = ['queued', ...WORK_STAGES, 'completed']
@@ -19,12 +20,15 @@ interface Props {
   searched: Commission[]
   currency: string
   setStatus: (id: number, status: Status) => Promise<void>
+  /** The commissions ticked for doing something with several at once. */
+  selected: Set<number>
+  select: Select
   /** Opens the list of every completed commission. */
   onMore: () => void
 }
 
 /** One column per stage; cards are dragged from one to the next. */
-export function Board({ searched, currency, setStatus, onMore }: Props) {
+export function Board({ searched, currency, setStatus, selected, select, onMore }: Props) {
   const [dragId, setDragId] = useState<number | null>(null)
   const [overColumn, setOverColumn] = useState<Status | null>(null)
   const processes = useProcesses()
@@ -91,40 +95,48 @@ export function Board({ searched, currency, setStatus, onMore }: Props) {
               <span className="muted small tnum">{cards.length + hidden}</span>
             </div>
             {cards.map((c) => (
-              <Link
-                key={c.id}
-                to={`/admin/c/${c.id}`}
-                className={`ccard ${dragId === c.id ? 'dragging' : ''}`}
-                draggable
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('text/plain', String(c.id))
-                  e.dataTransfer.effectAllowed = 'move'
-                  setDragId(c.id)
-                }}
-                onDragEnd={() => {
-                  setDragId(null)
-                  setOverColumn(null)
-                }}
-              >
-                <div className="title">{c.title}</div>
-                {c.clientUnread > 0 && (
-                  <span className="badge p-partial" style={{ alignSelf: 'flex-start' }}>
-                    New message
-                  </span>
-                )}
-                <div className="meta">
-                  <span className="clamp1">{c.clientName}</span>
-                  {c.typeName && <span className="chip">{c.typeName}</span>}
-                  {names.length > 1 && <span className="chip">{stageLabel(status, stepsOf(c))}</span>}
-                </div>
-                {c.price !== null && <PayBar paid={c.paid} price={c.price} />}
-                <div className="meta">
-                  <span className="tnum">
-                    {c.price === null ? 'No price yet' : `${money(c.paid, currency)} of ${money(c.price, currency)}`}
-                  </span>
-                  <DueTag date={c.dueDate} done={status === 'completed'} />
-                </div>
-              </Link>
+              <div key={c.id} className={`ccard-slot ${selected.has(c.id) ? 'picked' : ''}`}>
+                <Link
+                  to={`/admin/c/${c.id}`}
+                  className={`ccard ${dragId === c.id ? 'dragging' : ''}`}
+                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData('text/plain', String(c.id))
+                    e.dataTransfer.effectAllowed = 'move'
+                    setDragId(c.id)
+                  }}
+                  onDragEnd={() => {
+                    setDragId(null)
+                    setOverColumn(null)
+                  }}
+                >
+                  <div className="title">{c.title}</div>
+                  {c.clientUnread > 0 && (
+                    <span className="badge p-partial" style={{ alignSelf: 'flex-start' }}>
+                      New message
+                    </span>
+                  )}
+                  <div className="meta">
+                    <span className="clamp1">{c.clientName}</span>
+                    {c.typeName && <span className="chip">{c.typeName}</span>}
+                    {names.length > 1 && <span className="chip">{stageLabel(status, stepsOf(c))}</span>}
+                  </div>
+                  {c.price !== null && <PayBar paid={c.paid} price={c.price} />}
+                  <div className="meta">
+                    <span className="tnum">
+                      {c.price === null ? 'No price yet' : `${money(c.paid, currency)} of ${money(c.price, currency)}`}
+                    </span>
+                    <DueTag date={c.dueDate} done={status === 'completed'} />
+                  </div>
+                </Link>
+                <span className="ccard-pick">
+                  <Checkbox
+                    checked={selected.has(c.id)}
+                    onChange={(e) => select([c.id], e.target.checked)}
+                    aria-label={`Select ${c.title}`}
+                  />
+                </span>
+              </div>
             ))}
             {cards.length === 0 && <div className="col-empty">Nothing here</div>}
             {hidden > 0 && (
