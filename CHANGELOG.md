@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.0
+
+Points on the loyalty card can be changed by hand, and the card's picture can be dimmed.
+
+**For artists**
+
+- **Change points by hand**: on a commission, add points to the client's loyalty card or take them off, with a note they see on the stamps, such as a welcome bonus or commissions from before your site. Each change can be undone
+- **Dim the picture**: a slider under the zoom darkens the card's picture, so stamps and writing stand out on a busy one
+- Releases are built faster: only the packages are built separately for each kind of processor
+
+**For clients**
+
+- A point added by hand shows the artist's note and the date when pointed at
+
 ## 1.6.1
 
 Installing and updating download the site ready to run, instead of building it on your server.
