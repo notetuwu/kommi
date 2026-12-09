@@ -1,5 +1,8 @@
 services:
   app:
+    # A released version is downloaded as a finished image (setup.sh writes which one into .env). Changed
+    # code is built from this folder instead, and named kommi-local so it never passes for a release.
+    image: ${KOMMI_IMAGE:-ghcr.io/notetuwu/kommi}:${KOMMI_VERSION:-latest}
     build: .
     restart: unless-stopped
     # What the site reports is kept up to 30 MB, so the logs can never fill the disk.

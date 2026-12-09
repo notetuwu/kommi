@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1
+
+Installing and updating download the site ready to run, instead of building it on your server.
+
+- **Faster, lighter installs and updates.** Every release is now published ready to run, for servers with an Intel/AMD or an ARM processor. Your server downloads it, which takes a minute or two and needs far less memory than building did, so even the smallest servers stay responsive while updating
+- If the download does not work, or the folder holds changes of your own, the site is built on the server as before
+- Other kinds of hosting can run the published image directly: `ghcr.io/notetuwu/kommi` (see docs/hosting.md)
+
 ## 1.6.0
 
 A loyalty card for returning clients, a request form that says what is still missing, and question pictures that upload again.

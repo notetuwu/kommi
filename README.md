@@ -97,7 +97,7 @@ cd /opt/kommi
 bash setup.sh
 ```
 
-The installer asks for your domain, installs what the server needs, and builds the site. The first time takes 3 to 10 minutes. At the end it prints a link like this:
+The installer asks for your domain, installs what the server needs, and downloads the site ready to run. The first time takes a few minutes. At the end it prints a link like this:
 
 ```
 https://commissions.yourname.com/setup/Ab3dE5gH7jK9mN

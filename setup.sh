@@ -68,9 +68,31 @@ fi
 grep -q '^DOMAIN=' .env || echo "DOMAIN=$DOMAIN" >>.env
 SETUP_CODE=$(grep '^SETUP_CODE=' .env | head -1 | cut -d= -f2- || true)
 
-# ---- 4. Build and start ------------------------------------------------------------
-say "Building and starting the site (the first time takes 3 to 10 minutes)"
-docker compose up -d --build
+# ---- 4. Get the site and start it --------------------------------------------------
+# Sets one line of .env, which docker compose reads every time, also when run by hand later.
+set_env() {
+  if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >>.env; fi
+}
+
+# A released version, unchanged, is downloaded ready to run. Building needs far more memory than
+# running, and every server would build the very same thing. Anything else is built here.
+TAG=$(git describe --exact-match --tags HEAD 2>/dev/null || true)
+if [ -n "$TAG" ] && git diff --quiet HEAD -- 2>/dev/null; then
+  set_env KOMMI_IMAGE ghcr.io/notetuwu/kommi
+  set_env KOMMI_VERSION "$TAG"
+  say "Downloading Kommi ${TAG#v}"
+  if ! docker compose pull app; then
+    note "The download did not work, so the site is built on this server instead (3 to 10 minutes)."
+    docker compose build app
+  fi
+else
+  set_env KOMMI_IMAGE kommi-local
+  set_env KOMMI_VERSION latest
+  say "Building the site from this folder (the first time takes 3 to 10 minutes)"
+  docker compose build app
+fi
+
+docker compose up -d
 
 printf '  Waiting for the site to start'
 for _ in $(seq 1 60); do
