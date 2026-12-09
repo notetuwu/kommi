@@ -25,6 +25,7 @@ const settings: LoyaltyInput = {
   pictureZoom: 100,
   pictureX: 50,
   pictureY: 50,
+  pictureDim: 0,
   showName: true,
 }
 

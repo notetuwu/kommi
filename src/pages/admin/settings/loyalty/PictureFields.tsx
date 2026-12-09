@@ -108,6 +108,14 @@ export function CardPictureField({ draft, change }: Props) {
               max={300}
               onChange={(pictureZoom) => change({ pictureZoom })}
             />
+            <Range
+              label="Dim the picture"
+              hint="Darkens it, so the stamps and the writing stand out on a busy picture."
+              value={draft.pictureDim}
+              min={0}
+              max={80}
+              onChange={(pictureDim) => change({ pictureDim })}
+            />
             {(draft.pictureZoom !== 100 || draft.pictureX !== 50 || draft.pictureY !== 50) && (
               <Button
                 variant="ghost"

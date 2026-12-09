@@ -36,6 +36,7 @@ export const loyaltySchema = z
     pictureZoom: z.number().int().min(100).max(300),
     pictureX: z.number().int().min(0).max(100),
     pictureY: z.number().int().min(0).max(100),
+    pictureDim: z.number().int().min(0).max(80),
     showName: z.boolean(),
   })
   .refine((card) => card.rewards.every((reward) => reward.at <= card.size), {

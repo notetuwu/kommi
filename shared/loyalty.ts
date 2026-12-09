@@ -40,6 +40,8 @@ export interface Loyalty {
   pictureZoom: number
   pictureX: number
   pictureY: number
+  /** How much the picture is darkened, in percent, so stamps and writing stand out on it. */
+  pictureDim: number
   /** The card's name and the artist's name are written on the card. Off when the picture has them. */
   showName: boolean
 }
@@ -62,6 +64,7 @@ export const DEFAULT_LOYALTY: Loyalty = {
   pictureZoom: 100,
   pictureX: 50,
   pictureY: 50,
+  pictureDim: 0,
   showName: true,
 }
 
@@ -83,6 +86,7 @@ export function cleanLoyalty(stored: Partial<Loyalty> | null | undefined): Loyal
     pictureZoom: within(next.pictureZoom, 100, 300, 100),
     pictureX: within(next.pictureX, 0, 100, 50),
     pictureY: within(next.pictureY, 0, 100, 50),
+    pictureDim: within(next.pictureDim, 0, 80, 0),
   }
 }
 
@@ -106,13 +110,28 @@ export type CardLook = Pick<
   | 'pictureZoom'
   | 'pictureX'
   | 'pictureY'
+  | 'pictureDim'
   | 'showName'
 >
 
 export const lookOf = (card: Loyalty): CardLook => {
-  const { name, size, rewards, style, stamp, stampImage, picture, pictureZoom, pictureX, pictureY, showName } = card
+  const { name, size, rewards, style, stamp, stampImage, showName } = card
+  const { picture, pictureZoom, pictureX, pictureY, pictureDim } = card
 
-  return { name, size, rewards, style, stamp, stampImage, picture, pictureZoom, pictureX, pictureY, showName }
+  return {
+    name,
+    size,
+    rewards,
+    style,
+    stamp,
+    stampImage,
+    picture,
+    pictureZoom,
+    pictureX,
+    pictureY,
+    pictureDim,
+    showName,
+  }
 }
 
 /** What a collected point was for: the commission that earned it. */
