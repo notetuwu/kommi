@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.6.0
+
+A loyalty card for returning clients, a request form that says what is still missing, and question pictures that upload again.
+
+**For visitors and clients**
+
+- **A loyalty card** on the tracking page, once a request is accepted: a slim strip with the card peeking out, which slides out in full when tapped. The card leans as you move over it, the circles this commission will fill pulse, and it says how far the next reward is
+- Point at or tap a stamp to see which commission it was for; earlier, full cards can be looked at again
+- **The request form says what is missing**: under the send button, the first thing still needed, such as a longer idea or an answer to a question, in place of "fill in everything that is required"
+- The ways to pay show as small marks (PayPal, cards) next to the send button and on the tracking page, and the pay button reads "Choose how to pay"
+
+**For artists**
+
+- **Settings -> Loyalty card**: points for each finished commission or for what is spent, how many fill a card, and whether a new one follows. Rewards on any point: a percent off, an amount off, or anything you describe in words. Without rewards, the card just counts
+- A stamp card with your own picture, zoomed and moved as you like, painted over a template made for your card; or a simple row of points. Stamps are a tick, your icon or a picture of your own
+- On a commission: the client's card, and **Use here** for a ready reward. A discount comes off the price at once, and **Take back** puts it back
+- **Another way to pay**: the tracking page can ask clients to write to you when none of the ways to pay work for them (Settings -> General)
+
+**Fixed**
+
+- Pictures for questions on the request form could not be uploaded
+
+**Good to know when updating**
+
+- Points are counted from finished commissions under the same email address, including those from before the update, so returning clients start with the points they already earned. The card stays hidden until you switch it on.
+
 ## 1.5.0
 
 Requesting a commission is rebuilt from the ground up, each commission type has a page of its own, and the whole site is made for phones.
