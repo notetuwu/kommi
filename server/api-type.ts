@@ -11,6 +11,7 @@ import { uploadApi } from './commissions/uploads.routes'
 import { emoteApi, emotePublicApi } from './look/emotes.routes'
 import { backdropApi, lookApi } from './look/look.routes'
 import { showcaseApi } from './look/showcase.routes'
+import { loyaltyApi, loyaltyPublicApi } from './loyalty/loyalty.routes'
 import { emailApi, emailImageApi } from './mail/emails.routes'
 import { incomeApi } from './payments/income.routes'
 import { paypalApi } from './payments/paypal.routes'
@@ -56,6 +57,7 @@ export const publicRoutes = [
   stripeApi,
   waitlistPublicApi,
   authPublicApi,
+  loyaltyPublicApi,
 ] as const
 
 /** Only for a logged-in account. */
@@ -85,6 +87,7 @@ export const adminRoutes = [
   importApi,
   streamApi,
   shippingApi,
+  loyaltyApi,
 ] as const
 
 // biome-ignore lint/suspicious/noExplicitAny: only the routes are read out of each group; its other two parts do not matter here

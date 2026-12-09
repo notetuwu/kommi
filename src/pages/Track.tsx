@@ -15,6 +15,7 @@ import { useCardReturn } from './track/CardPay'
 import { Conversation } from './track/Conversation'
 import { Extras, extraTitle } from './track/Extras'
 import { FilesCard } from './track/FilesCard'
+import { LoyaltyCard } from './track/LoyaltyCard'
 import { PaymentCard } from './track/PaymentCard'
 import { ReviewForm } from './track/ReviewForm'
 import { RightsCard } from './track/RightsCard'
@@ -138,6 +139,7 @@ export default function Track() {
         </div>
 
         {data.files.length > 0 && <FilesCard data={data} remaining={remaining} currency={currency} />}
+        <LoyaltyCard data={data} />
         <div className="track-grid">
           <div className="stack">
             <Conversation data={data} artist={site.settings.artistName} />

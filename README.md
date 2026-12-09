@@ -35,6 +35,7 @@ A commission website for artists that you host yourself. Clients send requests a
 - Starting points for illustration, VTuber art, voice acting, music, writing, crafts and 3D
 - Slots per type and for the whole site, and time off that closes requests and moves due dates back
 - Deposits, rounds of changes, receipts and a yearly income export
+- A loyalty card: points for every finished commission or for what is spent, rewards on any point (a discount, or anything you describe), and a card with your own picture that clients pull out on their tracking page
 - Physical items with shipping, an address on the request and a tracking number
 - Usage rights that clients choose when requesting, free or at a price, and a page that shows what they may do with the finished art
 - Calendar link that shows your due dates in your own calendar

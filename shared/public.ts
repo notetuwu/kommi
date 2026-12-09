@@ -1,6 +1,7 @@
 import type { Away } from './away'
 import type { LanguageInfo } from './languages'
 import type { Licence, LicenceOnCommission } from './licences'
+import type { LoyaltyProgress } from './loyalty'
 import type { SiteSettings } from './settings'
 import type { Status } from './status'
 import type { Addon, ChosenAddon, CommissionType, ExtraRequest, FinishedFile, Payment, Update } from './types'
@@ -153,6 +154,8 @@ export interface PublicTrack {
   receiptNote: string
   /** For a physical item: the shipping fee in the price, and when it went out with which tracking. */
   shipping: { fee: number | null; shippedAt: string | null; tracking: string } | null
+  /** The client's loyalty card, while the artist has one and the commission is accepted. */
+  loyalty: LoyaltyProgress | null
 }
 
 /** Payments received in one year, for the artist's own records. */

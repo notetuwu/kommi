@@ -1,0 +1,21 @@
+/** The loyalty card on a client's tracking page. */
+export const loyalty = {
+  points: '{{filled}} of {{size}}',
+  card: 'Card {{round}}',
+  by: 'from {{artist}}',
+  coming_one: 'This commission adds {{count}} point once it is finished.',
+  coming_other: 'This commission adds {{count}} points once it is finished.',
+  next_one: '{{count}} more point to the next reward: {{reward}}',
+  next_other: '{{count}} more points to the next reward: {{reward}}',
+  full: 'This card is full. Thank you for coming back!',
+  ready: 'Ready for you',
+  readyHint: 'I will take it off one of your commissions.',
+  used: 'Used',
+  percent: '{{value}}% off',
+  amount: '{{amount}} off',
+  finished: 'Finished {{date}}',
+  thisOne: 'This commission, once it is finished',
+  previous: 'Previous card',
+  nextCard: 'Next card',
+  of: 'Card {{round}} of {{count}}',
+}

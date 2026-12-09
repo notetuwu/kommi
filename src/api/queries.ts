@@ -73,6 +73,17 @@ export const queries = {
   emoteSets: () => queryOptions({ queryKey: ['admin', 'emotes'], queryFn: api.emoteSets }),
   themes: () => queryOptions({ queryKey: ['admin', 'themes'], queryFn: api.themes }),
   licences: () => queryOptions({ queryKey: ['admin', 'licences'], queryFn: api.licences }),
+  loyalty: () => queryOptions({ queryKey: ['admin', 'loyalty'], queryFn: api.loyalty }),
+  /**
+   * The client's loyalty card on one commission. `version` is when the commission last changed: a new
+   * status or price can change the card, so it is loaded again then.
+   */
+  commissionLoyalty: (id: number, version: string) =>
+    queryOptions({
+      queryKey: ['admin', 'commission-loyalty', id, version],
+      queryFn: () => api.commissionLoyalty(id),
+      placeholderData: keepPreviousData,
+    }),
   changelog: () => queryOptions({ queryKey: ['admin', 'changelog'], queryFn: api.changelog, staleTime: 60 * 60_000 }),
   calendar: () => queryOptions({ queryKey: ['admin', 'calendar'], queryFn: api.calendar }),
   types: () => queryOptions({ queryKey: ['admin', 'types'], queryFn: api.types }),

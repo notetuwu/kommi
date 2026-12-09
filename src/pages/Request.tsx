@@ -16,7 +16,7 @@ import { Chosen, SpamTrap } from './request/Chosen'
 import { ContactFields } from './request/Contact'
 import { AwaitingConfirm, Closed, Sent } from './request/Outcomes'
 import { Questions } from './request/Questions'
-import { isFilled, SendBlock } from './request/SendBlock'
+import { missingPart, SendBlock } from './request/SendBlock'
 import { Start } from './request/Start'
 import { emptyForm, schema } from './request/schema'
 import { TurnNotice } from './request/TurnNotice'
@@ -129,7 +129,7 @@ function RequestForm({ turn }: { turn: ReturnType<typeof useHeldTurn> }) {
               }
               footer={
                 <SendBlock
-                  ready={isFilled({ values: form.watch(), asked, answers, type: chosen, rights, unchecked })}
+                  missing={missingPart({ values: form.watch(), asked, answers, type: chosen, rights, unchecked })}
                   sending={send.isPending}
                   uploading={images.length > 0}
                   error={firstError(form.formState.errors, send.error)}

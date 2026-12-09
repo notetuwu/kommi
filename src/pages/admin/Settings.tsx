@@ -22,6 +22,7 @@ import { AppearanceCards } from './settings/look/Appearance'
 import { BackdropCard } from './settings/look/Backdrop'
 import { IconCard } from './settings/look/Icon'
 import { LookPreview } from './settings/look/Preview'
+import { LoyaltyTab } from './settings/loyalty/LoyaltyTab'
 import { ChangelogCards } from './settings/news/Changelog'
 import { OffersTab } from './settings/offers/OffersTab'
 import { AboutLayoutCard } from './settings/page/AboutLayout'
@@ -129,6 +130,7 @@ export default function Settings() {
               <IconCard form={form} setForm={setForm} />
             </>
           )}
+          {tab === 'loyalty' && <LoyaltyTab />}
           {tab === 'connections' && session && (
             <ConnectionCards
               isOwner={session.isOwner}

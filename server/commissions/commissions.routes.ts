@@ -123,6 +123,11 @@ export const commissionApi = new Hono<AdminEnv>()
       if (!result.changes) return fail(404, 'Commission not found.')
     }
 
+    // An address the artist typed in themselves is one they vouch for.
+    if (data.clientContact !== undefined && data.clientContact !== before.clientContact) {
+      db.prepare('UPDATE commissions SET contact_confirmed = 1 WHERE id = ?').run(id)
+    }
+
     const after = getDetail(id)
     if (after.status !== before.status) {
       worked(id)

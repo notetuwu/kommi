@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ok, refused, startSite } from './helpers'
+import { image, ok, refused, startSite } from './helpers'
 
 const site = await startSite()
 const artist = site.browser()
@@ -34,6 +34,13 @@ describe('your own questions', () => {
       ['adult', 'I am over 18', []],
       ['when', 'When do you need it?', []],
     ])
+  })
+
+  it('can have a picture', async () => {
+    const { key } = await ok(admin['question-image'].$post({ form: { images: [image()] } }))
+    const picture = await client.fetch(`/public/question-image/${key}`)
+
+    expect(picture.headers.get('content-type')).toBe('image/webp')
   })
 
   it('refuses a request without a required answer, or with one that was not offered', async () => {

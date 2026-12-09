@@ -1,0 +1,112 @@
+/* Settings -> Loyalty card. */
+
+/* One reward. On a phone: point, kind and the bin on top, the amount and the note under them. */
+.reward-row {
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  gap: 8px;
+  align-items: end;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.reward-row .rw-point {
+  display: grid;
+  gap: 4px;
+}
+.reward-row .rw-value {
+  grid-column: 1;
+}
+.reward-row .rw-text {
+  grid-column: 2 / -1;
+}
+.reward-row.gift .rw-text {
+  grid-column: 1 / -1;
+}
+.reward-row .rw-remove {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+@media (min-width: 700px) {
+  .reward-row {
+    grid-template-columns: 84px 170px 110px 1fr auto;
+  }
+  .reward-row .rw-value,
+  .reward-row .rw-text,
+  .reward-row .rw-remove {
+    grid-row: 1;
+  }
+  .reward-row .rw-value {
+    grid-column: 3;
+  }
+  .reward-row .rw-text {
+    grid-column: 4;
+  }
+  .reward-row.gift .rw-text {
+    grid-column: 3 / 5;
+  }
+  .reward-row .rw-remove {
+    grid-column: 5;
+  }
+}
+
+/* The card's picture, small: dragged to move it once it is zoomed in. */
+.card-picture-fit {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+@media (min-width: 700px) {
+  .card-picture-fit {
+    grid-template-columns: 240px 1fr;
+    align-items: start;
+  }
+}
+.card-picture-thumb {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1000 / 625;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background-repeat: no-repeat;
+}
+/* Once zoomed in, a drag moves the picture instead of scrolling the page. */
+.card-picture-thumb.movable {
+  cursor: grab;
+  touch-action: none;
+}
+.card-picture-thumb.movable:active {
+  cursor: grabbing;
+}
+.card-picture-move {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+.card-picture-move svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* The artist's own stamp, as it shows on a card. */
+.stamp-picture-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.loyalty-preview {
+  max-width: 460px;
+}

@@ -1,0 +1,113 @@
+/* The loyalty card on the tracking page: a slim strip with the card peeking out of a pocket, which
+   slides out in full when tapped. */
+
+.pocket-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.pocket-strip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pocket-strip:hover .pocket-card {
+  transform: translateY(-5px) rotate(-6deg);
+}
+
+/* A small copy of the card, standing up out of the strip's lower edge. */
+.pocket-card {
+  flex: none;
+  width: 58px;
+  aspect-ratio: 1000 / 625;
+  border-radius: 4px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.25), transparent 60%),
+    linear-gradient(140deg, var(--accent), color-mix(in oklab, var(--accent) 55%, #120a1c));
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  transform: rotate(-6deg);
+  transition: transform 0.25s ease;
+}
+.loyalty-pocket.open .pocket-card {
+  transform: translateY(-3px) rotate(0deg) scale(0.92);
+  opacity: 0.6;
+}
+
+.pocket-ready {
+  gap: 6px;
+}
+.pocket-ready svg {
+  width: 14px;
+  height: 14px;
+}
+/* On a phone the gift alone says it; the words would push the card's name onto two lines. */
+.pocket-ready-text {
+  display: none;
+}
+@media (min-width: 600px) {
+  .pocket-ready-text {
+    display: inline;
+  }
+}
+
+.pocket-chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  transition: rotate 0.25s ease;
+}
+.loyalty-pocket.open .pocket-chevron {
+  rotate: 180deg;
+}
+
+/* The full card. It grows from nothing to its own height, and rises out of the strip as it does. */
+.pocket-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.loyalty-pocket.open .pocket-body {
+  grid-template-rows: 1fr;
+}
+/* Room around the card, so its shadow and its lean are not cut off by the edge of the folding part. */
+.pocket-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.pocket-content {
+  padding: 8px 18px 28px;
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.loyalty-pocket.open .pocket-content {
+  opacity: 1;
+  transform: none;
+}
+@media (min-width: 600px) {
+  .pocket-content {
+    padding: 8px 24px 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pocket-body,
+  .pocket-content,
+  .pocket-card,
+  .pocket-chevron {
+    transition: none;
+  }
+}

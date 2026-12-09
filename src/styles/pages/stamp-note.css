@@ -1,0 +1,76 @@
+/* The points of the stamp card are buttons: pointing at one, focusing it or tapping it opens a note on
+   what the stamp was for. */
+
+.stamp {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+}
+.stamp[aria-label] {
+  cursor: pointer;
+}
+.stamp:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+/* A point with an open note comes to the front, so the next point cannot cover its note. */
+.stamp.noted {
+  z-index: 2;
+}
+
+.stamp-note {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 220px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  color: #fff;
+  background: rgb(20 14 28 / 0.92);
+  box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+  transform: translateX(var(--shift, -50%));
+  animation: note-in 0.15s ease-out;
+}
+.stamp-note.above {
+  bottom: calc(100% + 8px);
+}
+.stamp-note.below {
+  top: calc(100% + 8px);
+}
+.stamp-note strong {
+  font-weight: 600;
+}
+.stamp-note span {
+  opacity: 0.8;
+}
+/* Stamps sit a little crooked, like real ones; their notes stand straight. */
+.stamp.stamped .stamp-note {
+  rotate: 7deg;
+}
+.stamp.stamped:nth-of-type(even) .stamp-note {
+  rotate: -6deg;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A stamp picture of the artist's own fills its circle by itself, with its see-through parts kept. */
+.stamp.stamped.shows-own {
+  background: none;
+  box-shadow: none;
+}
+.stamp.stamped.shows-own img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}

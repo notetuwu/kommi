@@ -187,6 +187,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
       shipping,
       flags,
       licence: rights.licence,
+      contactConfirmed: false,
     })
 
     insertAttachments(id, stored)

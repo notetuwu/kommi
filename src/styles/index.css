@@ -28,6 +28,10 @@
 @import './pages/request-form.css';
 @import './pages/stepper.css';
 @import './pages/track.css';
+@import './pages/stamp-card.css';
+@import './pages/stamp-note.css';
+@import './pages/loyalty.css';
+@import './pages/loyalty-pocket.css';
 @import './admin/admin.css';
 @import './admin/charts.css';
 @import './admin/barlist.css';
@@ -42,6 +46,7 @@
 @import './settings/emails.css';
 @import './settings/editor.css';
 @import './settings/connections.css';
+@import './settings/loyalty-settings.css';
 @import './pages/slots.css';
 @import './pages/extras.css';
 @import './pages/agreements.css';

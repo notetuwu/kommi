@@ -3,6 +3,7 @@ import type { Commission, PublicTrack } from '../../shared/types'
 import { filesOf, filesReleased, updatesOf } from '../commissions/model'
 import { db } from '../core/db'
 import type { Row } from '../core/http'
+import { loyaltyOnTrack } from '../loyalty/loyalty'
 import { receiptNote } from '../payments/income.routes'
 import { extraRequests, offeredExtras } from './extras'
 import { licenceOn, rightsGranted } from './licences'
@@ -52,6 +53,7 @@ export function publicTrack(cm: Commission): PublicTrack {
       cm.shippingFee !== null || cm.shippedAt
         ? { fee: cm.shippingFee, shippedAt: cm.shippedAt, tracking: cm.tracking }
         : null,
+    loyalty: loyaltyOnTrack(cm),
   }
 
   track.filesLocked = track.files.length > 0 && !filesReleased(cm)

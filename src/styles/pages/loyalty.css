@@ -1,0 +1,93 @@
+/* The plain way to show a loyalty card (a row of points), and the rewards that are ready.
+   The card style is in stamp-card.css. */
+
+/* The card and its notes: one under the other, side by side where there is room. */
+.loyalty-view {
+  container-type: inline-size;
+}
+.loyalty-layout {
+  display: grid;
+  gap: 16px;
+}
+@container (min-width: 600px) {
+  .loyalty-layout {
+    grid-template-columns: minmax(0, 1.2fr) 1fr;
+    align-items: center;
+    gap: 28px;
+  }
+}
+/* Flipping to another card brings it in from below, as if pulled from a stack. */
+.card-flip {
+  animation: card-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-flip {
+    animation: none;
+  }
+}
+.card-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.loyalty-title {
+  font-family: var(--display);
+  font-size: 1.25rem;
+}
+
+.point-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.point {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px dashed var(--line);
+  color: var(--muted);
+}
+.point svg {
+  width: 16px;
+  height: 16px;
+}
+.point.reward {
+  border-style: solid;
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+.point.coming {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  animation: point-coming 1.8s ease-in-out infinite;
+}
+.point.stamped {
+  border: 2px solid var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.loyalty-ready {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-wash);
+}
+.loyalty-ready svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--accent-ink);
+}

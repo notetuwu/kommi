@@ -15,6 +15,7 @@ import { DetailsForm } from './detail/DetailsForm'
 import { ExtrasCard } from './detail/ExtrasCard'
 import { FinishedFiles } from './detail/FinishedFiles'
 import { LicenceCard } from './detail/LicenceCard'
+import { LoyaltyCard } from './detail/LoyaltyCard'
 import { Payments } from './detail/Payments'
 import { References } from './detail/References'
 import { ShippingCard } from './detail/ShippingCard'
@@ -97,6 +98,7 @@ export default function Detail() {
           <References data={data} />
           <FinishedFiles data={data} />
           <Payments data={data} currency={currency} />
+          <LoyaltyCard data={data} />
           <LicenceCard data={data} />
           <TrackingLink data={data} />
           <ClientCard data={data} />

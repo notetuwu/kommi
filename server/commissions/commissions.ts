@@ -97,13 +97,15 @@ export function insertCommission(input: {
   flags?: Flag[]
   /** The usage rights the client chose on the request form. */
   licence?: { name: string; body: string } | null
+  /** False for a request from the form that was not confirmed from its inbox: anyone could have typed the address. */
+  contactConfirmed?: boolean
 }): { id: number; code: string } {
   const code = newTrackingCode()
   const stamp = now()
   const result = db
     .prepare(
-      `INSERT INTO commissions (code, client_name, client_contact, type_name, title, description, refs, status, price, due_date, created_at, updated_at, request_ip, addons, terms_text, terms_accepted_at, answers, shipping_address, shipping_fee, flags)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO commissions (code, client_name, client_contact, type_name, title, description, refs, status, price, due_date, created_at, updated_at, request_ip, addons, terms_text, terms_accepted_at, answers, shipping_address, shipping_fee, flags, contact_confirmed)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       code,
@@ -126,6 +128,7 @@ export function insertCommission(input: {
       input.shipping?.address ?? '',
       input.shipping?.fee ?? null,
       JSON.stringify(input.flags ?? []),
+      Number(input.contactConfirmed ?? true),
     )
 
   const id = Number(result.lastInsertRowid)

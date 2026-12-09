@@ -1,0 +1,21 @@
+/** Die Treuekarte auf der Seite, auf der Kund:innen ihren Auftrag verfolgen. */
+export const loyalty = {
+  points: '{{filled}} von {{size}}',
+  card: 'Karte {{round}}',
+  by: 'von {{artist}}',
+  coming_one: 'Dieser Auftrag bringt {{count}} Punkt, sobald er fertig ist.',
+  coming_other: 'Dieser Auftrag bringt {{count}} Punkte, sobald er fertig ist.',
+  next_one: 'Noch {{count}} Punkt bis zur nächsten Belohnung: {{reward}}',
+  next_other: 'Noch {{count}} Punkte bis zur nächsten Belohnung: {{reward}}',
+  full: 'Diese Karte ist voll. Danke, dass du wiederkommst!',
+  ready: 'Für dich bereit',
+  readyHint: 'Ich löse sie bei einem deiner Aufträge für dich ein.',
+  used: 'Eingelöst',
+  percent: '{{value}} % Rabatt',
+  amount: '{{amount}} Rabatt',
+  finished: 'Fertig am {{date}}',
+  thisOne: 'Dieser Auftrag, sobald er fertig ist',
+  previous: 'Vorige Karte',
+  nextCard: 'Nächste Karte',
+  of: 'Karte {{round}} von {{count}}',
+}

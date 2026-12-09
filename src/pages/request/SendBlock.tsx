@@ -20,23 +20,31 @@ interface Filled {
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
 /**
- * Whether everything the request needs is filled in. The server checks all of it again; this only keeps
- * the button from being pressed too early.
+ * What the request still needs before it can be sent, in the order it appears on the page, or null when
+ * nothing is missing. The server checks all of it again; this keeps the button from being pressed too
+ * early and tells the client why.
  */
-export function isFilled({ values, asked, answers, type, rights, unchecked }: Filled): boolean {
-  const basics =
-    text(values.name) && /^\S+@\S+\.\S+$/.test(text(values.contact)) && text(values.description).length >= 10
-  const answered = asked.every(
-    (question) =>
-      !question.required || (question.kind === 'check' ? answers[question.id] === 'yes' : text(answers[question.id])),
-  )
-  const address = type?.shipping == null || text(values.address)
+export function missingPart({ values, asked, answers, type, rights, unchecked }: Filled): string | null {
+  if (!text(values.name)) return t('request.missingName')
+  if (!/^\S+@\S+\.\S+$/.test(text(values.contact))) return t('request.missingContact')
+  if (text(values.description).length < 10) return t('request.missingIdea')
 
-  return !!(basics && answered && address && (!rights || text(values.licence)) && !unchecked)
+  const unanswered = asked.find(
+    (question) =>
+      question.required && (question.kind === 'check' ? answers[question.id] !== 'yes' : !text(answers[question.id])),
+  )
+  if (unanswered) return t('request.missingAnswer', { question: unanswered.label })
+
+  if (type?.shipping != null && !text(values.address)) return t('request.missingAddress')
+  if (rights && !text(values.licence)) return t('request.missingRights')
+  if (unchecked) return t('request.missingCheck')
+
+  return null
 }
 
 interface Props {
-  ready: boolean
+  /** What still has to be filled in, from missingPart. Null when the request can be sent. */
+  missing: string | null
   sending: boolean
   /** Pictures are part of what is sent, which takes a moment longer. */
   uploading: boolean
@@ -44,15 +52,15 @@ interface Props {
 }
 
 /** The end of the request: what went wrong, if anything, and the button that sends it. */
-export function SendBlock({ ready, sending, uploading, error }: Props) {
+export function SendBlock({ missing, sending, uploading, error }: Props) {
   return (
     <div className="stack tight">
       <FormError message={error ?? null} />
-      <Button type="submit" size="lg" block loading={sending} disabled={!ready}>
+      <Button type="submit" size="lg" block loading={sending} disabled={!!missing}>
         {!sending && <Send />}
         {sending && uploading ? t('request.uploading') : t('request.send')}
       </Button>
-      <span className="muted small">{ready ? t('request.note') : t('request.fillFirst')}</span>
+      <span className="muted small">{missing ?? t('request.note')}</span>
       <PayMarks />
     </div>
   )
