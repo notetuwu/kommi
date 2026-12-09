@@ -1,16 +1,17 @@
 import fs from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { type Context, Hono } from 'hono'
-import { applyRewardSchema, loyaltySchema } from '../../shared/schemas/loyalty'
+import { applyRewardSchema, changePointsSchema, loyaltySchema } from '../../shared/schemas/loyalty'
 import { imagesSchema } from '../../shared/schemas/request'
 import { getDetail } from '../commissions/commissions'
 import { fail } from '../core/errors'
 import { type AdminEnv, idParam, readUpload } from '../core/http'
 import { takesUpload, validate } from '../core/validate'
 import { withUploadSlot } from '../files/images'
-import { getLoyalty, saveLoyalty } from './loyalty'
+import { getLoyalty, loyaltyKey, saveLoyalty } from './loyalty'
 import { loyaltyPicturePath, type PictureKind, removeLoyaltyPicture, storeLoyaltyPicture } from './picture'
 import { applyReward, loyaltyOnCommission, undoReward } from './rewards'
+import { changePoints, removePointsChange } from './stamps'
 
 /** Stores the uploaded picture as the card's own, or as its stamp. */
 function upload(c: Context, kind: PictureKind) {
@@ -45,6 +46,26 @@ export const loyaltyApi = new Hono<AdminEnv>()
     applyReward(getDetail(idParam(c)), round, at)
 
     return c.json(loyaltyOnCommission(getDetail(idParam(c))))
+  })
+
+  /** Points added or taken off by hand, for the client of this commission. */
+  .post('/admin/commissions/:id/loyalty/points', validate('json', changePointsSchema), (c) => {
+    const cm = getDetail(idParam(c))
+    const key = loyaltyKey(cm.clientContact)
+    if (!key) return fail(400, 'Points belong to an email address, and this commission has none.')
+    const { points, note } = c.req.valid('json')
+    changePoints(key, points, note)
+
+    return c.json(loyaltyOnCommission(cm))
+  })
+
+  .delete('/admin/commissions/:id/loyalty/points/:change', (c) => {
+    const cm = getDetail(idParam(c))
+    if (!removePointsChange(loyaltyKey(cm.clientContact), idParam(c, 'change'))) {
+      return fail(404, 'That change was not made for this client.')
+    }
+
+    return c.json(loyaltyOnCommission(cm))
   })
 
   .delete('/admin/commissions/:id/loyalty/:used', (c) => {

@@ -11,12 +11,12 @@ import {
   type Reward,
   type RewardState,
   rewardKey,
-  type Stamp,
 } from '../../shared/types'
 import { normContact } from '../commissions/clients'
 import { db } from '../core/db'
 import type { Row } from '../core/http'
 import { looksLikeEmail } from '../mail/mail'
+import { earnedUnder, pointsFor } from './stamps'
 
 export function getLoyalty(): Loyalty {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'loyalty'").get() as Row | undefined
@@ -38,45 +38,6 @@ export function saveLoyalty(next: Loyalty): Loyalty {
 
 /** The address points are kept under, or '' when the contact is not an email address. */
 export const loyaltyKey = (contact: string) => (looksLikeEmail(contact.trim()) ? normContact(contact) : '')
-
-interface Finished {
-  count: number
-  spent: number
-}
-
-/** The client's finished commissions, in the order they were finished. */
-function finishedUnder(key: string): Row[] {
-  return db
-    .prepare(
-      `SELECT title, COALESCE(price, 0) AS price, COALESCE(completed_at, updated_at) AS finished_at
-       FROM commissions
-       WHERE status = 'completed' AND LOWER(TRIM(client_contact)) = ?
-       ORDER BY finished_at, id`,
-    )
-    .all(key) as Row[]
-}
-
-function pointsFor(card: Loyalty, { count, spent }: Finished): number {
-  if (card.earn === 'spent') return Math.floor(spent / card.perAmount)
-
-  return count * card.perCommission
-}
-
-/** One stamp for every point, each naming the commission that earned it. */
-function stampsFor(card: Loyalty, finished: Row[]): Stamp[] {
-  const stamps: Stamp[] = []
-  let spent = 0
-
-  for (const [at, row] of finished.entries()) {
-    const before = pointsFor(card, { count: at, spent })
-    spent += row.price
-    const after = pointsFor(card, { count: at + 1, spent })
-
-    for (let point = before; point < after; point++) stamps.push({ title: row.title, finishedAt: row.finished_at })
-  }
-
-  return stamps
-}
 
 /** How many times each reward was used already, by what it is (see rewardKey). */
 function usedUnder(key: string): Map<string, number> {
@@ -116,10 +77,8 @@ function rewardStates(card: Loyalty, total: number, rounds: number, used: Map<st
 
 /** A client's card. With a commission that is still running, it also tells what that one will add. */
 export function progressFor(card: Loyalty, key: string, running?: Commission): LoyaltyProgress {
-  const rows = finishedUnder(key)
-  const finished = { count: rows.length, spent: rows.reduce((sum, row) => sum + row.price, 0) }
-  const total = pointsFor(card, finished)
-  const stamps = stampsFor(card, rows)
+  const { stamps, finished } = earnedUnder(card, key)
+  const total = stamps.length
   const used = usedUnder(key)
 
   // Without new cards, a full card stays full.
@@ -128,8 +87,8 @@ export function progressFor(card: Loyalty, key: string, running?: Commission): L
   const filled = full ? card.size : total % card.size
 
   const adds = running && ACTIVE.includes(running.status)
-  const after = adds ? pointsFor(card, { count: finished.count + 1, spent: finished.spent + (running.price ?? 0) }) : 0
-  const coming = adds ? Math.min(after - total, card.size - filled) : 0
+  const adding = adds ? pointsFor(card, { count: finished.count + 1, spent: finished.spent + (running.price ?? 0) }) : 0
+  const coming = adds ? Math.min(adding - pointsFor(card, finished), card.size - filled) : 0
 
   const states = rewardStates(card, total, round, used)
   const cards: CardState[] = Array.from({ length: round }, (_, at) => ({

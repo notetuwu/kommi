@@ -14,6 +14,8 @@ export const loyalty = {
   percent: '{{value}} % Rabatt',
   amount: '{{amount}} Rabatt',
   finished: 'Fertig am {{date}}',
+  added: 'Ein Punkt von mir',
+  addedOn: 'Dazugegeben am {{date}}',
   thisOne: 'Dieser Auftrag, sobald er fertig ist',
   previous: 'Vorige Karte',
   nextCard: 'Nächste Karte',

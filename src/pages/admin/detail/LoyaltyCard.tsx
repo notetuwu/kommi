@@ -9,6 +9,7 @@ import { LoyaltyView } from '../../../loyalty/LoyaltyView'
 import { rewardLabel } from '../../../loyalty/rewards'
 import { useSite } from '../../../site'
 import { Button } from '../../../ui'
+import { LoyaltyPoints } from './LoyaltyPoints'
 
 /** The client's loyalty card: how far they are, and the rewards to use on this commission. */
 export function LoyaltyCard({ data }: { data: CommissionDetail }) {
@@ -77,6 +78,8 @@ export function LoyaltyCard({ data }: { data: CommissionDetail }) {
           </Button>
         </div>
       ))}
+
+      <LoyaltyPoints id={data.id} version={data.updatedAt} changes={loyalty.changes} />
     </div>
   )
 }

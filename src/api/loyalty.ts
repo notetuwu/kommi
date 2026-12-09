@@ -16,6 +16,14 @@ export const loyaltyApi = {
   commissionLoyalty: (commissionId: number) => send(admin.commissions[':id'].loyalty.$get({ param: id(commissionId) })),
   applyReward: (commissionId: number, round: number, at: number) =>
     send(admin.commissions[':id'].loyalty.$post({ param: id(commissionId), json: { round, at } })),
+  changePoints: (commissionId: number, points: number, note: string) =>
+    send(admin.commissions[':id'].loyalty.points.$post({ param: id(commissionId), json: { points, note } })),
+  removePointsChange: (commissionId: number, changeId: number) =>
+    send(
+      admin.commissions[':id'].loyalty.points[':change'].$delete({
+        param: { ...id(commissionId), change: String(changeId) },
+      }),
+    ),
   undoReward: (commissionId: number, usedId: number) =>
     send(admin.commissions[':id'].loyalty[':used'].$delete({ param: { ...id(commissionId), used: String(usedId) } })),
 }

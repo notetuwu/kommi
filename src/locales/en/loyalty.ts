@@ -14,6 +14,8 @@ export const loyalty = {
   percent: '{{value}}% off',
   amount: '{{amount}} off',
   finished: 'Finished {{date}}',
+  added: 'A point from me',
+  addedOn: 'Added {{date}}',
   thisOne: 'This commission, once it is finished',
   previous: 'Previous card',
   nextCard: 'Next card',

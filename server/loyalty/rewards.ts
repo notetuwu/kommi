@@ -6,6 +6,7 @@ import { db } from '../core/db'
 import { fail } from '../core/errors'
 import { now, type Row } from '../core/http'
 import { getLoyalty, loyaltyKey, progressFor } from './loyalty'
+import { pointsChanges } from './stamps'
 
 /** What a reward takes off a price, in cents. */
 function discountOf(reward: Reward, price: number): number {
@@ -29,7 +30,7 @@ export function loyaltyOnCommission(cm: Commission): LoyaltyOnCommission | null 
   const key = loyaltyKey(cm.clientContact)
   if (!card.on || !key) return null
 
-  return { progress: progressFor(card, key, cm), usedHere: usedHere(cm.id) }
+  return { progress: progressFor(card, key, cm), usedHere: usedHere(cm.id), changes: pointsChanges(key) }
 }
 
 export function applyReward(cm: Commission, round: number, at: number) {

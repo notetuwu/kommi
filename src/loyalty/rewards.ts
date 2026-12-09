@@ -36,13 +36,19 @@ export function pointNote(
 ): string[] {
   const lines: string[] = []
 
-  // The title is left out where the server does not share it; the date is enough then.
-  if (state === 'stamped' && stamp?.title) lines.push(stamp.title)
-  if (state === 'stamped' && stamp) lines.push(t('loyalty.finished', { date: formatDate(stamp.finishedAt) }))
+  if (state === 'stamped' && stamp) lines.push(...stampLines(stamp))
   if (state === 'coming') lines.push(t('loyalty.thisOne'))
   if (reward) lines.push(rewardWithState(reward, currency))
 
   return lines
+}
+
+/** What a collected point was for. A title the server does not share is left out; the date is enough then. */
+function stampLines(stamp: Stamp): string[] {
+  const date = formatDate(stamp.finishedAt)
+  if (stamp.added) return [stamp.title || t('loyalty.added'), t('loyalty.addedOn', { date })]
+
+  return [stamp.title, t('loyalty.finished', { date })].filter(Boolean)
 }
 
 function rewardWithState(reward: PointReward, currency: string): string {

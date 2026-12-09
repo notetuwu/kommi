@@ -134,10 +134,14 @@ export const lookOf = (card: Loyalty): CardLook => {
   }
 }
 
-/** What a collected point was for: the commission that earned it. */
+/** What a collected point was for: the commission that earned it, or a point the artist added by hand. */
 export interface Stamp {
+  /** The commission's title, or the artist's note on an added point (which may be empty). */
   title: string
+  /** When the commission was finished, or the point added. */
   finishedAt: string
+  /** Added by the artist by hand, not earned with a commission. */
+  added?: boolean
 }
 
 /** One card of a client's: the one being filled, or a full one from before. */
@@ -166,21 +170,6 @@ export interface LoyaltyProgress {
   rewards: RewardState[]
   /** Rewards collected and not used yet, from this card and earlier ones. */
   ready: RewardState[]
-}
-
-/** A reward the artist used on a commission. */
-export interface UsedReward extends Reward {
-  id: number
-  /** What was taken off the price, in cents. */
-  discount: number
-}
-
-/** What the artist sees on a commission: the client's card, and what was used on this commission. */
-export interface LoyaltyOnCommission {
-  progress: LoyaltyProgress
-  usedHere: UsedReward[]
-  /** Something the artist should know after the last change, such as a price left as it was. */
-  notice?: string
 }
 
 /** What makes two rewards the same one, wherever on the card they sit. */

@@ -48,6 +48,17 @@ export const loyaltySchema = z
 
 export type LoyaltyInput = z.input<typeof loyaltySchema>
 
+/** Points added (positive) or taken off (negative) by hand, with a note the client sees. */
+export const changePointsSchema = z.object({
+  points: z
+    .number()
+    .int()
+    .min(-100)
+    .max(100)
+    .refine((points) => points !== 0, 'Add or take off at least one point.'),
+  note: line(80),
+})
+
 /** A reward used on a commission: which card it is on, and which point. */
 export const applyRewardSchema = z.object({
   round: z.number().int().min(1).max(10_000),
