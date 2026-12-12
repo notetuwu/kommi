@@ -44,4 +44,16 @@ describe('the portfolio order and the top of the home page', () => {
 
     expect(visitor[0].featured).toBe(true)
   })
+
+  it('moves one piece next to another, whatever places the others have', async () => {
+    const [first, second, third, fourth] = keysOf(await ok(admin.showcase.$get()))
+    const moved = await ok(admin.showcase.move.$put({ json: { key: fourth, target: first, after: false } }))
+
+    expect(keysOf(moved)).toEqual([fourth, first, second, third])
+
+    const back = await ok(admin.showcase.move.$put({ json: { key: fourth, target: second, after: true } }))
+
+    expect(keysOf(back)).toEqual([first, second, fourth, third])
+    await refused(admin.showcase.move.$put({ json: { key: 'w999999', target: first, after: true } }), 404)
+  })
 })

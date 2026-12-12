@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.10.0
+
+The gallery is a page of its own, and Past work is the front page again.
+
+**For visitors and clients**
+
+- **A Gallery page** with the artist's tabs across the top and each tab's pictures, recordings and videos below. Each tab shows a picture from it, its name and how much is in it, and the row stays in view while scrolling. A tab can be linked to directly. The page is reached from the header and from a button under Past work
+- The front page shows Past work without tabs, as it did before 1.8
+
+**For artists**
+
+- **Showcase has a Gallery box** under Past work: add tabs, and upload as much as you like into each. What you add under Past work goes on your front page; what you add to a gallery tab shows only on the Gallery page
+- A menu under each piece moves it to the front page or into a gallery tab
+- **No limit on how much you add**: pick any number of pictures at once and they are sent a few at a time, and dragging a piece to a new place works however many there are
+- Pieces you sorted into tabs since 1.8 are now on the Gallery page, and no longer on the front page. Deleting a tab without its pieces moves them to the front page
+
 ## 1.9.0
 
 Several loyalty cards, for different kinds of clients.

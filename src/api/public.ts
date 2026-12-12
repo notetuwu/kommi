@@ -12,6 +12,7 @@ const track = open.track[':code']
 /** What visitors and clients can do without logging in. */
 export const publicApi = {
   site: () => send(open.site.$get()),
+  gallery: () => send(open.gallery.$get()),
   emotes: () => send(open.emotes.$get()),
   setupCheck: (code: string) => send(open.setup.check.$post({ json: { code } })),
   setup: (input: SetupInput) => send(open.setup.$post({ json: input })),

@@ -50,7 +50,7 @@ describe('the tabs of the gallery', () => {
       await ok(admin['gallery-tabs'][':id'].$delete({ param: { id: String(tab.id) }, query: {} }))
   })
 
-  it('puts pieces into a tab, on upload or afterwards, and shows the tabs to visitors', async () => {
+  it('puts pieces into a tab, on upload or afterwards', async () => {
     const before = await ok(admin.showcase.$get())
     const fanart = tabId(before, 'Fanart')
 
@@ -80,11 +80,66 @@ describe('the tabs of the gallery', () => {
     await refused(admin.showcase.tab.$put({ json: { key: `w${owl?.id}`, tab: 9999 } }), 404)
     await refused(admin.showcase.tab.$put({ json: { key: 'w9999', tab: null } }), 404)
     await refused(admin.works.$post({ form: { title: 'Lost', images: [image()], tab: '9999' } }), 404)
+  })
 
-    const visitor = await ok(site.browser().api.public.site.$get())
+  it('keeps the pieces in tabs off the home page, and says a gallery page exists', async () => {
+    const home = await ok(site.browser().api.public.site.$get())
 
-    expect(tabNames(visitor)).toEqual(['Fanart', 'Personal work'])
-    expect(visitor.works.find((work) => work.title === 'Fox')?.tab).toBe(fanart)
+    expect(home.gallery).toBe(true)
+    expect(home.works.every((work) => work.tab === null || work.featured)).toBe(true)
+    expect(home.works.some((work) => work.title === 'Fox')).toBe(false)
+    expect(home.media.some((m) => m.title === 'Reel')).toBe(false)
+  })
+
+  it('sends the gallery page its tabs that have pieces, in order, with their pieces in order', async () => {
+    const data = await ok(admin.showcase.$get())
+    const fanart = tabId(data, 'Fanart')
+    const personal = tabId(data, 'Personal work')
+    const [fox, owl] = ['Fox', 'Owl'].map((title) => data.works.find((work) => work.title === title)?.id)
+    const reel = data.media.find((m) => m.title === 'Reel')?.id
+    const empty = await ok(admin['gallery-tabs'].$post({ json: { name: 'Empty' } }))
+
+    await ok(admin.showcase.order.$put({ json: { order: [`w${owl}`, `w${fox}`, `m${reel}`] } }))
+    await ok(admin['gallery-tabs'].order.$put({ json: { order: [personal, tabId(empty, 'Empty'), fanart] } }))
+    const gallery = await ok(site.browser().api.public.gallery.$get())
+
+    expect(tabNames(gallery)).toEqual(['Personal work', 'Fanart'])
+    expect(gallery.works.map((work) => work.title)).toEqual(['Owl', 'Fox'])
+    expect(gallery.media.map((m) => m.title)).toEqual(['Reel'])
+    expect(gallery.works.every((work) => work.tab !== null && !work.featured)).toBe(true)
+
+    await ok(admin['gallery-tabs'][':id'].$delete({ param: { id: String(tabId(empty, 'Empty')) }, query: {} }))
+    await ok(admin['gallery-tabs'].order.$put({ json: { order: [fanart, personal] } }))
+  })
+
+  it('moves a piece from a tab to the front page and back', async () => {
+    const data = await ok(admin.showcase.$get())
+    const owl = data.works.find((work) => work.title === 'Owl')?.id
+    const personal = tabId(data, 'Personal work')
+    const onFront = async () => (await ok(site.browser().api.public.site.$get())).works.some((w) => w.id === owl)
+
+    await ok(admin.showcase.tab.$put({ json: { key: `w${owl}`, tab: null } }))
+
+    expect(await onFront()).toBe(true)
+    expect(tabNames(await ok(site.browser().api.public.gallery.$get()))).toEqual(['Fanart'])
+
+    await ok(admin.showcase.tab.$put({ json: { key: `w${owl}`, tab: personal } }))
+
+    expect(await onFront()).toBe(false)
+  })
+
+  it('shows a starred piece only as a highlight, never in the gallery', async () => {
+    const data = await ok(admin.showcase.$get())
+    const fox = data.works.find((work) => work.title === 'Fox')?.id
+
+    await ok(admin.showcase.featured.$put({ json: { key: `w${fox}`, featured: true } }))
+    const home = await ok(site.browser().api.public.site.$get())
+    const gallery = await ok(site.browser().api.public.gallery.$get())
+
+    expect(home.works.find((work) => work.id === fox)?.featured).toBe(true)
+    expect(gallery.works.some((work) => work.id === fox)).toBe(false)
+
+    await ok(admin.showcase.featured.$put({ json: { key: `w${fox}`, featured: false } }))
   })
 
   it('never puts an example of a commission type into a tab', async () => {
@@ -98,7 +153,7 @@ describe('the tabs of the gallery', () => {
     await refused(admin.showcase.tab.$put({ json: { key: `w${example.id}`, tab: fanart } }), 404)
   })
 
-  it('keeps the pieces of a deleted tab, without a tab', async () => {
+  it('moves the pieces of a deleted tab to the front page', async () => {
     const before = await ok(admin.showcase.$get())
     const fanart = tabId(before, 'Fanart')
     const inFanart = before.works.filter((work) => work.tab === fanart).map((work) => work.id)
@@ -111,6 +166,11 @@ describe('the tabs of the gallery', () => {
       inFanart.map(() => null),
     )
     expect(after.media.find((m) => m.title === 'Reel')?.tab).toBe(null)
+
+    const home = await ok(site.browser().api.public.site.$get())
+
+    expect(home.works.filter((work) => inFanart.includes(work.id)).length).toBe(inFanart.length)
+    expect(home.media.some((m) => m.title === 'Reel')).toBe(true)
   })
 
   it('deletes the pieces with the tab when asked to', async () => {
@@ -126,5 +186,14 @@ describe('the tabs of the gallery', () => {
 
     expect(after.tabs.some((tab) => tab.id === doodles)).toBe(false)
     expect(after.works.map((work) => work.id).sort()).toEqual(kept.sort())
+  })
+
+  it('has no gallery page once no tab has anything in it', async () => {
+    const data = await ok(admin.showcase.$get())
+    for (const tab of data.tabs)
+      await ok(admin['gallery-tabs'][':id'].$delete({ param: { id: String(tab.id) }, query: {} }))
+
+    expect((await ok(site.browser().api.public.site.$get())).gallery).toBe(false)
+    expect((await ok(site.browser().api.public.gallery.$get())).tabs).toEqual([])
   })
 })

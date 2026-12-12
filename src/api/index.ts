@@ -7,6 +7,7 @@ import { siteApi } from './site'
 export * from './files'
 export { ApiError } from './http'
 export { cardPictureUrl } from './loyalty'
+export { addWorksInBatches } from './site'
 
 /**
  * Every call the front end makes to the server, by name. Each one is a line in one of the files next

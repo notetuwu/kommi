@@ -79,6 +79,7 @@ export const siteApi = {
 
   showcase: () => send(admin.showcase.$get()),
   reorderShowcase: (order: string[]) => send(admin.showcase.order.$put({ json: { order } })),
+  movePiece: (move: { key: string; target: string; after: boolean }) => send(admin.showcase.move.$put({ json: move })),
   featurePiece: ({ key, featured }: { key: string; featured: boolean }) =>
     send(admin.showcase.featured.$put({ json: { key, featured } })),
   updateShowcaseMedia: (mediaId: number, title: string) =>
@@ -109,4 +110,17 @@ export const siteApi = {
   emails: () => send(admin.emails.$get()),
   saveEmails: (emails: EmailOverrides) => send(admin.emails.$put({ json: emails as Record<string, EmailText> })),
   testEmail: (input: TestEmailInput) => send(admin.emails.test.$post({ json: input })),
+}
+
+/** How many pictures the server takes in one upload. */
+const AT_A_TIME = 8
+
+/** Adds any number of pictures to the portfolio, a few at a time, and answers with the portfolio after the last. */
+export async function addWorksInBatches(images: File[], tab: number | null) {
+  let showcase = await siteApi.addWorks(images.slice(0, AT_A_TIME), tab)
+
+  for (let from = AT_A_TIME; from < images.length; from += AT_A_TIME)
+    showcase = await siteApi.addWorks(images.slice(from, from + AT_A_TIME), tab)
+
+  return showcase
 }

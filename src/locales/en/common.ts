@@ -3,6 +3,7 @@ export const common = {
   away: 'I am away from {{from}} to {{to}}.',
   nav: {
     work: 'Work',
+    gallery: 'Gallery',
     prices: 'Prices',
     queue: 'Queue',
     track: 'Track',

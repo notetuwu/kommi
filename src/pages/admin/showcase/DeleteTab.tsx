@@ -38,7 +38,7 @@ export function DeleteTab({ tab, pieces, onDone }: Props) {
             <span className="muted small" style={{ display: 'block' }}>
               {withPieces
                 ? 'They are removed from your gallery for good. This cannot be undone.'
-                : 'They stay in your gallery, under All, without a tab.'}
+                : 'They move to Past work, on your front page.'}
             </span>
           </span>
         </label>

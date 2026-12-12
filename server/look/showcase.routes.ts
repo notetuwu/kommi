@@ -3,6 +3,7 @@ import { workSchema } from '../../shared/schemas/request'
 import {
   approveReviewSchema,
   featuredSchema,
+  movePieceSchema,
   newReviewSchema,
   showcaseOrderSchema,
   workTitleSchema,
@@ -15,7 +16,7 @@ import { removeFile, storeFile } from '../files/files'
 import { removeImage, storeWork, withUploadSlot } from '../files/images'
 import { sniffMedia } from '../files/media'
 import { tabOrNone } from './gallery-tabs'
-import { firstPlace, showcase } from './showcase'
+import { firstPlace, movePiece, showcase } from './showcase'
 
 const lastExample = (type: number) =>
   ((db.prepare('SELECT MAX(sort) AS s FROM works WHERE example_of = ?').get(type) as Row).s as number | null) ?? 0
@@ -115,6 +116,14 @@ export const showcaseApi = new Hono<AdminEnv>()
         else if (key[0] === 'm') setMedia.run(place, id)
       })
     })()
+
+    return c.json(showcase())
+  })
+
+  /** Moves one piece next to another. Unlike the whole order above, this works for any number of pieces. */
+  .put('/admin/showcase/move', validate('json', movePieceSchema), (c) => {
+    const { key, target, after } = c.req.valid('json')
+    if (!movePiece(key, target, after)) return fail(404, 'Not found.')
 
     return c.json(showcase())
   })

@@ -22,8 +22,16 @@ export const home: Locale['home'] = {
     showAll: 'Alle {{count}} zeigen',
     view: '{{title}} ansehen',
     artwork: 'Bild',
-    all: 'Alle',
+    more: 'Zur ganzen Galerie',
+  },
+  galleryPage: {
+    eyebrow: 'Portfolio',
+    title: 'Galerie',
     tabs: 'Arten von Arbeiten',
+    pieces_one: '{{count}} Werk',
+    pieces_other: '{{count}} Werke',
+    failed: 'Die Galerie konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.',
+    retry: 'Noch einmal versuchen',
   },
   offers: {
     eyebrow: 'Was ich anbiete',

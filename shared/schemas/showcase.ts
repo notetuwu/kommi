@@ -31,6 +31,8 @@ const pieceKey = z.string().regex(/^[wm]\d{1,9}$/)
 
 /** The portfolio in its new order. */
 export const showcaseOrderSchema = z.object({ order: z.array(pieceKey).max(2000) })
+/** One piece moved to just before another, or with `after` to just behind it. */
+export const movePieceSchema = z.object({ key: pieceKey, target: pieceKey, after: z.boolean() })
 /** Starring a piece for the top of the home page, or not. */
 export const featuredSchema = z.object({ key: pieceKey, featured: z.boolean() })
 

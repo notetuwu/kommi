@@ -5,8 +5,9 @@ import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSaveShowcase } from '../../api/save'
 import { Lightbox, UploadButton } from '../../pictures/images'
-import { isFeatured, type Piece, pieceKey, piecesOf, toLightbox } from '../../pictures/pieces'
+import { inGallery, isFeatured, isPastWork, type Piece, pieceKey, piecesOf, toLightbox } from '../../pictures/pieces'
 import { Button, Loader } from '../../ui'
+import { GalleryCard } from './showcase/GalleryCard'
 import { PastWork } from './showcase/PastWork'
 import { PieceGrid } from './showcase/PieceGrid'
 import { ReviewEditor, ReviewRow } from './showcase/Reviews'
@@ -36,7 +37,8 @@ export default function Showcase() {
   if (!data) return <Loader />
   const pieces = piecesOf(data.works, data.media)
   const highlights = pieces.filter(isFeatured)
-  const pastWork = pieces.filter((piece) => !isFeatured(piece))
+  const pastWork = pieces.filter(isPastWork)
+  const gallery = pieces.filter(inGallery)
   /** A grid counts within its own section; the viewer goes through everything. */
   const view = (piece: Piece) => setViewing(pieces.findIndex((other) => pieceKey(other) === pieceKey(piece)))
 
@@ -48,7 +50,8 @@ export default function Showcase() {
       <div>
         <h1 className="admin-title">Showcase</h1>
         <p className="muted" style={{ marginTop: 4 }}>
-          What visitors see on your home page: your past work and what clients say about you.
+          What visitors see of your work: your highlights and past work on your home page, your gallery page, and what
+          clients say about you.
         </p>
       </div>
 
@@ -73,12 +76,14 @@ export default function Showcase() {
         </div>
         <p className="muted small" style={{ marginBottom: 12 }}>
           Up to {MAX_HIGHLIGHTS} pictures for the top of your home page. They are separate from your past work: add them
-          here, and they are not shown again in the gallery. Without any, the example card is shown instead.
+          here, and they are not shown again in past work or the gallery. Without any, the example card is shown
+          instead.
         </p>
         {highlights.length > 0 && <PieceGrid pieces={highlights} onOpen={view} />}
       </div>
 
       <PastWork pieces={pastWork} tabs={data.tabs} onOpen={view} />
+      <GalleryCard pieces={gallery} tabs={data.tabs} onOpen={view} />
 
       <div className="card pad">
         <div className="card-head">

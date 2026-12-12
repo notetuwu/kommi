@@ -8,7 +8,7 @@ A search field above the tabs of Settings finds any setting by its name or a wor
 
 **Settings → Your page** has **Link buttons**: up to twelve buttons for your socials, your shop or anything else, shown with your "about" text. A link to a well-known site gets that site's logo by itself; you can also pick another icon, or upload a small picture of your own.
 
-**Showcase** holds your highlights, your past work and your reviews. Past work can be sorted into tabs of your own, such as Fanart, Personal work and Commissions: visitors pick one above the gallery on your home page. A piece is in one tab or in none, and pieces without a tab show under "All". Deleting a tab asks whether the pieces in it are deleted too.
+**Showcase** holds your highlights, your past work, your gallery and your reviews. Past work is shown on your front page, under the highlights. The gallery is a page of its own, at `/gallery`, for everything that should not crowd the front page, as many pieces as you like: it is sorted into tabs of your own, such as Fanart, Personal work and Commissions, and visitors pick one at the top of the page. Pictures, recordings and videos added while a tab is picked go into it; under each piece you can move it to another tab, or onto the front page, and back. Once a tab has something in it, the gallery page gets a link in the header of the home page and a button under past work; while it is empty, there is no gallery page. Deleting a tab asks whether the pieces in it are deleted too; if not, they move to past work on the front page.
 
 ## How you take commissions
 

@@ -54,6 +54,6 @@ export const useSaveCommission = <Input = void>(
   options: Omit<SaveOptions<Input, CommissionDetail>, 'stores'>,
 ) => useSave({ ...options, stores: queries.commission(id) })
 
-/** A save that the server answers with the whole, fresh gallery and reviews. The home page shows them too. */
+/** A save that the server answers with the whole, fresh portfolio and reviews. The public pages show them too. */
 export const useSaveShowcase = <Input = void>(options: Omit<SaveOptions<Input, Showcase>, 'stores' | 'refreshes'>) =>
-  useSave({ ...options, stores: queries.showcase(), refreshes: [queries.site()] })
+  useSave({ ...options, stores: queries.showcase(), refreshes: [queries.site(), queries.gallery()] })

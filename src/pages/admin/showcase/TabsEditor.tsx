@@ -91,8 +91,8 @@ export function TabsEditor({ tabs, counts, onClose }: Props) {
     <Modal title="Gallery tabs" onClose={onClose}>
       <div className="stack">
         <p className="muted small">
-          Sort your past work into kinds, such as fanart, personal work or commissions. Visitors pick a tab above your
-          gallery; a tab shows there once it has a piece in it.
+          Sort your gallery page into kinds, such as fanart, personal work or commissions. Visitors pick a tab at the
+          top of the page; a tab shows there once it has a piece in it.
         </p>
         {tabs.length > 0 && (
           <div>

@@ -1,4 +1,5 @@
-// The tabs of the gallery (fanart, personal work, commissions...) and which piece is in which.
+// The tabs of the gallery page (fanart, personal work, commissions...) and which piece is in which.
+// A piece without a tab is past work on the front page instead.
 import { MAX_GALLERY_TABS } from '../../shared/schemas/showcase'
 import type { GalleryTab } from '../../shared/types'
 import { db } from '../core/db'
@@ -9,6 +10,20 @@ import { removeImage } from '../files/images'
 
 export const allGalleryTabs = (): GalleryTab[] => {
   const rows = db.prepare('SELECT id, name FROM gallery_tabs ORDER BY sort, id').all() as Row[]
+
+  return rows.map((r) => ({ id: r.id, name: r.name }))
+}
+
+/** The tabs visitors see on the gallery page: those with a piece in them, in the artist's order. */
+export function usedGalleryTabs(): GalleryTab[] {
+  const rows = db
+    .prepare(
+      `SELECT id, name FROM gallery_tabs AS tab
+       WHERE EXISTS (SELECT 1 FROM works WHERE tab_id = tab.id AND featured = 0 AND example_of IS NULL)
+          OR EXISTS (SELECT 1 FROM showcase_media WHERE tab_id = tab.id AND featured = 0)
+       ORDER BY sort, id`,
+    )
+    .all() as Row[]
 
   return rows.map((r) => ({ id: r.id, name: r.name }))
 }
@@ -37,21 +52,24 @@ export function renameTab(id: number, name: string) {
   if (!result.changes) fail(404, 'Not found.')
 }
 
-/** Deletes every picture, recording and video in a tab, with their files. */
+/**
+ * Deletes every picture, recording and video in a tab, with their files. A starred piece is a highlight
+ * and not part of the gallery, so it stays.
+ */
 function deletePieces(tab: number) {
-  const works = db.prepare('SELECT file_key FROM works WHERE tab_id = ?').all(tab) as Row[]
-  const media = db.prepare('SELECT file_key FROM showcase_media WHERE tab_id = ?').all(tab) as Row[]
+  const works = db.prepare('SELECT file_key FROM works WHERE tab_id = ? AND featured = 0').all(tab) as Row[]
+  const media = db.prepare('SELECT file_key FROM showcase_media WHERE tab_id = ? AND featured = 0').all(tab) as Row[]
 
   db.transaction(() => {
-    db.prepare('DELETE FROM works WHERE tab_id = ?').run(tab)
-    db.prepare('DELETE FROM showcase_media WHERE tab_id = ?').run(tab)
+    db.prepare('DELETE FROM works WHERE tab_id = ? AND featured = 0').run(tab)
+    db.prepare('DELETE FROM showcase_media WHERE tab_id = ? AND featured = 0').run(tab)
   })()
 
   for (const work of works) removeImage('works', work.file_key)
   for (const piece of media) removeFile(piece.file_key)
 }
 
-/** Removes a tab. Its pieces stay in the gallery without a tab, or with `withPieces` are deleted with it. */
+/** Removes a tab. Its pieces move to past work on the front page, or with `withPieces` are deleted with it. */
 export function deleteTab(id: number, withPieces: boolean) {
   if (!db.prepare('SELECT 1 FROM gallery_tabs WHERE id = ?').get(id)) fail(404, 'Not found.')
 
@@ -70,7 +88,7 @@ export function orderTabs(order: number[]) {
   })()
 }
 
-/** Puts a piece ("w12" or "m3") into a tab, or into none. */
+/** Puts a piece ("w12" or "m3") into a tab of the gallery, or with none onto the front page. */
 export function setPieceTab(key: string, tab: number | null) {
   const id = Number(key.slice(1))
   const tabId = tabOrNone(tab)

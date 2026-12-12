@@ -29,6 +29,7 @@ import StreamEditor from './pages/admin/Stream'
 import Client from './pages/Client'
 import Confirm from './pages/Confirm'
 import Find from './pages/Find'
+import Gallery from './pages/Gallery'
 import Home from './pages/Home'
 import Leave from './pages/Leave'
 import ReceiptPage from './pages/Receipt'
@@ -71,6 +72,7 @@ function Pages() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/gallery" element={<Gallery />} />
       <Route path="/request" element={<Request />} />
       <Route path="/confirm/:token" element={<Confirm />} />
       <Route path="/track/:code" element={<Track />} />

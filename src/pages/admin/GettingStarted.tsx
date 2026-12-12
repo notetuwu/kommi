@@ -24,7 +24,7 @@ export function GettingStarted() {
       hint: 'Your commission types and their starting prices.',
     },
     {
-      done: site.works.length > 0,
+      done: site.works.length > 0 || site.media.length > 0 || site.gallery,
       to: '/admin/showcase',
       title: 'Show some of your work',
       hint: 'A few finished pieces for your home page.',

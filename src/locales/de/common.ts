@@ -4,6 +4,7 @@ export const common: Locale['common'] = {
   away: 'Ich bin vom {{from}} bis {{to}} nicht da.',
   nav: {
     work: 'Arbeiten',
+    gallery: 'Galerie',
     prices: 'Preise',
     queue: 'Warteliste',
     track: 'Verfolgen',

@@ -21,6 +21,8 @@ const once = { staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false,
 export const queries = {
   // ---- Everyone
   site: () => queryOptions({ queryKey: ['site'], queryFn: api.site, meta: showsOwnError }),
+  /** The gallery page's tabs and pieces, which the home page is not sent. */
+  gallery: () => queryOptions({ queryKey: ['gallery'], queryFn: api.gallery, meta: showsOwnError }),
   /** The site's 7TV emotes by name. They rarely change, and a page without them is still complete. */
   emotes: () => queryOptions({ queryKey: ['emotes'], queryFn: api.emotes, meta: showsOwnError, staleTime: 5 * 60_000 }),
   track: (code: string) =>

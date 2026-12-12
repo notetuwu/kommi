@@ -34,9 +34,14 @@ export const toLightbox = (piece: Piece): LightboxItem =>
 /** Starred to be shown at the top of the home page. */
 export const isFeatured = (piece: Piece) => (piece.kind === 'image' ? piece.work.featured : piece.media.featured)
 
-/** The gallery tab a piece is in, or null. */
+/** The tab of the gallery page a piece is in, or null for past work on the front page. */
 export const pieceTab = (piece: Piece) => (piece.kind === 'image' ? piece.work.tab : piece.media.tab)
 
-/** The pieces in one tab, or all of them when no tab is picked. */
-export const inTab = (pieces: Piece[], tab: number | null) =>
-  tab === null ? pieces : pieces.filter((piece) => pieceTab(piece) === tab)
+/** Shown on the gallery page: in a tab, and not starred (a highlight is only a highlight). */
+export const inGallery = (piece: Piece) => !isFeatured(piece) && pieceTab(piece) !== null
+
+/** Past work on the front page: neither a highlight nor in a tab of the gallery page. */
+export const isPastWork = (piece: Piece) => !isFeatured(piece) && pieceTab(piece) === null
+
+/** The pieces in one tab of the gallery page. */
+export const inTab = (pieces: Piece[], tab: number | null) => pieces.filter((piece) => pieceTab(piece) === tab)

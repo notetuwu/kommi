@@ -10,6 +10,7 @@ import { shippingApi } from './commissions/shipping.routes'
 import { uploadApi } from './commissions/uploads.routes'
 import { emoteApi, emotePublicApi } from './look/emotes.routes'
 import { fontApi, fontPublicApi } from './look/fonts.routes'
+import { galleryPublicApi } from './look/gallery.routes'
 import { galleryTabApi } from './look/gallery-tabs.routes'
 import { linkIconApi, linkIconPublicApi } from './look/link-icons.routes'
 import { backdropApi, lookApi } from './look/look.routes'
@@ -42,6 +43,7 @@ import { trackApi } from './tracking/track.routes'
 /** Open to everyone. */
 export const publicRoutes = [
   siteApi,
+  galleryPublicApi,
   findApi,
   backdropApi,
   linkIconPublicApi,

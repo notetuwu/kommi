@@ -1,4 +1,4 @@
-/* The tabs of the gallery (src/pictures/tab-chips.tsx), on the home page and in Showcase. They stay on one line:
+/* The tabs of the gallery (src/pictures/tab-chips.tsx), on the gallery page and in Showcase. They stay on one line:
    on a narrow screen the row scrolls sideways, like the tabs of an app, instead of wrapping onto many lines. */
 .tab-chips {
   display: flex;
@@ -51,11 +51,146 @@
   background: transparent;
 }
 
-/* On a phone the home page's row runs to the edges of the screen, and scrolls under them. */
+/* The gallery page's own tabs (src/pages/home/GalleryTabs.tsx): each a small card with a picture from the tab,
+   its name and how much is in it. The row stays under the header while the page scrolls. */
+.gallery-tabs {
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  margin: 0 -12px 18px;
+  border: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(12px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 12px;
+  scrollbar-width: none;
+}
+.gallery-tabs::-webkit-scrollbar {
+  display: none;
+}
+.gallery-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-width: 150px;
+  max-width: 260px;
+  padding: 7px 18px 7px 7px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--card-shadow, var(--shadow-sm));
+  transition:
+    border-color 0.14s ease,
+    background 0.14s ease,
+    transform 0.14s ease;
+}
+.gallery-tab:hover {
+  border-color: var(--accent-line);
+  transform: translateY(-1px);
+}
+.gallery-tab-cover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  /* Follows the card's corner, a little tighter, so the picture sits evenly inside it. */
+  border-radius: max(4px, calc(var(--radius) - 6px));
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.gallery-tab-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery-tab-cover svg {
+  width: 24px;
+  height: 24px;
+}
+.gallery-tab-words {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.gallery-tab-words strong {
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gallery-tab-words span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.gallery-tab[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 6px 18px -8px var(--accent);
+}
+.gallery-tab[aria-pressed='true'] .gallery-tab-words span {
+  color: inherit;
+  opacity: 0.85;
+}
+/* On a phone the row runs to the edges of the screen, and scrolls under them. */
 @media (max-width: 599px) {
-  .container > .tab-chips {
+  .gallery-tabs {
     margin-inline: -16px;
     padding-inline: 16px;
+    border-radius: 0;
     scroll-padding-inline: 16px;
+  }
+  .gallery-tab {
+    min-width: 0;
+    padding: 6px 14px 6px 6px;
+  }
+  .gallery-tab-cover {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-tab {
+    transition: none;
+  }
+}
+
+/* The gallery page: a heading like a section of the home page, then the tabs and the tiles. */
+.gallery-page h1 {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+}
+@media (max-width: 599px) {
+  .gallery-page {
+    padding-top: 28px;
+  }
+  .gallery-page .section-head {
+    margin-bottom: 16px;
+  }
+}
+
+/* Under past work on the home page: the way to the gallery page. */
+.gallery-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+@media (max-width: 599px) {
+  .gallery-more .btn {
+    width: 100%;
+    justify-content: center;
   }
 }

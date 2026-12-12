@@ -7,6 +7,8 @@ export const MAX_IMAGE_BYTES = import.meta.env.DEV ? Number.POSITIVE_INFINITY : 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
 
 export const IMAGE_ACCEPT = ACCEPT
+/** For an upload button that takes as many pictures as are chosen; they are then sent a few at a time. */
+export const ANY_NUMBER = Number.MAX_SAFE_INTEGER
 const ACCEPTED = ACCEPT.split(',')
 
 /** Keeps only usable image files and explains what was left out. The server checks again. */

@@ -15,6 +15,16 @@ export const mapWork = (r: Row): Work => ({
   tab: r.tab_id ?? null,
 })
 
+export const mapMedia = (r: Row): ShowcaseMedia => ({
+  id: r.id,
+  title: r.title,
+  kind: r.kind === 'video' ? 'video' : 'audio',
+  createdAt: r.created_at,
+  sort: r.sort ?? 0,
+  featured: !!r.featured,
+  tab: r.tab_id ?? null,
+})
+
 export const mapReview = (r: Row): Review => ({
   id: r.id,
   author: r.author,
@@ -25,22 +35,31 @@ export const mapReview = (r: Row): Review => ({
   createdAt: r.created_at,
 })
 
-export const allWorks = () =>
-  db
-    .prepare('SELECT * FROM works WHERE example_of IS NULL ORDER BY sort, id DESC')
-    .all()
-    .map((r) => mapWork(r as Row))
+/**
+ * Which pieces of the portfolio: all of them; those on the front page (past work without a tab, and the
+ * highlights); or those of the gallery page (in a tab, and not starred: a highlight is only a highlight).
+ */
+export type PieceSet = 'all' | 'front' | 'gallery'
 
-export const allShowcaseMedia = (): ShowcaseMedia[] =>
-  (db.prepare('SELECT * FROM showcase_media ORDER BY sort, id DESC').all() as Row[]).map((r) => ({
-    id: r.id,
-    title: r.title,
-    kind: r.kind === 'video' ? 'video' : 'audio',
-    createdAt: r.created_at,
-    sort: r.sort ?? 0,
-    featured: !!r.featured,
-    tab: r.tab_id ?? null,
-  }))
+const PIECES_IN: Record<PieceSet, string> = {
+  all: '1 = 1',
+  front: '(tab_id IS NULL OR featured = 1)',
+  gallery: '(tab_id IS NOT NULL AND featured = 0)',
+}
+
+export function allWorks(set: PieceSet = 'all'): Work[] {
+  const rows = db
+    .prepare(`SELECT * FROM works WHERE example_of IS NULL AND ${PIECES_IN[set]} ORDER BY sort, id DESC`)
+    .all() as Row[]
+
+  return rows.map(mapWork)
+}
+
+export function allShowcaseMedia(set: PieceSet = 'all'): ShowcaseMedia[] {
+  const rows = db.prepare(`SELECT * FROM showcase_media WHERE ${PIECES_IN[set]} ORDER BY sort, id DESC`).all() as Row[]
+
+  return rows.map(mapMedia)
+}
 
 /** The example pictures of every commission type, by the type's id, oldest first. */
 export function examplesByType(): Map<number, TypeExample[]> {
@@ -71,3 +90,33 @@ export const showcase = (): Showcase => ({
     .all()
     .map((r) => mapReview(r as Row)),
 })
+
+/**
+ * Moves one piece ("w12" or "m3") to just before another, or just behind it. Every piece is then numbered
+ * anew in its order, so the move holds however many pieces there are and whatever places they had.
+ */
+export function movePiece(key: string, target: string, after: boolean): boolean {
+  const pictures = db.prepare("SELECT 'w' || id AS key, sort, created_at FROM works WHERE example_of IS NULL").all()
+  const media = db.prepare("SELECT 'm' || id AS key, sort, created_at FROM showcase_media").all()
+  const inOrder = [...(pictures as Row[]), ...(media as Row[])]
+    .sort((a, b) => a.sort - b.sort || String(b.created_at).localeCompare(String(a.created_at)))
+    .map((row) => row.key as string)
+
+  if (key === target || !inOrder.includes(key) || !inOrder.includes(target)) return false
+
+  const next = inOrder.filter((each) => each !== key)
+
+  next.splice(next.indexOf(target) + Number(after), 0, key)
+
+  const setWork = db.prepare('UPDATE works SET sort = ? WHERE id = ?')
+  const setMedia = db.prepare('UPDATE showcase_media SET sort = ? WHERE id = ?')
+
+  db.transaction(() => {
+    next.forEach((each, place) => {
+      const update = each[0] === 'w' ? setWork : setMedia
+      update.run(place, Number(each.slice(1)))
+    })
+  })()
+
+  return true
+}

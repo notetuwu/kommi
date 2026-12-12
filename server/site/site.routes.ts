@@ -10,7 +10,7 @@ import { idParam, type Row } from '../core/http'
 import { validate } from '../core/validate'
 import { imagePath } from '../files/images'
 import { mediaResponse } from '../files/media'
-import { allGalleryTabs } from '../look/gallery-tabs'
+import { usedGalleryTabs } from '../look/gallery-tabs'
 import { allShowcaseMedia, allWorks } from '../look/showcase'
 import { mailEnabled } from '../mail/mail'
 import { paypalClientId } from '../payments/paypal'
@@ -24,7 +24,7 @@ import { allLicences } from '../tracking/licences'
 import { languageNames } from './languages'
 import { getSettings } from './settings'
 
-/** The public pages: everything the home page shows, and the pieces of the gallery. */
+/** The public pages: everything the home page shows, and the pieces of the portfolio. */
 export const siteApi = new Hono()
   .get('/public/site', (c) => {
     const settings = getSettings()
@@ -59,9 +59,9 @@ export const siteApi = new Hono()
       settings,
       types,
       queue,
-      works: allWorks(),
-      media: allShowcaseMedia(),
-      tabs: allGalleryTabs(),
+      works: allWorks('front'),
+      media: allShowcaseMedia('front'),
+      gallery: usedGalleryTabs().length > 0,
       reviews,
       addons: activeAddons(),
       licences: allLicences().filter((licence) => licence.offered),

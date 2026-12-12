@@ -4,33 +4,30 @@ import { api } from '../../../api'
 import { useSaveShowcase } from '../../../api/save'
 import { type Piece, pieceKey } from '../../../pictures/pieces'
 import { MediaCard } from './MediaCard'
-import { mergeOrder, PieceTab } from './PieceTab'
+import { PieceTab } from './PieceTab'
 import { WorkCard } from './WorkCard'
 
 interface Props {
   pieces: Piece[]
   onOpen: (piece: Piece) => void
-  /** The whole section in order, when `pieces` is only one tab of it: a move is merged back into it. */
-  whole?: string[]
-  /** The gallery's tabs, to pick one for each piece. Left out (or empty), there is no picker. */
+  /** The gallery page's tabs, to move each piece between them and the front page. Left out (or empty), there is no picker. */
   tabs?: GalleryTab[]
 }
 
-/** A section of Showcase, highlights or past work: drag a piece to move it within its section. */
-export function PieceGrid({ pieces, onOpen, whole, tabs = [] }: Props) {
+/** A section of Showcase, highlights, past work or a tab of the gallery: drag a piece to move it within its section. */
+export function PieceGrid({ pieces, onOpen, tabs = [] }: Props) {
   const [dragging, setDragging] = useState<string | null>(null)
   const [over, setOver] = useState<string | null>(null)
   /** The new order straight away, until the server has stored it. */
   const [moved, setMoved] = useState<string[] | null>(null)
   const reorder = useSaveShowcase({
-    save: api.reorderShowcase,
+    save: api.movePiece,
     done: 'Order saved',
     onSaved: () => setMoved(null),
     onFailed: () => setMoved(null),
   })
 
-  const before = pieces.map(pieceKey)
-  const keys = moved ?? before
+  const keys = moved ?? pieces.map(pieceKey)
   const byKey = new Map(pieces.map((piece) => [pieceKey(piece), piece]))
   const shown = keys.map((key) => byKey.get(key)).filter((piece): piece is Piece => !!piece)
 
@@ -40,11 +37,12 @@ export function PieceGrid({ pieces, onOpen, whole, tabs = [] }: Props) {
     if (!dragging || dragging === target) return
     const next = keys.filter((key) => key !== dragging)
     // Dropped on a later piece it goes after it, on an earlier one before it.
-    const at = next.indexOf(target) + (keys.indexOf(dragging) < keys.indexOf(target) ? 1 : 0)
+    const after = keys.indexOf(dragging) < keys.indexOf(target)
 
-    next.splice(at, 0, dragging)
+    next.splice(next.indexOf(target) + Number(after), 0, dragging)
     setMoved(next)
-    reorder.mutate(whole ? mergeOrder(whole, before, next) : next)
+    // Only the move is sent, not the whole order, so it works however many pieces there are.
+    reorder.mutate({ key: dragging, target, after })
   }
 
   return (

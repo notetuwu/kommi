@@ -95,8 +95,8 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
 
   useAddedLanguages(site.languages)
   const backdrop = !!(settings.look.backgroundImage || settings.look.backgroundImageDark)
-  // Highlights are at the top of the home page; the gallery holds the rest.
-  const hasGallery = [...site.works, ...site.media].some((piece) => !piece.featured)
+  // Highlights are at the top of the home page; past work holds the rest, and leads to the gallery page.
+  const hasPastWork = site.gallery || [...site.works, ...site.media].some((piece) => !piece.featured)
 
   useEffect(() => {
     showBackdrop(backdrop)
@@ -111,7 +111,12 @@ export function PublicShell({ children, home }: { children: ReactNode; home?: bo
             {home ? (
               <>
                 <span className="site-name">{settings.artistName}</span>
-                {hasGallery && <SectionLink id="work">{t('common.nav.work')}</SectionLink>}
+                {hasPastWork && <SectionLink id="work">{t('common.nav.work')}</SectionLink>}
+                {site.gallery && (
+                  <Link to="/gallery" className="page-link">
+                    {t('common.nav.gallery')}
+                  </Link>
+                )}
                 <SectionLink id="prices">{t('common.nav.prices')}</SectionLink>
                 {settings.showQueue && <SectionLink id="queue">{t('common.nav.queue')}</SectionLink>}
                 <SectionLink id="track">{t('common.nav.track')}</SectionLink>

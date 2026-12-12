@@ -21,8 +21,16 @@ export const home = {
     showAll: 'Show all {{count}}',
     view: 'View {{title}}',
     artwork: 'artwork',
-    all: 'All',
+    more: 'See the full gallery',
+  },
+  galleryPage: {
+    eyebrow: 'Portfolio',
+    title: 'Gallery',
     tabs: 'Kinds of work',
+    pieces_one: '{{count}} piece',
+    pieces_other: '{{count}} pieces',
+    failed: 'The gallery could not be loaded. Check your connection and try again.',
+    retry: 'Try again',
   },
   offers: {
     eyebrow: 'What I offer',

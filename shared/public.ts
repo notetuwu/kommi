@@ -40,14 +40,21 @@ export interface Work {
   sort: number
   /** Starred to be shown at the top of the home page. */
   featured: boolean
-  /** The gallery tab it is shown under, or null for none. */
+  /** The tab of the gallery page it is shown under, or null for past work on the front page. */
   tab: number | null
 }
 
-/** A tab of the gallery, such as fanart or personal work. They come in the artist's order. */
+/** A tab of the gallery page, such as fanart or personal work. They come in the artist's order. */
 export interface GalleryTab {
   id: number
   name: string
+}
+
+/** The gallery page: its tabs that have pieces, in the artist's order, and those pieces. */
+export interface PublicGallery {
+  tabs: GalleryTab[]
+  works: Work[]
+  media: ShowcaseMedia[]
 }
 
 export interface Review {
@@ -94,11 +101,12 @@ export interface SiteData {
   settings: SiteSettings
   types: CommissionType[]
   queue: QueueItem[]
+  /** Pictures on the front page: past work without a tab, and the highlights. */
   works: Work[]
-  /** Sound and video pieces. */
+  /** Sound and video pieces on the front page. */
   media: ShowcaseMedia[]
-  /** The gallery's tabs, in the artist's order. */
-  tabs: GalleryTab[]
+  /** The gallery page has something to show; its pieces are loaded with the page. */
+  gallery: boolean
   reviews: PublicReview[]
   /** Extras clients can add on the request form. */
   addons: Addon[]
