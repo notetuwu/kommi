@@ -37,7 +37,7 @@ const finished = (contact: string, title: string) =>
     }),
   )
 
-await ok(admin.loyalty.$put({ json: settings }))
+await ok(admin.loyalty.cards[':card'].$put({ param: { card: '1' }, json: settings }))
 await finished('alex@example.com', 'Secret birthday present')
 await finished('alex@example.com', 'Second piece')
 await ok(one.$patch({ param: { id }, json: { status: 'queued', price: 6000 } }))
@@ -59,10 +59,15 @@ describe('loyalty card safety', () => {
 
   it('keeps a used reward used when the card is changed', async () => {
     await ok(one.loyalty.$post({ param: { id }, json: { round: 1, at: 2 } }))
-    await ok(admin.loyalty.$put({ json: { ...settings, size: 3, rewards: [{ ...settings.rewards[0], at: 1 }] } }))
+    await ok(
+      admin.loyalty.cards[':card'].$put({
+        param: { card: '1' },
+        json: { ...settings, size: 3, rewards: [{ ...settings.rewards[0], at: 1 }] },
+      }),
+    )
 
     expect((await card(id))?.progress.ready).toEqual([])
-    await ok(admin.loyalty.$put({ json: settings }))
+    await ok(admin.loyalty.cards[':card'].$put({ param: { card: '1' }, json: settings }))
   })
 
   it('leaves a price changed since the discount alone when the reward is taken back', async () => {

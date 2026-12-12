@@ -48,6 +48,14 @@ export const loyaltySchema = z
 
 export type LoyaltyInput = z.input<typeof loyaltySchema>
 
+/** A new card: a name, and the standard settings, switched off. */
+export const newCardSchema = z.object({
+  name: line(40).refine((name) => name.length > 0, 'Give the card a name.'),
+})
+
+/** The card a commission is on. */
+export const commissionCardSchema = z.object({ card: z.number().int().min(1) })
+
 /** Points added (positive) or taken off (negative) by hand, with a note the client sees. */
 export const changePointsSchema = z.object({
   points: z

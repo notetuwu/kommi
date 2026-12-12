@@ -1,14 +1,14 @@
-// The loyalty card's own pictures: the card itself, and a stamp of the artist's own. The card is cut to
+// The loyalty cards' own pictures: each card's picture, and a stamp of the artist's own. The card is cut to
 // the card's shape, so it lines up with the template the artist painted it over; the stamp is a square
 // that keeps its see-through parts. Each is stored under a fresh name on every upload, so browsers can
 // keep it for good.
 import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { CARD, type Loyalty } from '../../shared/types'
+import { CARD, type LoyaltyCards } from '../../shared/types'
 import { DATA_DIR } from '../core/db'
 import { decode, pipeline } from '../files/images'
-import { getLoyalty, saveLoyalty } from './loyalty'
+import { findCard, getCards, loyaltyCards, saveCard } from './cards'
 
 const DIR = path.join(DATA_DIR, 'uploads', 'loyalty')
 
@@ -25,19 +25,26 @@ export const loyaltyPicturePath = (kind: PictureKind, key: string) => path.join(
 
 const field = (kind: PictureKind) => (kind === 'card' ? 'picture' : 'stampImage')
 
-/** Keeps this picture's new key (or none), and deletes every file that no setting uses any more. */
-function keep(kind: PictureKind, key: string): Loyalty {
-  const next = saveLoyalty({ ...getLoyalty(), [field(kind)]: key })
-  const kept = [`card-${next.picture}.webp`, `stamp-${next.stampImage}.webp`]
+/** Deletes every picture that no card uses any more. */
+export function sweepLoyaltyPictures() {
+  const kept = getCards().flatMap((card) => [`card-${card.picture}.webp`, `stamp-${card.stampImage}.webp`])
 
   for (const file of fs.readdirSync(DIR)) {
     if (!kept.includes(file)) fs.rmSync(path.join(DIR, file), { force: true })
   }
-
-  return next
 }
 
-export async function storeLoyaltyPicture(kind: PictureKind, file: File): Promise<Loyalty> {
+/** Keeps this card's new picture key (or none), and lets go of the picture it had. */
+function keep(cardId: number, kind: PictureKind, key: string): LoyaltyCards {
+  saveCard({ ...findCard(cardId), [field(kind)]: key })
+  sweepLoyaltyPictures()
+
+  return loyaltyCards()
+}
+
+export async function storeLoyaltyPicture(cardId: number, kind: PictureKind, file: File): Promise<LoyaltyCards> {
+  findCard(cardId)
+
   const { input } = await decode(file)
   const resized =
     kind === 'card'
@@ -48,7 +55,7 @@ export async function storeLoyaltyPicture(kind: PictureKind, file: File): Promis
   const key = randomBytes(8).toString('hex')
   fs.writeFileSync(loyaltyPicturePath(kind, key), picture)
 
-  return keep(kind, key)
+  return keep(cardId, kind, key)
 }
 
-export const removeLoyaltyPicture = (kind: PictureKind) => keep(kind, '')
+export const removeLoyaltyPicture = (cardId: number, kind: PictureKind) => keep(cardId, kind, '')

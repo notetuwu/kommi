@@ -110,3 +110,18 @@
 .loyalty-preview {
   max-width: 460px;
 }
+
+/* Your cards: the row of cards to pick from scrolls sideways inside its card, and a card that is switched
+   off says so in its chip. On a phone the chips are taller, to be easy to tap. */
+.loyalty-cards .tab-chips {
+  margin: 0;
+}
+.loyalty-cards .chip-note {
+  font-size: 0.8em;
+  opacity: 0.75;
+}
+@media (max-width: 599px) {
+  .loyalty-cards .tab-chips button {
+    height: 40px;
+  }
+}

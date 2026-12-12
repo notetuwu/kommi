@@ -18,15 +18,15 @@ export function EarningCard({ draft, change }: { draft: Loyalty; change: ChangeL
         </h3>
       </div>
       <p className="muted small">
-        Clients collect points with every finished commission and get rewards on the way. Points belong to the client's
-        email address, so they add up over all their commissions, imported ones included. The card shows on the tracking
-        page once you accept a request.
+        Clients collect points with every finished commission on this card and get rewards on the way. Points belong to
+        the client's email address, so they add up over all their commissions on this card, imported ones included. The
+        card shows on the tracking page once you accept a request.
       </p>
       <Switch
         checked={draft.on}
         onChange={(on) => change({ on })}
         title="Give clients a loyalty card"
-        description="Off: nobody sees a card, and points are kept for when you switch it on."
+        description="Off: nobody sees this card, and its points are kept for when you switch it on."
       />
 
       <Field label="Name of the card" hint="Shown to clients, like Stamp card or Regulars' card.">

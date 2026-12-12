@@ -36,7 +36,7 @@ const posts = (c: Context, path: RegExp) => c.req.method === 'POST' && path.test
 
 // Only the image upload routes accept large multipart bodies; everything else is small JSON.
 const UPLOAD_PATHS =
-  /^\/api\/(public\/requests|public\/track\/[a-z0-9]+\/messages|admin\/works|admin\/background|admin\/icon|admin\/fonts|admin\/email-images|admin\/stream-images|admin\/question-image|admin\/link-icon|admin\/loyalty\/(picture|stamp)|admin\/commissions\/\d+\/(attachments|updates))$/
+  /^\/api\/(public\/requests|public\/track\/[a-z0-9]+\/messages|admin\/works|admin\/background|admin\/icon|admin\/fonts|admin\/email-images|admin\/stream-images|admin\/question-image|admin\/link-icon|admin\/loyalty\/cards\/\d+\/(picture|stamp)|admin\/commissions\/\d+\/(attachments|updates))$/
 const isUploadRoute = (c: Context) => posts(c, UPLOAD_PATHS)
 
 // Finished files arrive as the raw request body and are streamed to disk with their own size limit.

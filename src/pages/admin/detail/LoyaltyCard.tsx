@@ -9,9 +9,10 @@ import { LoyaltyView } from '../../../loyalty/LoyaltyView'
 import { rewardLabel } from '../../../loyalty/rewards'
 import { useSite } from '../../../site'
 import { Button } from '../../../ui'
+import { LoyaltyCardChoice } from './LoyaltyCardChoice'
 import { LoyaltyPoints } from './LoyaltyPoints'
 
-/** The client's loyalty card: how far they are, and the rewards to use on this commission. */
+/** The client's loyalty card of this commission: how far they are, and the rewards to use on this commission. */
 export function LoyaltyCard({ data }: { data: CommissionDetail }) {
   const { currency } = useSite().site.settings
   const card = queries.commissionLoyalty(data.id, data.updatedAt)
@@ -33,14 +34,32 @@ export function LoyaltyCard({ data }: { data: CommissionDetail }) {
   if (!loyalty) return null
   const { progress, usedHere } = loyalty
   const first = data.clientName.split(' ')[0]
-
-  return (
-    <div className="card pad stack">
+  const on = loyalty.cards.some((card) => card.id === loyalty.card && card.on)
+  const head = (
+    <>
       <div className="card-head" style={{ marginBottom: 0 }}>
         <h3>
           <Stamp /> {progress.look.name}
         </h3>
       </div>
+      <LoyaltyCardChoice id={data.id} version={data.updatedAt} loyalty={loyalty} />
+    </>
+  )
+
+  if (!on)
+    return (
+      <div className="card pad stack">
+        {head}
+        <p className="muted small">
+          This card is switched off, so {first} does not see it. Switch it on under Settings, Loyalty card, or put this
+          commission on another card.
+        </p>
+      </div>
+    )
+
+  return (
+    <div className="card pad stack">
+      {head}
       <LoyaltyView progress={progress} showReady={false} compact />
 
       {progress.ready.map((reward) => (

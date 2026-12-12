@@ -14,7 +14,8 @@ const pointsText = (points: number) => `${Math.abs(points)} point${Math.abs(poin
 
 /**
  * Points added to or taken off the client's card by hand: a welcome bonus, commissions from before the
- * site, a correction. They belong to the client's email address, like the points they earned.
+ * site, a correction. They belong to the client's email address and this commission's card, like the points
+ * they earned.
  */
 export function LoyaltyPoints({ id, version, changes }: { id: number; version: string; changes: PointsChange[] }) {
   const [amount, setAmount] = useState(1)

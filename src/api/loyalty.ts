@@ -3,19 +3,27 @@ import { client, send } from './client'
 
 const { admin } = client
 const id = (value: number) => ({ id: String(value) })
+const card = (value: number) => ({ card: String(value) })
 
-/** The loyalty card: its settings and picture, and the rewards used on a commission. */
+/** The loyalty cards: their settings and pictures, and the card of a commission with the rewards used on it. */
 export const loyaltyApi = {
   loyalty: () => send(admin.loyalty.$get()),
-  saveLoyalty: (input: LoyaltyInput) => send(admin.loyalty.$put({ json: input })),
-  uploadCardPicture: (image: File) => send(admin.loyalty.picture.$post({ form: { images: [image] } })),
-  removeCardPicture: () => send(admin.loyalty.picture.$delete()),
-  uploadStampImage: (image: File) => send(admin.loyalty.stamp.$post({ form: { images: [image] } })),
-  removeStampImage: () => send(admin.loyalty.stamp.$delete()),
+  addLoyaltyCard: (name: string) => send(admin.loyalty.cards.$post({ json: { name } })),
+  saveLoyalty: (cardId: number, input: LoyaltyInput) =>
+    send(admin.loyalty.cards[':card'].$put({ param: card(cardId), json: input })),
+  deleteLoyaltyCard: (cardId: number) => send(admin.loyalty.cards[':card'].$delete({ param: card(cardId) })),
+  uploadCardPicture: (cardId: number, image: File) =>
+    send(admin.loyalty.cards[':card'].picture.$post({ param: card(cardId), form: { images: [image] } })),
+  removeCardPicture: (cardId: number) => send(admin.loyalty.cards[':card'].picture.$delete({ param: card(cardId) })),
+  uploadStampImage: (cardId: number, image: File) =>
+    send(admin.loyalty.cards[':card'].stamp.$post({ param: card(cardId), form: { images: [image] } })),
+  removeStampImage: (cardId: number) => send(admin.loyalty.cards[':card'].stamp.$delete({ param: card(cardId) })),
 
   commissionLoyalty: (commissionId: number) => send(admin.commissions[':id'].loyalty.$get({ param: id(commissionId) })),
   applyReward: (commissionId: number, round: number, at: number) =>
     send(admin.commissions[':id'].loyalty.$post({ param: id(commissionId), json: { round, at } })),
+  setCommissionCard: (commissionId: number, cardId: number) =>
+    send(admin.commissions[':id'].loyalty.card.$put({ param: id(commissionId), json: { card: cardId } })),
   changePoints: (commissionId: number, points: number, note: string) =>
     send(admin.commissions[':id'].loyalty.points.$post({ param: id(commissionId), json: { points, note } })),
   removePointsChange: (commissionId: number, changeId: number) =>

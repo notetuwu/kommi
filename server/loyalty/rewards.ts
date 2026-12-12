@@ -5,7 +5,8 @@ import { touch } from '../commissions/commissions'
 import { db } from '../core/db'
 import { fail } from '../core/errors'
 import { now, type Row } from '../core/http'
-import { getLoyalty, loyaltyKey, progressFor } from './loyalty'
+import { commissionCard, getCards } from './cards'
+import { loyaltyKey, progressFor } from './loyalty'
 import { pointsChanges } from './stamps'
 
 /** What a reward takes off a price, in cents. */
@@ -24,17 +25,29 @@ function usedHere(commissionId: number): UsedReward[] {
   return rows.map((row) => ({ ...(JSON.parse(row.reward) as Reward), id: row.id, discount: row.discount }))
 }
 
-/** The client's card as the artist sees it on a commission. Null while there is no card or no email address. */
+/**
+ * The client's progress on this commission's card, as the artist sees it, with the other cards to move the
+ * commission to. Null while no card is switched on, or the commission has no email address.
+ */
 export function loyaltyOnCommission(cm: Commission): LoyaltyOnCommission | null {
-  const card = getLoyalty()
+  const cards = getCards()
+  const card = commissionCard(cm.id, cards)
   const key = loyaltyKey(cm.clientContact)
-  if (!card.on || !key) return null
+  if (!cards.some((one) => one.on) || !key) return null
 
-  return { progress: progressFor(card, key, cm), usedHere: usedHere(cm.id), changes: pointsChanges(key) }
+  const choices = cards.map(({ id, name, on }) => ({ id, name, on }))
+
+  return {
+    card: card.id,
+    cards: choices,
+    progress: progressFor(card, key, cm),
+    usedHere: usedHere(cm.id),
+    changes: pointsChanges(key, card.id),
+  }
 }
 
 export function applyReward(cm: Commission, round: number, at: number) {
-  const card = getLoyalty()
+  const card = commissionCard(cm.id)
   const key = loyaltyKey(cm.clientContact)
   if (!card.on || !key) return fail(400, 'This client has no loyalty card.')
 
@@ -51,9 +64,9 @@ export function applyReward(cm: Commission, round: number, at: number) {
     const { round: _round, state: _state, ...kept } = reward
 
     db.prepare(
-      `INSERT INTO loyalty_used (contact, commission_id, reward, discount, price_after, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    ).run(key, cm.id, JSON.stringify(kept), discount, priceAfter, now())
+      `INSERT INTO loyalty_used (contact, card, commission_id, reward, discount, price_after, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(key, card.id, cm.id, JSON.stringify(kept), discount, priceAfter, now())
 
     if (discount) db.prepare('UPDATE commissions SET price = ? WHERE id = ?').run(priceAfter, cm.id)
   })()

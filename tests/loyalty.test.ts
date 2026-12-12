@@ -7,6 +7,7 @@ const { artist, client, code, id } = await site.withRequest()
 const { admin } = artist.api
 const one = admin.commissions[':id']
 const track = async () => (await ok(client.api.public.track[':code'].$get({ param: { code } }))).loyalty
+const standard = admin.loyalty.cards[':card']
 const card = (id: string) => ok(one.loyalty.$get({ param: { id } }))
 
 const settings: LoyaltyInput = {
@@ -44,7 +45,7 @@ describe('loyalty card', () => {
   it('stays hidden until switched on and the request is accepted', async () => {
     await finished()
     expect(await track()).toBeNull()
-    await ok(admin.loyalty.$put({ json: settings }))
+    await ok(admin.loyalty.cards[':card'].$put({ param: { card: '1' }, json: settings }))
     expect(await track()).toBeNull()
 
     await ok(one.$patch({ param: { id }, json: { status: 'queued', price: 5000 } }))
@@ -107,39 +108,46 @@ describe('loyalty card', () => {
   })
 
   it('can count money spent instead', async () => {
-    await ok(admin.loyalty.$put({ json: { ...settings, earn: 'spent', perAmount: 4000, size: 10 } }))
+    await ok(
+      admin.loyalty.cards[':card'].$put({
+        param: { card: '1' },
+        json: { ...settings, earn: 'spent', perAmount: 4000, size: 10 },
+      }),
+    )
     // 4000 + 4000 + 5000 + 4000 spent: 17000, so four points of 40.00.
     expect((await card(id))?.progress.total).toBe(4)
   })
 
   it('takes a picture of its own, cut to the card', async () => {
-    const saved = await ok(admin.loyalty.picture.$post({ form: { images: [image()] } }))
+    const saved = (await ok(standard.picture.$post({ param: { card: '1' }, form: { images: [image()] } }))).cards[0]
     const picture = await client.fetch(`/public/loyalty-picture/${saved.picture}`)
 
     expect(saved.picture).toMatch(/^[a-f0-9]{16}$/)
     expect(picture.headers.get('content-type')).toBe('image/webp')
-    expect((await ok(admin.loyalty.picture.$delete())).picture).toBe('')
+    expect((await ok(standard.picture.$delete({ param: { card: '1' } }))).cards[0].picture).toBe('')
   })
 
   it('takes a stamp picture of its own, and keeps where the card picture is moved to', async () => {
-    const saved = await ok(admin.loyalty.stamp.$post({ form: { images: [image()] } }))
+    const saved = (await ok(standard.stamp.$post({ param: { card: '1' }, form: { images: [image()] } }))).cards[0]
     const stamp = await client.fetch(`/public/loyalty-stamp/${saved.stampImage}`)
 
     expect(stamp.headers.get('content-type')).toBe('image/webp')
     expect([saved.pictureZoom, saved.pictureX]).toEqual([150, 20])
-    expect((await ok(admin.loyalty.stamp.$delete())).stampImage).toBe('')
+    expect((await ok(standard.stamp.$delete({ param: { card: '1' } }))).cards[0].stampImage).toBe('')
   })
 
   it('keeps its picture when the rest is saved', async () => {
-    await ok(admin.loyalty.$put({ json: { ...settings, picture: 'aaaaaaaaaaaaaaaa' } }))
-    expect((await ok(admin.loyalty.$get())).picture).toBe('')
+    await ok(
+      admin.loyalty.cards[':card'].$put({ param: { card: '1' }, json: { ...settings, picture: 'aaaaaaaaaaaaaaaa' } }),
+    )
+    expect((await ok(admin.loyalty.$get())).cards[0].picture).toBe('')
   })
 
   it('refuses rewards that do not fit on the card', async () => {
     const beyond = { ...settings, size: 2 }
     const twice = { ...settings, rewards: [settings.rewards[0], { ...settings.rewards[0] }] }
 
-    await refused(admin.loyalty.$put({ json: beyond }), 400)
-    await refused(admin.loyalty.$put({ json: twice }), 400)
+    await refused(admin.loyalty.cards[':card'].$put({ param: { card: '1' }, json: beyond }), 400)
+    await refused(admin.loyalty.cards[':card'].$put({ param: { card: '1' }, json: twice }), 400)
   })
 })

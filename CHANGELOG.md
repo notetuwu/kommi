@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0
+
+Several loyalty cards, for different kinds of clients.
+
+**For artists**
+
+- **More than one loyalty card**: under Settings -> Loyalty card, add cards next to your first one, such as one for businesses and one for independent clients. Each has its own name, points, rewards and look, and can be switched on by itself
+- **A card per commission**: on a commission, pick the card it counts for. New commissions start on your first card. A client's points are counted for each card separately
+- Deleting a card asks first: its commissions go back to your first card
+
 ## 1.8.0
 
 Your own fonts, tabs in the gallery, a background picture you can turn, and a search for the settings.

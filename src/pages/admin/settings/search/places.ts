@@ -75,6 +75,11 @@ export const PLACES: Place[] = [
   { tab: 'appearance', card: 'App icon', words: 'icon favicon logo home screen tab bookmark' },
 
   // Loyalty card
+  {
+    tab: 'loyalty',
+    card: 'Your cards',
+    words: 'several cards card types more cards add a card delete business independent clients standard',
+  },
   { tab: 'loyalty', card: 'Loyalty card', words: 'loyalty points stamps stamp card earn collect' },
   { tab: 'loyalty', card: 'Rewards', words: 'reward rewards discount percent off free gift' },
   { tab: 'loyalty', card: 'How it looks', words: 'stamp look design picture card style' },

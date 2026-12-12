@@ -30,7 +30,7 @@ const settings: LoyaltyInput = {
   showName: true,
 }
 
-await ok(admin.loyalty.$put({ json: settings }))
+await ok(admin.loyalty.cards[':card'].$put({ param: { card: '1' }, json: settings }))
 await ok(one.$patch({ param: { id }, json: { status: 'queued', price: 5000 } }))
 
 describe('points changed by hand', () => {

@@ -1,5 +1,6 @@
 /* The loyalty card: clients collect points with every finished commission, and get rewards on the way.
-   Points belong to an email address, so they follow a client from one commission to the next. */
+   Points belong to an email address and a card, so they follow a client from one commission to the next
+   on the same card. The artist can have several cards, and puts each commission on one of them. */
 
 /** gift: something described in words. percent: a share off the price. amount: a fixed sum off, in cents. */
 export type RewardKind = 'gift' | 'percent' | 'amount'
@@ -15,6 +16,8 @@ export interface Reward {
 }
 
 export interface Loyalty {
+  /** Never used again once the card is deleted. The first card of the settings is the standard one. */
+  id: number
   on: boolean
   /** What the card is called on the client's page. */
   name: string
@@ -49,6 +52,7 @@ export interface Loyalty {
 export const MAX_CARD = 30
 
 export const DEFAULT_LOYALTY: Loyalty = {
+  id: 1,
   on: false,
   name: 'Loyalty card',
   earn: 'commission',
@@ -81,6 +85,7 @@ export function cleanLoyalty(stored: Partial<Loyalty> | null | undefined): Loyal
 
   return {
     ...next,
+    id: Number.isInteger(next.id) && next.id > 0 ? next.id : DEFAULT_LOYALTY.id,
     size,
     rewards,
     pictureZoom: within(next.pictureZoom, 100, 300, 100),

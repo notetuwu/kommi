@@ -1,6 +1,6 @@
 import { Download, Move, Trash2 } from 'lucide-react'
 import { type PointerEvent, useRef } from 'react'
-import { type Loyalty, lookOf } from '../../../../../shared/types'
+import { type Loyalty, type LoyaltyCards, lookOf } from '../../../../../shared/types'
 import { api } from '../../../../api'
 import { stampImageUrl } from '../../../../api/loyalty'
 import { queries } from '../../../../api/queries'
@@ -20,11 +20,25 @@ interface Props {
 
 const within = (value: number) => Math.round(Math.min(100, Math.max(0, value)))
 
-/** Uploading and removing one of the card's pictures. It is stored at once; the rest waits for Save. */
-function usePicture(upload: (image: File) => Promise<Loyalty>, remove: () => Promise<Loyalty>, change: ChangeLoyalty) {
-  const keep = ({ picture, stampImage }: Loyalty) => change({ picture, stampImage })
-  const add = useSave({ save: upload, stores: queries.loyalty(), done: 'Picture added', onSaved: keep })
-  const drop = useSave({ save: remove, stores: queries.loyalty(), onSaved: keep })
+type Upload = (cardId: number, image: File) => Promise<LoyaltyCards>
+type Remove = (cardId: number) => Promise<LoyaltyCards>
+
+/**
+ * Uploading and removing one of the picked card's pictures. It is stored at once; the rest waits for Save.
+ * The answer goes to the card it was for, even if another card was picked in the meantime.
+ */
+function usePicture(cardId: number, upload: Upload, remove: Remove, change: ChangeLoyalty) {
+  const keep = ({ cards }: LoyaltyCards) => {
+    const card = cards.find((one) => one.id === cardId)
+    if (card) change({ picture: card.picture, stampImage: card.stampImage }, cardId)
+  }
+  const add = useSave({
+    save: (image: File) => upload(cardId, image),
+    stores: queries.loyalty(),
+    done: 'Picture added',
+    onSaved: keep,
+  })
+  const drop = useSave({ save: () => remove(cardId), stores: queries.loyalty(), onSaved: keep })
 
   return { add, drop, busy: add.isPending || drop.isPending }
 }
@@ -33,7 +47,7 @@ function usePicture(upload: (image: File) => Promise<Loyalty>, remove: () => Pro
 export function CardPictureField({ draft, change }: Props) {
   const { currency } = useSite().site.settings
   const toast = useToast()
-  const { add, drop, busy } = usePicture(api.uploadCardPicture, api.removeCardPicture, change)
+  const { add, drop, busy } = usePicture(draft.id, api.uploadCardPicture, api.removeCardPicture, change)
   const drag = useRef<{ x: number; y: number; fromX: number; fromY: number } | null>(null)
   const template = () =>
     downloadCardTemplate(lookOf(draft), currency).catch(() => toast('The template could not be made.', 'error'))
@@ -135,7 +149,7 @@ export function CardPictureField({ draft, change }: Props) {
 
 /** A stamp of the artist's own, such as a paw or a heart. See-through parts stay see-through. */
 export function StampPictureField({ draft, change }: Props) {
-  const { add, drop, busy } = usePicture(api.uploadStampImage, api.removeStampImage, change)
+  const { add, drop, busy } = usePicture(draft.id, api.uploadStampImage, api.removeStampImage, change)
 
   return (
     <div className="row wrap" style={{ gap: 12 }}>

@@ -1,10 +1,10 @@
-// The loyalty card. Points are never stored: they are counted from the finished commissions under a
-// client's email address, so editing, importing or deleting a commission changes them by itself.
+// The loyalty cards. Points are never stored: they are counted from the finished commissions under a
+// client's email address on the same card, so editing, importing, deleting or moving a commission to
+// another card changes them by itself.
 import {
   ACTIVE,
   type CardState,
   type Commission,
-  cleanLoyalty,
   type Loyalty,
   type LoyaltyProgress,
   lookOf,
@@ -16,32 +16,15 @@ import { normContact } from '../commissions/clients'
 import { db } from '../core/db'
 import type { Row } from '../core/http'
 import { looksLikeEmail } from '../mail/mail'
+import { commissionCard } from './cards'
 import { earnedUnder, pointsFor } from './stamps'
-
-export function getLoyalty(): Loyalty {
-  const row = db.prepare("SELECT value FROM settings WHERE key = 'loyalty'").get() as Row | undefined
-  try {
-    return cleanLoyalty(row ? JSON.parse(row.value) : null)
-  } catch {
-    return cleanLoyalty(null)
-  }
-}
-
-export function saveLoyalty(next: Loyalty): Loyalty {
-  const card = cleanLoyalty(next)
-  db.prepare(
-    "INSERT INTO settings (key, value) VALUES ('loyalty', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-  ).run(JSON.stringify(card))
-
-  return card
-}
 
 /** The address points are kept under, or '' when the contact is not an email address. */
 export const loyaltyKey = (contact: string) => (looksLikeEmail(contact.trim()) ? normContact(contact) : '')
 
-/** How many times each reward was used already, by what it is (see rewardKey). */
-function usedUnder(key: string): Map<string, number> {
-  const rows = db.prepare('SELECT reward FROM loyalty_used WHERE contact = ?').all(key) as Row[]
+/** How many times each reward of this card was used already, by what it is (see rewardKey). */
+function usedUnder(key: string, cardId: number): Map<string, number> {
+  const rows = db.prepare('SELECT reward FROM loyalty_used WHERE contact = ? AND card = ?').all(key, cardId) as Row[]
   const used = new Map<string, number>()
 
   for (const row of rows) {
@@ -75,11 +58,11 @@ function rewardStates(card: Loyalty, total: number, rounds: number, used: Map<st
   )
 }
 
-/** A client's card. With a commission that is still running, it also tells what that one will add. */
+/** A client's progress on one card. With a commission that is still running, it also tells what that one will add. */
 export function progressFor(card: Loyalty, key: string, running?: Commission): LoyaltyProgress {
   const { stamps, finished } = earnedUnder(card, key)
   const total = stamps.length
-  const used = usedUnder(key)
+  const used = usedUnder(key, card.id)
 
   // Without new cards, a full card stays full.
   const full = !card.repeat && total >= card.size
@@ -113,12 +96,12 @@ export function progressFor(card: Loyalty, key: string, running?: Commission): L
 }
 
 /**
- * The card on a client's tracking page: only while the artist has one, and only once the commission is
- * accepted. The contact on a request is whatever the sender typed, so before the artist has looked at it,
- * it must not show anybody's points.
+ * The card this commission is on, on the client's tracking page: only while that card is switched on, and
+ * only once the commission is accepted. The contact on a request is whatever the sender typed, so before
+ * the artist has looked at it, it must not show anybody's points.
  */
 export function loyaltyOnTrack(cm: Commission): LoyaltyProgress | null {
-  const card = getLoyalty()
+  const card = commissionCard(cm.id)
   const key = loyaltyKey(cm.clientContact)
   const shown = ACTIVE.includes(cm.status) || cm.status === 'completed'
   if (!card.on || !key || !shown) return null
