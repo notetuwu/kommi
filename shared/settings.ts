@@ -1,4 +1,5 @@
 import { DEFAULT_DEMO, type DemoCard } from './demo'
+import type { SiteLink } from './links'
 import { DEFAULT_LOOK, type Look } from './look'
 import { DEFAULT_PROCESSES, type Process } from './processes'
 import type { Question } from './questions'
@@ -7,6 +8,8 @@ export interface SiteSettings {
   artistName: string
   tagline: string
   bio: string
+  /** Buttons to the artist's socials, shop and so on, shown with the "about" text. */
+  links: SiteLink[]
   contact: string
   terms: string
   /** Things a client confirms with a tick before they can write their request, one per line. */
@@ -77,6 +80,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   artistName: 'Your name',
   tagline: 'Custom illustrations, drawn with care.',
   bio: '',
+  links: [],
   contact: '',
   terms: '',
   confirmations: '',

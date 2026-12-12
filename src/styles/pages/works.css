@@ -114,8 +114,17 @@
 /* Showcase: a piece can be dragged to a new place within its section. */
 .piece-slot {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   border-radius: 12px;
   cursor: grab;
+}
+/* The tab a piece is in, under its title. */
+.piece-slot .dropdown-field {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 0.875rem;
 }
 .piece-slot.dragging {
   opacity: 0.4;

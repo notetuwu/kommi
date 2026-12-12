@@ -1,0 +1,83 @@
+/* The link buttons card on Settings -> Your page: one row per link, and the icons to pick from. */
+.link-row {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.link-row-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+.link-row-icon.btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.link-row-icon .link-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.link-row-fields {
+  display: grid;
+  gap: 8px;
+}
+.link-row-actions {
+  grid-column: 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+@media (min-width: 700px) {
+  .link-row-main {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .link-row-fields {
+    grid-template-columns: 1fr 1.4fr;
+  }
+  .link-row-actions {
+    grid-column: auto;
+  }
+}
+
+.link-icon-picker {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.link-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+.link-icon-tile {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.link-icon-tile:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+}
+.link-icon-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.link-icon-tile svg,
+.link-icon-tile .link-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}

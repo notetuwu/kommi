@@ -33,3 +33,10 @@ export const toLightbox = (piece: Piece): LightboxItem =>
 
 /** Starred to be shown at the top of the home page. */
 export const isFeatured = (piece: Piece) => (piece.kind === 'image' ? piece.work.featured : piece.media.featured)
+
+/** The gallery tab a piece is in, or null. */
+export const pieceTab = (piece: Piece) => (piece.kind === 'image' ? piece.work.tab : piece.media.tab)
+
+/** The pieces in one tab, or all of them when no tab is picked. */
+export const inTab = (pieces: Piece[], tab: number | null) =>
+  tab === null ? pieces : pieces.filter((piece) => pieceTab(piece) === tab)

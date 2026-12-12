@@ -40,6 +40,14 @@ export interface Work {
   sort: number
   /** Starred to be shown at the top of the home page. */
   featured: boolean
+  /** The gallery tab it is shown under, or null for none. */
+  tab: number | null
+}
+
+/** A tab of the gallery, such as fanart or personal work. They come in the artist's order. */
+export interface GalleryTab {
+  id: number
+  name: string
 }
 
 export interface Review {
@@ -63,11 +71,13 @@ export interface ShowcaseMedia {
   createdAt: string
   sort: number
   featured: boolean
+  tab: number | null
 }
 
 export interface Showcase {
   works: Work[]
   media: ShowcaseMedia[]
+  tabs: GalleryTab[]
   reviews: Review[]
 }
 
@@ -87,6 +97,8 @@ export interface SiteData {
   works: Work[]
   /** Sound and video pieces. */
   media: ShowcaseMedia[]
+  /** The gallery's tabs, in the artist's order. */
+  tabs: GalleryTab[]
   reviews: PublicReview[]
   /** Extras clients can add on the request form. */
   addons: Addon[]

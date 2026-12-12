@@ -20,8 +20,11 @@ export const siteApi = {
     send(admin.background.$post({ query: { mode }, form: { images: [image] } })),
   removeBackground: (mode: Mode) => send(admin.background.$delete({ query: { mode } })),
   uploadQuestionImage: (image: File) => send(admin['question-image'].$post({ form: { images: [image] } })),
+  uploadLinkIcon: (image: File) => send(admin['link-icon'].$post({ form: { images: [image] } })),
   uploadIcon: (image: File) => send(admin.icon.$post({ form: { images: [image] } })),
   removeIcon: () => send(admin.icon.$delete()),
+  uploadFont: (font: File) => send(admin.fonts.$post({ form: { images: [font] } })),
+  removeFont: (key: string) => send(admin.fonts[':key'].$delete({ param: { key } })),
   languages: () => send(admin.languages.$get()),
   saveLanguage: ({ code, name, texts }: { code: string; name: string; texts: unknown }) =>
     send(admin.languages[':code'].$put({ param: { code }, json: { name, texts } })),
@@ -81,7 +84,17 @@ export const siteApi = {
   updateShowcaseMedia: (mediaId: number, title: string) =>
     send(admin['showcase-media'][':id'].$patch({ param: id(mediaId), json: { title } })),
   deleteShowcaseMedia: (mediaId: number) => send(admin['showcase-media'][':id'].$delete({ param: id(mediaId) })),
-  addWorks: (images: File[]) => send(admin.works.$post({ form: { images } })),
+  /** Pictures for the portfolio; with `tab`, into that tab of the gallery. */
+  addWorks: (images: File[], tab: number | null = null) =>
+    send(admin.works.$post({ form: { images, tab: tab === null ? '' : String(tab) } })),
+  addGalleryTab: (name: string) => send(admin['gallery-tabs'].$post({ json: { name } })),
+  renameGalleryTab: (tabId: number, name: string) =>
+    send(admin['gallery-tabs'][':id'].$patch({ param: id(tabId), json: { name } })),
+  deleteGalleryTab: ({ tabId, pieces }: { tabId: number; pieces: boolean }) =>
+    send(admin['gallery-tabs'][':id'].$delete({ param: id(tabId), query: pieces ? { pieces: 'delete' } : {} })),
+  orderGalleryTabs: (order: number[]) => send(admin['gallery-tabs'].order.$put({ json: { order } })),
+  setPieceTab: ({ key, tab }: { key: string; tab: number | null }) =>
+    send(admin.showcase.tab.$put({ json: { key, tab } })),
   addExamples: (typeId: number, images: File[]) =>
     send(admin.works.$post({ form: { images, exampleOf: String(typeId) } })),
   updateWork: (workId: number, title: string) =>

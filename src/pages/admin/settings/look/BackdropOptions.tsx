@@ -1,8 +1,10 @@
 import { Eye, EyeOff, Move } from 'lucide-react'
 import { type PointerEvent, useRef } from 'react'
 import type { Look } from '../../../../../shared/look'
+import { turnedTransform } from '../../../../look/turned'
 import { Button, Switch, useTheme } from '../../../../ui'
 import { Choice, Range } from '../LookParts'
+import { ColumnOptions } from './ColumnOptions'
 
 interface Props {
   look: Look
@@ -31,15 +33,23 @@ export function BackdropOptions({ look, setLook, preview, onPreview }: Props) {
     const from = drag.current
     if (!from) return
     const box = e.currentTarget.getBoundingClientRect()
+    // On a turned picture, "right" and "down" are turned with it.
+    const angle = (look.backgroundRotate * Math.PI) / 180
+    const [dx, dy] = [e.clientX - from.x, e.clientY - from.y]
+    const across = dx * Math.cos(angle) + dy * Math.sin(angle)
+    const down = dy * Math.cos(angle) - dx * Math.sin(angle)
+
     setLook({
-      backgroundX: within(from.fromX - ((e.clientX - from.x) / box.width) * 100),
-      backgroundY: within(from.fromY - ((e.clientY - from.y) / box.height) * 100),
+      backgroundX: within(from.fromX - (across / box.width) * 100),
+      backgroundY: within(from.fromY - (down / box.height) * 100),
     })
   }
 
   const column = Math.max(look.veil, Math.min(90, look.panelOpacity - 6))
   const place = fills ? `${look.backgroundX}% ${look.backgroundY}%` : 'center top'
-  const moved = look.backgroundX !== 50 || look.backgroundY !== 0 || look.backgroundZoom !== 100
+  const turned = look.backgroundRotate !== 0
+  const moved = look.backgroundX !== 50 || look.backgroundY !== 0 || look.backgroundZoom !== 100 || turned
+  const zoomed = fills ? `scale(${look.backgroundZoom / 100})` : undefined
 
   return (
     <>
@@ -59,13 +69,13 @@ export function BackdropOptions({ look, setLook, preview, onPreview }: Props) {
         }}
       >
         <span
-          className="backdrop-picture"
+          className={turned ? 'backdrop-picture turned' : 'backdrop-picture'}
           style={{
             backgroundSize: fills ? 'cover' : '25%',
             backgroundRepeat: fills ? 'no-repeat' : 'repeat',
             backgroundPosition: place,
-            transform: fills ? `scale(${look.backgroundZoom / 100})` : undefined,
-            transformOrigin: place,
+            transform: turned ? turnedTransform(look) : zoomed,
+            transformOrigin: turned ? 'center' : place,
           }}
         />
         <div
@@ -101,11 +111,11 @@ export function BackdropOptions({ look, setLook, preview, onPreview }: Props) {
               ['tile', 'Repeat as a pattern'],
             ]}
           />
-          {fills && moved && (
+          {(fills ? moved : turned) && (
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setLook({ backgroundX: 50, backgroundY: 0, backgroundZoom: 100 })}
+              onClick={() => setLook({ backgroundX: 50, backgroundY: 0, backgroundZoom: 100, backgroundRotate: 0 })}
             >
               Put the picture back
             </Button>
@@ -122,6 +132,15 @@ export function BackdropOptions({ look, setLook, preview, onPreview }: Props) {
           onChange={(backgroundZoom) => setLook({ backgroundZoom })}
         />
       )}
+      <Range
+        label="Rotate"
+        hint="Turns the picture, to the right or to the left. It always reaches into every corner of the screen."
+        value={look.backgroundRotate}
+        min={-180}
+        max={180}
+        unit="°"
+        onChange={(backgroundRotate) => setLook({ backgroundRotate })}
+      />
       <div className="form-grid">
         <Range
           label="Soften the picture"
@@ -140,47 +159,7 @@ export function BackdropOptions({ look, setLook, preview, onPreview }: Props) {
           onChange={(panelOpacity) => setLook({ panelOpacity })}
         />
       </div>
-      <div className="form-grid">
-        <div>
-          <span className="label">The column behind your page</span>
-          <div style={{ marginTop: 8 }}>
-            <Choice
-              label="The column behind your page"
-              value={look.column}
-              onPick={(column) => setLook({ column })}
-              options={[
-                ['soft', 'Soft edges'],
-                ['straight', 'Straight'],
-                ['floating', 'Floating'],
-                ['none', 'None'],
-              ]}
-            />
-          </div>
-          <p className="muted small" style={{ marginTop: 8 }}>
-            {look.column === 'soft' && 'A band of your page colour that fades into the picture at its sides.'}
-            {look.column === 'straight' && 'A band with clean edges from the top of the page to the bottom.'}
-            {look.column === 'floating' && 'A rounded panel with the picture showing all the way round it.'}
-            {look.column === 'none' && 'No band: the picture runs behind everything, and only the panels cover it.'}
-          </p>
-        </div>
-        {(look.column === 'straight' || look.column === 'floating') && (
-          <div>
-            <span className="label">Line along its edges</span>
-            <div style={{ marginTop: 8 }}>
-              <Choice
-                label="Line along its edges"
-                value={look.columnLine}
-                onPick={(columnLine) => setLook({ columnLine })}
-                options={[
-                  ['none', 'None'],
-                  ['sides', 'Left and right'],
-                  ['around', 'All round'],
-                ]}
-              />
-            </div>
-          </div>
-        )}
-      </div>
+      <ColumnOptions look={look} setLook={setLook} />
       <Switch
         checked={look.backgroundFixed}
         onChange={(backgroundFixed) => setLook({ backgroundFixed })}

@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { LayoutTemplate } from 'lucide-react'
-import type { AboutLayout } from '../../../../../shared/about'
+import { type AboutLayout, cleanLinks } from '../../../../../shared/types'
 import { queries } from '../../../../api/queries'
 import { Emotes } from '../../../../chat/emotes'
 import { Switch } from '../../../../ui'
+import { LinkButtons } from '../../../home/LinkButtons'
 import { Choice, type LookProps } from '../LookParts'
 
 /** Where the "about you" text goes on the home page, with the text as visitors will see it. */
@@ -12,6 +13,7 @@ export function AboutLayoutCard({ form, setForm }: LookProps) {
   const set = (change: Partial<AboutLayout>) =>
     setForm((f) => ({ ...f, look: { ...f.look, about: { ...f.look.about, ...change } } }))
   const hasEmotes = Object.keys(useQuery(queries.emotes()).data ?? {}).length > 0
+  const links = cleanLinks(form.links)
 
   return (
     <div className="card pad stack">
@@ -73,13 +75,16 @@ export function AboutLayoutCard({ form, setForm }: LookProps) {
         title="In a panel"
         description="Puts the text in a box like your commission types, which helps on a busy background picture."
       />
-      {form.bio ? (
+      {form.bio || links.length ? (
         <div>
           <span className="label">How it reads{hasEmotes ? ', with your emotes' : ''}</span>
           <div className={about.panel ? 'card pad' : 'emote-preview'} style={{ marginTop: 8 }}>
-            <p className="prewrap about-text" style={{ textAlign: about.align }}>
-              <Emotes>{form.bio}</Emotes>
-            </p>
+            {form.bio && (
+              <p className="prewrap about-text" style={{ textAlign: about.align }}>
+                <Emotes>{form.bio}</Emotes>
+              </p>
+            )}
+            <LinkButtons links={links} align={about.align} />
           </div>
         </div>
       ) : (

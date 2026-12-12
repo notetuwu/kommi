@@ -10,6 +10,7 @@ import { idParam, type Row } from '../core/http'
 import { validate } from '../core/validate'
 import { imagePath } from '../files/images'
 import { mediaResponse } from '../files/media'
+import { allGalleryTabs } from '../look/gallery-tabs'
 import { allShowcaseMedia, allWorks } from '../look/showcase'
 import { mailEnabled } from '../mail/mail'
 import { paypalClientId } from '../payments/paypal'
@@ -60,6 +61,7 @@ export const siteApi = new Hono()
       queue,
       works: allWorks(),
       media: allShowcaseMedia(),
+      tabs: allGalleryTabs(),
       reviews,
       addons: activeAddons(),
       licences: allLicences().filter((licence) => licence.offered),

@@ -1,0 +1,96 @@
+import {
+  siArtstation,
+  siBandcamp,
+  siBehance,
+  siBluesky,
+  siBuymeacoffee,
+  siCarrd,
+  siDeviantart,
+  siDiscord,
+  siEtsy,
+  siFacebook,
+  siFuraffinity,
+  siGithub,
+  siGumroad,
+  siInstagram,
+  siItchdotio,
+  siKick,
+  siKofi,
+  siLinktree,
+  siMastodon,
+  siNewgrounds,
+  siPatreon,
+  siPaypal,
+  siPinterest,
+  siPixiv,
+  siRedbubble,
+  siReddit,
+  siSnapchat,
+  siSoundcloud,
+  siSpotify,
+  siSteam,
+  siSubstack,
+  siTelegram,
+  siThreads,
+  siTiktok,
+  siTumblr,
+  siTwitch,
+  siWhatsapp,
+  siX,
+  siYoutube,
+} from 'simple-icons'
+import type { LinkBrand } from '../../../shared/types'
+
+/** The logos of the sites artists link to, with the name the picker gives each. */
+export const BRAND_SHAPES: Record<LinkBrand, { path: string; name: string }> = {
+  x: { path: siX.path, name: 'X (Twitter)' },
+  bluesky: { path: siBluesky.path, name: 'Bluesky' },
+  instagram: { path: siInstagram.path, name: 'Instagram' },
+  threads: { path: siThreads.path, name: 'Threads' },
+  tiktok: { path: siTiktok.path, name: 'TikTok' },
+  youtube: { path: siYoutube.path, name: 'YouTube' },
+  twitch: { path: siTwitch.path, name: 'Twitch' },
+  kick: { path: siKick.path, name: 'Kick' },
+  discord: { path: siDiscord.path, name: 'Discord' },
+  linktree: { path: siLinktree.path, name: 'Linktree' },
+  carrd: { path: siCarrd.path, name: 'Carrd' },
+  kofi: { path: siKofi.path, name: 'Ko-fi' },
+  patreon: { path: siPatreon.path, name: 'Patreon' },
+  buymeacoffee: { path: siBuymeacoffee.path, name: 'Buy Me a Coffee' },
+  paypal: { path: siPaypal.path, name: 'PayPal' },
+  tumblr: { path: siTumblr.path, name: 'Tumblr' },
+  mastodon: { path: siMastodon.path, name: 'Mastodon' },
+  facebook: { path: siFacebook.path, name: 'Facebook' },
+  pinterest: { path: siPinterest.path, name: 'Pinterest' },
+  reddit: { path: siReddit.path, name: 'Reddit' },
+  telegram: { path: siTelegram.path, name: 'Telegram' },
+  whatsapp: { path: siWhatsapp.path, name: 'WhatsApp' },
+  snapchat: { path: siSnapchat.path, name: 'Snapchat' },
+  artstation: { path: siArtstation.path, name: 'ArtStation' },
+  deviantart: { path: siDeviantart.path, name: 'DeviantArt' },
+  furaffinity: { path: siFuraffinity.path, name: 'Fur Affinity' },
+  pixiv: { path: siPixiv.path, name: 'pixiv' },
+  newgrounds: { path: siNewgrounds.path, name: 'Newgrounds' },
+  behance: { path: siBehance.path, name: 'Behance' },
+  etsy: { path: siEtsy.path, name: 'Etsy' },
+  gumroad: { path: siGumroad.path, name: 'Gumroad' },
+  redbubble: { path: siRedbubble.path, name: 'Redbubble' },
+  itchio: { path: siItchdotio.path, name: 'itch.io' },
+  steam: { path: siSteam.path, name: 'Steam' },
+  spotify: { path: siSpotify.path, name: 'Spotify' },
+  soundcloud: { path: siSoundcloud.path, name: 'SoundCloud' },
+  bandcamp: { path: siBandcamp.path, name: 'Bandcamp' },
+  github: { path: siGithub.path, name: 'GitHub' },
+  substack: { path: siSubstack.path, name: 'Substack' },
+}
+
+export const isBrand = (icon: string): icon is LinkBrand => icon in BRAND_SHAPES
+
+/** A site's logo, drawn in the colour of the text around it, so it suits every look. */
+export function BrandIcon({ brand }: { brand: LinkBrand }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="none" aria-hidden="true">
+      <path d={BRAND_SHAPES[brand].path} />
+    </svg>
+  )
+}

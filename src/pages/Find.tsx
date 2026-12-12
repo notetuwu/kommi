@@ -7,7 +7,7 @@ import { useSave } from '../api/save'
 import { firstError } from '../forms'
 import { t } from '../i18n'
 import { PublicShell, useSite } from '../site'
-import { Button, Field, FormError } from '../ui'
+import { Button, Field, FormError, JunkNotice } from '../ui'
 
 /** "Find my commissions": emails a client the link to their own page. */
 export default function Find() {
@@ -30,6 +30,7 @@ export default function Find() {
               </h1>
               <p className="muted">{result.message}</p>
             </div>
+            <JunkNotice />
           </div>
         ) : (
           <form

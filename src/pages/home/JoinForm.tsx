@@ -7,7 +7,7 @@ import { useSave } from '../../api/save'
 import { t } from '../../i18n'
 import { Captcha } from '../../services/captcha'
 import { useSite } from '../../site'
-import { Button, FormError } from '../../ui'
+import { Button, FormError, JunkNotice } from '../../ui'
 
 interface Props {
   /** The type to wait for; left out for the whole site. */
@@ -41,8 +41,15 @@ export function JoinForm({ typeId, children, joined }: Props) {
     },
   })
 
-  if (join.data)
-    return <p role="status">{join.data.confirm ? t('home.waitlist.checkInbox') : joined(join.data.place)}</p>
+  if (join.data?.confirm)
+    return (
+      <div className="grow stack tight" role="status">
+        <p>{t('home.waitlist.checkInbox')}</p>
+        <JunkNotice />
+      </div>
+    )
+
+  if (join.data) return <p role="status">{joined(join.data.place)}</p>
 
   return (
     <form className="grow stack tight" onSubmit={form.handleSubmit((values) => join.mutate({ ...values, captcha }))}>

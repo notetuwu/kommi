@@ -132,7 +132,7 @@ export const requestApi = new Hono().post('/public/requests', takesUpload(reques
       if (isLimited(`confirm-to:${contactKey}`, 3)) {
         fail(
           429,
-          'A confirmation email was already sent to this address. Check your inbox and spam folder, or try again tomorrow.',
+          'A confirmation email was already sent to this address. Check your inbox and your junk or spam folder, or try again tomorrow.',
         )
       }
 

@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
-import { ImagePlus, Images, MessageSquareHeart, Plus, Star } from 'lucide-react'
+import { ImagePlus, MessageSquareHeart, Plus, Star } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../../api'
 import { queries } from '../../api/queries'
 import { useSaveShowcase } from '../../api/save'
 import { Lightbox, UploadButton } from '../../pictures/images'
 import { isFeatured, type Piece, pieceKey, piecesOf, toLightbox } from '../../pictures/pieces'
-import { ask, Button, Empty, Loader } from '../../ui'
-import { MediaUploadButton } from './showcase/MediaCard'
+import { Button, Loader } from '../../ui'
+import { PastWork } from './showcase/PastWork'
 import { PieceGrid } from './showcase/PieceGrid'
 import { ReviewEditor, ReviewRow } from './showcase/Reviews'
 
@@ -19,11 +19,6 @@ export default function Showcase() {
   const room = MAX_HIGHLIGHTS - piecesOf(data?.works ?? [], data?.media ?? []).filter(isFeatured).length
   const [viewing, setViewing] = useState<number | null>(null)
   const [addingReview, setAddingReview] = useState(false)
-
-  const upload = useSaveShowcase({
-    save: api.addWorks,
-    done: (_data, files: File[]) => (files.length === 1 ? 'Image added' : `${files.length} images added`),
-  })
 
   /** Pictures added straight to the highlights: stored like any other, then starred, as far as there is room. */
   const uploadHighlights = useSaveShowcase({
@@ -38,29 +33,12 @@ export default function Showcase() {
     done: 'Added to your highlights',
   })
 
-  const rename = useSaveShowcase({
-    save: ({ id, title }: { id: number; title: string }) => api.updateWork(id, title),
-    done: 'Title saved',
-  })
-
-  const remove = useSaveShowcase({ save: api.deleteWork, done: 'Image removed' })
-
   if (!data) return <Loader />
   const pieces = piecesOf(data.works, data.media)
   const highlights = pieces.filter(isFeatured)
   const pastWork = pieces.filter((piece) => !isFeatured(piece))
   /** A grid counts within its own section; the viewer goes through everything. */
   const view = (piece: Piece) => setViewing(pieces.findIndex((other) => pieceKey(other) === pieceKey(piece)))
-  const grid = (section: Piece[]) => (
-    <PieceGrid
-      pieces={section}
-      onOpen={(index) => view(section[index])}
-      onTitle={(id, title) => rename.mutate({ id, title })}
-      onDelete={async (id) => {
-        if (await ask('Remove this image from your showcase?')) remove.mutate(id)
-      }}
-    />
-  )
 
   const pending = data.reviews.filter((r) => !r.approved)
   const published = data.reviews.filter((r) => r.approved)
@@ -97,32 +75,10 @@ export default function Showcase() {
           Up to {MAX_HIGHLIGHTS} pictures for the top of your home page. They are separate from your past work: add them
           here, and they are not shown again in the gallery. Without any, the example card is shown instead.
         </p>
-        {highlights.length > 0 && grid(highlights)}
+        {highlights.length > 0 && <PieceGrid pieces={highlights} onOpen={view} />}
       </div>
 
-      <div className="card pad">
-        <div className="card-head">
-          <h3>
-            <Images /> Past work
-          </h3>
-          <div className="row">
-            <MediaUploadButton />
-            <UploadButton onFiles={(files) => upload.mutate(files)} busy={upload.isPending} label="Add images" />
-          </div>
-        </div>
-        {pastWork.length === 0 ? (
-          <Empty icon={Images} title="No artwork yet">
-            Add finished pieces: pictures, or recordings and videos. They make up the gallery on your home page.
-          </Empty>
-        ) : (
-          <>
-            <p className="muted small" style={{ marginBottom: 12 }}>
-              The gallery on your home page. Drag a piece to move it.
-            </p>
-            {grid(pastWork)}
-          </>
-        )}
-      </div>
+      <PastWork pieces={pastWork} tabs={data.tabs} onOpen={view} />
 
       <div className="card pad">
         <div className="card-head">

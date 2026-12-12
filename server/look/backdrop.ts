@@ -4,12 +4,13 @@ import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
-import type { Look, Mode, SiteSettings } from '../../shared/types'
+import { fontFile, type Look, type Mode, type OwnFont, type SiteSettings } from '../../shared/types'
 import { DATA_DIR, db } from '../core/db'
 import { decode, pipeline } from '../files/images'
 import { getSettings } from '../site/settings'
 
-const DIR = path.join(DATA_DIR, 'uploads', 'site')
+export const SITE_DIR = path.join(DATA_DIR, 'uploads', 'site')
+const DIR = SITE_DIR
 
 fs.mkdirSync(DIR, { recursive: true })
 
@@ -30,14 +31,13 @@ const MOVING_EDGE = 128
 
 const field = (mode: Mode) => (mode === 'dark' ? 'backgroundImageDark' : 'backgroundImage')
 
-/** Saves the key of a newly stored (or removed) picture and deletes the files no longer in use. */
-function saveKey(
-  name: 'backgroundImage' | 'backgroundImageDark' | 'icon',
-  key: string,
-  more: Partial<Look> = {},
-): SiteSettings {
+/** Where an uploaded font is kept. */
+export const sitePath = (font: OwnFont) => path.join(DIR, fontFile(font))
+
+/** Saves what changed about the site's own pictures and fonts, and deletes the files no longer in use. */
+export function saveLook(change: Partial<Look>): SiteSettings {
   const settings = getSettings()
-  const look: Look = { ...settings.look, [name]: key, ...more }
+  const look: Look = { ...settings.look, ...change }
   const next = { ...settings, look }
 
   db.prepare(
@@ -49,13 +49,19 @@ function saveKey(
     `background-${look.backgroundImageDark}.webp`,
     `icon-${look.icon}.png`,
     `icon-${look.icon}.gif`,
+    ...look.fonts.map(fontFile),
   ]
 
+  // Pictures of questions and link buttons are kept with the settings, and cleared up when they are uploaded.
+  const ownCleanUp = (file: string) => file.startsWith('question-') || file.startsWith('link-')
   for (const file of fs.readdirSync(DIR))
-    if (!kept.includes(file) && !file.startsWith('question-')) fs.rmSync(path.join(DIR, file), { force: true })
+    if (!kept.includes(file) && !ownCleanUp(file)) fs.rmSync(path.join(DIR, file), { force: true })
 
   return next
 }
+
+const saveKey = (name: 'backgroundImage' | 'backgroundImageDark' | 'icon', key: string, more: Partial<Look> = {}) =>
+  saveLook({ [name]: key, ...more })
 
 /** Stores a new background picture for one mode (re-encoded, which also drops location data) and returns the settings. */
 export async function storeBackdrop(file: File, mode: Mode): Promise<SiteSettings> {

@@ -6,12 +6,12 @@ import { useSaveShowcase } from '../../../api/save'
 import { ask, Button } from '../../../ui'
 import { PieceTile } from '../../home/PieceTile'
 
-/** Adds a recording or a video to the portfolio, with how far the upload is. */
-export function MediaUploadButton() {
+/** Adds a recording or a video to the portfolio (into `tab`, when one is picked), with how far the upload is. */
+export function MediaUploadButton({ tab }: { tab: number | null }) {
   const input = useRef<HTMLInputElement>(null)
   const [progress, setProgress] = useState(0)
   const upload = useSaveShowcase({
-    save: (file: File) => uploadShowcaseMedia(file, file.name.replace(/\.[^.]+$/, ''), setProgress),
+    save: (file: File) => uploadShowcaseMedia(file, { title: file.name.replace(/\.[^.]+$/, ''), tab }, setProgress),
     done: 'Added to your portfolio',
   })
 

@@ -17,6 +17,12 @@
   z-index: -1;
   background: var(--backdrop) center top / cover no-repeat;
 }
+/* Turned: a square as long as the preview's diagonal (it is always 16 by 9), so its corners stay covered. */
+.backdrop-picture.turned {
+  inset: -52.05% auto auto -7.4%;
+  width: 114.8%;
+  height: 204.1%;
+}
 .backdrop-preview::before {
   content: '';
   position: absolute;

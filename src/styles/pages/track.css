@@ -20,6 +20,26 @@
   background: var(--surface-2);
   font-size: 0.95rem;
 }
+/* Right after "an email is on its way": the reminder to look in the junk folder, tinted so it is not missed. */
+.track-status.mail-notice {
+  align-self: stretch;
+  align-items: flex-start;
+  margin: 0;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  text-align: left;
+}
+.mail-notice > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--accent-ink);
+}
+.mail-notice strong {
+  display: block;
+  margin-bottom: 2px;
+}
 .track-extras {
   display: flex;
   flex-wrap: wrap;

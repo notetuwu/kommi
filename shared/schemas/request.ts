@@ -52,8 +52,11 @@ export const updateSchema = z.object({ message: paragraphs(1000), approval: line
 export type UpdateInput = z.input<typeof updateSchema>
 
 /** Pictures for the gallery, with one title for all of them. */
-/** A picture for the portfolio, or with `exampleOf` (a type's id) an example of that commission type. */
-export const workSchema = z.object({ title: line(120), exampleOf: line(12) })
+/**
+ * A picture for the portfolio, or with `exampleOf` (a type's id) an example of that commission type.
+ * `tab` is the id of the gallery tab it goes in; examples never have one.
+ */
+export const workSchema = z.object({ title: line(120), exampleOf: line(12), tab: line(12) })
 
 /** An upload that is only pictures. */
 export const imagesSchema = z.looseObject({})

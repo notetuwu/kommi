@@ -13,7 +13,7 @@ import { TermsWindow } from './Terms'
 import { TypePicker } from './TypePicker'
 
 /** What a piece of the portfolio has and an example does not: the tiling of the home page asks for a whole piece. */
-const NO_DETAILS = { title: '', createdAt: '', sort: 0, featured: false }
+const NO_DETAILS = { title: '', createdAt: '', sort: 0, featured: false, tab: null }
 
 interface Props {
   typeId: string

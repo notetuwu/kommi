@@ -135,6 +135,7 @@ export function Range({
   value,
   min,
   max,
+  unit = '%',
   onChange,
 }: {
   label: string
@@ -142,6 +143,8 @@ export function Range({
   value: number
   min: number
   max: number
+  /** What the number counts, written after it. */
+  unit?: string
   onChange: (value: number) => void
 }) {
   const id = useId()
@@ -151,7 +154,8 @@ export function Range({
       <span className="range">
         <Slider id={id} min={min} max={max} value={value} onChange={onChange} />
         <span className="tnum small" style={{ width: '3.2em', textAlign: 'right' }}>
-          {value}%
+          {value}
+          {unit}
         </span>
       </span>
       <span className="hint">{hint}</span>

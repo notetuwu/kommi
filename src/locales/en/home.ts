@@ -21,6 +21,8 @@ export const home = {
     showAll: 'Show all {{count}}',
     view: 'View {{title}}',
     artwork: 'artwork',
+    all: 'All',
+    tabs: 'Kinds of work',
   },
   offers: {
     eyebrow: 'What I offer',

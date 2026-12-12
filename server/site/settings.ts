@@ -4,6 +4,7 @@ import { type EmailKey, type EmailOverrides, type EmailText, emailTemplate } fro
 import {
   type Commission,
   cleanDemo,
+  cleanLinks,
   cleanProcesses,
   cleanQuestions,
   DEFAULT_SETTINGS,
@@ -30,6 +31,7 @@ export function getSettings(): SiteSettings {
       ...stored,
       look: storedLook(stored.look),
       questions: cleanQuestions(stored.questions),
+      links: cleanLinks(stored.links),
       processes: cleanProcesses(stored.processes, steps),
       demo: cleanDemo(stored.demo),
     }

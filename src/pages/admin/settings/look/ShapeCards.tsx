@@ -3,7 +3,7 @@ import type { Look } from '../../../../../shared/look'
 import { Switch } from '../../../../ui'
 import { Choice, type LookProps } from '../LookParts'
 
-/** Corners, buttons, panels and headings, and what the home page shows. */
+/** Corners, buttons and panels, and what the home page shows. */
 export function ShapeCards({ form, setForm }: LookProps) {
   const look = form.look
   const setLook = (change: Partial<Look>) => setForm((f) => ({ ...f, look: { ...f.look, ...change } }))
@@ -13,7 +13,7 @@ export function ShapeCards({ form, setForm }: LookProps) {
       <div className="card pad stack">
         <div className="card-head" style={{ marginBottom: 0 }}>
           <h3>
-            <Shapes /> Shapes and lettering
+            <Shapes /> Shapes
           </h3>
         </div>
         <div className="form-grid">
@@ -57,21 +57,6 @@ export function ShapeCards({ form, setForm }: LookProps) {
                   ['flat', 'Flat'],
                   ['soft', 'Soft shadow'],
                   ['raised', 'Raised'],
-                ]}
-              />
-            </div>
-          </div>
-          <div>
-            <span className="label">Headings</span>
-            <div style={{ marginTop: 8 }}>
-              <Choice
-                label="Headings"
-                value={look.headings}
-                onPick={(headings) => setLook({ headings })}
-                options={[
-                  ['serif', 'Classic serif'],
-                  ['sans', 'Clean sans'],
-                  ['rounded', 'Rounded'],
                 ]}
               />
             </div>

@@ -22,6 +22,8 @@ export const home: Locale['home'] = {
     showAll: 'Alle {{count}} zeigen',
     view: '{{title}} ansehen',
     artwork: 'Bild',
+    all: 'Alle',
+    tabs: 'Arten von Arbeiten',
   },
   offers: {
     eyebrow: 'Was ich anbiete',

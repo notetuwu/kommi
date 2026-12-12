@@ -1,6 +1,8 @@
 import { type Mode, type SiteSettings, STANDARD_DARK, STANDARD_LIGHT } from '../../shared/types'
 import { readableOn } from '../lib'
 import { linkColour, quietColour } from './contrast'
+import { lettering } from './fonts'
+import { turnBackdrop } from './turned'
 
 export const backdropUrl = (key: string) => `/api/public/background/${key}`
 /** The uploaded app icon, or the built-in one where there is none. */
@@ -34,7 +36,6 @@ function showIcon(key: string, moving: boolean) {
 }
 
 const CORNERS = { sharp: ['4px', '3px'], soft: ['14px', '10px'], round: ['22px', '15px'] }
-const HEADINGS = { serif: null, sans: 'var(--font)', rounded: "'Fredoka Variable', var(--font)" }
 const PANELS = { flat: 'none', soft: null, raised: 'var(--shadow)' }
 
 /** Sent on the window whenever the page changes between light and dark. */
@@ -103,7 +104,10 @@ export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'
   set('--radius', CORNERS[look.corners][0])
   set('--radius-sm', CORNERS[look.corners][1])
   set('--pill', look.buttons === 'match' ? 'var(--radius-sm)' : null)
-  set('--display', HEADINGS[look.headings])
+  const fonts = lettering(look)
+
+  set('--display', fonts.display)
+  set('--font', fonts.font)
   set('--card-shadow', PANELS[look.panels])
   root.dataset.glow = look.heroGlow ? 'on' : 'off'
 
@@ -134,6 +138,7 @@ export function applyLook({ accent, look }: Pick<SiteSettings, 'accent' | 'look'
     '--backdrop-zoom',
     look.backgroundFit === 'tile' || look.backgroundZoom === 100 ? null : String(look.backgroundZoom / 100),
   )
+  turnBackdrop(look, set)
   root.dataset.column = look.column
   root.dataset.columnLine = look.columnLine
   set('--backdrop-repeat', look.backgroundFit === 'tile' ? 'repeat' : 'no-repeat')

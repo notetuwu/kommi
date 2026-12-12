@@ -23,6 +23,7 @@
 @import './controls/lightbox.css';
 @import './controls/lightbox-strip.css';
 @import './pages/works.css';
+@import './pages/gallery-tabs.css';
 @import './pages/request.css';
 @import './pages/request-start.css';
 @import './pages/request-form.css';
@@ -39,6 +40,7 @@
 @import './admin/board.css';
 @import './admin/detail.css';
 @import './settings/settings.css';
+@import './settings/settings-search.css';
 @import './settings/settings-work.css';
 @import './settings/offer-dialogs.css';
 @import './base/motion.css';
@@ -63,4 +65,5 @@
 @import './settings/look-colours.css';
 @import './settings/look-preview.css';
 @import './settings/icon-editor.css';
+@import './settings/link-settings.css';
 @import './pages/emotes.css';

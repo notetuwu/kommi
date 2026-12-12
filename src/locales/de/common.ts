@@ -50,4 +50,8 @@ export const common: Locale['common'] = {
   backHome: 'Zur Startseite',
   captchaFailed:
     'Die Spam-Prüfung konnte nicht geladen werden. Prüfe deine Verbindung oder schalte Blocker für diese Seite aus und lade neu.',
+  junk: {
+    title: 'Keine E-Mail? Sieh im Spam-Ordner nach',
+    text: 'Es kann ein paar Minuten dauern, bis sie ankommt, und Post von einer neuen Adresse landet oft im Junk- oder Spam-Ordner.',
+  },
 }

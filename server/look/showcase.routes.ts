@@ -14,6 +14,7 @@ import { check, takesUpload, validate } from '../core/validate'
 import { removeFile, storeFile } from '../files/files'
 import { removeImage, storeWork, withUploadSlot } from '../files/images'
 import { sniffMedia } from '../files/media'
+import { tabOrNone } from './gallery-tabs'
 import { firstPlace, showcase } from './showcase'
 
 const lastExample = (type: number) =>
@@ -27,21 +28,23 @@ export const showcaseApi = new Hono<AdminEnv>()
     withUploadSlot(async () => {
       const { texts, files } = await readUpload(c)
       if (!files.length) return fail(400, 'Choose at least one image.')
-      const { title, exampleOf } = check(workSchema, texts)
+      const { title, exampleOf, tab } = check(workSchema, texts)
       const type = exampleOf ? Number(exampleOf) : null
       if (type !== null) {
         if (!db.prepare('SELECT 1 FROM commission_types WHERE id = ?').get(type)) return fail(404, 'Type not found.')
       }
+      // Examples of a type are not in the gallery, so never in one of its tabs.
+      const tabId = type === null ? tabOrNone(tab) : null
 
       const insert = db.prepare(
-        'INSERT INTO works (file_key, title, width, height, size, created_at, sort, example_of) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO works (file_key, title, width, height, size, created_at, sort, example_of, tab_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       )
 
       for (const file of files) {
         const image = await storeWork(file)
         // A piece of the portfolio goes first; an example goes after the type's other examples.
         const place = type === null ? firstPlace() : lastExample(type) + 1
-        insert.run(image.key, title, image.width, image.height, image.size, now(), place, type)
+        insert.run(image.key, title, image.width, image.height, image.size, now(), place, type, tabId)
       }
 
       return c.json(showcase(), 201)
@@ -64,10 +67,11 @@ export const showcaseApi = new Hono<AdminEnv>()
     return c.json(showcase())
   })
 
-  /** A sound or video piece, sent as the raw body with its title in the query string. */
+  /** A sound or video piece, sent as the raw body with its title (and maybe its tab) in the query string. */
   .post('/admin/showcase-media', async (c) =>
     withUploadSlot(async () => {
-      const { title } = check(workSchema, { title: c.req.query('title') })
+      const { title, tab } = check(workSchema, { title: c.req.query('title'), tab: c.req.query('tab') })
+      const tabId = tabOrNone(tab)
       const stored = await storeFile(c.req.raw.body, Number(c.req.header('content-length') ?? 0))
       const found = sniffMedia(stored.key)
       if (!found) {
@@ -76,8 +80,8 @@ export const showcaseApi = new Hono<AdminEnv>()
       }
 
       db.prepare(
-        'INSERT INTO showcase_media (file_key, kind, mime, title, size, created_at, sort) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      ).run(stored.key, found.kind, found.mime, title, stored.size, now(), firstPlace())
+        'INSERT INTO showcase_media (file_key, kind, mime, title, size, created_at, sort, tab_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      ).run(stored.key, found.kind, found.mime, title, stored.size, now(), firstPlace(), tabId)
 
       return c.json(showcase(), 201)
     }),

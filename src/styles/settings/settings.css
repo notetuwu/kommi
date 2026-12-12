@@ -105,8 +105,6 @@
     gap: 28px;
   }
   .settings-tabs {
-    position: sticky;
-    top: 84px;
     display: grid;
     overflow-x: visible;
     padding-bottom: 0;

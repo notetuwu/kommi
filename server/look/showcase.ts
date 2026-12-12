@@ -2,6 +2,7 @@
 import type { Review, Showcase, ShowcaseMedia, TypeExample, Work } from '../../shared/types'
 import { db } from '../core/db'
 import type { Row } from '../core/http'
+import { allGalleryTabs } from './gallery-tabs'
 
 export const mapWork = (r: Row): Work => ({
   id: r.id,
@@ -11,6 +12,7 @@ export const mapWork = (r: Row): Work => ({
   createdAt: r.created_at,
   sort: r.sort ?? 0,
   featured: !!r.featured,
+  tab: r.tab_id ?? null,
 })
 
 export const mapReview = (r: Row): Review => ({
@@ -37,6 +39,7 @@ export const allShowcaseMedia = (): ShowcaseMedia[] =>
     createdAt: r.created_at,
     sort: r.sort ?? 0,
     featured: !!r.featured,
+    tab: r.tab_id ?? null,
   }))
 
 /** The example pictures of every commission type, by the type's id, oldest first. */
@@ -62,6 +65,7 @@ export const firstPlace = () =>
 export const showcase = (): Showcase => ({
   works: allWorks(),
   media: allShowcaseMedia(),
+  tabs: allGalleryTabs(),
   reviews: db
     .prepare('SELECT * FROM reviews ORDER BY approved, id DESC')
     .all()

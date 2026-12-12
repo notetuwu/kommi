@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.8.0
+
+Your own fonts, tabs in the gallery, a background picture you can turn, and a search for the settings.
+
+**For artists**
+
+- **Fonts**: under Settings -> Appearance, eight more fonts to choose from, and the text now has a font of its own next to the headings. You can also upload your own font files (TTF, OTF, WOFF or WOFF2, up to 10 MB each, up to eight), such as ones downloaded from DaFont
+- **Gallery tabs**: in Showcase, sort your past work into tabs of your own, such as Fanart, Personal work and Commissions. Add, rename, reorder and delete them under **Edit tabs**, pick a tab under each piece, and what you upload while a tab is open goes into it
+- **Rotate the background picture**: a slider under the zoom turns it either way. It always reaches into every corner of the screen
+- **Search the settings**: a field above the tabs finds a setting by its name or a word for it. The page follows while you type: it opens the right tab and shows the card. Press `/` or Ctrl+K to start typing
+- **Link buttons**: under Settings -> Your page, add buttons for your socials, shop or anything else. They show with your "about" text. A link to a well-known site, such as Bluesky, X, Instagram, Linktree or Ko-fi, gets its logo by itself; for anything else pick an icon or upload your own
+- Deleting a gallery tab asks first, and can delete the pieces in it along with it
+
+**For visitors and clients**
+
+- The gallery on the home page shows the artist's tabs above it; "All" shows everything
+- **"No email? Check your junk folder"** is now a notice of its own wherever someone waits for an email: after a request that has to be confirmed, after joining the waitlist, and when asking for the link to their commissions
+
 ## 1.7.0
 
 Points on the loyalty card can be changed by hand, and the card's picture can be dimmed.

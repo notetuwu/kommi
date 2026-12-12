@@ -9,6 +9,9 @@ import { progressApi } from './commissions/progress.routes'
 import { shippingApi } from './commissions/shipping.routes'
 import { uploadApi } from './commissions/uploads.routes'
 import { emoteApi, emotePublicApi } from './look/emotes.routes'
+import { fontApi, fontPublicApi } from './look/fonts.routes'
+import { galleryTabApi } from './look/gallery-tabs.routes'
+import { linkIconApi, linkIconPublicApi } from './look/link-icons.routes'
 import { backdropApi, lookApi } from './look/look.routes'
 import { showcaseApi } from './look/showcase.routes'
 import { loyaltyApi, loyaltyPublicApi } from './loyalty/loyalty.routes'
@@ -40,6 +43,8 @@ export const publicRoutes = [
   siteApi,
   findApi,
   backdropApi,
+  linkIconPublicApi,
+  fontPublicApi,
   badgeApi,
   calendarPublicApi,
   emailImageApi,
@@ -77,7 +82,10 @@ export const adminRoutes = [
   settingsApi,
   connectionApi,
   lookApi,
+  linkIconApi,
+  fontApi,
   showcaseApi,
+  galleryTabApi,
   waitlistAdminApi,
   incomeApi,
   calendarApi,

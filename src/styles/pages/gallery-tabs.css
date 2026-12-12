@@ -1,0 +1,61 @@
+/* The tabs of the gallery (src/pictures/tab-chips.tsx), on the home page and in Showcase. They stay on one line:
+   on a narrow screen the row scrolls sideways, like the tabs of an app, instead of wrapping onto many lines. */
+.tab-chips {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 0 16px;
+  border: 0;
+  /* Room for the focus ring, which the scrolling row would cut off otherwise. */
+  padding: 3px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.tab-chips::-webkit-scrollbar {
+  display: none;
+}
+.tab-chips button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  /* Each chip is its own pill, and the picked one fills only its own shape. */
+  border-radius: var(--pill, 999px);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab-chips button:hover {
+  color: var(--ink);
+}
+.tab-chips button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.tab-chips button svg {
+  width: 15px;
+  height: 15px;
+}
+/* Showcase: the button that adds or edits tabs, after the tabs themselves. */
+.tab-chips .tab-chips-edit {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* On a phone the home page's row runs to the edges of the screen, and scrolls under them. */
+@media (max-width: 599px) {
+  .container > .tab-chips {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+}

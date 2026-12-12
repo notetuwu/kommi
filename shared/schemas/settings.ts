@@ -14,6 +14,8 @@ export const settingsSchema = z.object({
   artistName: line(60),
   tagline: line(160),
   bio: paragraphs(2000),
+  /** Checked by `cleanLinks` in shared/links.ts. */
+  links: z.unknown().optional(),
   contact: line(200),
   terms: paragraphs(6000),
   confirmations: paragraphs(20000),

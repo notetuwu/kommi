@@ -23,6 +23,22 @@ body.has-backdrop #root::before {
   transform: scale(var(--backdrop-zoom, 1));
   transform-origin: var(--backdrop-position, center top);
 }
+/* A turned picture is a square as long as the diagonal of what it covers, turned about its middle, so
+   no corner is ever left bare. The zoom still goes towards the part that is kept in view. */
+:root[data-backdrop-turned] body.has-backdrop #root::before {
+  --side: calc(100vw + var(--backdrop-h, 100vh));
+  inset: calc(50% - var(--side) / 2) auto auto calc(50% - var(--side) / 2);
+  width: var(--side);
+  height: var(--side);
+  transform-origin: center;
+  transform: rotate(var(--backdrop-rotate)) translate(var(--backdrop-fx, 0%), var(--backdrop-fy, 0%))
+    scale(var(--backdrop-zoom, 1)) translate(calc(-1 * var(--backdrop-fx, 0%)), calc(-1 * var(--backdrop-fy, 0%)));
+}
+@supports (width: hypot(1px, 1px)) {
+  :root[data-backdrop-turned] body.has-backdrop #root::before {
+    --side: hypot(100vw, var(--backdrop-h, 100vh));
+  }
+}
 body.has-backdrop #root::after {
   background: var(--bg);
   opacity: var(--veil, 0);

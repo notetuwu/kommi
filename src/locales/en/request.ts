@@ -71,7 +71,7 @@ export const request = {
   confirm: {
     title: 'One more step: check your inbox',
     text: 'Thank you, {{name}}. I sent an email to {{contact}} with a link to confirm your request. It only reaches me once you open that link.',
-    hint: 'Nothing there after a few minutes? Look in your spam folder. The link works for 48 hours; after that, just send the request again.',
+    expires: 'The link works for 48 hours; after that, just send the request again.',
     failedTitle: 'This link did not work',
     backToForm: 'Back to the request form',
   },

@@ -1,7 +1,15 @@
 import { Hono } from 'hono'
 import type { z } from 'zod'
 import { addonSchema, settingsSchema, typeSchema, workKindSchema } from '../../shared/schemas/settings'
-import { cleanDemo, cleanLook, cleanProcesses, cleanQuestions, type SiteSettings, workKind } from '../../shared/types'
+import {
+  cleanDemo,
+  cleanLinks,
+  cleanLook,
+  cleanProcesses,
+  cleanQuestions,
+  type SiteSettings,
+  workKind,
+} from '../../shared/types'
 import { mapAddon } from '../commissions/model'
 import { db } from '../core/db'
 import { fail } from '../core/errors'
@@ -54,7 +62,7 @@ const typeRow = (data: z.infer<typeof typeSchema>) =>
 /** Site settings and the commission types on offer. */
 export const settingsApi = new Hono<AdminEnv>()
   .put('/admin/settings', validate('json', settingsSchema), (c) => {
-    const { look, questions, processes, demo, ...data } = c.req.valid('json')
+    const { look, questions, processes, demo, links, ...data } = c.req.valid('json')
     const current = getSettings()
     const currency = data.currency.toUpperCase()
     // Anything that was not sent, or makes no sense, keeps its saved value.
@@ -69,6 +77,7 @@ export const settingsApi = new Hono<AdminEnv>()
       look: cleanLook(look, current.look),
       questions: questions === undefined ? current.questions : cleanQuestions(questions),
       processes: processes === undefined ? current.processes : cleanProcesses(processes),
+      links: links === undefined ? current.links : cleanLinks(links),
       demo: cleanDemo(demo, current.demo),
     }
 

@@ -2,6 +2,7 @@ import type { CommissionDetail, Showcase } from '../../shared/types'
 import { ApiError } from './http'
 
 export const questionImageUrl = (key: string) => `/api/public/question-image/${key}`
+export const linkIconUrl = (key: string) => `/api/public/link-icon/${key}`
 export const workUrl = (id: number, size: 'thumb' | 'full' = 'full') => `/api/public/works/${id}/image?size=${size}`
 export const attachmentUrl = (id: number, size: 'thumb' | 'full' = 'full') =>
   `/api/admin/attachments/${id}?size=${size}`
@@ -46,9 +47,16 @@ function sendRaw<Answer = CommissionDetail>(
   })
 }
 
-/** Adds a sound or video piece to the gallery. */
-export const uploadShowcaseMedia = (file: File, title: string, onProgress: (fraction: number) => void) =>
-  sendRaw<Showcase>(`/api/admin/showcase-media?${new URLSearchParams({ title })}`, file, onProgress)
+/** Adds a sound or video piece to the gallery; with `tab`, into that tab. */
+export const uploadShowcaseMedia = (
+  file: File,
+  { title, tab }: { title: string; tab: number | null },
+  onProgress: (fraction: number) => void,
+) => {
+  const query = new URLSearchParams({ title, tab: tab === null ? '' : String(tab) })
+
+  return sendRaw<Showcase>(`/api/admin/showcase-media?${query}`, file, onProgress)
+}
 
 /** Uploads one finished file. */
 export const uploadFinishedFile = (id: number, file: File, onProgress: (fraction: number) => void) =>

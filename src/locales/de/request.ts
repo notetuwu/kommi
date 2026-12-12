@@ -73,7 +73,7 @@ export const request: Locale['request'] = {
   confirm: {
     title: 'Noch ein Schritt: Sieh in dein Postfach',
     text: 'Danke, {{name}}. Ich habe eine E-Mail an {{contact}} geschickt, mit einem Link zum Bestätigen deiner Anfrage. Sie erreicht mich erst, wenn du diesen Link öffnest.',
-    hint: 'Nach ein paar Minuten noch nichts da? Sieh im Spam-Ordner nach. Der Link gilt 48 Stunden; danach sende die Anfrage einfach noch einmal.',
+    expires: 'Der Link gilt 48 Stunden; danach sende die Anfrage einfach noch einmal.',
     failedTitle: 'Dieser Link hat nicht funktioniert',
     backToForm: 'Zurück zum Anfrageformular',
   },

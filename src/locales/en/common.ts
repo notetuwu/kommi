@@ -49,4 +49,8 @@ export const common = {
   backHome: 'Back to home',
   captchaFailed:
     'The spam check could not be loaded. Check your connection, or switch off any blocker for this page, and reload.',
+  junk: {
+    title: 'No email? Check your junk folder',
+    text: 'It can take a few minutes to arrive, and mail from a new address often lands in the junk or spam folder.',
+  },
 }

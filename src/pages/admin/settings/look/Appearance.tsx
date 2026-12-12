@@ -3,6 +3,7 @@ import type { Look } from '../../../../../shared/look'
 import { ACCENTS } from '../../../../look/options'
 import { Button, ColourPicker } from '../../../../ui'
 import { Choice, type LookProps } from '../LookParts'
+import { FontsCard } from './Fonts'
 import { PaletteEditor } from './PaletteEditor'
 import type { PreviewProps } from './Preview'
 import { ShapeCards } from './ShapeCards'
@@ -99,6 +100,7 @@ export function AppearanceCards({ form, setForm, preview, onPreview }: LookProps
         )}
       </div>
 
+      <FontsCard form={form} setForm={setForm} />
       <ShapeCards form={form} setForm={setForm} />
     </>
   )

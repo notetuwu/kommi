@@ -1,0 +1,101 @@
+/* Settings: the search for a setting sits above the tabs, in their column (full width on a phone). */
+.settings-head {
+  max-width: 1060px;
+  margin: 0 auto 22px;
+}
+.settings-side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+@media (min-width: 800px) {
+  .settings-side {
+    position: sticky;
+    top: 84px;
+  }
+}
+.settings-search {
+  position: relative;
+}
+.settings-search > svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.settings-search .input {
+  padding-left: 38px;
+  border-radius: 999px;
+}
+
+/* The results: a short list of rows under the field. Its inner padding keeps the marked row inside the corners. */
+.settings-search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  /* Wider than the column of tabs it hangs under, so a setting's name and its place fit on a line each. */
+  width: max(100%, min(320px, 100vw - 32px));
+  z-index: 15;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.settings-search-results [role='option'] {
+  display: grid;
+  gap: 1px;
+  padding: 10px 12px;
+  border-radius: calc(var(--radius-sm) - 4px);
+  cursor: pointer;
+  outline: none;
+}
+.settings-search-results [role='option'][aria-selected='true'] {
+  background: var(--surface-2);
+}
+.settings-search-none {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--muted);
+}
+.settings-search-name {
+  font-weight: 600;
+}
+.settings-search-where {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* The card a result led to: it clears the bar at the top and lights up for a moment. */
+.settings-layout .card {
+  scroll-margin-top: 76px;
+}
+.settings-layout .card.search-found {
+  animation: search-found 1.8s ease;
+}
+@keyframes search-found {
+  0%,
+  40% {
+    box-shadow:
+      0 0 0 3px var(--accent-wash),
+      0 0 0 1px var(--accent);
+  }
+  100% {
+    box-shadow: var(--card-shadow, var(--shadow-sm));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-layout .card.search-found {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+}

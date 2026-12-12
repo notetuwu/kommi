@@ -31,8 +31,10 @@ import { DemoCardSettings } from './settings/page/DemoCardSettings'
 import { EmotesCard } from './settings/page/Emotes'
 import { LanguagesCard } from './settings/page/Languages'
 import { LicencesCard } from './settings/page/Licences'
+import { LinksCard } from './settings/page/Links'
 import { PageForm } from './settings/page/PageForm'
 import { SettingsTabs, useSettingsTab } from './settings/SettingsTabs'
+import { SettingsSearch } from './settings/search/SettingsSearch'
 import { SpamRulesCard } from './settings/spam/SpamRules'
 import { TABS } from './settings/tabs'
 import { useSettingsForm } from './settings/useSettingsForm'
@@ -85,11 +87,12 @@ export default function Settings() {
 
   return (
     <>
-      <h1 className="admin-title" style={{ maxWidth: 1060, margin: '0 auto 22px' }}>
-        Settings
-      </h1>
+      <h1 className="admin-title settings-head">Settings</h1>
       <div className="settings-layout">
-        <SettingsTabs tabs={TABS} current={tab} onPick={setTab} news={update ? 'news' : undefined} />
+        <div className="settings-side">
+          <SettingsSearch tabs={TABS} current={tab} onOpen={setTab} />
+          <SettingsTabs tabs={TABS} current={tab} onPick={setTab} news={update ? 'news' : undefined} />
+        </div>
         <div className="stack">
           {tab === 'general' && (
             <>
@@ -115,6 +118,7 @@ export default function Settings() {
             <>
               <PageForm form={rhf} saving={saving} dirty={dirty} onSave={save} />
               <AboutLayoutCard form={form} setForm={setForm} />
+              <LinksCard form={form} setForm={setForm} />
               <DemoCardSettings form={form} setForm={setForm} />
               <LicencesCard />
               <EmotesCard suggest={form.emoteSuggest} toggle={toggle} />
@@ -146,19 +150,21 @@ export default function Settings() {
               <EmailsCard session={session} />
             </>
           )}
-          {tab === 'spam' && <SpamRulesCard form={form} setForm={setForm} session={session} />}
           {tab === 'spam' && (
-            <SpamCard
-              session={session}
-              confirmRequests={form.confirmRequests}
-              onConfirmRequests={(v) =>
-                toggle(
-                  'confirmRequests',
-                  v,
-                  v ? 'Requests need confirming by email' : 'Requests arrive without confirmation',
-                )
-              }
-            />
+            <>
+              <SpamRulesCard form={form} setForm={setForm} session={session} />
+              <SpamCard
+                session={session}
+                confirmRequests={form.confirmRequests}
+                onConfirmRequests={(v) =>
+                  toggle(
+                    'confirmRequests',
+                    v,
+                    v ? 'Requests need confirming by email' : 'Requests arrive without confirmation',
+                  )
+                }
+              />
+            </>
           )}
           {tab === 'accounts' && (
             <>

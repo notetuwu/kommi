@@ -2,7 +2,13 @@
 
 ## Making it yours
 
-**Settings → Appearance** changes how the site looks: ready-made looks, your own colours for light and for dark mode, the shape of corners, buttons and panels, heading style and the main heading of the home page. You can also put a picture behind your public pages, with a separate one for dark mode if you like. The page covers the middle of the screen, so download the template offered there and paint over it: it marks which parts stay visible. The app icon, the small picture in the browser tab and on a phone's home screen, can be replaced with your own there as well.
+**Settings → Appearance** changes how the site looks: ready-made looks, your own colours for light and for dark mode, the shape of corners, buttons and panels, the fonts of headings and of text, and the main heading of the home page. Besides the fonts that come with the site you can upload font files of your own (TTF, OTF, WOFF or WOFF2, up to 10 MB each, up to eight), such as ones downloaded from DaFont; check that a font's licence allows using it on a website. You can also put a picture behind your public pages, with a separate one for dark mode if you like, and move, zoom and rotate it. The page covers the middle of the screen, so download the template offered there and paint over it: it marks which parts stay visible. The app icon, the small picture in the browser tab and on a phone's home screen, can be replaced with your own there as well.
+
+A search field above the tabs of Settings finds any setting by its name or a word for it, and the page follows while you type.
+
+**Settings → Your page** has **Link buttons**: up to twelve buttons for your socials, your shop or anything else, shown with your "about" text. A link to a well-known site gets that site's logo by itself; you can also pick another icon, or upload a small picture of your own.
+
+**Showcase** holds your highlights, your past work and your reviews. Past work can be sorted into tabs of your own, such as Fanart, Personal work and Commissions: visitors pick one above the gallery on your home page. A piece is in one tab or in none, and pieces without a tab show under "All". Deleting a tab asks whether the pieces in it are deleted too.
 
 ## How you take commissions
 

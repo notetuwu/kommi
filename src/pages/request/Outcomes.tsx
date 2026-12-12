@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { t } from '../../i18n'
 import { trackUrl } from '../../lib'
 import { PublicShell } from '../../site'
-import { CopyButton, Empty } from '../../ui'
+import { CopyButton, Empty, JunkNotice } from '../../ui'
 import { AwayNotice } from '../home/AwayNotice'
 import { WaitlistBox } from '../home/Waitlist'
 
@@ -28,7 +28,7 @@ export function AwaitingConfirm({ form }: { form: Sender }) {
               {t('request.confirm.text', { name: form.name.split(' ')[0], contact: form.contact })}
             </p>
           </div>
-          <p className="muted small">{t('request.confirm.hint')}</p>
+          <JunkNotice>{t('request.confirm.expires')}</JunkNotice>
         </div>
       </div>
     </PublicShell>
